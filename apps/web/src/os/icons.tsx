@@ -135,3 +135,87 @@ export function HomeIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function MailIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <rect x="5" y="10" width="38" height="28" rx="5" fill="oklch(0.62 0.14 245)" />
+      <path d="M7 14l17 12 17-12" fill="none" stroke="oklch(0.93 0.03 245)" strokeWidth="3" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function FolderIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <path d="M5 13a4 4 0 0 1 4-4h10l4 4h16a4 4 0 0 1 4 4v3H5z" fill="oklch(0.70 0.13 75)" />
+      <rect x="5" y="17" width="38" height="23" rx="4" fill="oklch(0.80 0.14 80)" />
+    </svg>
+  );
+}
+
+export function ShieldIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <path d="M24 5l16 6v11c0 10-7 18-16 21C15 40 8 32 8 22V11z" fill="oklch(0.55 0.15 150)" />
+      <path d="M16 24l6 6 11-12" fill="none" stroke="oklch(0.97 0.02 150)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function ChatIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <path d="M8 10h32a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H22l-9 8v-8H8a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill="oklch(0.68 0.16 300)" />
+      <circle cx="16" cy="22" r="2.5" fill="white" />
+      <circle cx="24" cy="22" r="2.5" fill="white" />
+      <circle cx="32" cy="22" r="2.5" fill="white" />
+    </svg>
+  );
+}
+
+export function ReportIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <rect x="9" y="7" width="30" height="36" rx="4" fill="oklch(0.92 0.02 150)" />
+      <rect x="17" y="4" width="14" height="7" rx="2" fill="oklch(0.55 0.15 150)" />
+      <path d="M15 22l3 3 5-6M15 33l3 3 5-6M27 23h7M27 34h7" fill="none" stroke="oklch(0.45 0.12 150)" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function LockIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <path d="M15 21v-6a9 9 0 0 1 18 0v6" fill="none" stroke="oklch(0.75 0.05 27)" strokeWidth="4" />
+      <rect x="10" y="21" width="28" height="22" rx="4" fill="oklch(0.58 0.21 27)" />
+      <circle cx="24" cy="31" r="3" fill="oklch(0.95 0.02 27)" />
+      <path d="M24 33v4" stroke="oklch(0.95 0.02 27)" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+const FILE_COLORS: Record<string, string> = {
+  pdf: "oklch(0.58 0.20 27)",
+  txt: "oklch(0.60 0.03 250)",
+  xlsx: "oklch(0.55 0.14 150)",
+  pptx: "oklch(0.65 0.16 50)",
+  jpg: "oklch(0.60 0.14 300)",
+  exe: "oklch(0.50 0.05 250)",
+  croqlock: "oklch(0.45 0.18 27)",
+};
+
+/** Icono de archivo según su extensión: una hoja con una etiqueta de color. */
+export function FileIcon({ className, ext }: IconProps & { ext: string }) {
+  const color = FILE_COLORS[ext] ?? "oklch(0.60 0.03 250)";
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <path d="M12 4h17l9 9v29a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="oklch(0.96 0.005 250)" stroke="oklch(0.80 0.01 250)" />
+      <path d="M29 4v9h9" fill="oklch(0.88 0.01 250)" />
+      <rect x="6" y="26" width="28" height="12" rx="2" fill={color} />
+      <text x="20" y="35" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="white" fontFamily="system-ui, sans-serif">
+        {ext === "croqlock" ? "LOCK" : ext.toUpperCase().slice(0, 4) || "?"}
+      </text>
+    </svg>
+  );
+}

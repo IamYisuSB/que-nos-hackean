@@ -1,7 +1,7 @@
 import type { Size } from "./windowManager.ts";
 
 /** Identificadores de las apps del PC simulado. */
-export type AppId = "notes" | "trash" | "settings";
+export type AppId = "mail" | "files" | "security" | "chat" | "notes" | "trash" | "settings" | "ransom" | "report";
 
 export interface AppMeta {
   title: string;
@@ -12,10 +12,16 @@ export interface AppMeta {
 
 /** Datos de cada app sin React, para que el estado del sistema no dependa de los componentes. */
 export const APP_META: Record<AppId, AppMeta> = {
+  mail: { title: "Correo", description: "Tu bandeja de entrada", size: { width: 900, height: 560 } },
+  files: { title: "Archivos", description: "Documentos y descargas", size: { width: 760, height: 480 } },
+  security: { title: "Seguridad", description: "Análisis, red y copias", size: { width: 640, height: 600 } },
+  chat: { title: "Mensajes", description: "Chat con tu jefe", size: { width: 420, height: 580 } },
   notes: { title: "Notas", description: "Apuntes rápidos", size: { width: 520, height: 420 } },
   trash: { title: "Papelera", description: "Archivos eliminados", size: { width: 680, height: 380 } },
-  settings: { title: "Ajustes", description: "Fondo, tema y equipo", size: { width: 520, height: 480 } },
+  settings: { title: "Ajustes", description: "Fondo, tema y equipo", size: { width: 520, height: 520 } },
+  ransom: { title: "¡ATENCIÓN!", description: "Nota de rescate", size: { width: 560, height: 560 } },
+  report: { title: "Informe del caso", description: "Resultado de la partida", size: { width: 680, height: 600 } },
 };
 
 /** Orden de los iconos en el escritorio y en el menú de inicio. */
-export const DESKTOP_APPS: AppId[] = ["notes", "trash", "settings"];
+export const DESKTOP_APPS: AppId[] = ["mail", "files", "security", "chat", "notes", "trash", "settings"];

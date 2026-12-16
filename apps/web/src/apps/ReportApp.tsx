@@ -1,0 +1,106 @@
+import { computeScore } from "@hle/engine";
+import { useGame } from "../game/store.ts";
+import { useOs } from "../os/store.ts";
+
+const formatDuration = (ms: number) => {
+  const s = Math.round(ms / 1000);
+  return `${Math.floor(s / 60)} min ${s % 60} s`;
+};
+
+/** Informe final: resultado, puntos, señales que había y qué se debería haber hecho. */
+export function ReportApp() {
+  const caseData = useGame((g) => g.caseData);
+  const state = useGame((g) => g.state);
+  const restart = useGame((g) => g.restart);
+  if (!caseData || !state) return null;
+  if (state.status === "playing") return <p className="p-6 text-sm text-os-muted">El caso sigue en curso.</p>;
+
+  const machine = state.machines[caseData.playerMachine]!;
+  const won = state.status === "won";
+  const headline = !won
+    ? machine.status === "lost"
+      ? "Caso perdido: los archivos no se pudieron recuperar"
+      : "Caso sin resolver"
+    : !state.everInfected
+      ? "¡Caso resuelto sin infecciones!"
+      : machine.status === "recovered"
+        ? "Caso resuelto: archivos recuperados"
+        : "Caso resuelto: amenaza contenida a tiempo";
+  const score = computeScore(caseData, state);
+
+  return (
+    <div className="space-y-5 p-5">
+      <header className={`rounded-xl p-5 ${won ? "bg-os-accent/15" : "border border-os-danger/60 bg-os-danger/15"}`}>
+        <p className="text-sm text-os-muted">{caseData.title}</p>
+        <h3 className="mt-1 text-xl font-bold">
+          <span aria-hidden="true">{won ? "🏆 " : "✖ "}</span>
+          {headline}
+        </h3>
+        <p className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-1">
+          <span>
+            <span className="text-4xl font-black tabular-nums">{score}</span> <span className="text-os-muted">puntos</span>
+          </span>
+          <span className="text-sm text-os-muted">Tiempo: {formatDuration(state.elapsedMs)}</span>
+        </p>
+      </header>
+
+      <section>
+        <h4 className="mb-2 font-semibold">Cómo se calcula</h4>
+        <ul className="space-y-1 text-sm">
+          <ScoreRow reason="Puntuación inicial" delta={caseData.scoring.start} neutral />
+          {state.scoreLog.map((e, i) => (
+            <ScoreRow key={i} reason={e.reason} delta={e.delta} />
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h4 className="mb-2 font-semibold">Señales de alarma que había</h4>
+        <ul className="space-y-1.5 text-sm">
+          {caseData.signals.map((s) => {
+            const found = state.signalsFound.includes(s.id);
+            return (
+              <li key={s.id} className="flex gap-2">
+                <span aria-hidden="true" className={found ? "text-os-accent" : "text-os-danger"}>
+                  {found ? "✔" : "✖"}
+                </span>
+                <span>
+                  {s.text}
+                  <span className={`ml-1 text-xs ${found ? "text-os-accent" : "text-os-muted"}`}>{found ? "(la viste)" : "(no la comprobaste)"}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section>
+        <h4 className="mb-2 font-semibold">Qué deberías hacer en un caso así</h4>
+        <ol className="list-decimal space-y-1.5 pl-5 text-sm">
+          {caseData.debrief.map((line, i) => (
+            <li key={i}>{line}</li>
+          ))}
+        </ol>
+      </section>
+
+      <div className="flex flex-wrap justify-end gap-2 border-t border-os-border pt-4">
+        <button type="button" onClick={() => useOs.getState().closeAllWindows()} className="rounded-lg border border-os-border px-4 py-2 text-sm hover:bg-os-text/10">
+          Cerrar
+        </button>
+        <button type="button" onClick={restart} className="rounded-lg bg-os-accent px-4 py-2 text-sm font-semibold text-os-accent-fg hover:brightness-110">
+          ↻ Jugar otra vez
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ScoreRow({ reason, delta, neutral }: { reason: string; delta: number; neutral?: boolean }) {
+  const color = neutral ? "" : delta >= 0 ? "text-os-accent" : "text-os-danger";
+  return (
+    <li className="flex justify-between gap-4 border-b border-os-border/60 py-1">
+      <span>{reason}</span>
+      <span className={`font-semibold tabular-nums ${color}`}>{neutral ? delta : delta > 0 ? `+${delta}` : delta}</span>
+    </li>
+  );
+}

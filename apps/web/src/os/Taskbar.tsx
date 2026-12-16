@@ -1,4 +1,5 @@
 import { APP_REGISTRY } from "../apps/registry.tsx";
+import { usePlayerMachine } from "../game/store.ts";
 import { APP_META } from "./appMeta.ts";
 import { formatDate, formatTime, useNetworkStatus, useNow } from "./hooks.ts";
 import { BellIcon, CroquetaLogo, HomeIcon, NetworkIcon } from "./icons.tsx";
@@ -12,7 +13,10 @@ export function Taskbar({ isMobile }: { isMobile: boolean }) {
   const panelOpen = useOs((s) => s.notificationPanelOpen);
   const unread = useOs((s) => s.notifications.filter((n) => !n.read).length);
   const { setStartMenuOpen, setNotificationPanelOpen, taskbarClick, showDesktop } = useOs.getState();
-  const network = useNetworkStatus();
+  const serverStatus = useNetworkStatus();
+  // Si el jugador aísla el equipo, la red del PC simulado aparece desconectada.
+  const isolated = usePlayerMachine()?.isolated ?? false;
+  const network = isolated ? "offline" : serverStatus;
   const now = useNow();
 
   return (
@@ -72,11 +76,11 @@ export function Taskbar({ isMobile }: { isMobile: boolean }) {
       <div className="flex items-center gap-1 text-xs">
         <span
           className={`grid size-9 place-items-center rounded-lg ${network === "offline" ? "text-os-danger" : ""}`}
-          title={network === "online" ? "Conectado a la red de la oficina" : network === "offline" ? "Sin conexión" : "Comprobando red"}
+          title={isolated ? "Equipo aislado de la red" : network === "online" ? "Conectado a la red de la oficina" : network === "offline" ? "Sin conexión" : "Comprobando red"}
           role="status"
         >
           <NetworkIcon className="size-5" online={network !== "offline"} />
-          <span className="sr-only">{network === "online" ? "Red: conectado" : network === "offline" ? "Red: sin conexión" : "Red: comprobando"}</span>
+          <span className="sr-only">{isolated ? "Red: equipo aislado" : network === "online" ? "Red: conectado" : network === "offline" ? "Red: sin conexión" : "Red: comprobando"}</span>
         </span>
         <button
           type="button"

@@ -1,8 +1,15 @@
 import type { ComponentType } from "react";
+import { useGame } from "../game/store.ts";
 import type { AppId } from "../os/appMeta.ts";
-import { NotesIcon, SettingsIcon, TrashIcon } from "../os/icons.tsx";
+import { ChatIcon, FolderIcon, LockIcon, MailIcon, NotesIcon, ReportIcon, SettingsIcon, ShieldIcon, TrashIcon } from "../os/icons.tsx";
 import { useOs } from "../os/store.ts";
+import { ChatApp } from "./ChatApp.tsx";
+import { FilesApp } from "./FilesApp.tsx";
+import { MailApp } from "./MailApp.tsx";
 import { NotesApp } from "./NotesApp.tsx";
+import { RansomApp } from "./RansomApp.tsx";
+import { ReportApp } from "./ReportApp.tsx";
+import { SecurityApp } from "./SecurityApp.tsx";
 import { SettingsApp } from "./SettingsApp.tsx";
 import { TrashApp } from "./TrashApp.tsx";
 
@@ -14,9 +21,31 @@ function TrashAppIcon(props: { className?: string }) {
   return <TrashIcon {...props} full={full} />;
 }
 
+/** El icono de Mensajes muestra cuántos mensajes hay sin leer. */
+function ChatAppIcon({ className }: { className?: string }) {
+  const unread = useGame((g) => g.unreadMessages);
+  return (
+    <span className="relative inline-block">
+      <ChatIcon {...(className ? { className } : {})} />
+      {unread > 0 && (
+        <span className="absolute -top-1 -right-1 grid min-w-4 place-items-center rounded-full bg-os-danger px-1 text-[10px] font-bold text-white">
+          {unread}
+          <span className="sr-only"> mensajes sin leer</span>
+        </span>
+      )}
+    </span>
+  );
+}
+
 /** Qué icono y qué componente corresponde a cada app. */
 export const APP_REGISTRY: Record<AppId, { Icon: IconComponent; Component: ComponentType }> = {
+  mail: { Icon: MailIcon, Component: MailApp },
+  files: { Icon: FolderIcon, Component: FilesApp },
+  security: { Icon: ShieldIcon, Component: SecurityApp },
+  chat: { Icon: ChatAppIcon, Component: ChatApp },
   notes: { Icon: NotesIcon, Component: NotesApp },
   trash: { Icon: TrashAppIcon, Component: TrashApp },
   settings: { Icon: SettingsIcon, Component: SettingsApp },
+  ransom: { Icon: LockIcon, Component: RansomApp },
+  report: { Icon: ReportIcon, Component: ReportApp },
 };

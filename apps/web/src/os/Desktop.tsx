@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { APP_REGISTRY } from "../apps/registry.tsx";
+import { FakePopups } from "../game/FakePopups.tsx";
+import { CASE_1, useGame, usePlayerMachine } from "../game/store.ts";
 import { APP_META, type AppId, DESKTOP_APPS } from "./appMeta.ts";
 import { useIsMobile } from "./hooks.ts";
 import { NotificationCenter, Toasts } from "./Notifications.tsx";
@@ -14,6 +16,23 @@ export function Desktop() {
   const isMobile = useIsMobile();
   const areaRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<AppId | null>(null);
+  const machineStatus = usePlayerMachine()?.status;
+  const infected = machineStatus === "infected";
+  const encrypted = machineStatus === "encrypted" || machineStatus === "lost";
+
+  // Al llegar al escritorio empieza el caso; al cerrar sesión o apagar, se descarta.
+  useEffect(() => {
+    useGame.getState().start(CASE_1);
+    return () => useGame.getState().reset();
+  }, []);
+
+  // Reloj del juego: un TICK por segundo mientras se juega (para síntomas y cuenta atrás del ransomware).
+  useEffect(() => {
+    const t = setInterval(() => {
+      if (useGame.getState().state?.status === "playing") useGame.getState().dispatch("TICK");
+    }, 1000);
+    return () => clearInterval(t);
+  }, []);
 
   // Mide el área útil del escritorio (sin la barra de tareas) para colocar las ventanas.
   useEffect(() => {
@@ -27,7 +46,14 @@ export function Desktop() {
   }, [setViewport]);
 
   return (
-    <div className="wallpaper fixed inset-0 overflow-hidden select-none">
+    <div className={`fixed inset-0 overflow-hidden select-none ${encrypted ? "ransom-wallpaper" : "wallpaper"} ${infected ? "cursor-progress" : ""}`}>
+      {/* Síntoma visible del ransomware: el fondo cambia por un aviso. Siempre indica que es una simulación. */}
+      {encrypted && (
+        <p aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/3 text-center font-black tracking-tight text-white/15 select-none">
+          <span className="block text-4xl sm:text-6xl">ARCHIVOS CIFRADOS</span>
+          <span className="block text-lg sm:text-2xl">CroqLocker · simulación</span>
+        </p>
+      )}
       <div ref={areaRef} className="absolute inset-x-0 top-0 bottom-12" onPointerDown={(e) => e.target === e.currentTarget && setSelected(null)}>
         <ul
           aria-label="Escritorio"
@@ -47,6 +73,9 @@ export function Desktop() {
             <Window key={win.id} win={win} isMobile={isMobile} />
           ))}
         </div>
+
+        {/* Síntoma de la infección: ventanas emergentes falsas por encima de todo (menos la barra y los menús). */}
+        <FakePopups />
       </div>
 
       <Taskbar isMobile={isMobile} />
@@ -59,9 +88,14 @@ export function Desktop() {
 
 function DesktopIcon({ appId, selected, onSelect }: { appId: AppId; selected: boolean; onSelect: () => void }) {
   const openApp = useOs((s) => s.openApp);
+  const highlighted = useGame((g) => g.highlight === appId);
   const pointerType = useRef("mouse");
   const { Icon } = APP_REGISTRY[appId];
   const title = APP_META[appId].title;
+  const open = () => {
+    useGame.getState().clearHighlight(appId);
+    openApp(appId);
+  };
 
   return (
     <button
@@ -73,19 +107,25 @@ function DesktopIcon({ appId, selected, onSelect }: { appId: AppId; selected: bo
       onClick={() => {
         onSelect();
         // En pantallas táctiles basta un toque.
-        if (pointerType.current === "touch") openApp(appId);
+        if (pointerType.current === "touch") open();
       }}
-      onDoubleClick={() => openApp(appId)}
+      onDoubleClick={open}
       onKeyDown={(e) => {
         if (e.key === "Enter") {
           e.preventDefault();
-          openApp(appId);
+          open();
         }
       }}
-      className={`flex w-22 flex-col items-center gap-1 rounded-lg border p-2 text-center text-xs text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.8)] ${
+      className={`relative flex w-22 flex-col items-center gap-1 rounded-lg border p-2 text-center text-xs text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.8)] ${
         selected ? "border-white/40 bg-white/25" : "border-transparent hover:bg-white/10"
-      }`}
+      } ${highlighted ? "animate-guide-pulse" : ""}`}
     >
+      {/* El jefe señala esta app: anillo que late y etiqueta «¡Aquí!». */}
+      {highlighted && (
+        <span className="absolute -top-2 -right-3 rounded-full bg-yellow-300 px-1.5 py-0.5 text-[10px] font-bold text-neutral-900 [text-shadow:none]">
+          ¡Aquí!
+        </span>
+      )}
       <Icon className="size-12 drop-shadow" />
       <span className="leading-tight">{title}</span>
     </button>

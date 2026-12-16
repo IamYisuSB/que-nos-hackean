@@ -85,6 +85,45 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    /* Imprescindible: sin esto, una animación infinita de 0,01 ms parpadearía a toda velocidad. */
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Señal del jefe sobre un icono del escritorio. */
+@keyframes guide-pulse {
+  0%,
+  100% { box-shadow: 0 0 0 0 oklch(0.90 0.17 100 / 0.9); }
+  50% { box-shadow: 0 0 0 8px oklch(0.90 0.17 100 / 0); }
+}
+.animate-guide-pulse {
+  animation: guide-pulse 1.4s ease-in-out infinite;
+  border-color: oklch(0.90 0.17 100) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Sin animación, el anillo queda fijo pero visible. */
+  .animate-guide-pulse { box-shadow: 0 0 0 3px oklch(0.90 0.17 100); }
+}
+
+/* Fondo cuando el ransomware ha cifrado los archivos. */
+.ransom-wallpaper {
+  background:
+    repeating-linear-gradient(45deg, oklch(0.25 0.10 27) 0 24px, oklch(0.22 0.09 27) 24px 48px);
+}
+
+/* Parpadeo LENTO de las ventanas falsas del virus (menos de 1 vez por segundo: sin destellos peligrosos). */
+@keyframes slow-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* Barra de tiempo restante de los avisos. Es informativa: con movimiento reducido se oculta. */
+@keyframes toast-timer {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.toast-timer { animation-name: toast-timer; animation-timing-function: linear; animation-fill-mode: forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .toast-timer { display: none; }
 }

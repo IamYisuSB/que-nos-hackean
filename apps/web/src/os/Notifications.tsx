@@ -1,9 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatTime, useIsMobile } from "./hooks.ts";
 import { BellIcon, CloseIcon } from "./icons.tsx";
 import { type OsNotification, useOs } from "./store.ts";
 
-const TOAST_MS = 6000;
+/** Tiempo de lectura: 8 s como mínimo, más 70 ms por letra, con un máximo de 20 s. */
+export function toastDuration(notification: Pick<OsNotification, "title" | "body">): number {
+  const chars = notification.title.length + notification.body.length;
+  return Math.min(20_000, Math.max(8_000, 4_000 + chars * 70));
+}
 
 /**
  * Avisos emergentes. Se leen en voz alta con lectores de pantalla.
@@ -31,17 +35,33 @@ export function Toasts() {
 
 function Toast({ notification }: { notification: OsNotification }) {
   const dismissToast = useOs((s) => s.dismissToast);
+  const duration = toastDuration(notification);
+  // Mientras el ratón está encima o el aviso tiene el foco, el tiempo se para.
+  const [paused, setPaused] = useState(false);
+  const remaining = useRef(duration);
+
   useEffect(() => {
-    const t = setTimeout(() => dismissToast(notification.id), TOAST_MS);
-    return () => clearTimeout(t);
-  }, [notification.id, dismissToast]);
+    if (paused) return;
+    const startedAt = Date.now();
+    const t = setTimeout(() => dismissToast(notification.id), remaining.current);
+    return () => {
+      clearTimeout(t);
+      remaining.current -= Date.now() - startedAt;
+    };
+  }, [paused, notification.id, dismissToast]);
 
   return (
-    <div className="animate-toast-in pointer-events-auto flex gap-3 rounded-xl border border-os-border bg-os-surface/95 p-3 text-os-text shadow-xl backdrop-blur-md">
+    <div
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      className="animate-toast-in pointer-events-auto relative flex gap-3 overflow-hidden rounded-xl border border-os-border bg-os-surface/95 p-3 text-os-text shadow-xl backdrop-blur-md"
+    >
       <BellIcon className="mt-0.5 size-5 shrink-0 text-os-accent" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{notification.title}</p>
-        <p className="line-clamp-2 text-sm text-os-muted sm:line-clamp-none">{notification.body}</p>
+        <p className="line-clamp-3 text-sm text-os-muted sm:line-clamp-none">{notification.body}</p>
       </div>
       <button
         type="button"
@@ -51,6 +71,12 @@ function Toast({ notification }: { notification: OsNotification }) {
       >
         <CloseIcon className="size-4" />
       </button>
+      {/* Barra que indica cuánto le queda al aviso; se para junto con el temporizador. */}
+      <span
+        aria-hidden="true"
+        className="toast-timer absolute bottom-0 left-0 h-0.5 w-full origin-left bg-os-accent/60"
+        style={{ animationDuration: `${duration}ms`, animationPlayState: paused ? "paused" : "running" }}
+      />
     </div>
   );
 }

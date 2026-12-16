@@ -28,9 +28,12 @@ interface SettingsState {
   theme: Theme;
   wallpaper: WallpaperId;
   notes: string;
+  /** Como en un PC real, por defecto se ocultan las extensiones de archivo (y por eso engaña «factura.pdf.exe»). */
+  showExtensions: boolean;
   setTheme: (theme: Theme) => void;
   setWallpaper: (wallpaper: WallpaperId) => void;
   setNotes: (notes: string) => void;
+  setShowExtensions: (show: boolean) => void;
 }
 
 /** Preferencias que se guardan en el navegador (localStorage) entre visitas. */
@@ -40,14 +43,16 @@ export const useSettings = create<SettingsState>()(
       theme: "dark",
       wallpaper: "bosque",
       notes: DEFAULT_NOTE,
+      showExtensions: false,
       setTheme: (theme) => set({ theme }),
       setWallpaper: (wallpaper) => set({ wallpaper }),
       setNotes: (notes) => set({ notes: notes.slice(0, 20_000) }),
+      setShowExtensions: (showExtensions) => set({ showExtensions }),
     }),
     {
       name: "hle-settings",
       version: 1,
-      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, notes: s.notes }),
+      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, notes: s.notes, showExtensions: s.showExtensions }),
     },
   ),
 );

@@ -54,6 +54,7 @@ interface OsState {
   moveWindow: (id: string, x: number, y: number) => void;
   taskbarClick: (id: string) => void;
   showDesktop: () => void;
+  closeAllWindows: () => void;
 
   setStartMenuOpen: (open: boolean) => void;
   setNotificationPanelOpen: (open: boolean) => void;
@@ -91,15 +92,10 @@ export const useOs = create<OsState>()((set, get) => ({
   boot: () => set({ session: "boot" }),
   finishBoot: () => set({ session: "login" }),
 
+  // La bienvenida la da el jefe en la app Mensajes (ver game/store.ts).
   login: () => {
     clearPendingTimers();
     set({ session: "desktop", ...freshSession() });
-    get().notify("Bienvenido/a, Alex", "Es tu primer día como técnico/a de sistemas en Croquetas Digitales S.L.");
-    pendingTimers.push(
-      setTimeout(() => {
-        get().notify("Mensaje de Paco (jefe)", "¿Has leído la cadena que te reenvié? Dice que si no la mandas a 10 personas se cae el servidor.");
-      }, 4000),
-    );
   },
   logout: () => {
     clearPendingTimers();
@@ -120,6 +116,7 @@ export const useOs = create<OsState>()((set, get) => ({
   moveWindow: (id, x, y) => set((s) => ({ wm: wm.moveWindow(s.wm, id, x, y, s.viewport) })),
   taskbarClick: (id) => set((s) => ({ wm: wm.taskbarClick(s.wm, id), startMenuOpen: false })),
   showDesktop: () => set((s) => ({ wm: wm.minimizeAll(s.wm), startMenuOpen: false })),
+  closeAllWindows: () => set({ wm: wm.initialWindowManager, startMenuOpen: false, notificationPanelOpen: false }),
 
   setStartMenuOpen: (open) => set({ startMenuOpen: open, notificationPanelOpen: false }),
   setNotificationPanelOpen: (open) =>

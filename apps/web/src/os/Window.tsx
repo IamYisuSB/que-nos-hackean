@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef } from "react";
 import { APP_REGISTRY } from "../apps/registry.tsx";
+import { useGame } from "../game/store.ts";
 import { APP_META } from "./appMeta.ts";
 import { CloseIcon, MaximizeIcon, MinimizeIcon } from "./icons.tsx";
 import { useOs } from "./store.ts";
@@ -23,10 +24,11 @@ export function Window({ win, isMobile }: { win: WindowState; isMobile: boolean 
   const { Icon, Component } = APP_REGISTRY[win.appId];
   const fullscreen = isMobile || win.maximized;
 
-  // Al abrirse, la ventana recibe el foco del teclado.
+  // Al abrirse, la ventana recibe el foco del teclado y deja de estar señalada por el jefe.
   useEffect(() => {
     ref.current?.focus();
-  }, []);
+    useGame.getState().clearHighlight(win.appId);
+  }, [win.appId]);
 
   const onTitlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || fullscreen || (e.target as HTMLElement).closest("button")) return;
@@ -93,8 +95,11 @@ export function Window({ win, isMobile }: { win: WindowState; isMobile: boolean 
           </TitleButton>
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-auto select-text">
-        <Component />
+      {/* El contenido ocupa exactamente el hueco de la ventana: cada app decide qué parte se desplaza. */}
+      <div className="relative min-h-0 flex-1 select-text">
+        <div className="absolute inset-0 overflow-auto">
+          <Component />
+        </div>
       </div>
     </section>
   );
