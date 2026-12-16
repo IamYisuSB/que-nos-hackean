@@ -30,6 +30,11 @@
     },
     {
       "from": "paco",
+      "text": "Apúntate esto: los correos de la empresa SIEMPRE terminan exactamente en «@croquetas-digitales.example». Si ves uno parecido pero con algo de más (otra palabra, un guion...), viene de fuera. Tienes la lista de compañeros en Archivos › Documentos › directorio_empresa.",
+      "highlight": "files"
+    },
+    {
+      "from": "paco",
       "text": "Tu primera misión: revisa tu bandeja de entrada. Abre el Correo, el icono del sobre en el escritorio.",
       "highlight": "mail"
     },
@@ -100,6 +105,13 @@
       "folder": "Documentos",
       "size": "2 KB",
       "content": "RECETA SECRETA (NO COMPARTIR)\n\n- Bechamel de la abuela, sin grumos\n- Jamón del bueno\n- Pan rallado casero\n- Un ingrediente que ni Paco conoce"
+    },
+    {
+      "id": "file-directorio",
+      "name": "directorio_empresa.txt",
+      "folder": "Documentos",
+      "size": "1 KB",
+      "content": "DIRECTORIO · CROQUETAS DIGITALES S.L.\n\nDominio oficial: croquetas-digitales.example\nWeb oficial: https://croquetas-digitales.example\n\nPaco Gómez · Jefe · paco.gomez@croquetas-digitales.example\nMarta Ruiz · Recursos Humanos · rrhh@croquetas-digitales.example\nLucía Pérez · Contabilidad · contabilidad@croquetas-digitales.example\nAlex Martín · Soporte informático · alex.martin@croquetas-digitales.example\n\nOJO: el soporte informático eres tú. Nadie más envía correos de soporte.\nLas facturas solo las envía Contabilidad, y nunca como programa (.exe)."
     },
     { "id": "file-clientes", "name": "clientes_2026.xlsx", "folder": "Documentos", "size": "88 KB" },
     { "id": "file-presentacion", "name": "presentacion_viernes.pptx", "folder": "Documentos", "size": "3,1 MB" },
@@ -271,7 +283,7 @@
   ],
   "hints": [
     {
-      "text": "Abre el correo de «Soporte Técnico» y pulsa en el nombre del remitente. ¿Es nuestro dominio, croquetas-digitales.example?",
+      "text": "Abre el correo de «Soporte Técnico» y pulsa en el nombre del remitente. Compáralo con el directorio_empresa de Documentos: ¿termina exactamente en croquetas-digitales.example?",
       "when": [{ "type": "machineStatus", "machine": "pc-1", "in": ["clean"] }]
     },
     {
@@ -303,7 +315,9 @@
     }
   ],
   "debrief": [
-    "El remitente parecía de la empresa, pero su dominio era «croquetas-digitales-seguridad.example». El nuestro es «croquetas-digitales.example».",
+    "El remitente parecía de la empresa, pero su dominio era «croquetas-digitales-seguridad.example». El nuestro es «croquetas-digitales.example»: lo decía el directorio de la empresa.",
+    "El enlace usaba un truco parecido: «croquetas-digitales.verificar-cuenta.example». Lo que manda es cómo TERMINA la dirección, no cómo empieza.",
+    "Además, decía venir de «Soporte Técnico»... y el soporte informático eras tú.",
     "Metía prisa («2 horas», «BLOQUEADA») y empezaba con «Estimado usuario» en vez de tu nombre: dos trucos típicos del phishing.",
     "El adjunto «factura_0423.pdf.exe» tenía doble extensión: parecía un PDF, pero era un programa.",
     "Lo correcto era no abrir nada, reportar el correo y borrarlo.",
