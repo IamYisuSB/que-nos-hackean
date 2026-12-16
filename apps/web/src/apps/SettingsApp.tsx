@@ -1,0 +1,63 @@
+import { type Theme, useSettings, WALLPAPERS, type WallpaperId } from "../os/settings.ts";
+
+const THEMES: { id: Theme; label: string }[] = [
+  { id: "dark", label: "Oscuro" },
+  { id: "light", label: "Claro" },
+];
+
+export function SettingsApp() {
+  const { theme, wallpaper, setTheme, setWallpaper } = useSettings();
+
+  return (
+    <div className="space-y-6 p-5">
+      <fieldset>
+        <legend className="mb-2 font-semibold">Fondo de escritorio</legend>
+        <div className="grid grid-cols-3 gap-3">
+          {(Object.keys(WALLPAPERS) as WallpaperId[]).map((id) => (
+            <label key={id} className="group cursor-pointer">
+              <input type="radio" name="wallpaper" value={id} checked={wallpaper === id} onChange={() => setWallpaper(id)} className="peer sr-only" />
+              <span
+                className="block aspect-video rounded-lg border-2 border-os-border bg-cover peer-checked:border-os-accent peer-focus-visible:ring-2 peer-focus-visible:ring-os-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-os-surface"
+                style={{ background: WALLPAPERS[id].css }}
+              />
+              <span className="mt-1 block text-center text-sm peer-checked:font-semibold">
+                {wallpaper === id && <span aria-hidden="true">✔ </span>}
+                {WALLPAPERS[id].name}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="mb-2 font-semibold">Tema</legend>
+        <div className="inline-flex rounded-lg border border-os-border p-1">
+          {THEMES.map((t) => (
+            <label key={t.id} className="cursor-pointer">
+              <input type="radio" name="theme" value={t.id} checked={theme === t.id} onChange={() => setTheme(t.id)} className="peer sr-only" />
+              <span className="block rounded-md px-4 py-1.5 text-sm peer-checked:bg-os-accent peer-checked:font-semibold peer-checked:text-os-accent-fg peer-focus-visible:ring-2 peer-focus-visible:ring-os-accent">
+                {t.label}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <section aria-labelledby="about-title">
+        <h3 id="about-title" className="mb-2 font-semibold">Sobre este equipo</h3>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 rounded-lg bg-os-surface-2 p-3 text-sm">
+          <dt className="text-os-muted">Sistema</dt>
+          <dd>CroquetOS 1.0</dd>
+          <dt className="text-os-muted">Equipo</dt>
+          <dd>CROQ-PC-07</dd>
+          <dt className="text-os-muted">Usuario</dt>
+          <dd>alex.martin@croquetas-digitales.example</dd>
+          <dt className="text-os-muted">Dirección IP</dt>
+          <dd>192.168.10.27</dd>
+          <dt className="text-os-muted">Empresa</dt>
+          <dd>Croquetas Digitales S.L. (ficticia)</dd>
+        </dl>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,107 @@
+import { useEffect } from "react";
+import { formatTime, useIsMobile } from "./hooks.ts";
+import { BellIcon, CloseIcon } from "./icons.tsx";
+import { type OsNotification, useOs } from "./store.ts";
+
+const TOAST_MS = 6000;
+
+/**
+ * Avisos emergentes. Se leen en voz alta con lectores de pantalla.
+ * Escritorio: arriba a la derecha, hasta 3. Móvil: abajo, encima de la barra, de uno en uno, para no tapar los iconos.
+ */
+export function Toasts() {
+  const isMobile = useIsMobile();
+  const toasts = useOs((s) => s.toasts);
+  const notifications = useOs((s) => s.notifications);
+  const visible = toasts.map((id) => notifications.find((n) => n.id === id)).filter((n): n is OsNotification => n !== undefined);
+
+  return (
+    <div
+      aria-live="polite"
+      className={`pointer-events-none fixed z-[9002] flex flex-col gap-2 ${
+        isMobile ? "inset-x-2 bottom-14" : "top-3 right-3 w-[22rem]"
+      }`}
+    >
+      {visible.slice(isMobile ? -1 : -3).map((n) => (
+        <Toast key={n.id} notification={n} />
+      ))}
+    </div>
+  );
+}
+
+function Toast({ notification }: { notification: OsNotification }) {
+  const dismissToast = useOs((s) => s.dismissToast);
+  useEffect(() => {
+    const t = setTimeout(() => dismissToast(notification.id), TOAST_MS);
+    return () => clearTimeout(t);
+  }, [notification.id, dismissToast]);
+
+  return (
+    <div className="animate-toast-in pointer-events-auto flex gap-3 rounded-xl border border-os-border bg-os-surface/95 p-3 text-os-text shadow-xl backdrop-blur-md">
+      <BellIcon className="mt-0.5 size-5 shrink-0 text-os-accent" />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold">{notification.title}</p>
+        <p className="line-clamp-2 text-sm text-os-muted sm:line-clamp-none">{notification.body}</p>
+      </div>
+      <button
+        type="button"
+        aria-label="Cerrar aviso"
+        onClick={() => dismissToast(notification.id)}
+        className="grid size-7 shrink-0 place-items-center rounded-md text-os-muted hover:bg-os-text/10 hover:text-os-text"
+      >
+        <CloseIcon className="size-4" />
+      </button>
+    </div>
+  );
+}
+
+/** Panel con el historial de notificaciones, que se abre desde la campana de la barra de tareas. */
+export function NotificationCenter() {
+  const open = useOs((s) => s.notificationPanelOpen);
+  const notifications = useOs((s) => s.notifications);
+  const { setNotificationPanelOpen, clearNotifications } = useOs.getState();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setNotificationPanelOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, setNotificationPanelOpen]);
+
+  if (!open) return null;
+
+  return (
+    <>
+      <div className="fixed inset-0 z-[8999]" aria-hidden="true" onPointerDown={() => setNotificationPanelOpen(false)} />
+      <section
+        id="notification-center"
+        aria-label="Notificaciones"
+        className="animate-pop-in absolute right-2 bottom-14 z-[9001] flex max-h-[70vh] w-[min(22rem,calc(100vw-1rem))] flex-col rounded-2xl border border-os-border bg-os-surface/95 text-os-text shadow-2xl backdrop-blur-md"
+      >
+        <header className="flex items-center justify-between border-b border-os-border px-4 py-3">
+          <h2 className="font-semibold">Notificaciones</h2>
+          {notifications.length > 0 && (
+            <button type="button" onClick={clearNotifications} className="rounded-md px-2 py-1 text-xs text-os-muted hover:bg-os-text/10 hover:text-os-text">
+              Borrar todas
+            </button>
+          )}
+        </header>
+        {notifications.length === 0 ? (
+          <p className="p-6 text-center text-sm text-os-muted">No hay notificaciones. Disfruta la calma.</p>
+        ) : (
+          <ul className="overflow-y-auto p-2">
+            {notifications.map((n) => (
+              <li key={n.id} className="rounded-lg p-2 hover:bg-os-text/5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-sm font-semibold">{n.title}</p>
+                  <time className="shrink-0 text-xs text-os-muted">{formatTime(new Date(n.createdAt))}</time>
+                </div>
+                <p className="text-sm text-os-muted">{n.body}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  );
+}

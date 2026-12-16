@@ -1,0 +1,117 @@
+import { type KeyboardEvent, type PointerEvent, useEffect, useRef } from "react";
+import { APP_REGISTRY } from "../apps/registry.tsx";
+import { APP_META } from "./appMeta.ts";
+import { CloseIcon, MaximizeIcon, MinimizeIcon } from "./icons.tsx";
+import { useOs } from "./store.ts";
+import type { WindowState } from "./windowManager.ts";
+
+const KEYBOARD_MOVE_STEP = 24;
+
+export const windowDomId = (id: string) => `window-${id}`;
+
+/** Lleva el foco del teclado a una ventana (por ejemplo, al elegirla en la barra de tareas). */
+export function focusWindowElement(id: string) {
+  requestAnimationFrame(() => document.getElementById(windowDomId(id))?.focus());
+}
+
+export function Window({ win, isMobile }: { win: WindowState; isMobile: boolean }) {
+  const focused = useOs((s) => s.wm.focusedId === win.id);
+  const { focusWindow, closeWindow, minimizeWindow, toggleMaximize, moveWindow } = useOs.getState();
+  const ref = useRef<HTMLElement>(null);
+  const drag = useRef<{ dx: number; dy: number } | null>(null);
+  const meta = APP_META[win.appId];
+  const { Icon, Component } = APP_REGISTRY[win.appId];
+  const fullscreen = isMobile || win.maximized;
+
+  // Al abrirse, la ventana recibe el foco del teclado.
+  useEffect(() => {
+    ref.current?.focus();
+  }, []);
+
+  const onTitlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || fullscreen || (e.target as HTMLElement).closest("button")) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { dx: e.clientX - win.rect.x, dy: e.clientY - win.rect.y };
+  };
+  const onTitlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (drag.current) moveWindow(win.id, e.clientX - drag.current.dx, e.clientY - drag.current.dy);
+  };
+  const endDrag = () => {
+    drag.current = null;
+  };
+
+  // Teclado: Alt + flechas mueve la ventana.
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if (!e.altKey || fullscreen) return;
+    const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!delta) return;
+    e.preventDefault();
+    moveWindow(win.id, win.rect.x + delta[0]! * KEYBOARD_MOVE_STEP, win.rect.y + delta[1]! * KEYBOARD_MOVE_STEP);
+  };
+
+  const style = fullscreen
+    ? { zIndex: win.z }
+    : { zIndex: win.z, left: win.rect.x, top: win.rect.y, width: win.rect.width, height: win.rect.height };
+
+  return (
+    <section
+      ref={ref}
+      id={windowDomId(win.id)}
+      tabIndex={-1}
+      aria-label={meta.title}
+      hidden={win.minimized}
+      onPointerDownCapture={() => focusWindow(win.id)}
+      onKeyDown={onKeyDown}
+      style={style}
+      className={`animate-window-in absolute flex flex-col overflow-hidden border bg-os-surface text-os-text shadow-2xl outline-none ${
+        fullscreen ? "inset-0 rounded-none border-transparent" : "rounded-xl"
+      } ${focused ? "border-os-accent/60 shadow-black/50" : "border-os-border shadow-black/25"}`}
+    >
+      <div
+        className={`flex h-10 shrink-0 touch-none items-center gap-2 border-b border-os-border pr-1 pl-3 select-none ${
+          focused ? "bg-os-surface-2" : "bg-os-surface"
+        } ${fullscreen ? "" : "cursor-grab active:cursor-grabbing"}`}
+        onPointerDown={onTitlePointerDown}
+        onPointerMove={onTitlePointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onDoubleClick={() => !isMobile && toggleMaximize(win.id)}
+      >
+        <Icon className="size-5 shrink-0" />
+        <h2 className={`flex-1 truncate text-sm font-medium ${focused ? "" : "text-os-muted"}`}>{meta.title}</h2>
+        <div className="flex">
+          <TitleButton label={`Minimizar ${meta.title}`} onClick={() => minimizeWindow(win.id)}>
+            <MinimizeIcon className="size-4" />
+          </TitleButton>
+          {!isMobile && (
+            <TitleButton label={win.maximized ? `Restaurar ${meta.title}` : `Maximizar ${meta.title}`} onClick={() => toggleMaximize(win.id)}>
+              <MaximizeIcon className="size-4" restore={win.maximized} />
+            </TitleButton>
+          )}
+          <TitleButton label={`Cerrar ${meta.title}`} onClick={() => closeWindow(win.id)} danger>
+            <CloseIcon className="size-4" />
+          </TitleButton>
+        </div>
+      </div>
+      <div className="min-h-0 flex-1 overflow-auto select-text">
+        <Component />
+      </div>
+    </section>
+  );
+}
+
+function TitleButton({ label, onClick, danger, children }: { label: string; onClick: () => void; danger?: boolean; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className={`grid size-8 place-items-center rounded-md text-os-muted hover:text-os-text ${
+        danger ? "hover:bg-os-danger hover:text-white" : "hover:bg-os-text/10"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}

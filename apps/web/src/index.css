@@ -1,19 +1,89 @@
 @import "tailwindcss";
 
+/* Colores del sistema: cambian con el tema (oscuro por defecto, claro con .theme-light). */
+@theme inline {
+  --color-os-bg: var(--os-bg);
+  --color-os-surface: var(--os-surface);
+  --color-os-surface-2: var(--os-surface-2);
+  --color-os-border: var(--os-border);
+  --color-os-text: var(--os-text);
+  --color-os-muted: var(--os-muted);
+  --color-os-accent: var(--os-accent);
+  --color-os-accent-fg: var(--os-accent-fg);
+  --color-os-danger: var(--os-danger);
+}
+
 @theme {
-  --color-brand-50: oklch(0.97 0.03 150);
-  --color-brand-400: oklch(0.78 0.17 150);
-  --color-brand-500: oklch(0.70 0.18 150);
-  --color-brand-900: oklch(0.28 0.06 150);
-  --color-danger-500: oklch(0.63 0.22 27);
+  --animate-window-in: window-in 140ms ease-out;
+  --animate-pop-in: pop-in 120ms ease-out;
+  --animate-toast-in: toast-in 200ms ease-out;
+  --animate-boot-progress: boot-progress 1.3s ease-in-out forwards;
+
+  @keyframes window-in {
+    from { opacity: 0; transform: scale(0.97); }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateX(16px); }
+  }
+  @keyframes boot-progress {
+    from { width: 0%; }
+    to { width: 100%; }
+  }
 }
 
 :root {
+  --os-bg: oklch(0.17 0.02 160);
+  --os-surface: oklch(0.22 0.02 160);
+  --os-surface-2: oklch(0.27 0.025 160);
+  --os-border: oklch(0.36 0.03 160);
+  --os-text: oklch(0.96 0.01 150);
+  --os-muted: oklch(0.74 0.02 150);
+  --os-accent: oklch(0.74 0.17 150);
+  --os-accent-fg: oklch(0.18 0.04 155);
+  --os-danger: oklch(0.60 0.22 27);
+  --wallpaper: oklch(0.25 0.05 155);
+
   font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+:root.theme-light {
+  --os-bg: oklch(0.95 0.015 150);
+  --os-surface: oklch(0.99 0.005 150);
+  --os-surface-2: oklch(0.95 0.015 150);
+  --os-border: oklch(0.86 0.02 150);
+  --os-text: oklch(0.22 0.02 160);
+  --os-muted: oklch(0.48 0.02 160);
+  --os-accent: oklch(0.52 0.15 150);
+  --os-accent-fg: oklch(0.99 0.01 150);
+  --os-danger: oklch(0.55 0.22 27);
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.wallpaper {
+  background: var(--wallpaper);
+  background-size: cover;
+}
+
+/* Foco siempre visible al usar el teclado. */
+:focus-visible {
+  outline: 2px solid var(--os-accent);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }

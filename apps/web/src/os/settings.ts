@@ -1,0 +1,53 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+export type Theme = "dark" | "light";
+export type WallpaperId = "bosque" | "croqueta" | "circuito";
+
+export const WALLPAPERS: Record<WallpaperId, { name: string; css: string }> = {
+  bosque: {
+    name: "Bosque",
+    css: "radial-gradient(circle at 20% 20%, oklch(0.55 0.14 150) 0%, transparent 45%), radial-gradient(circle at 80% 70%, oklch(0.45 0.12 170) 0%, transparent 50%), linear-gradient(160deg, oklch(0.30 0.07 155), oklch(0.18 0.04 160))",
+  },
+  croqueta: {
+    name: "Croqueta",
+    css: "radial-gradient(ellipse at 30% 30%, oklch(0.80 0.13 75) 0%, transparent 40%), radial-gradient(ellipse at 70% 80%, oklch(0.60 0.15 50) 0%, transparent 50%), linear-gradient(140deg, oklch(0.42 0.09 60), oklch(0.25 0.05 45))",
+  },
+  circuito: {
+    name: "Circuito",
+    css: "repeating-linear-gradient(0deg, oklch(0.70 0.17 150 / 0.08) 0 1px, transparent 1px 32px), repeating-linear-gradient(90deg, oklch(0.70 0.17 150 / 0.08) 0 1px, transparent 1px 32px), linear-gradient(180deg, oklch(0.20 0.03 160), oklch(0.13 0.02 160))",
+  },
+};
+
+const DEFAULT_NOTE = `Cosas pendientes (Alex):
+- Cambiar el PIN que está en el pósit (algún día)
+- No abrir adjuntos raros
+- Comprar croquetas para la reunión del viernes`;
+
+interface SettingsState {
+  theme: Theme;
+  wallpaper: WallpaperId;
+  notes: string;
+  setTheme: (theme: Theme) => void;
+  setWallpaper: (wallpaper: WallpaperId) => void;
+  setNotes: (notes: string) => void;
+}
+
+/** Preferencias que se guardan en el navegador (localStorage) entre visitas. */
+export const useSettings = create<SettingsState>()(
+  persist(
+    (set) => ({
+      theme: "dark",
+      wallpaper: "bosque",
+      notes: DEFAULT_NOTE,
+      setTheme: (theme) => set({ theme }),
+      setWallpaper: (wallpaper) => set({ wallpaper }),
+      setNotes: (notes) => set({ notes: notes.slice(0, 20_000) }),
+    }),
+    {
+      name: "hle-settings",
+      version: 1,
+      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, notes: s.notes }),
+    },
+  ),
+);
