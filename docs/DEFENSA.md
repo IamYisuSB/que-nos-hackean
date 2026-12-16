@@ -55,3 +55,31 @@ Cada ventana tiene un número `z`. Al enfocar una ventana se le asigna el númer
 **3. ¿Qué pasa si alguien arrastra una ventana fuera de la pantalla o gira el móvil?**
 
 `clampPosition` limita la posición para que siempre queden visibles al menos 96 píxeles de la ventana y la barra de título completa. Además, el escritorio mide su tamaño con un `ResizeObserver`; si la pantalla cambia (al girar el móvil o redimensionar el navegador), `fitToViewport` encoge y recoloca las ventanas para que sigan siendo alcanzables.
+
+## Fase 2: Motor y caso 1
+
+### Decisiones importantes, explicadas
+
+- **El motor es una función pura** (`packages/engine/src/reduce.ts`): recibe el caso, el estado y una acción, y devuelve el estado nuevo y una lista de *efectos* (avisos, mensajes, "se ha cifrado", "fin del caso"...). No sabe nada de React, de la red ni del reloj. La web es quien convierte esos efectos en ventanas y notificaciones.
+- **El tiempo es una acción más (`TICK`).** Cada acción lleva `at`, los milisegundos desde el inicio. Así el motor es determinista: la misma lista de acciones da siempre el mismo resultado. Por eso podrá repetir la partida el servidor en la Fase 3 (`replay`) para calcular la puntuación oficial.
+- **Los casos son datos, no código** (`cases/correo-sospechoso.json`). Un esquema Zod (`packages/shared/src/case.ts`) solo acepta listas cerradas de acciones, condiciones y efectos, comprueba que cada referencia exista (un correo que apunta a un archivo que no existe da error) y rechaza dominios reales e IP públicas. Un caso mal escrito falla al cargar, no en mitad de la partida.
+- **Lo que siempre funciona igual va en el motor; lo que cambia en cada caso va en las reglas.** Analizar, poner en cuarentena o restaurar una copia funcionan igual en todos los casos. Qué adjunto infecta, qué dice el jefe o qué objetivo se cumple lo decide el JSON del caso.
+- **Briefing guiado por el jefe.** Al entrar, Paco explica la misión paso a paso en el chat, con efecto de escritura, y señala con "¡Aquí!" el icono que hay que abrir. Se puede saltar.
+- **Consecuencias visibles.** Si el jugador abre el adjunto, el equipo va más lento, salen ventanas falsas "cutres" (premios, falsos antivirus, falso soporte), el jefe pregunta qué pasa y a los 90 segundos se cifran los archivos y aparece la nota de rescate. Todo es simulado: las ventanas llevan "simulación educativa" y la de rescate tiene siempre un botón para salir.
+- **Recuperarse se aprende haciéndolo** con la app Seguridad: aislar de la red, analizar, poner en cuarentena, restaurar la copia buena (la de hoy está infectada) y notificar el incidente. Pagar el rescate resta puntos y no recupera nada.
+- **Los avisos dan tiempo a leerlos.** Duran según lo largo que sea el texto (entre 8 y 20 segundos), se paran mientras el ratón está encima o tienen el foco, y una barrita fina indica cuánto les queda. Además quedan guardados en la campana y los mensajes del jefe, en el chat.
+- **El informe final** explica qué señales vio el jugador y cuáles se le escaparon, y por qué le restaron puntos ("Abriste el adjunto «factura_0423.pdf»").
+
+### Preguntas
+
+**1. ¿Por qué el motor no usa `Date.now()` ni temporizadores?**
+
+Porque entonces dos ejecuciones de la misma partida podrían dar resultados distintos. El tiempo entra como dato: cada acción dice en qué milisegundo ocurrió y el navegador envía un `TICK` por segundo. Con eso el motor es determinista y se puede probar con tests (por ejemplo, "si pasan 90 segundos con el equipo infectado, los archivos se cifran") sin esperar 90 segundos de verdad. Y el servidor podrá repetir la partida para comprobar la puntuación.
+
+**2. ¿Qué impide que un caso tenga código malicioso o enlaces reales?**
+
+Los casos son JSON y no pueden contener código: las reglas solo pueden usar acciones, condiciones y efectos de una lista cerrada, validada con Zod. El esquema rechaza dominios que no terminen en `.example` o `.test` e IP que no sean privadas o de documentación. Además, todo el texto del caso se pinta como texto en React, nunca como HTML, y los enlaces de los correos no salen del navegador simulado. Hay tests que comprueban que un caso con un dominio real o una IP pública no se acepta.
+
+**3. ¿Cómo sabes que el caso se puede ganar, perder y recuperar?**
+
+Hay 25 tests del motor que recorren los caminos: reportar el correo sin abrir nada (gana con bonus), abrir el adjunto y dejar que se cifre sin copia válida (pierde), restaurar con la amenaza activa (la copia se corrompe), aislar, limpiar y restaurar la copia buena (recupera), pagar el rescate (penaliza y no recupera) y repetir la partida con `replay` sin los `TICK`. Además lo probé a mano en el navegador: el camino limpio dio 1300 puntos y el camino infectado y recuperado, 650.

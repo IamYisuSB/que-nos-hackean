@@ -158,7 +158,7 @@ Limitaciones asumidas, documentadas en `ARQUITECTURA.md`:
 
 Para un juego educativo es aceptable.
 
-Los casos son datos. Ejemplo orientativo:
+Los casos son datos. Ejemplo orientativo (el formato real está en `packages/shared/src/case.ts` y `cases/correo-sospechoso.json`):
 
 ```json
 {
