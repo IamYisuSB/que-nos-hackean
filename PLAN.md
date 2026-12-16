@@ -68,7 +68,7 @@ Criterio de elección: librerías maduras y muy usadas, con versión fija, para 
 | Tests | `bun test` y Playwright | Motor del juego y recorrido completo |
 | Despliegue | Docker en Coolify | Un contenedor más PostgreSQL |
 
-**shadcn/ui (en lugar de HeroUI v3):** los componentes se copian dentro del repo (`apps/web/src/components/ui`), así que no se rompen por actualizaciones de terceros y se pueden leer y explicar. Se añaden solo los que se usan.
+**shadcn/ui (en lugar de HeroUI v3, se añade en la Fase 3):** los componentes se copian dentro del repo (`apps/web/src/components/ui`), así que no se rompen por actualizaciones de terceros y se pueden leer y explicar. Se añaden solo los que se usan.
 
 **Reparto de la interfaz:** shadcn/ui para login, menús, panel y controles. El gestor de ventanas, la barra de tareas y la terminal son propios.
 
