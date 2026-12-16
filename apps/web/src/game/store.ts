@@ -18,7 +18,7 @@ const CHAT_OPEN_DELAY_MS = 700;
 interface GameStore {
   caseData: CaseData | null;
   state: GameState | null;
-  /** Acciones del jugador (sin los TICK). En la Fase 3 se envían al servidor para repetir la partida. */
+  /** Acciones de la partida. Los TICK solo se guardan si cambian algo (síntomas, cifrado): así el servidor puede repetirla igual. */
   actions: GameAction[];
   startedAt: number;
   /** Paso de la introducción del jefe que se está mostrando. */
@@ -85,7 +85,8 @@ export const useGame = create<GameStore>()((set, get) => ({
     const at = Math.max(state.elapsedMs, Math.round(performance.now() - startedAt));
     const action: GameAction = target === undefined ? { type, at } : { type, target, at };
     const result = reduce(caseData, state, action);
-    set({ state: result.state, actions: type === "TICK" ? actions : [...actions, action] });
+    const keep = type !== "TICK" || result.effects.length > 0;
+    set({ state: result.state, actions: keep ? [...actions, action] : actions });
     handleEffects(caseData, result.effects);
     return result.effects;
   },

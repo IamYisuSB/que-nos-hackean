@@ -4,15 +4,20 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
 import pkg from "../package.json" with { type: "json" };
+import { type GameRoutesDeps, gameRoutes } from "./routes.ts";
 
 export interface AppDeps {
   /** Comprueba la base de datos. Se inyecta para poder probar la app sin PostgreSQL. */
   pingDatabase: () => Promise<boolean>;
   /** Carpeta con la web compilada. Si se omite, no se sirven archivos estáticos (modo desarrollo). */
   webDist?: string;
+  /** Better Auth (registro, login y sesión). Opcional para poder probar la app sin él. */
+  auth?: { handler: (request: Request) => Promise<Response> };
+  /** Datos del juego (casos, partidas y ranking). */
+  game?: GameRoutesDeps;
 }
 
-export function createApp({ pingDatabase, webDist }: AppDeps) {
+export function createApp({ pingDatabase, webDist, auth, game }: AppDeps) {
   const app = new Hono();
 
   app.use(
@@ -32,6 +37,11 @@ export function createApp({ pingDatabase, webDist }: AppDeps) {
   );
 
   app.use("/api/*", bodyLimit({ maxSize: 100 * 1024 }));
+  // Las respuestas de la API son personales o cambian a menudo: que nadie las guarde en caché.
+  app.use("/api/*", async (c, next) => {
+    await next();
+    if (!c.res.headers.has("cache-control")) c.header("Cache-Control", "no-store");
+  });
 
   app.get("/api/health", async (c) => {
     const databaseUp = await pingDatabase();
@@ -42,6 +52,9 @@ export function createApp({ pingDatabase, webDist }: AppDeps) {
     };
     return c.json(body, databaseUp ? 200 : 503);
   });
+
+  if (auth) app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+  if (game) app.route("/api", gameRoutes(game));
 
   app.all("/api/*", (c) => c.json({ error: "No encontrado" }, 404));
 
