@@ -1,0 +1,95 @@
+import type { CaseData, MachineStatus } from "@hle/shared";
+
+export interface MachineState {
+  status: MachineStatus;
+  isolated: boolean;
+  patched: boolean;
+}
+
+export interface ThreatState {
+  /** Equipo infectado, o null si la amenaza todavía no ha entrado. */
+  machine: string | null;
+  infectedAt: number | null;
+  /** El análisis la ha encontrado. */
+  detected: boolean;
+  /** Está en cuarentena. */
+  removed: boolean;
+  /** Cuántos síntomas se han mostrado ya. */
+  symptomsShown: number;
+}
+
+export interface ScoreEntry {
+  reason: string;
+  delta: number;
+  at: number;
+}
+
+export interface ChatMessage {
+  from: string;
+  text: string;
+  at: number;
+}
+
+export type GameStatus = "playing" | "won" | "lost";
+
+export interface GameState {
+  status: GameStatus;
+  elapsedMs: number;
+  machines: Record<string, MachineState>;
+  threats: Record<string, ThreatState>;
+  backups: Record<string, { valid: boolean; corrupted: boolean }>;
+  emails: Record<string, { read: boolean; reported: boolean; deleted: boolean }>;
+  objectivesDone: string[];
+  signalsFound: string[];
+  /** Índices de las reglas que ya se han disparado. */
+  firedRules: number[];
+  /** Índices de las pistas ya usadas. */
+  hintsUsed: number[];
+  incidentReported: boolean;
+  paidRansom: boolean;
+  everInfected: boolean;
+  everEncrypted: boolean;
+  scoreLog: ScoreEntry[];
+  messages: ChatMessage[];
+}
+
+/** Estado inicial de una partida a partir de los datos del caso. */
+export function createInitialState(caseData: CaseData): GameState {
+  const state: GameState = {
+    status: "playing",
+    elapsedMs: 0,
+    machines: Object.fromEntries(
+      caseData.initialState.machines.map((m) => [m.id, { status: m.status, isolated: false, patched: m.patched }]),
+    ),
+    threats: Object.fromEntries(
+      caseData.threats.map((t) => [t.id, { machine: null, infectedAt: null, detected: false, removed: false, symptomsShown: 0 }]),
+    ),
+    backups: Object.fromEntries(caseData.initialState.backups.map((b) => [b.id, { valid: b.valid, corrupted: false }])),
+    emails: Object.fromEntries(caseData.emails.map((e) => [e.id, { read: false, reported: false, deleted: false }])),
+    objectivesDone: [],
+    signalsFound: [],
+    firedRules: [],
+    hintsUsed: [],
+    incidentReported: false,
+    paidRansom: false,
+    everInfected: false,
+    everEncrypted: false,
+    scoreLog: [],
+    messages: [],
+  };
+  for (const inf of caseData.initialState.infections ?? []) {
+    const threat = state.threats[inf.threat];
+    if (threat) Object.assign(threat, { machine: inf.machine, infectedAt: 0 });
+    state.everInfected = true;
+  }
+  return state;
+}
+
+/** Estados en los que un equipo se considera a salvo. */
+export const SAFE_STATUSES: readonly MachineStatus[] = ["clean", "contained", "recovered"];
+
+/** Puntuación actual: la inicial más todos los cambios, nunca por debajo de 0. */
+export function computeScore(caseData: CaseData, state: GameState): number {
+  const total = state.scoreLog.reduce((sum, e) => sum + e.delta, caseData.scoring.start);
+  return Math.max(0, total);
+}

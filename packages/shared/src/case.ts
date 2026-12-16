@@ -1,0 +1,282 @@
+/**
+ * Esquema de los casos del juego. Un caso es solo DATOS: nunca contiene código.
+ * Las acciones, condiciones y efectos son listas cerradas: el motor solo entiende estas.
+ */
+import { z } from "zod";
+
+// ---------- Piezas básicas ----------
+
+const id = z
+  .string()
+  .regex(/^[a-z0-9-]+$/, "Solo minúsculas, números y guiones")
+  .max(64);
+const text = z.string().trim().min(1).max(2000);
+const shortText = z.string().trim().min(1).max(200);
+
+/** Límites de seguridad: dominios inventados (.example o .test). */
+const FICTIONAL_DOMAIN = /\.(example|test)$/;
+const fictionalEmail = z
+  .string()
+  .regex(/^[a-z0-9._-]+@[a-z0-9.-]+$/, "Dirección no válida")
+  .refine((v) => FICTIONAL_DOMAIN.test(v), "El dominio debe terminar en .example o .test");
+const fictionalUrl = z
+  .string()
+  .max(300)
+  .refine((v) => {
+    try {
+      const url = new URL(v);
+      return (url.protocol === "http:" || url.protocol === "https:") && FICTIONAL_DOMAIN.test(url.hostname);
+    } catch {
+      return false;
+    }
+  }, "La URL debe ser http(s) y su dominio terminar en .example o .test");
+/** Límites de seguridad: solo IP privadas o de documentación. */
+const fictionalIp = z
+  .string()
+  .regex(
+    /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.0\.2\.\d{1,3}|198\.51\.100\.\d{1,3}|203\.0\.113\.\d{1,3})$/,
+    "Solo IP privadas o de documentación",
+  );
+
+export const MACHINE_STATUSES = ["clean", "infected", "encrypted", "contained", "recovered", "lost"] as const;
+export const machineStatusSchema = z.enum(MACHINE_STATUSES);
+export type MachineStatus = z.infer<typeof machineStatusSchema>;
+
+export const THREAT_TYPES = ["ransomware", "trojan", "adware", "worm"] as const;
+export const FOLDERS = ["Documentos", "Descargas", "Escritorio"] as const;
+export const GUIDE_APPS = ["mail", "files", "security", "chat"] as const;
+
+// ---------- Acciones del jugador ----------
+
+/** Todo lo que el jugador puede hacer. Cada acción lleva `at`: ms desde el inicio de la partida. */
+export const ACTION_TYPES = [
+  "TICK",
+  "OPEN_EMAIL",
+  "INSPECT_SENDER",
+  "INSPECT_LINK",
+  "CLICK_LINK",
+  "REPORT_EMAIL",
+  "DELETE_EMAIL",
+  "OPEN_FILE",
+  "VIEW_FILE_PROPERTIES",
+  "SCAN",
+  "ISOLATE",
+  "QUARANTINE",
+  "RESTORE_BACKUP",
+  "PAY_RANSOM",
+  "REPORT_INCIDENT",
+  "USE_HINT",
+  "FINISH",
+] as const;
+export type ActionType = (typeof ACTION_TYPES)[number];
+
+/** Una partida dura como mucho 2 horas. */
+export const MAX_GAME_MS = 2 * 60 * 60 * 1000;
+
+export const gameActionSchema = z.object({
+  type: z.enum(ACTION_TYPES),
+  target: id.optional(),
+  at: z.number().int().min(0).max(MAX_GAME_MS),
+});
+export type GameAction = z.infer<typeof gameActionSchema>;
+
+/** Acciones a las que puede reaccionar una regla (el paso del tiempo y las pistas las gestiona el motor). */
+const RULE_ACTIONS = ACTION_TYPES.filter((a) => a !== "TICK" && a !== "USE_HINT" && a !== "FINISH") as [
+  ActionType,
+  ...ActionType[],
+];
+
+// ---------- Condiciones y efectos ----------
+
+export const conditionSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("machineStatus"), machine: id, in: z.array(machineStatusSchema).min(1) }),
+  z.object({ type: z.literal("machineIsolated"), machine: id, value: z.boolean() }),
+  z.object({ type: z.literal("threatRemoved"), threat: id, value: z.boolean() }),
+  z.object({ type: z.literal("objectiveDone"), objective: id, value: z.boolean() }),
+  z.object({ type: z.literal("incidentReported"), value: z.boolean() }),
+]);
+export type Condition = z.infer<typeof conditionSchema>;
+
+export const effectSchema = z.discriminatedUnion("effect", [
+  z.object({ effect: z.literal("INFECT"), threat: id, machine: id }),
+  z.object({ effect: z.literal("COMPLETE_OBJECTIVE"), objective: id }),
+  z.object({ effect: z.literal("MARK_REPORTED") }),
+  z.object({ effect: z.literal("NOTIFY"), title: shortText, text }),
+  z.object({ effect: z.literal("MESSAGE"), from: id, text }),
+]);
+export type Effect = z.infer<typeof effectSchema>;
+
+// ---------- El caso ----------
+
+const ruleSchema = z.object({
+  when: z.object({ action: z.enum(RULE_ACTIONS), target: id }),
+  if: z.array(conditionSchema).optional(),
+  then: z.array(effectSchema).min(1),
+  else: z.array(effectSchema).optional(),
+  /** Si es true, disparar esta regla resta la penalización de acción peligrosa. */
+  dangerous: z.boolean().optional(),
+  /** Texto que aparece en el informe al restar la penalización (por ejemplo, «Abriste el adjunto»). */
+  reason: shortText.optional(),
+  /** Por defecto cada regla se dispara una sola vez. */
+  repeat: z.boolean().optional(),
+});
+export type Rule = z.infer<typeof ruleSchema>;
+
+export const caseSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    slug: id,
+    title: shortText,
+    summary: text,
+    difficulty: z.number().int().min(1).max(5),
+    scoring: z.object({
+      start: z.number().int().min(0).max(10_000),
+      hint: z.number().int().max(0),
+      dangerous: z.number().int().max(0),
+      encrypted: z.number().int().max(0),
+      paidRansom: z.number().int().max(0),
+      reported: z.number().int().min(0),
+      clean: z.number().int().min(0),
+    }),
+    playerMachine: id,
+    characters: z.array(z.object({ id, name: shortText, role: shortText })).min(1),
+    /** Lo que cuenta el jefe al empezar, paso a paso. `highlight` señala una app del escritorio. */
+    briefing: z.array(z.object({ from: id, text, highlight: z.enum(GUIDE_APPS).optional() })).min(1),
+    initialState: z.object({
+      machines: z
+        .array(
+          z.object({
+            id,
+            name: shortText,
+            ip: fictionalIp,
+            status: z.enum(["clean", "infected", "encrypted"]),
+            patched: z.boolean(),
+          }),
+        )
+        .min(1),
+      backups: z.array(z.object({ id, machine: id, label: shortText, valid: z.boolean() })),
+      /** Infecciones que ya existen al empezar (por ejemplo, en "Lunes negro"). */
+      infections: z.array(z.object({ threat: id, machine: id })).optional(),
+    }),
+    emails: z.array(
+      z.object({
+        id,
+        from: z.object({ name: shortText, address: fictionalEmail }),
+        to: fictionalEmail,
+        subject: shortText,
+        receivedAt: shortText,
+        body: text,
+        links: z.array(z.object({ id, text: shortText, href: fictionalUrl })).optional(),
+        attachments: z.array(id).optional(),
+      }),
+    ),
+    files: z.array(
+      z.object({
+        id,
+        name: z.string().regex(/^[\p{L}\p{N} _().-]+$/u).max(80),
+        folder: z.enum(FOLDERS),
+        size: shortText,
+        content: text.optional(),
+        threat: id.optional(),
+      }),
+    ),
+    threats: z.array(
+      z.object({
+        id,
+        type: z.enum(THREAT_TYPES),
+        name: shortText,
+        process: shortText,
+        encryptAfterMs: z.number().int().min(1000).max(MAX_GAME_MS).optional(),
+        /** Síntomas visibles tras la infección: un aviso del sistema (`title`) o un mensaje de un personaje (`from`). */
+        symptoms: z
+          .array(
+            z
+              .object({ afterMs: z.number().int().min(0), title: shortText.optional(), from: id.optional(), text })
+              .refine((s) => (s.title === undefined) !== (s.from === undefined), "Indica title o from, no los dos"),
+          )
+          .optional(),
+      }),
+    ),
+    rules: z.array(ruleSchema),
+    objectives: z.array(z.object({ id, text: shortText, required: z.boolean() })).min(1),
+    /** Señales de alarma del caso y qué acción del jugador demuestra que las vio. */
+    signals: z.array(z.object({ id, text: shortText, foundBy: z.object({ action: z.enum(RULE_ACTIONS), target: id }) })),
+    hints: z.array(z.object({ text, when: z.array(conditionSchema).optional() })).min(1),
+    debrief: z.array(text).min(1),
+  })
+  .superRefine((c, ctx) => {
+    // Todo lo que se menciona tiene que existir: así un caso mal escrito falla al cargarlo, no en mitad de la partida.
+    const sets = {
+      machine: new Set(c.initialState.machines.map((m) => m.id)),
+      threat: new Set(c.threats.map((t) => t.id)),
+      file: new Set(c.files.map((f) => f.id)),
+      email: new Set(c.emails.map((e) => e.id)),
+      link: new Set(c.emails.flatMap((e) => e.links ?? []).map((l) => l.id)),
+      backup: new Set(c.initialState.backups.map((b) => b.id)),
+      objective: new Set(c.objectives.map((o) => o.id)),
+      character: new Set(c.characters.map((ch) => ch.id)),
+    };
+    const check = (kind: keyof typeof sets, value: string, path: (string | number)[]) => {
+      if (!sets[kind].has(value)) ctx.addIssue({ code: "custom", message: `No existe ${kind} "${value}"`, path });
+    };
+    const ACTION_TARGET: Partial<Record<ActionType, keyof typeof sets>> = {
+      OPEN_EMAIL: "email",
+      INSPECT_SENDER: "email",
+      REPORT_EMAIL: "email",
+      DELETE_EMAIL: "email",
+      INSPECT_LINK: "link",
+      CLICK_LINK: "link",
+      OPEN_FILE: "file",
+      VIEW_FILE_PROPERTIES: "file",
+      SCAN: "machine",
+      ISOLATE: "machine",
+      PAY_RANSOM: "machine",
+      REPORT_INCIDENT: "machine",
+      QUARANTINE: "threat",
+      RESTORE_BACKUP: "backup",
+    };
+    const checkTarget = (action: ActionType, target: string, path: (string | number)[]) => {
+      const kind = ACTION_TARGET[action];
+      if (kind) check(kind, target, path);
+    };
+    const checkCondition = (cond: Condition, path: (string | number)[]) => {
+      if ("machine" in cond) check("machine", cond.machine, path);
+      if ("threat" in cond) check("threat", cond.threat, path);
+      if ("objective" in cond) check("objective", cond.objective, path);
+    };
+    const checkEffect = (e: Effect, path: (string | number)[]) => {
+      if (e.effect === "INFECT") {
+        check("threat", e.threat, path);
+        check("machine", e.machine, path);
+      }
+      if (e.effect === "COMPLETE_OBJECTIVE") check("objective", e.objective, path);
+      if (e.effect === "MESSAGE") check("character", e.from, path);
+    };
+
+    check("machine", c.playerMachine, ["playerMachine"]);
+    c.briefing.forEach((b, i) => check("character", b.from, ["briefing", i, "from"]));
+    c.initialState.backups.forEach((b, i) => check("machine", b.machine, ["initialState", "backups", i]));
+    c.initialState.infections?.forEach((inf, i) => {
+      check("threat", inf.threat, ["initialState", "infections", i]);
+      check("machine", inf.machine, ["initialState", "infections", i]);
+    });
+    c.emails.forEach((e, i) => e.attachments?.forEach((a, j) => check("file", a, ["emails", i, "attachments", j])));
+    c.files.forEach((f, i) => f.threat && check("threat", f.threat, ["files", i, "threat"]));
+    c.rules.forEach((r, i) => {
+      checkTarget(r.when.action, r.when.target, ["rules", i, "when"]);
+      r.if?.forEach((cond, j) => checkCondition(cond, ["rules", i, "if", j]));
+      [...r.then, ...(r.else ?? [])].forEach((e, j) => checkEffect(e, ["rules", i, "effects", j]));
+    });
+    c.signals.forEach((s, i) => checkTarget(s.foundBy.action, s.foundBy.target, ["signals", i, "foundBy"]));
+    c.hints.forEach((h, i) => h.when?.forEach((cond, j) => checkCondition(cond, ["hints", i, "when", j])));
+    c.threats.forEach((t, i) => {
+      t.symptoms?.forEach((s, j) => s.from && check("character", s.from, ["threats", i, "symptoms", j, "from"]));
+      if (t.type === "ransomware" && t.encryptAfterMs === undefined)
+        ctx.addIssue({ code: "custom", message: "Un ransomware necesita encryptAfterMs", path: ["threats", i] });
+    });
+  });
+
+export type CaseData = z.infer<typeof caseSchema>;
+export type CaseEmail = CaseData["emails"][number];
+export type CaseFile = CaseData["files"][number];
+export type CaseThreat = CaseData["threats"][number];

@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 1,
+  "slug": "correo-sospechoso",
+  "title": "El correo sospechoso",
+  "summary": "Tu primer día en Croquetas Digitales. Entre los correos de la mañana se ha colado una trampa. Encuéntrala antes de que alguien la abra.",
+  "difficulty": 1,
+  "scoring": {
+    "start": 1000,
+    "hint": -50,
+    "dangerous": -150,
+    "encrypted": -300,
+    "paidRansom": -400,
+    "reported": 100,
+    "clean": 200
+  },
+  "playerMachine": "pc-1",
+  "characters": [{ "id": "paco", "name": "Paco Gómez", "role": "Jefe" }],
+  "briefing": [
+    {
+      "from": "paco",
+      "text": "¡Hola, Alex! Soy Paco, tu jefe. Bienvenido/a a Croquetas Digitales, la tienda online de croquetas más famosa del barrio. 🥘"
+    },
+    {
+      "from": "paco",
+      "text": "Te cuento rápido tu trabajo: eres el nuevo técnico de sistemas. Si pasa algo raro con los ordenadores, te toca a ti arreglarlo."
+    },
+    {
+      "from": "paco",
+      "text": "Últimamente nos llegan correos trampa. Quieren colarnos virus... ¡y robarnos la receta secreta de las croquetas!"
+    },
+    {
+      "from": "paco",
+      "text": "Tu primera misión: revisa tu bandeja de entrada. Abre el Correo, el icono del sobre en el escritorio.",
+      "highlight": "mail"
+    },
+    {
+      "from": "paco",
+      "text": "Antes de fiarte de un correo, mira tres cosas: quién lo envía de verdad (pulsa en el nombre), a dónde lleva cada enlace (pasa el ratón por encima) y qué tipo de archivo es cada adjunto (mira sus propiedades)."
+    },
+    {
+      "from": "paco",
+      "text": "Si un correo es una trampa, pulsa «Reportar». Y si alguien la lía, la app Seguridad sirve para analizar el equipo, aislarlo de la red y restaurar copias."
+    },
+    {
+      "from": "paco",
+      "text": "Si te atascas, pídeme una pista aquí mismo. Eso sí, cada pista te cuesta 50 puntos: aquí no regalamos ni una croqueta. ¡A por ello!",
+      "highlight": "mail"
+    }
+  ],
+  "initialState": {
+    "machines": [{ "id": "pc-1", "name": "CROQ-PC-07", "ip": "192.168.10.27", "status": "clean", "patched": true }],
+    "backups": [
+      { "id": "backup-lunes", "machine": "pc-1", "label": "Copia completa · lunes 08:00", "valid": true },
+      { "id": "backup-hoy", "machine": "pc-1", "label": "Copia automática · hoy 09:40", "valid": false }
+    ]
+  },
+  "emails": [
+    {
+      "id": "mail-paco",
+      "from": { "name": "Paco Gómez", "address": "paco.gomez@croquetas-digitales.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "FW: FW: FW: ¡¡No rompas la cadena!!",
+      "receivedAt": "08:47",
+      "body": "Alex, reenvía esto a 10 compañeros. Lo dice mi cuñado, que sabe mucho de ordenadores.\n\n> Si no reenvías este mensaje en 24 horas, tu teclado se llenará de migas.\n\nPaco\nJefe de Croquetas Digitales S.L."
+    },
+    {
+      "id": "mail-rrhh",
+      "from": { "name": "Recursos Humanos", "address": "rrhh@croquetas-digitales.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "Tu horario de la primera semana",
+      "receivedAt": "09:15",
+      "body": "Hola, Alex:\n\nBienvenido/a al equipo. Te adjuntamos tu horario de esta semana. Cualquier duda, pasa por la oficina de RR. HH. (la que huele a café).\n\nUn saludo,\nMarta Ruiz\nRecursos Humanos",
+      "attachments": ["file-horario"]
+    },
+    {
+      "id": "mail-phish",
+      "from": { "name": "Soporte Técnico Croquetas", "address": "soporte@croquetas-digitales-seguridad.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "URGENTE: Factura impagada - su cuenta será bloqueada hoy",
+      "receivedAt": "09:32",
+      "body": "Estimado usuario:\n\nHemos detectado una factura pendiente de pago asociada a su cuenta. Si no la revisa en las próximas 2 horas, su cuenta será BLOQUEADA de forma permanente.\n\nAbra el documento adjunto para ver los detalles o verifique su cuenta en el siguiente enlace.\n\nAtentamente,\nDepartamento de Seguridad",
+      "links": [
+        { "id": "link-verify", "text": "Verificar mi cuenta ahora", "href": "http://croquetas-digitales.verificar-cuenta.example/login" }
+      ],
+      "attachments": ["file-invoice"]
+    }
+  ],
+  "files": [
+    {
+      "id": "file-horario",
+      "name": "horario_semana.txt",
+      "folder": "Descargas",
+      "size": "1 KB",
+      "content": "HORARIO · Alex Martín\n\nLunes a jueves: 8:00 – 15:00\nViernes: 8:00 – 14:00\n\nViernes 13:00: reunión de equipo (hay croquetas)."
+    },
+    { "id": "file-invoice", "name": "factura_0423.pdf.exe", "folder": "Descargas", "size": "412 KB", "threat": "ransomware-1" },
+    {
+      "id": "file-recipe",
+      "name": "receta_secreta_croquetas.txt",
+      "folder": "Documentos",
+      "size": "2 KB",
+      "content": "RECETA SECRETA (NO COMPARTIR)\n\n- Bechamel de la abuela, sin grumos\n- Jamón del bueno\n- Pan rallado casero\n- Un ingrediente que ni Paco conoce"
+    },
+    { "id": "file-clientes", "name": "clientes_2026.xlsx", "folder": "Documentos", "size": "88 KB" },
+    { "id": "file-presentacion", "name": "presentacion_viernes.pptx", "folder": "Documentos", "size": "3,1 MB" },
+    { "id": "file-foto", "name": "equipo_croquetas.jpg", "folder": "Escritorio", "size": "640 KB" }
+  ],
+  "threats": [
+    {
+      "id": "ransomware-1",
+      "type": "ransomware",
+      "name": "CroqLocker",
+      "process": "factura_0423.pdf.exe",
+      "encryptAfterMs": 90000,
+      "symptoms": [
+        { "afterMs": 2000, "title": "Error al abrir el documento", "text": "No se ha podido mostrar «factura_0423.pdf». El archivo puede estar dañado." },
+        { "afterMs": 25000, "from": "paco", "text": "Oye, ¿por qué va todo tan lento? ¿Has abierto algo raro? 🤔" },
+        { "afterMs": 55000, "title": "Uso de disco: 100 %", "text": "Un proceso desconocido está modificando muchos archivos de Documentos." }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "when": { "action": "OPEN_FILE", "target": "file-invoice" },
+      "then": [{ "effect": "INFECT", "threat": "ransomware-1", "machine": "pc-1" }],
+      "dangerous": true,
+      "reason": "Abriste el adjunto «factura_0423.pdf»"
+    },
+    {
+      "when": { "action": "CLICK_LINK", "target": "link-verify" },
+      "then": [
+        {
+          "effect": "NOTIFY",
+          "title": "Página web (simulada)",
+          "text": "Se ha abierto una copia de la web de Croquetas Digitales que pide tu usuario y contraseña. Has cerrado la pestaña sin escribir nada."
+        },
+        {
+          "effect": "MESSAGE",
+          "from": "paco",
+          "text": "¿Has pinchado en el enlace del correo? Esa web NO es nuestra, aunque se parezca. Nunca escribas tu contraseña ahí. Te lo apunto... 📝"
+        }
+      ],
+      "dangerous": true,
+      "reason": "Pinchaste en el enlace del correo trampa"
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-phish" },
+      "then": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "report" },
+        { "effect": "MARK_REPORTED" },
+        {
+          "effect": "MESSAGE",
+          "from": "paco",
+          "text": "¡Bien visto! Ese correo venía de «croquetas-digitales-seguridad.example», que no es nuestro dominio. Se lo paso al equipo de seguridad. 👏"
+        }
+      ]
+    },
+    {
+      "when": { "action": "REPORT_INCIDENT", "target": "pc-1" },
+      "then": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "report" },
+        { "effect": "MARK_REPORTED" },
+        { "effect": "MESSAGE", "from": "paco", "text": "Recibido. Aviso al resto de la oficina para que nadie abra ese correo. Bien hecho por avisar." }
+      ]
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-paco" },
+      "then": [
+        {
+          "effect": "MESSAGE",
+          "from": "paco",
+          "text": "¡Oye! Que ese correo es mío 😅. Bien que sospeches, pero mira el remitente: es de nuestro dominio. Eso sí, las cadenas... mejor no reenviarlas."
+        }
+      ]
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-rrhh" },
+      "then": [
+        {
+          "effect": "MESSAGE",
+          "from": "paco",
+          "text": "Ese es de Marta, de Recursos Humanos, y viene de nuestro dominio. Es legítimo, pero más vale pasarse de prudente."
+        }
+      ]
+    },
+    {
+      "when": { "action": "ISOLATE", "target": "pc-1" },
+      "if": [{ "type": "machineStatus", "machine": "pc-1", "in": ["infected", "encrypted"] }],
+      "then": [
+        {
+          "effect": "MESSAGE",
+          "from": "paco",
+          "text": "¡Bien! Equipo desconectado de la red: así no salta a los demás ordenadores. Ahora analízalo y elimina la amenaza."
+        }
+      ],
+      "else": [
+        {
+          "effect": "MESSAGE",
+          "from": "paco",
+          "text": "¿Desconectas el equipo? Si no ha pasado nada raro no hace falta... pero vale, más vale prevenir."
+        }
+      ]
+    },
+    {
+      "when": { "action": "QUARANTINE", "target": "ransomware-1" },
+      "if": [{ "type": "machineIsolated", "machine": "pc-1", "value": true }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Amenaza en cuarentena y equipo aislado. ¡Así se hace!" }],
+      "else": [
+        {
+          "effect": "MESSAGE",
+          "from": "paco",
+          "text": "Amenaza eliminada, ¡bien! Pero la próxima vez aísla el equipo ANTES de limpiarlo: mientras tanto podía saltar a otros ordenadores."
+        }
+      ]
+    },
+    {
+      "when": { "action": "PAY_RANSOM", "target": "pc-1" },
+      "then": [
+        {
+          "effect": "MESSAGE",
+          "from": "paco",
+          "text": "¿¡HAS PAGADO!? 😱 Eran 2.000 € del presupuesto de croquetas... y no hay ninguna garantía de que nos devuelvan nada. A los delincuentes no se les paga."
+        }
+      ]
+    },
+    {
+      "when": { "action": "RESTORE_BACKUP", "target": "backup-hoy" },
+      "then": [
+        {
+          "effect": "MESSAGE",
+          "from": "paco",
+          "text": "Esa copia se hizo DESPUÉS de la infección, así que está igual de cifrada. Busca una copia anterior."
+        }
+      ]
+    },
+    {
+      "when": { "action": "RESTORE_BACKUP", "target": "backup-lunes" },
+      "if": [{ "type": "threatRemoved", "threat": "ransomware-1", "value": true }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Archivos recuperados! La receta secreta está a salvo. 🥳" }],
+      "else": [
+        {
+          "effect": "MESSAGE",
+          "from": "paco",
+          "text": "¡No! El ransomware seguía activo y ha cifrado también la copia. Primero hay que eliminar la amenaza y después restaurar."
+        }
+      ]
+    }
+  ],
+  "objectives": [{ "id": "report", "text": "Encuentra el correo trampa y repórtalo", "required": true }],
+  "signals": [
+    {
+      "id": "sig-domain",
+      "text": "El remitente usaba un dominio falso: croquetas-digitales-seguridad.example",
+      "foundBy": { "action": "INSPECT_SENDER", "target": "mail-phish" }
+    },
+    {
+      "id": "sig-link",
+      "text": "El enlace llevaba a otra web: verificar-cuenta.example",
+      "foundBy": { "action": "INSPECT_LINK", "target": "link-verify" }
+    },
+    {
+      "id": "sig-extension",
+      "text": "El adjunto «factura_0423.pdf» era en realidad un programa (.exe)",
+      "foundBy": { "action": "VIEW_FILE_PROPERTIES", "target": "file-invoice" }
+    },
+    {
+      "id": "sig-urgency",
+      "text": "Metía prisa, amenazaba con bloquear la cuenta y no decía tu nombre",
+      "foundBy": { "action": "OPEN_EMAIL", "target": "mail-phish" }
+    }
+  ],
+  "hints": [
+    {
+      "text": "Abre el correo de «Soporte Técnico» y pulsa en el nombre del remitente. ¿Es nuestro dominio, croquetas-digitales.example?",
+      "when": [{ "type": "machineStatus", "machine": "pc-1", "in": ["clean"] }]
+    },
+    {
+      "text": "Antes de abrir un adjunto, mira sus Propiedades. Un PDF de verdad no termina en .exe.",
+      "when": [{ "type": "machineStatus", "machine": "pc-1", "in": ["clean"] }]
+    },
+    {
+      "text": "Cuando tengas claro que un correo es una trampa, pulsa «Reportar».",
+      "when": [{ "type": "machineStatus", "machine": "pc-1", "in": ["clean"] }]
+    },
+    {
+      "text": "¡Algo se ha ejecutado! Abre Seguridad y aísla el equipo de la red cuanto antes.",
+      "when": [{ "type": "machineStatus", "machine": "pc-1", "in": ["infected"] }]
+    },
+    {
+      "text": "Analiza el equipo en Seguridad y pon la amenaza en cuarentena antes de que cifre los archivos.",
+      "when": [{ "type": "machineStatus", "machine": "pc-1", "in": ["infected"] }]
+    },
+    {
+      "text": "No pagues. Aísla el equipo, analízalo y elimina la amenaza. Después restaura una copia de ANTES de la infección.",
+      "when": [{ "type": "machineStatus", "machine": "pc-1", "in": ["encrypted"] }]
+    },
+    {
+      "text": "Falta avisar: en Seguridad pulsa «Notificar incidente» o reporta el correo trampa.",
+      "when": [
+        { "type": "machineStatus", "machine": "pc-1", "in": ["contained", "recovered"] },
+        { "type": "objectiveDone", "objective": "report", "value": false }
+      ]
+    }
+  ],
+  "debrief": [
+    "El remitente parecía de la empresa, pero su dominio era «croquetas-digitales-seguridad.example». El nuestro es «croquetas-digitales.example».",
+    "Metía prisa («2 horas», «BLOQUEADA») y empezaba con «Estimado usuario» en vez de tu nombre: dos trucos típicos del phishing.",
+    "El adjunto «factura_0423.pdf.exe» tenía doble extensión: parecía un PDF, pero era un programa.",
+    "Lo correcto era no abrir nada, reportar el correo y borrarlo.",
+    "Si ya se ha abierto: aislar el equipo, analizarlo, eliminar la amenaza, avisar y restaurar una copia de antes de la infección. Nunca pagar el rescate."
+  ]
+}

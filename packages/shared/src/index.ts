@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export * from "./case.ts";
+
 /** Respuesta de GET /api/health. La comparten la API y la web. */
 export const healthSchema = z.object({
   status: z.enum(["ok", "degraded"]),

@@ -1,0 +1,357 @@
+/**
+ * El motor del juego: reduce(caso, estado, acción) -> { estado, efectos }.
+ *
+ * Es una función pura: no conoce React, la red ni el reloj. El tiempo llega dentro de cada acción (`at`).
+ * Con los mismos datos devuelve siempre lo mismo; por eso el servidor puede repetir la partida y comprobar la puntuación.
+ */
+import type { CaseData, Condition, Effect, GameAction } from "@hle/shared";
+import { type GameState, SAFE_STATUSES } from "./state.ts";
+
+export type GameEffect =
+  | { type: "NOTIFY"; title: string; text: string }
+  | { type: "MESSAGE"; from: string; text: string }
+  | { type: "INFECTED"; machine: string }
+  | { type: "ENCRYPTED"; machine: string }
+  | { type: "SCAN_RESULT"; machine: string; threats: string[] }
+  | { type: "RECOVERED"; machine: string }
+  | { type: "REJECTED"; reason: string }
+  | { type: "CASE_ENDED"; outcome: "won" | "lost" };
+
+export interface ReduceResult {
+  state: GameState;
+  effects: GameEffect[];
+}
+
+/** Contexto de una ejecución: el estado copiado (se modifica libremente) y los efectos acumulados. */
+interface Ctx {
+  c: CaseData;
+  s: GameState;
+  effects: GameEffect[];
+  at: number;
+}
+
+class Rejection extends Error {}
+const reject = (reason: string): never => {
+  throw new Rejection(reason);
+};
+
+export function reduce(caseData: CaseData, state: GameState, action: GameAction): ReduceResult {
+  if (state.status !== "playing") return { state, effects: [{ type: "REJECTED", reason: "La partida ya ha terminado." }] };
+  if (action.at < state.elapsedMs) return { state, effects: [{ type: "REJECTED", reason: "Acción fuera de orden." }] };
+
+  // Trabajamos sobre una copia: el estado recibido nunca se modifica.
+  const ctx: Ctx = { c: caseData, s: structuredClone(state), effects: [], at: action.at };
+  ctx.s.elapsedMs = action.at;
+
+  advanceTime(ctx);
+
+  try {
+    applyAction(ctx, action);
+  } catch (err) {
+    if (!(err instanceof Rejection)) throw err;
+    // Una acción rechazada no cambia nada salvo el paso del tiempo.
+    ctx.effects.push({ type: "REJECTED", reason: err.message });
+    checkEnd(ctx, false);
+    return { state: ctx.s, effects: ctx.effects };
+  }
+
+  if (action.target !== undefined) {
+    applyRules(ctx, action.type, action.target);
+    findSignals(ctx, action.type, action.target);
+  }
+  checkEnd(ctx, action.type === "FINISH");
+  return { state: ctx.s, effects: ctx.effects };
+}
+
+// ---------- Tiempo: síntomas y cifrado ----------
+
+function advanceTime(ctx: Ctx) {
+  const { c, s, at } = ctx;
+  for (const def of c.threats) {
+    const t = s.threats[def.id];
+    if (!t || t.machine === null || t.infectedAt === null || t.removed) continue;
+    const sinceInfection = at - t.infectedAt;
+
+    const symptoms = def.symptoms ?? [];
+    while (t.symptomsShown < symptoms.length && symptoms[t.symptomsShown]!.afterMs <= sinceInfection) {
+      const sym = symptoms[t.symptomsShown]!;
+      if (sym.from) say(ctx, sym.from, sym.text);
+      else ctx.effects.push({ type: "NOTIFY", title: sym.title ?? def.name, text: sym.text });
+      t.symptomsShown++;
+    }
+
+    const machine = s.machines[t.machine];
+    if (def.type === "ransomware" && def.encryptAfterMs !== undefined && machine?.status === "infected" && sinceInfection >= def.encryptAfterMs) {
+      machine.status = "encrypted";
+      ctx.effects.push({ type: "ENCRYPTED", machine: t.machine });
+      if (!s.everEncrypted) addScore(ctx, "Los archivos se cifraron", c.scoring.encrypted);
+      s.everEncrypted = true;
+    }
+  }
+}
+
+// ---------- Acciones del jugador ----------
+
+function applyAction(ctx: Ctx, action: GameAction) {
+  const { c, s } = ctx;
+  const target = action.target;
+  const need = <T>(value: T | undefined, what: string): T => value ?? reject(`${what} no existe.`);
+
+  switch (action.type) {
+    case "TICK":
+      return;
+
+    case "OPEN_EMAIL":
+    case "INSPECT_SENDER": {
+      const email = need(s.emails[target ?? ""], "El correo");
+      if (email.deleted) reject("El correo está borrado.");
+      if (action.type === "OPEN_EMAIL") email.read = true;
+      return;
+    }
+
+    case "REPORT_EMAIL": {
+      const email = need(s.emails[target ?? ""], "El correo");
+      if (email.reported) reject("Ya lo has reportado.");
+      email.reported = true;
+      return;
+    }
+
+    case "DELETE_EMAIL": {
+      const email = need(s.emails[target ?? ""], "El correo");
+      email.deleted = true;
+      return;
+    }
+
+    case "INSPECT_LINK":
+    case "CLICK_LINK":
+      need(
+        c.emails.flatMap((e) => e.links ?? []).find((l) => l.id === target),
+        "El enlace",
+      );
+      return;
+
+    case "OPEN_FILE":
+    case "VIEW_FILE_PROPERTIES": {
+      const file = need(
+        c.files.find((f) => f.id === target),
+        "El archivo",
+      );
+      if (file.threat && s.threats[file.threat]?.removed) reject("El archivo está en cuarentena.");
+      if (action.type === "OPEN_FILE" && !file.threat && isPlayerEncrypted(ctx)) {
+        reject("No se puede abrir: el archivo está cifrado.");
+      }
+      return;
+    }
+
+    case "SCAN": {
+      need(s.machines[target ?? ""], "El equipo");
+      const found = Object.entries(s.threats)
+        .filter(([, t]) => t.machine === target && !t.removed)
+        .map(([threatId, t]) => {
+          t.detected = true;
+          return threatId;
+        });
+      ctx.effects.push({ type: "SCAN_RESULT", machine: target!, threats: found });
+      return;
+    }
+
+    case "ISOLATE": {
+      const machine = need(s.machines[target ?? ""], "El equipo");
+      if (machine.isolated) reject("El equipo ya está aislado.");
+      machine.isolated = true;
+      return;
+    }
+
+    case "QUARANTINE": {
+      const threat = need(s.threats[target ?? ""], "La amenaza");
+      if (!threat.detected || threat.removed) reject("Primero analiza el equipo para encontrar la amenaza.");
+      threat.removed = true;
+      const machine = threat.machine ? s.machines[threat.machine] : undefined;
+      if (machine?.status === "infected") machine.status = "contained";
+      return;
+    }
+
+    case "RESTORE_BACKUP": {
+      const def = need(
+        c.initialState.backups.find((b) => b.id === target),
+        "La copia",
+      );
+      const backup = s.backups[def.id]!;
+      const machine = s.machines[def.machine]!;
+      if (backup.corrupted) reject("Esa copia ya no se puede usar.");
+      if (machine.status !== "encrypted") reject("No hace falta restaurar: los archivos no están cifrados.");
+
+      if (!backup.valid) {
+        backup.corrupted = true;
+        ctx.effects.push({ type: "NOTIFY", title: "Restauración fallida", text: `«${def.label}» también estaba cifrada.` });
+        addScore(ctx, "Restauraste una copia infectada", c.scoring.dangerous);
+        return;
+      }
+      const activeThreat = Object.values(s.threats).some((t) => t.machine === def.machine && !t.removed);
+      if (activeThreat) {
+        backup.corrupted = true;
+        ctx.effects.push({
+          type: "NOTIFY",
+          title: "Restauración fallida",
+          text: "La amenaza seguía activa y ha cifrado también la copia.",
+        });
+        addScore(ctx, "Restauraste sin eliminar antes la amenaza", c.scoring.dangerous);
+        return;
+      }
+      machine.status = "recovered";
+      ctx.effects.push({ type: "RECOVERED", machine: def.machine });
+      return;
+    }
+
+    case "PAY_RANSOM": {
+      const machine = need(s.machines[target ?? ""], "El equipo");
+      if (machine.status !== "encrypted") reject("No hay ningún rescate que pagar.");
+      if (s.paidRansom) reject("Ya has pagado una vez.");
+      s.paidRansom = true;
+      addScore(ctx, "Pagaste el rescate", c.scoring.paidRansom);
+      ctx.effects.push({
+        type: "NOTIFY",
+        title: "Pago enviado (simulado)",
+        text: "Han pasado los minutos... y los delincuentes no han enviado ninguna clave. Los archivos siguen cifrados.",
+      });
+      return;
+    }
+
+    case "REPORT_INCIDENT":
+      need(s.machines[target ?? ""], "El equipo");
+      markReported(ctx);
+      return;
+
+    case "USE_HINT": {
+      const index = c.hints.findIndex((h, i) => !s.hintsUsed.includes(i) && conditionsHold(ctx, h.when ?? []));
+      if (index === -1) reject("Paco no tiene más pistas ahora mismo.");
+      s.hintsUsed.push(index);
+      addScore(ctx, "Pediste una pista", c.scoring.hint);
+      say(ctx, c.characters[0]!.id, c.hints[index]!.text);
+      return;
+    }
+
+    case "FINISH":
+      return;
+  }
+}
+
+// ---------- Reglas del caso ----------
+
+function applyRules(ctx: Ctx, action: GameAction["type"], target: string) {
+  ctx.c.rules.forEach((rule, index) => {
+    if (rule.when.action !== action || rule.when.target !== target) return;
+    if (!rule.repeat && ctx.s.firedRules.includes(index)) return;
+    ctx.s.firedRules.push(index);
+
+    const holds = conditionsHold(ctx, rule.if ?? []);
+    const effects = holds ? rule.then : (rule.else ?? []);
+    if (holds && rule.dangerous) addScore(ctx, rule.reason ?? "Acción peligrosa", ctx.c.scoring.dangerous);
+    for (const effect of effects) applyEffect(ctx, effect);
+  });
+}
+
+function conditionsHold(ctx: Ctx, conditions: Condition[]): boolean {
+  const { s } = ctx;
+  return conditions.every((cond) => {
+    switch (cond.type) {
+      case "machineStatus":
+        return cond.in.includes(s.machines[cond.machine]!.status);
+      case "machineIsolated":
+        return s.machines[cond.machine]!.isolated === cond.value;
+      case "threatRemoved":
+        return s.threats[cond.threat]!.removed === cond.value;
+      case "objectiveDone":
+        return s.objectivesDone.includes(cond.objective) === cond.value;
+      case "incidentReported":
+        return s.incidentReported === cond.value;
+    }
+  });
+}
+
+function applyEffect(ctx: Ctx, effect: Effect) {
+  const { s } = ctx;
+  switch (effect.effect) {
+    case "INFECT": {
+      const threat = s.threats[effect.threat]!;
+      const machine = s.machines[effect.machine]!;
+      if (threat.machine !== null || machine.status !== "clean") return;
+      Object.assign(threat, { machine: effect.machine, infectedAt: ctx.at });
+      machine.status = "infected";
+      s.everInfected = true;
+      ctx.effects.push({ type: "INFECTED", machine: effect.machine });
+      return;
+    }
+    case "COMPLETE_OBJECTIVE":
+      if (!s.objectivesDone.includes(effect.objective)) s.objectivesDone.push(effect.objective);
+      return;
+    case "MARK_REPORTED":
+      markReported(ctx);
+      return;
+    case "NOTIFY":
+      ctx.effects.push({ type: "NOTIFY", title: effect.title, text: effect.text });
+      return;
+    case "MESSAGE":
+      say(ctx, effect.from, effect.text);
+      return;
+  }
+}
+
+// ---------- Señales detectadas ----------
+
+function findSignals(ctx: Ctx, action: GameAction["type"], target: string) {
+  for (const signal of ctx.c.signals) {
+    if (signal.foundBy.action === action && signal.foundBy.target === target && !ctx.s.signalsFound.includes(signal.id)) {
+      ctx.s.signalsFound.push(signal.id);
+    }
+  }
+}
+
+// ---------- Fin de la partida ----------
+
+function checkEnd(ctx: Ctx, finishRequested: boolean) {
+  const { c, s } = ctx;
+
+  // Un equipo cifrado sin ninguna copia válida se da por perdido.
+  for (const [machineId, machine] of Object.entries(s.machines)) {
+    if (machine.status !== "encrypted") continue;
+    const usable = c.initialState.backups.some((b) => b.machine === machineId && s.backups[b.id]!.valid && !s.backups[b.id]!.corrupted);
+    if (!usable) machine.status = "lost";
+  }
+
+  const anyLost = Object.values(s.machines).some((m) => m.status === "lost");
+  const allSafe = Object.values(s.machines).every((m) => SAFE_STATUSES.includes(m.status));
+  const objectivesDone = c.objectives.filter((o) => o.required).every((o) => s.objectivesDone.includes(o.id));
+
+  let outcome: "won" | "lost" | null = null;
+  if (anyLost) outcome = "lost";
+  else if (allSafe && objectivesDone) outcome = "won";
+  else if (finishRequested) outcome = "lost";
+  if (!outcome) return;
+
+  if (outcome === "won" && !s.everInfected) addScore(ctx, "Caso resuelto sin infección", c.scoring.clean);
+  s.status = outcome;
+  ctx.effects.push({ type: "CASE_ENDED", outcome });
+}
+
+// ---------- Utilidades ----------
+
+function addScore(ctx: Ctx, reason: string, delta: number) {
+  if (delta !== 0) ctx.s.scoreLog.push({ reason, delta, at: ctx.at });
+}
+
+function say(ctx: Ctx, from: string, text: string) {
+  ctx.s.messages.push({ from, text, at: ctx.at });
+  ctx.effects.push({ type: "MESSAGE", from, text });
+}
+
+function markReported(ctx: Ctx) {
+  if (ctx.s.incidentReported) return;
+  ctx.s.incidentReported = true;
+  addScore(ctx, "Avisaste del incidente", ctx.c.scoring.reported);
+}
+
+function isPlayerEncrypted(ctx: Ctx): boolean {
+  const status = ctx.s.machines[ctx.c.playerMachine]?.status;
+  return status === "encrypted" || status === "lost";
+}
