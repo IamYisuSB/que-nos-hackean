@@ -1,0 +1,17 @@
+{
+  "name": "hackea-la-empresa",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "bun run --filter '@hle/api' --filter '@hle/web' dev",
+    "typecheck": "bun run --filter '*' typecheck",
+    "test": "bun test",
+    "build": "bun run --filter '@hle/web' build",
+    "start": "bun run --filter '@hle/api' start"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2"
+  }
+}

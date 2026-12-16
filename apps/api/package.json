@@ -1,0 +1,19 @@
+{
+  "name": "@hle/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --env-file=../../.env --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hle/shared": "workspace:*",
+    "@hono/bun": "1.0.2",
+    "drizzle-orm": "0.45.4",
+    "hono": "5.0.3",
+    "postgres": "4.3.0",
+    "zod": "4.6.7"
+  },
+  "version": "0.1.0"
+}
