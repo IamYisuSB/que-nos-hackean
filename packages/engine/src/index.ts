@@ -9,6 +9,7 @@ export const ENGINE_VERSION = 1;
 
 export { type GameEffect, reduce, type ReduceResult } from "./reduce.ts";
 export * from "./state.ts";
+export * from "./verify.ts";
 
 /**
  * Repite una partida completa desde el principio. Lo usará el servidor para calcular la puntuación oficial:

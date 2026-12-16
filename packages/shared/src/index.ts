@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+export * from "./api.ts";
 export * from "./case.ts";
 
 /** Respuesta de GET /api/health. La comparten la API y la web. */
