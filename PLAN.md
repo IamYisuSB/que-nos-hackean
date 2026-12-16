@@ -57,7 +57,7 @@ Criterio de elección: librerías maduras y muy usadas, con versión fija, para 
 | Parte | Elección | Motivo |
 |---|---|---|
 | Runtime y paquetes | Bun, con workspaces | Un solo lenguaje y herramienta para todo |
-| API | Hono | Ligero y fácil de explicar |
+| API | Hono (y `@hono/bun`, su adaptador oficial para Bun) | Ligero y fácil de explicar |
 | Frontend | React 19, Vite y TypeScript estricto | El juego es una SPA; no necesita SSR |
 | Interfaz | shadcn/ui y Tailwind CSS v4 | Login, panel, formularios y modales |
 | Estado del juego | Zustand | Ventanas y partida sin complicaciones |
