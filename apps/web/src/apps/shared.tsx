@@ -62,6 +62,12 @@ export function FilePropertiesDialog({ file, onClose }: { file: CaseFile; onClos
         <dd>{file.folder}</dd>
         <dt className="text-os-muted">Tamaño</dt>
         <dd>{file.size}</dd>
+        {file.lastOpened && (
+          <>
+            <dt className="text-os-muted">Último uso</dt>
+            <dd className="font-semibold">{file.lastOpened}</dd>
+          </>
+        )}
       </dl>
       {exe && (
         <p className="mt-4 rounded-lg border border-os-danger/50 bg-os-danger/10 p-3 text-sm">

@@ -1,4 +1,7 @@
 import { computeScore } from "@hle/engine";
+import type { CaseSummary } from "@hle/shared";
+import { useEffect, useState } from "react";
+import { api } from "../account/api.ts";
 import { useGame } from "../game/store.ts";
 import { useOs } from "../os/store.ts";
 
@@ -11,9 +14,10 @@ const formatDuration = (ms: number) => {
 export function ReportApp() {
   const caseData = useGame((g) => g.caseData);
   const state = useGame((g) => g.state);
-  const { restart, leave } = useGame.getState();
+  const { restart, leave, playNext } = useGame.getState();
   const restarting = useGame((g) => g.restarting);
   const official = useGame((g) => g.official);
+  const next = useNextCase(caseData?.slug, state?.status === "won");
   if (!caseData || !state) return null;
   if (state.status === "playing") return <p className="p-6 text-sm text-os-muted">El caso sigue en curso.</p>;
 
@@ -46,6 +50,17 @@ export function ReportApp() {
           <span className="text-sm text-os-muted">Tiempo: {formatDuration(state.elapsedMs)}</span>
         </p>
         <OfficialStatus />
+        {next && (
+          <button
+            type="button"
+            onClick={() => void playNext(next.slug)}
+            disabled={restarting}
+            className="mt-4 w-full rounded-lg bg-os-accent px-4 py-3 font-semibold text-os-accent-fg hover:brightness-110 disabled:opacity-60"
+          >
+            Pasar al nivel {next.difficulty}: {next.title} ▸
+          </button>
+        )}
+        {next === null && <p className="mt-4 font-semibold">🎉 ¡Has completado el último nivel!</p>}
       </header>
 
       <section>
@@ -94,12 +109,33 @@ export function ReportApp() {
         <button type="button" onClick={leave} className="rounded-lg border border-os-border px-4 py-2 text-sm hover:bg-os-text/10">
           Casos y ranking
         </button>
-        <button type="button" onClick={() => void restart()} disabled={restarting} className="rounded-lg bg-os-accent px-4 py-2 text-sm font-semibold text-os-accent-fg hover:brightness-110 disabled:opacity-60">
+        <button type="button" onClick={() => void restart()} disabled={restarting} className={`rounded-lg px-4 py-2 text-sm disabled:opacity-60 ${next ? "border border-os-border hover:bg-os-text/10" : "bg-os-accent font-semibold text-os-accent-fg hover:brightness-110"}`}>
           ↻ Jugar otra vez
         </button>
       </div>
     </div>
   );
+}
+
+/** Caso siguiente: undefined si no se sabe (sin ganar o sin conexión) y null si este era el último. */
+function useNextCase(slug: string | undefined, won: boolean): CaseSummary | null | undefined {
+  const [next, setNext] = useState<CaseSummary | null>();
+  useEffect(() => {
+    setNext(undefined);
+    if (!slug || !won) return;
+    let cancelled = false;
+    api
+      .cases()
+      .then((cases) => {
+        const index = cases.findIndex((c) => c.slug === slug);
+        if (!cancelled && index >= 0) setNext(cases[index + 1] ?? null);
+      })
+      .catch(() => {}); // Sin conexión queda el botón «Casos y ranking».
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, won]);
+  return next;
 }
 
 /** Dice si el servidor ya ha comprobado la partida (solo entonces cuenta para el ranking). */

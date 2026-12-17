@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { APP_REGISTRY } from "../apps/registry.tsx";
+import { CallScreen } from "../game/CallScreen.tsx";
 import { FakePopups } from "../game/FakePopups.tsx";
 import { useGame, usePlayerMachine } from "../game/store.ts";
 import { APP_META, type AppId, DESKTOP_APPS } from "./appMeta.ts";
@@ -17,6 +18,7 @@ export function Desktop() {
   const areaRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<AppId | null>(null);
   const machineStatus = usePlayerMachine()?.status;
+  const inCall = useGame((g) => g.inCall);
   const infected = machineStatus === "infected";
   const encrypted = machineStatus === "encrypted" || machineStatus === "lost";
 
@@ -54,7 +56,8 @@ export function Desktop() {
           <span className="block text-lg sm:text-2xl">CroqLocker · simulación</span>
         </p>
       )}
-      <div ref={areaRef} className="absolute inset-x-0 top-0 bottom-12" onPointerDown={(e) => e.target === e.currentTarget && setSelected(null)}>
+      {inCall && <CallScreen />}
+      <div ref={areaRef} inert={inCall} className="absolute inset-x-0 top-0 bottom-12" onPointerDown={(e) => e.target === e.currentTarget && setSelected(null)}>
         <ul
           aria-label="Escritorio"
           className="flex h-full flex-col flex-wrap content-start gap-2 p-3"
@@ -78,7 +81,9 @@ export function Desktop() {
         <FakePopups />
       </div>
 
-      <Taskbar isMobile={isMobile} />
+      <div inert={inCall}>
+        <Taskbar isMobile={isMobile} />
+      </div>
       <StartMenu />
       <NotificationCenter />
       <Toasts />

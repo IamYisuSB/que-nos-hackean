@@ -19,7 +19,7 @@ export const WALLPAPERS: Record<WallpaperId, { name: string; css: string }> = {
   },
 };
 
-const DEFAULT_NOTE = `Cosas pendientes (Alex):
+const DEFAULT_NOTE = `Cosas pendientes:
 - Cambiar el PIN que está en el pósit (algún día)
 - No abrir adjuntos raros
 - Comprar croquetas para la reunión del viernes`;
@@ -30,6 +30,9 @@ interface SettingsState {
   notes: string;
   /** Como en un PC real, por defecto se ocultan las extensiones de archivo (y por eso engaña «factura.pdf.exe»). */
   showExtensions: boolean;
+  /** Tono de las llamadas. Se puede silenciar en la propia llamada. */
+  sound: boolean;
+  setSound: (sound: boolean) => void;
   setTheme: (theme: Theme) => void;
   setWallpaper: (wallpaper: WallpaperId) => void;
   setNotes: (notes: string) => void;
@@ -44,6 +47,8 @@ export const useSettings = create<SettingsState>()(
       wallpaper: "bosque",
       notes: DEFAULT_NOTE,
       showExtensions: false,
+      sound: true,
+      setSound: (sound) => set({ sound }),
       setTheme: (theme) => set({ theme }),
       setWallpaper: (wallpaper) => set({ wallpaper }),
       setNotes: (notes) => set({ notes: notes.slice(0, 20_000) }),
@@ -52,7 +57,7 @@ export const useSettings = create<SettingsState>()(
     {
       name: "hle-settings",
       version: 1,
-      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, notes: s.notes, showExtensions: s.showExtensions }),
+      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, notes: s.notes, showExtensions: s.showExtensions, sound: s.sound }),
     },
   ),
 );

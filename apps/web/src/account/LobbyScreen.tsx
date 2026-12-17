@@ -107,7 +107,9 @@ export function LobbyScreen({ alias, onAccount }: { alias: string | null; onAcco
             <Card key={c.slug}>
               <CardHeader>
                 <CardTitle className="text-xl font-bold">
-                  <h2>{c.title}</h2>
+                  <h2>
+                    Nivel {c.difficulty} · {c.title}
+                  </h2>
                 </CardTitle>
                 <CardDescription>{c.summary}</CardDescription>
               </CardHeader>

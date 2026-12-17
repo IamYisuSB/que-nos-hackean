@@ -37,6 +37,8 @@ interface GameStore {
   /** App del escritorio que el jefe está señalando. */
   highlight: AppId | null;
   unreadMessages: number;
+  /** Hay una llamada en pantalla: el tiempo del caso no corre. */
+  inCall: boolean;
 
   /** Prepara una partida nueva o a medias: repite sus acciones para volver al mismo punto. */
   load: (run: Run, guest: boolean) => void;
@@ -47,6 +49,10 @@ interface GameStore {
   /** Vuelve a la pantalla de casos. La partida queda guardada. */
   leave: () => void;
   restart: () => Promise<void>;
+  /** Pasa a otro caso: apaga este PC y arranca el siguiente. */
+  playNext: (slug: string) => Promise<void>;
+  /** Cuelga la llamada de la introducción y pone el reloj en marcha. */
+  endCall: () => void;
   dispatch: (type: ActionType, target?: string) => GameEffect[];
   nextBriefingStep: () => void;
   skipBriefing: () => void;
@@ -77,6 +83,7 @@ const emptyGame = {
   briefingDone: false,
   highlight: null,
   unreadMessages: 0,
+  inCall: false,
 };
 
 const sync = createSync({
@@ -99,7 +106,8 @@ export const useGame = create<GameStore>()((set, get) => ({
 
   load: (run, guest) => {
     clearTimers();
-    const played = run.actions.some((a) => a.type !== "TICK");
+    // Con llamada, el reloj solo corre después de colgar: cualquier acción guardada indica que ya se escuchó.
+    const played = run.case.briefingStyle === "call" ? run.actions.length > 0 : run.actions.some((a) => a.type !== "TICK");
     set({
       ...emptyGame,
       runId: run.id,
@@ -113,9 +121,10 @@ export const useGame = create<GameStore>()((set, get) => ({
   },
 
   resume: () => {
-    const { runId, caseData, state, actions, official } = get();
+    const { runId, caseData, state, actions, official, briefingDone } = get();
     if (!runId || !caseData || !state) return;
     clearTimers();
+    if (caseData.briefingStyle === "call" && !briefingDone) return set({ inCall: true });
     set({ running: true, startedAt: performance.now() - state.elapsedMs });
     if (state.status !== "playing") {
       // Se cerró la pestaña justo al acabar: falta validar el resultado.
@@ -144,21 +153,29 @@ export const useGame = create<GameStore>()((set, get) => ({
     set(emptyGame);
   },
 
-  restart: async () => {
-    const { caseData, restarting, guestRun } = get();
-    if (!caseData || restarting) return;
-    set({ restarting: true });
-    try {
-      await sync.flush();
+  restart: () =>
+    replaceRun(async ({ caseData, guestRun }) => {
       const run = guestRun ? newGuestRun(caseData, guestRun.caseVersion) : await api.startRun(caseData.slug);
       useOs.getState().closeAllWindows();
       useOs.getState().clearNotifications();
       get().load(run, guestRun !== null);
       get().resume();
-    } catch (err) {
-      set({ restarting: false });
-      useOs.getState().notify("No se puede empezar otra partida", err instanceof ApiError ? err.message : "Inténtalo de nuevo.");
-    }
+    }),
+
+  playNext: (slug) =>
+    replaceRun(async ({ guestRun }) => {
+      let run: Run;
+      if (guestRun) {
+        const { version, content } = await api.case(slug);
+        run = newGuestRun(content, version);
+      } else run = await api.startRun(slug);
+      get().load(run, guestRun !== null);
+      useOs.getState().boot();
+    }),
+
+  endCall: () => {
+    set({ inCall: false, briefingStep: (get().caseData?.briefing.length ?? 1) - 1, briefingDone: true });
+    get().resume();
   },
 
   dispatch: (type, target) => (get().running ? advance(type, target) : []),
@@ -190,6 +207,20 @@ export const useGame = create<GameStore>()((set, get) => ({
     if (get().unreadMessages > 0) set({ unreadMessages: 0 });
   },
 }));
+
+/** Cambia la partida actual por otra. Si algo falla, avisa y deja la que había. */
+async function replaceRun(start: (current: { caseData: CaseData; guestRun: Run | null }) => Promise<void>) {
+  const { caseData, restarting, guestRun } = useGame.getState();
+  if (!caseData || restarting) return;
+  useGame.setState({ restarting: true });
+  try {
+    await sync.flush();
+    await start({ caseData, guestRun });
+  } catch (err) {
+    useGame.setState({ restarting: false });
+    useOs.getState().notify("No se puede empezar otra partida", err instanceof ApiError ? err.message : "Inténtalo de nuevo.");
+  }
+}
 
 /** Guarda la partida donde toque: en el servidor (con cuenta) o en el navegador (sin cuenta). */
 function persist(runId: string, actions: GameAction[], finished: boolean) {
@@ -276,6 +307,13 @@ document.addEventListener("visibilitychange", () => {
   advance("TICK", undefined, true);
   void sync.flush();
 });
+
+const ALEX = { name: "Alex Martín", role: "Técnico/a de sistemas", address: "alex.martin@croquetas-digitales.example" };
+/** Dueño del PC simulado y datos del equipo: cambian según el caso. */
+export const usePcInfo = () => {
+  const caseData = useGame((g) => g.caseData);
+  return { user: caseData?.user ?? ALEX, machine: caseData?.initialState.machines.find((m) => m.id === caseData.playerMachine) };
+};
 
 /** Atajos para los componentes. */
 export const usePlayerMachine = () =>

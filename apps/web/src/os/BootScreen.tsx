@@ -1,4 +1,5 @@
 import { type CSSProperties, useEffect, useState } from "react";
+import { useGame } from "../game/store.ts";
 import { CroquetaLogo } from "./icons.tsx";
 import { useOs } from "./store.ts";
 
@@ -19,6 +20,7 @@ const STAGE_MS = 1150;
 /** Pantalla de encendido. Se puede saltar con cualquier tecla o clic. */
 export function BootScreen() {
   const finishBoot = useOs((s) => s.finishBoot);
+  const caseData = useGame((g) => g.caseData);
   const [shown, setShown] = useState(0);
   const done = shown > LINES.length;
   /** Etapa del logo (0, 1, 2...). Al pasar la última, arranca. */
@@ -55,7 +57,12 @@ export function BootScreen() {
           ))}
         </ul>
       )}
-      <p className="mt-auto text-center text-xs text-white/40">Pulsa cualquier tecla para saltar</p>
+      {caseData && (
+        <p className="mt-auto text-center font-sans text-base font-semibold text-white/80">
+          Nivel {caseData.difficulty} · {caseData.title}
+        </p>
+      )}
+      <p className="mt-2 text-center text-xs text-white/40">Pulsa cualquier tecla para saltar</p>
     </div>
   );
 }

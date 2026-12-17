@@ -1,7 +1,8 @@
 import { type FormEvent, useId, useState } from "react";
 import { formatLongDate, formatTime, useNow } from "./hooks.ts";
 import { PowerIcon } from "./icons.tsx";
-import { useGame } from "../game/store.ts";
+import { initials } from "../game/Avatar.tsx";
+import { useGame, usePcInfo } from "../game/store.ts";
 import { useOs } from "./store.ts";
 
 /** PIN del empleado ficticio. Está escrito en un pósit a propósito: es la primera mala práctica del juego. */
@@ -10,6 +11,7 @@ export const EMPLOYEE_PIN = "1234";
 export function LoginScreen() {
   const login = useOs((s) => s.login);
   const shutdown = useOs((s) => s.shutdown);
+  const { user, machine } = usePcInfo();
   const now = useNow();
   const [pin, setPin] = useState("");
   const [error, setError] = useState(false);
@@ -43,11 +45,11 @@ export function LoginScreen() {
           <div className="hidden w-40 shrink-0 lg:block" aria-hidden="true" />
           <form onSubmit={submit} className="relative flex w-full max-w-xs flex-col items-center gap-4">
             <div className="grid size-24 place-items-center rounded-full bg-os-accent text-3xl font-bold text-os-accent-fg shadow-lg" aria-hidden="true">
-              AM
+              {initials(user.name)}
             </div>
             <div className="text-center">
-              <h1 className="text-xl font-semibold">Alex Martín</h1>
-              <p className="text-sm text-white/70">Técnico/a de sistemas · CROQ-PC-07</p>
+              <h1 className="text-xl font-semibold">{user.name}</h1>
+              <p className="text-sm text-white/70">{user.role} · {machine?.name}</p>
             </div>
 
             <label htmlFor={pinId} className="sr-only">

@@ -1,12 +1,10 @@
 import { computeScore } from "@hle/engine";
 import type { StickerId } from "@hle/shared";
 import { useEffect, useRef, useState } from "react";
-import pacoUrl from "../assets/paco.webp";
+import { Avatar } from "../game/Avatar.tsx";
 import { Sticker } from "../game/Sticker.tsx";
 import { useGame } from "../game/store.ts";
-import { useMediaQuery } from "../os/hooks.ts";
-
-const TYPE_SPEED_MS = 22;
+import { TypedText } from "../game/TypedText.tsx";
 
 /**
  * Chat con el jefe. Al empezar, explica el caso paso a paso (como el tutorial de un juego).
@@ -32,6 +30,7 @@ export function ChatApp() {
 
   const boss = caseData.characters[0]!;
   const nameOf = (id: string) => caseData.characters.find((c) => c.id === id)?.name ?? id;
+  const bubbleProps = (id: string) => ({ from: nameOf(id), showName: id !== boss.id });
   const playing = state.status === "playing";
   const isLastStep = briefingStep === caseData.briefing.length - 1;
 
@@ -51,9 +50,10 @@ export function ChatApp() {
       {/* `relative`: los textos sr-only son absolutos; sin esto se salen de la lista y la ventana se puede bajar de más. */}
       <ol className="relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4" aria-label="Conversación" aria-live="polite">
         <li className="text-center text-xs text-os-muted">Caso: {caseData.title}</li>
+        {caseData.briefingStyle === "call" && <li className="text-center text-xs text-os-muted">📞 Llamada transcrita</li>}
         {caseData.briefing.slice(0, briefingStep + 1).map((line, i) => (
           // El sticker llega cuando el jefe termina de escribir.
-          <Bubble key={`b${i}`} from={nameOf(line.from)} sticker={i < briefingStep || briefingDone || !typing ? line.sticker : undefined}>
+          <Bubble key={`b${i}`} {...bubbleProps(line.from)} sticker={i < briefingStep || briefingDone || !typing ? line.sticker : undefined}>
             {i === briefingStep && !briefingDone ? (
               <TypedText key={i} text={line.text} onDone={() => setTyping(false)} onStart={() => setTyping(true)} />
             ) : (
@@ -62,7 +62,7 @@ export function ChatApp() {
           </Bubble>
         ))}
         {state.messages.map((m, i) => (
-          <Bubble key={`m${i}`} from={nameOf(m.from)} sticker={m.sticker}>
+          <Bubble key={`m${i}`} {...bubbleProps(m.from)} sticker={m.sticker}>
             {m.text}
           </Bubble>
         ))}
@@ -141,30 +141,11 @@ export function ChatApp() {
   );
 }
 
-/** Fotos de perfil por id de personaje. Quien no tenga foto sale con sus iniciales. */
-const PHOTOS: Record<string, string> = { paco: pacoUrl };
-
-function Avatar({ id, name }: { id: string; name: string }) {
-  const photo = PHOTOS[id];
-  if (photo) return <img src={photo} alt="" draggable={false} className="size-12 shrink-0 rounded-full object-cover ring-2 ring-os-accent/60" />;
-
-  const initials = name
-    .split(" ")
-    .map((p) => p[0])
-    .join("")
-    .slice(0, 2);
-  return (
-    <div className="grid size-12 shrink-0 place-items-center rounded-full bg-[oklch(0.68_0.16_300)] font-bold text-white" aria-hidden="true">
-      {initials}
-    </div>
-  );
-}
-
-function Bubble({ from, sticker, children }: { from: string; sticker?: StickerId | undefined; children: React.ReactNode }) {
+function Bubble({ from, showName, sticker, children }: { from: string; showName: boolean; sticker?: StickerId | undefined; children: React.ReactNode }) {
   return (
     <li className="max-w-[90%] self-start">
       <div className="animate-pop-in w-fit whitespace-pre-line rounded-2xl rounded-tl-sm bg-os-surface-2 px-3.5 py-2 text-sm leading-relaxed">
-        <span className="sr-only">{from}: </span>
+        <span className={showName ? "block text-xs font-semibold text-os-muted" : "sr-only"}>{from}: </span>
         {children}
       </div>
       {sticker && <Sticker id={sticker} className="sticker-in mt-2 w-44" />}
@@ -183,35 +164,5 @@ function Objective({ done, text }: { done: boolean; text: string }) {
         <span className="sr-only">{done ? " (hecho)" : " (pendiente)"}</span>
       </span>
     </li>
-  );
-}
-
-/** Texto que se va escribiendo letra a letra. Un clic lo completa. Sin animación si el usuario lo prefiere. */
-function TypedText({ text, onStart, onDone }: { text: string; onStart: () => void; onDone: () => void }) {
-  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const [shown, setShown] = useState(reducedMotion ? text.length : 0);
-  // Guardamos los avisos en refs para llamarlos una sola vez (al empezar y al terminar), aunque cambien entre renders.
-  const callbacks = useRef({ onStart, onDone });
-  callbacks.current = { onStart, onDone };
-  const finished = shown >= text.length;
-
-  useEffect(() => {
-    callbacks.current.onStart();
-  }, []);
-
-  useEffect(() => {
-    if (finished) {
-      callbacks.current.onDone();
-      return;
-    }
-    const t = setTimeout(() => setShown((n) => n + 1), TYPE_SPEED_MS);
-    return () => clearTimeout(t);
-  }, [shown, finished]);
-
-  return (
-    <span onClick={() => setShown(text.length)} className="cursor-pointer">
-      <span aria-hidden={!finished}>{text.slice(0, shown)}</span>
-      {!finished && <span className="sr-only">{text}</span>}
-    </span>
   );
 }

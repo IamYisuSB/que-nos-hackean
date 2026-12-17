@@ -86,7 +86,7 @@ export function FilesApp() {
                     dispatch("VIEW_FILE_PROPERTIES", file.id);
                     setDialog({ kind: "props", file });
                   }}
-                  className="hidden rounded-md px-2.5 py-1 text-xs hover:bg-os-text/10 sm:block"
+                  className="rounded-md px-2.5 py-1 text-xs hover:bg-os-text/10"
                 >
                   Propiedades
                 </button>

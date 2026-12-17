@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import { APP_REGISTRY } from "../apps/registry.tsx";
+import { initials } from "../game/Avatar.tsx";
+import { usePcInfo } from "../game/store.ts";
 import { APP_META, DESKTOP_APPS } from "./appMeta.ts";
 import { LogoutIcon, PowerIcon } from "./icons.tsx";
 import { useOs } from "./store.ts";
@@ -7,6 +9,7 @@ import { useOs } from "./store.ts";
 export function StartMenu() {
   const open = useOs((s) => s.startMenuOpen);
   const { setStartMenuOpen, openApp, logout, shutdown } = useOs.getState();
+  const { user } = usePcInfo();
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Al abrir, el foco va al primer elemento. Escape cierra y devuelve el foco al botón de inicio.
@@ -37,11 +40,11 @@ export function StartMenu() {
       >
         <div className="flex items-center gap-3 border-b border-os-border p-4">
           <div className="grid size-10 place-items-center rounded-full bg-os-accent font-bold text-os-accent-fg" aria-hidden="true">
-            AM
+            {initials(user.name)}
           </div>
           <div>
-            <p className="font-semibold">Alex Martín</p>
-            <p className="text-xs text-os-muted">Técnico/a de sistemas</p>
+            <p className="font-semibold">{user.name}</p>
+            <p className="text-xs text-os-muted">{user.role}</p>
           </div>
         </div>
 

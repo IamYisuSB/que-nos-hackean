@@ -149,7 +149,8 @@ function EmailReader({ email, onBack, onDeleted }: { email: CaseEmail; onBack?: 
             <span className="text-os-muted">Para: </span>
             {email.to}
           </p>
-          <p className="text-os-muted">Hoy, {email.receivedAt}</p>
+          {/* Solo la hora: es de hoy. Si trae el día («viernes 13:10»), se muestra tal cual. */}
+          <p className="text-os-muted first-letter:uppercase">{/^\d/.test(email.receivedAt) ? `Hoy, ${email.receivedAt}` : email.receivedAt}</p>
         </div>
 
         <p className="mt-5 text-sm leading-relaxed whitespace-pre-wrap">{email.body}</p>

@@ -1,3 +1,4 @@
+import { usePcInfo } from "../game/store.ts";
 import { type Theme, useSettings, WALLPAPERS, type WallpaperId } from "../os/settings.ts";
 
 const THEMES: { id: Theme; label: string }[] = [
@@ -6,7 +7,8 @@ const THEMES: { id: Theme; label: string }[] = [
 ];
 
 export function SettingsApp() {
-  const { theme, wallpaper, setTheme, setWallpaper } = useSettings();
+  const { theme, wallpaper, setTheme, setWallpaper, sound, setSound } = useSettings();
+  const { user, machine } = usePcInfo();
 
   return (
     <div className="space-y-6 p-5">
@@ -43,17 +45,25 @@ export function SettingsApp() {
         </div>
       </fieldset>
 
+      <fieldset>
+        <legend className="mb-2 font-semibold">Sonido</legend>
+        <label className="flex w-fit cursor-pointer items-center gap-2 text-sm">
+          <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} className="size-4 accent-[var(--os-accent)]" />
+          Tono de las llamadas
+        </label>
+      </fieldset>
+
       <section aria-labelledby="about-title">
         <h3 id="about-title" className="mb-2 font-semibold">Sobre este equipo</h3>
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 rounded-lg bg-os-surface-2 p-3 text-sm">
           <dt className="text-os-muted">Sistema</dt>
           <dd>CroquetOS 1.0</dd>
           <dt className="text-os-muted">Equipo</dt>
-          <dd>CROQ-PC-07</dd>
+          <dd>{machine?.name}</dd>
           <dt className="text-os-muted">Usuario</dt>
-          <dd>alex.martin@croquetas-digitales.example</dd>
+          <dd>{user.address}</dd>
           <dt className="text-os-muted">Dirección IP</dt>
-          <dd>192.168.10.27</dd>
+          <dd>{machine?.ip}</dd>
           <dt className="text-os-muted">Empresa</dt>
           <dd>Croquetas Digitales S.L. (ficticia)</dd>
         </dl>
