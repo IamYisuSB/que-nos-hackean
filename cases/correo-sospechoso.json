@@ -26,7 +26,7 @@
     },
     {
       "from": "paco",
-      "text": "Últimamente nos llegan correos trampa. Quieren colarnos virus... ¡y robarnos la receta secreta de las croquetas!"
+      "text": "Últimamente nos llegan correos trampa. Quieren colarnos virus... ¡y robarnos la receta secreta de las croquetas!", "sticker": "suspicious"
     },
     {
       "from": "paco",
@@ -126,7 +126,7 @@
       "encryptAfterMs": 90000,
       "symptoms": [
         { "afterMs": 2000, "title": "Error al abrir el documento", "text": "No se ha podido mostrar «factura_0423.pdf». El archivo puede estar dañado." },
-        { "afterMs": 25000, "from": "paco", "text": "Oye, ¿por qué va todo tan lento? ¿Has abierto algo raro? 🤔" },
+        { "afterMs": 25000, "from": "paco", "text": "Oye, ¿por qué va todo tan lento? ¿Has abierto algo raro? 🤔", "sticker": "under-control" },
         { "afterMs": 55000, "title": "Uso de disco: 100 %", "text": "Un proceso desconocido está modificando muchos archivos de Documentos." }
       ]
     }
@@ -149,7 +149,7 @@
         {
           "effect": "MESSAGE",
           "from": "paco",
-          "text": "¿Has pinchado en el enlace del correo? Esa web NO es nuestra, aunque se parezca. Nunca escribas tu contraseña ahí. Te lo apunto... 📝"
+          "text": "¿Has pinchado en el enlace del correo? Esa web NO es nuestra, aunque se parezca. Nunca escribas tu contraseña ahí. Te lo apunto... 📝", "sticker": "trap"
         }
       ],
       "dangerous": true,
@@ -163,7 +163,7 @@
         {
           "effect": "MESSAGE",
           "from": "paco",
-          "text": "¡Bien visto! Ese correo venía de «croquetas-digitales-seguridad.example», que no es nuestro dominio. Se lo paso al equipo de seguridad. 👏"
+          "text": "¡Bien visto! Ese correo venía de «croquetas-digitales-seguridad.example», que no es nuestro dominio. Se lo paso al equipo de seguridad. 👏", "sticker": "reported"
         }
       ]
     },
@@ -181,7 +181,7 @@
         {
           "effect": "MESSAGE",
           "from": "paco",
-          "text": "¡Oye! Que ese correo es mío 😅. Bien que sospeches, pero mira el remitente: es de nuestro dominio. Eso sí, las cadenas... mejor no reenviarlas."
+          "text": "¡Oye! Que ese correo es mío 😅. Bien que sospeches, pero mira el remitente: es de nuestro dominio. Eso sí, las cadenas... mejor no reenviarlas.", "sticker": "ola-ke-ase"
         }
       ]
     },
@@ -216,7 +216,7 @@
     {
       "when": { "action": "QUARANTINE", "target": "ransomware-1" },
       "if": [{ "type": "machineIsolated", "machine": "pc-1", "value": true }],
-      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Amenaza en cuarentena y equipo aislado. ¡Así se hace!" }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Amenaza en cuarentena y equipo aislado. ¡Así se hace!", "sticker": "croquetonks" }],
       "else": [
         {
           "effect": "MESSAGE",
@@ -231,7 +231,7 @@
         {
           "effect": "MESSAGE",
           "from": "paco",
-          "text": "¿¡HAS PAGADO!? 😱 Eran 2.000 € del presupuesto de croquetas... y no hay ninguna garantía de que nos devuelvan nada. A los delincuentes no se les paga."
+          "text": "¿¡HAS PAGADO!? 😱 Eran 2.000 € del presupuesto de croquetas... y no hay ninguna garantía de que nos devuelvan nada. A los delincuentes no se les paga.", "sticker": "press-f"
         }
       ]
     },
@@ -248,7 +248,7 @@
     {
       "when": { "action": "RESTORE_BACKUP", "target": "backup-lunes" },
       "if": [{ "type": "threatRemoved", "threat": "ransomware-1", "value": true }],
-      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Archivos recuperados! La receta secreta está a salvo. 🥳" }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Archivos recuperados! La receta secreta está a salvo. 🥳", "sticker": "croquetonks" }],
       "else": [
         {
           "effect": "MESSAGE",

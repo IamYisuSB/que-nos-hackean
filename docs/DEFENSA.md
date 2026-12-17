@@ -95,6 +95,7 @@ Hay 25 tests del motor que recorren los caminos: reportar el correo sin abrir na
 - **Guardado automático en cola** (`apps/web/src/game/sync.ts`). Se guarda un segundo después de cada acción importante, con una sola petición a la vez. Sin conexión, reintenta solo. Al ocultar o cerrar la pestaña se intenta guardar el momento exacto.
 - **Retomar es repetir.** No se guarda el estado del PC, solo las acciones. Al continuar, el motor las repite y llega al mismo punto. Las ventanas abiertas no se guardan.
 - **Los casos tienen versiones.** Al arrancar, el servidor carga `cases/`. Si un caso ha cambiado, crea una versión nueva y las partidas antiguas siguen usando la suya.
+- **Los stickers de Paco son montajes propios** (`apps/web/src/game/Sticker.tsx`). Usan el formato y las frases de memes conocidos, pero no sus imágenes, que tienen derechos de autor. Qué sticker sale y cuándo lo decide el JSON del caso, de una lista cerrada.
 - **shadcn/ui** en las pantallas de fuera del PC (cuenta y elección de caso). Los componentes están copiados en `src/components/ui` y usan los colores del sistema.
 
 ### Preguntas

@@ -4,12 +4,12 @@
  * Es una función pura: no conoce React, la red ni el reloj. El tiempo llega dentro de cada acción (`at`).
  * Con los mismos datos devuelve siempre lo mismo; por eso el servidor puede repetir la partida y comprobar la puntuación.
  */
-import type { CaseData, Condition, Effect, GameAction } from "@hle/shared";
+import type { CaseData, Condition, Effect, GameAction, StickerId } from "@hle/shared";
 import { type GameState, SAFE_STATUSES } from "./state.ts";
 
 export type GameEffect =
   | { type: "NOTIFY"; title: string; text: string }
-  | { type: "MESSAGE"; from: string; text: string }
+  | { type: "MESSAGE"; from: string; text: string; sticker?: StickerId }
   | { type: "INFECTED"; machine: string }
   | { type: "ENCRYPTED"; machine: string }
   | { type: "SCAN_RESULT"; machine: string; threats: string[] }
@@ -75,7 +75,7 @@ function advanceTime(ctx: Ctx) {
     const symptoms = def.symptoms ?? [];
     while (t.symptomsShown < symptoms.length && symptoms[t.symptomsShown]!.afterMs <= sinceInfection) {
       const sym = symptoms[t.symptomsShown]!;
-      if (sym.from) say(ctx, sym.from, sym.text);
+      if (sym.from) say(ctx, sym.from, sym.text, sym.sticker);
       else ctx.effects.push({ type: "NOTIFY", title: sym.title ?? def.name, text: sym.text });
       t.symptomsShown++;
     }
@@ -292,7 +292,7 @@ function applyEffect(ctx: Ctx, effect: Effect) {
       ctx.effects.push({ type: "NOTIFY", title: effect.title, text: effect.text });
       return;
     case "MESSAGE":
-      say(ctx, effect.from, effect.text);
+      say(ctx, effect.from, effect.text, effect.sticker);
       return;
   }
 }
@@ -340,9 +340,10 @@ function addScore(ctx: Ctx, reason: string, delta: number) {
   if (delta !== 0) ctx.s.scoreLog.push({ reason, delta, at: ctx.at });
 }
 
-function say(ctx: Ctx, from: string, text: string) {
-  ctx.s.messages.push({ from, text, at: ctx.at });
-  ctx.effects.push({ type: "MESSAGE", from, text });
+function say(ctx: Ctx, from: string, text: string, sticker?: StickerId) {
+  const message = sticker ? { from, text, sticker } : { from, text };
+  ctx.s.messages.push({ ...message, at: ctx.at });
+  ctx.effects.push({ type: "MESSAGE", ...message });
 }
 
 function markReported(ctx: Ctx) {

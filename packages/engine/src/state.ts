@@ -1,4 +1,4 @@
-import type { CaseData, MachineStatus } from "@hle/shared";
+import type { CaseData, MachineStatus, StickerId } from "@hle/shared";
 
 export interface MachineState {
   status: MachineStatus;
@@ -28,6 +28,7 @@ export interface ChatMessage {
   from: string;
   text: string;
   at: number;
+  sticker?: StickerId;
 }
 
 export type GameStatus = "playing" | "won" | "lost";

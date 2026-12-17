@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Sticker } from "../game/Sticker.tsx";
 import { formatTime, useIsMobile } from "./hooks.ts";
 import { BellIcon, CloseIcon } from "./icons.tsx";
 import { type OsNotification, useOs } from "./store.ts";
@@ -58,7 +59,11 @@ function Toast({ notification }: { notification: OsNotification }) {
       onBlur={() => setPaused(false)}
       className="animate-toast-in pointer-events-auto relative flex gap-3 overflow-hidden rounded-xl border border-os-border bg-os-surface/95 p-3 text-os-text shadow-xl backdrop-blur-md"
     >
-      <BellIcon className="mt-0.5 size-5 shrink-0 text-os-accent" />
+      {notification.sticker ? (
+        <Sticker id={notification.sticker} className="w-18 shrink-0 self-center" />
+      ) : (
+        <BellIcon className="mt-0.5 size-5 shrink-0 text-os-accent" />
+      )}
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{notification.title}</p>
         <p className="line-clamp-3 text-sm text-os-muted sm:line-clamp-none">{notification.body}</p>

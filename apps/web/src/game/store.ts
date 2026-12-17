@@ -240,7 +240,7 @@ function handleEffects(caseData: CaseData, effects: GameEffect[]) {
         if (chatFocused()) break;
         const who = caseData.characters.find((c) => c.id === effect.from);
         useGame.setState((g) => ({ unreadMessages: g.unreadMessages + 1 }));
-        os.notify(`💬 ${who?.name ?? "Mensaje"}`, effect.text);
+        os.notify(`💬 ${who?.name ?? "Mensaje"}`, effect.text, effect.sticker);
         break;
       }
       case "SCAN_RESULT":

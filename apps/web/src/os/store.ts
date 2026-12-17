@@ -1,3 +1,4 @@
+import type { StickerId } from "@hle/shared";
 import { create } from "zustand";
 import { APP_META, type AppId } from "./appMeta.ts";
 import * as wm from "./windowManager.ts";
@@ -11,6 +12,8 @@ export interface OsNotification {
   body: string;
   createdAt: number;
   read: boolean;
+  /** Sticker que acompaña a un mensaje del chat: sale en pequeño en el aviso. */
+  sticker?: StickerId;
 }
 
 export interface TrashItem {
@@ -58,7 +61,7 @@ interface OsState {
 
   setStartMenuOpen: (open: boolean) => void;
   setNotificationPanelOpen: (open: boolean) => void;
-  notify: (title: string, body: string) => void;
+  notify: (title: string, body: string, sticker?: StickerId) => void;
   dismissToast: (id: number) => void;
   clearNotifications: () => void;
 
@@ -126,10 +129,10 @@ export const useOs = create<OsState>()((set, get) => ({
       // Al abrir el panel, las notificaciones se dan por leídas.
       notifications: open ? s.notifications.map((n) => ({ ...n, read: true })) : s.notifications,
     })),
-  notify: (title, body) => {
+  notify: (title, body, sticker) => {
     const id = notificationSeq++;
     set((s) => ({
-      notifications: [{ id, title, body, createdAt: Date.now(), read: false }, ...s.notifications],
+      notifications: [{ id, title, body, createdAt: Date.now(), read: false, ...(sticker ? { sticker } : {}) }, ...s.notifications],
       toasts: [...s.toasts, id],
     }));
   },

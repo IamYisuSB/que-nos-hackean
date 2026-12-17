@@ -44,6 +44,9 @@ export type MachineStatus = z.infer<typeof machineStatusSchema>;
 
 export const THREAT_TYPES = ["ransomware", "trojan", "adware", "worm"] as const;
 export const FOLDERS = ["Documentos", "Descargas", "Escritorio"] as const;
+/** Stickers que pueden mandar los personajes en el chat. El dibujo de cada uno está en la web (game/Sticker.tsx). */
+export const STICKERS = ["suspicious", "trap", "under-control", "croquetonks", "reported", "press-f", "ola-ke-ase"] as const;
+export type StickerId = (typeof STICKERS)[number];
 export const GUIDE_APPS = ["mail", "files", "security", "chat"] as const;
 
 // ---------- Acciones del jugador ----------
@@ -102,7 +105,7 @@ export const effectSchema = z.discriminatedUnion("effect", [
   z.object({ effect: z.literal("COMPLETE_OBJECTIVE"), objective: id }),
   z.object({ effect: z.literal("MARK_REPORTED") }),
   z.object({ effect: z.literal("NOTIFY"), title: shortText, text }),
-  z.object({ effect: z.literal("MESSAGE"), from: id, text }),
+  z.object({ effect: z.literal("MESSAGE"), from: id, text, sticker: z.enum(STICKERS).optional() }),
 ]);
 export type Effect = z.infer<typeof effectSchema>;
 
@@ -141,7 +144,7 @@ export const caseSchema = z
     playerMachine: id,
     characters: z.array(z.object({ id, name: shortText, role: shortText })).min(1),
     /** Lo que cuenta el jefe al empezar, paso a paso. `highlight` señala una app del escritorio. */
-    briefing: z.array(z.object({ from: id, text, highlight: z.enum(GUIDE_APPS).optional() })).min(1),
+    briefing: z.array(z.object({ from: id, text, highlight: z.enum(GUIDE_APPS).optional(), sticker: z.enum(STICKERS).optional() })).min(1),
     initialState: z.object({
       machines: z
         .array(
@@ -191,8 +194,9 @@ export const caseSchema = z
         symptoms: z
           .array(
             z
-              .object({ afterMs: z.number().int().min(0), title: shortText.optional(), from: id.optional(), text })
-              .refine((s) => (s.title === undefined) !== (s.from === undefined), "Indica title o from, no los dos"),
+              .object({ afterMs: z.number().int().min(0), title: shortText.optional(), from: id.optional(), text, sticker: z.enum(STICKERS).optional() })
+              .refine((s) => (s.title === undefined) !== (s.from === undefined), "Indica title o from, no los dos")
+              .refine((s) => s.sticker === undefined || s.from !== undefined, "Un sticker necesita un personaje (from)"),
           )
           .optional(),
       }),

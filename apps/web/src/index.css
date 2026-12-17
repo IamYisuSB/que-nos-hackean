@@ -215,3 +215,31 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .croqueta-drop, .croqueta-hop, .croqueta-spin, .croqueta-shadow, .croqueta-crumb { animation: none; }
 }
+
+/* Stickers del chat: borde blanco recortado y texto de meme. Los tamaños van en cqw para que encojan en los avisos. */
+.sticker {
+  position: relative;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 14%;
+  border: 3px solid white;
+  background: oklch(0.3 0.03 160);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.4);
+}
+.sticker-text {
+  position: absolute;
+  inset-inline: 3cqw;
+  font-family: Impact, "Arial Narrow Bold", "Arial Black", sans-serif;
+  font-size: 14cqw;
+  line-height: 1.02;
+  text-align: center;
+  text-transform: uppercase;
+  color: white;
+  -webkit-text-stroke: 2.4cqw black;
+  paint-order: stroke fill;
+}
+.sticker-in { animation: sticker-in 420ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards; transform: rotate(-3deg); }
+@keyframes sticker-in {
+  from { opacity: 0; transform: scale(0.3) rotate(14deg); }
+}

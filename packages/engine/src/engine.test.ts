@@ -53,6 +53,12 @@ describe("caso 1: el correo sospechoso", () => {
     expect(symptoms).toHaveLength(2); // error del documento (2 s) y mensaje de Paco (25 s)
   });
 
+  test("los stickers llegan con el mensaje al chat y a los efectos", () => {
+    const { state, effects } = replay(caseData, [a("REPORT_EMAIL", "mail-phish", 1000)]);
+    expect(state.messages.at(-1)!.sticker).toBe("reported");
+    expect(effects.find((e) => e.type === "MESSAGE")).toMatchObject({ sticker: "reported" });
+  });
+
   test("contener a tiempo: aislar, analizar, cuarentena y avisar", () => {
     const { state } = replay(caseData, [openAttachment(1000), ...contain(10_000), a("REPORT_INCIDENT", "pc-1", 15_000)]);
     expect(state.machines["pc-1"]!.status).toBe("contained");
