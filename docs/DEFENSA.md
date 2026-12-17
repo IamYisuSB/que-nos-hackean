@@ -208,3 +208,28 @@ Porque la limpieza quita el virus, pero no el fallo por el que entró. Si se con
 **3. Si el gusano salta solo, ¿cómo comprueba el servidor la puntuación?**
 
 El salto no es aleatorio. Depende del tiempo de cada acción y del estado de los equipos, y sigue siempre el mismo orden. El servidor repite las acciones con el mismo motor y llega al mismo resultado.
+
+## Nivel 6: La voz del jefe y el final
+
+### Decisiones importantes, explicadas
+
+- **La trampa es la propia introducción.** En los otros niveles Paco llama para explicar el problema. Aquí la llamada es la estafa, con su foto y su nombre. El jugador ya confía en él, y de eso se aprovechan estos engaños.
+- **Devolver la llamada no sirve.** El número reciente es el del estafador. Hay que llamar al de Contactos, que ya estaba guardado de antes.
+- **No todo se rechaza.** La factura de la luz es auténtica y rechazarla resta puntos. El pago de la harina usa el nombre de un proveedor real, pero con otra cuenta y otro dominio.
+- **Equivocarse tiene arreglo si se actúa rápido.** Si se paga, el banco puede parar la transferencia al llamarle. Se pierden puntos, pero se aprende qué hacer.
+- **En la última llamada se elige qué contestar.** Una respuesta le dice al estafador la palabra clave sin querer. Enseña a preguntar sin dar la solución.
+- **El vídeo no se impone.** Se puede saltar y, si el sistema pide menos movimiento, pregunta antes.
+
+### Preguntas
+
+**1. ¿Qué es el «fraude del CEO»?**
+
+Alguien se hace pasar por un jefe y pide un pago urgente y secreto. La prisa evita que se compruebe y el secreto evita que se pregunte. Se corta con una norma sencilla: ningún pago se hace sin confirmarlo por otro medio.
+
+**2. Si la voz y el número parecen los del jefe, ¿cómo se comprueba?**
+
+La voz se puede imitar con inteligencia artificial y el número que aparece se puede falsificar. Hay que colgar y llamar al número guardado. También ayuda acordar en persona una palabra clave, que nunca se dice primero.
+
+**3. ¿Qué se hace si ya se ha enviado el dinero?**
+
+Llamar al banco cuanto antes, porque las primeras horas son las que cuentan para intentar pararlo. Después se avisa al equipo de seguridad, se guardan las pruebas y se denuncia. No hay que callarse por vergüenza.

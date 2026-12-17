@@ -71,6 +71,14 @@ Solo aparece en los casos con `access`. No tiene que ver con las cuentas reales 
 - `doneWhen` en un objetivo: se marca y se desmarca solo, según el estado de los equipos.
 - `hackerTrace`: la firma del hacker que sale en el informe y une los niveles.
 
+## Llamadas, pagos y final
+
+- `packages/engine/src/calls.ts`: las llamadas. Cada una tiene pasos, con frases y respuestas para elegir. Una respuesta mala resta puntos, queda tachada y se puede probar otra.
+- Las llamadas entrantes suenan con el tiempo o al cumplirse una condición. Emiten el efecto `CALL_IN` para que ese momento quede guardado y el servidor pueda repetir la partida.
+- `payments` en el caso: cada pago está pendiente, enviado, rechazado o parado. El efecto `STOP_PAYMENTS` para los pagos falsos ya enviados. Es lo que hace el banco cuando se le llama.
+- `apps/web/src/apps/BankApp.tsx` y `PhoneApp.tsx`: solo pintan y envían acciones. No indican qué pago es falso. No hay dinero ni llamadas reales.
+- `finale` en el caso: al ganar se abre `apps/web/src/game/Finale.tsx` con el vídeo. Se puede saltar con el botón o con Escape. Si el sistema pide menos movimiento, pregunta antes de reproducirlo.
+
 ## Cuentas y partidas
 
 ```text

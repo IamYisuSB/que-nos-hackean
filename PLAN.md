@@ -223,7 +223,7 @@ Las reglas usan una lista cerrada de acciones, condiciones y efectos validada co
 2. **La impresora desaparecida** [PORTFOLIO, hecho]: IP mal configurada. Se resuelve con la terminal y el mapa de red. Es el nivel 3: tras un corte de luz la impresora perdió su dirección y la cafetera nueva la ocupa.
 3. **Alguien ha entrado** [PORTFOLIO, hecho]: revisar logs, encontrar la cuenta comprometida y bloquearla. Es el nivel 4: el intruso deja además una segunda cuenta para volver, y a los 4 minutos se lleva datos.
 4. **El gusano** [PORTFOLIO, hecho]: virus que se propaga por el mapa de red, con chat de grupo. Es el nivel 5.
-5. **La voz del jefe** [PORTFOLIO]: llamada falsa que imita a Paco. Será el nivel 6. Al completarlo salta el vídeo final (`docs/imagenes/final-croqueta.mp4`).
+5. **La voz del jefe** [PORTFOLIO, hecho]: llamada falsa que imita a Paco, con apps de Banco y Teléfono. Es el nivel 6 y el último. Al ganarlo salta el vídeo final (`docs/imagenes/final-croqueta.mp4`).
 
 **Antes de publicar:** revisar los derechos del GIF del perro (sticker `not-me`).
 4. **Lunes negro** [ENTREGA]: el compañero ya ha infectado su equipo. Hay que contener, limpiar y restaurar. Empieza con una llamada de Paco transcrita en directo; si no se corta la red en 60 segundos, el virus salta al servidor. Se llega desde el informe del caso 1 y es el nivel 2.

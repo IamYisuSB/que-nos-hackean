@@ -17,7 +17,9 @@
 | Red (niveles 3 a 5) | Mapa de la oficina: ver direcciones, hacer ping y cambiar las de algunos aparatos |
 | Terminal (niveles 3 a 5) | Escribir órdenes. `help` enseña la lista y Tab completa las palabras |
 | Cuentas (nivel 4) | Ver quién ha entrado y desde dónde, bloquear cuentas y devolverlas protegidas |
-| Ajustes | Fondo, tema y tono de las llamadas |
+| Banco (nivel 6) | Revisar los pagos pendientes: pagarlos o rechazarlos |
+| Teléfono (nivel 6) | Llamar a los contactos o devolver la última llamada |
+| Ajustes | Fondo, tema y sonidos del juego |
 
 **La cuenta es opcional.** Sirve para salir en el ranking y para seguir la partida en otro dispositivo.
 
@@ -30,6 +32,9 @@
 3. **La impresora desaparecida:** nadie puede imprimir. ¿Es un ataque? Investiga la red con el mapa y la terminal.
 4. **Alguien ha entrado:** copiaron la receta de madrugada con la cuenta de un compañero. Averigua cuál, échalo y comprueba que no puede volver. A los 4 minutos se lleva la lista de clientes.
 5. **El gusano:** un virus salta solo entre los equipos sin actualizar. Lee el chat de grupo para saber a quién le falla el suyo y, en Red, aísla, limpia y actualiza. El servidor es lo más importante.
+6. **La voz del jefe:** Paco llama con mucha prisa para que pagues 18.000 €. ¿Es Paco? Comprueba cada pago antes de enviarlo. Si pagas por error, llama al banco cuanto antes.
+
+Al ganar el nivel 6 salta el vídeo final. Se puede saltar, y volver a ver desde la portada o desde el informe.
 
 ## Para instalarlo en local
 
