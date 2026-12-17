@@ -100,7 +100,7 @@ Al arrancar, la API aplica las migraciones pendientes y carga los casos de `case
 ## Pendiente para el despliegue
 
 - Definir `BETTER_AUTH_SECRET` (nuevo, no el de desarrollo) y `BETTER_AUTH_URL` (la URL pública).
-- Configurar en `auth.ts` de qué cabecera se lee la IP detrás del proxy de Coolify. Sin eso, el límite de intentos de login es común a todos los usuarios y cualquiera podría agotarlo.
+- La IP del jugador se lee de `X-Forwarded-For`, que es lo que Better Auth usa por defecto. Solo se fía si trae una única IP. Probado en local con la imagen de producción: cada IP tiene su propio límite de intentos. Si se pone otro proxy delante (por ejemplo, Cloudflare), hay que revisarlo.
 
 ## Seguridad
 
