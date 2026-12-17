@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { CroquetaLogo } from "./icons.tsx";
 import { useOs } from "./store.ts";
 
@@ -12,16 +12,24 @@ const LINES = [
 ];
 const LINE_MS = 320;
 
+/** Pantalla del logo: un mensaje por etapa. La barra de progreso dura lo mismo que todas juntas. */
+const STAGES = ["Calentando el aceite…", "Friendo el sistema…", "Escurriendo los procesos…", "Emplatando el escritorio…"];
+const STAGE_MS = 1150;
+
 /** Pantalla de encendido. Se puede saltar con cualquier tecla o clic. */
 export function BootScreen() {
   const finishBoot = useOs((s) => s.finishBoot);
   const [shown, setShown] = useState(0);
   const done = shown > LINES.length;
+  /** Etapa del logo (0, 1, 2...). Al pasar la última, arranca. */
+  const stage = shown - LINES.length - 1;
+  const finished = stage >= STAGES.length;
 
   useEffect(() => {
-    const t = setTimeout(() => (done ? finishBoot() : setShown((n) => n + 1)), done ? 1400 : LINE_MS);
+    if (finished) return finishBoot();
+    const t = setTimeout(() => setShown((n) => n + 1), done ? STAGE_MS : LINE_MS);
     return () => clearTimeout(t);
-  }, [shown, done, finishBoot]);
+  }, [shown, done, finished, finishBoot]);
 
   useEffect(() => {
     const skip = () => finishBoot();
@@ -32,12 +40,13 @@ export function BootScreen() {
   return (
     <div className="fixed inset-0 flex cursor-wait flex-col bg-black p-6 font-mono text-sm text-green-400" onClick={finishBoot}>
       {done ? (
-        <div className="m-auto flex flex-col items-center gap-6 font-sans">
-          <CroquetaLogo className="size-20" />
-          <p className="text-2xl font-semibold tracking-wide text-white">CroquetOS</p>
+        <div className="m-auto flex flex-col items-center gap-5 font-sans">
+          <JumpingCroqueta />
+          <p className="text-3xl font-semibold tracking-wide text-white">CroquetOS</p>
           <div className="h-1.5 w-48 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-label="Cargando el sistema">
-            <div className="animate-boot-progress h-full rounded-full bg-green-400" />
+            <div className="animate-boot-progress h-full rounded-full bg-green-400" style={{ animationDuration: `${STAGES.length * STAGE_MS}ms` }} />
           </div>
+          <p className="text-sm text-white/60">{STAGES[Math.min(stage, STAGES.length - 1)]}</p>
         </div>
       ) : (
         <ul aria-live="polite">
@@ -47,6 +56,31 @@ export function BootScreen() {
         </ul>
       )}
       <p className="mt-auto text-center text-xs text-white/40">Pulsa cualquier tecla para saltar</p>
+    </div>
+  );
+}
+
+/** Migas que saltan al caer: hacia dónde va cada una (px). */
+const CRUMBS = [
+  { x: -78, y: -26 },
+  { x: -52, y: -44 },
+  { x: 50, y: -40 },
+  { x: 80, y: -22 },
+];
+
+/** La croqueta cae, rebota y da volteretas. Con movimiento reducido se queda quieta (ver index.css). */
+function JumpingCroqueta() {
+  return (
+    <div className="croqueta-stage" aria-hidden="true">
+      <div className="croqueta-shadow" />
+      {CRUMBS.map((c) => (
+        <span key={c.x} className="croqueta-crumb" style={{ "--x": `${c.x}px`, "--y": `${c.y}px` } as CSSProperties} />
+      ))}
+      <div className="croqueta-drop">
+        <div className="croqueta-hop">
+          <CroquetaLogo className="croqueta-spin w-44" />
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import croquetaUrl from "../assets/croqueta.webp";
+
 /** Iconos propios en SVG. Decorativos: el texto que los acompaña es el que se anuncia. */
 interface IconProps {
   className?: string;
@@ -5,17 +7,9 @@ interface IconProps {
 
 const base = { "aria-hidden": true, focusable: false } as const;
 
-export function CroquetaLogo({ className }: IconProps) {
-  return (
-    <svg {...base} viewBox="0 0 32 32" className={className}>
-      <ellipse cx="16" cy="16" rx="13" ry="9" transform="rotate(-20 16 16)" fill="oklch(0.72 0.14 65)" />
-      <ellipse cx="16" cy="16" rx="13" ry="9" transform="rotate(-20 16 16)" fill="none" stroke="oklch(0.45 0.09 50)" strokeWidth="1.5" />
-      <circle cx="11" cy="15" r="1.2" fill="oklch(0.50 0.10 55)" />
-      <circle cx="17" cy="12" r="1" fill="oklch(0.50 0.10 55)" />
-      <circle cx="20" cy="18" r="1.3" fill="oklch(0.50 0.10 55)" />
-      <circle cx="14" cy="20" r="0.9" fill="oklch(0.50 0.10 55)" />
-    </svg>
-  );
+/** Logo de CroquetOS. Es una foto (no SVG); se adapta al tamaño sin deformarse. */
+export function CroquetaLogo({ className = "" }: IconProps) {
+  return <img src={croquetaUrl} alt="" draggable={false} className={`object-contain ${className}`} />;
 }
 
 export function NotesIcon({ className }: IconProps) {

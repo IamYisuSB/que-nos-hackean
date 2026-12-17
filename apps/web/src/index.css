@@ -151,3 +151,67 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .toast-timer { display: none; }
 }
+
+/*
+ * Croqueta del arranque. Cada capa anima una sola cosa: caída, salto (con aplastamiento) y voltereta.
+ * El primer salto empieza cuando termina la caída (0,7 s) y todo el ciclo dura 1,3 s.
+ */
+.croqueta-stage {
+  --cycle: 1.3s;
+  --start: 0.7s;
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: 16rem;
+  height: 13rem;
+  padding-bottom: 0.75rem;
+}
+.croqueta-drop { animation: croqueta-drop var(--start) cubic-bezier(0.5, 0, 0.9, 0.6) backwards; }
+.croqueta-hop { transform-origin: 50% 100%; animation: croqueta-hop var(--cycle) var(--start) infinite; }
+.croqueta-spin { animation: croqueta-spin var(--cycle) var(--start) ease-in-out infinite; }
+.croqueta-shadow {
+  position: absolute;
+  bottom: 0.25rem;
+  width: 9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, oklch(0.75 0.14 65 / 0.45), transparent);
+  animation: croqueta-shadow var(--cycle) var(--start) infinite;
+}
+.croqueta-crumb {
+  position: absolute;
+  bottom: 1rem;
+  width: 0.4rem;
+  height: 0.35rem;
+  border-radius: 40%;
+  background: oklch(0.72 0.14 65);
+  opacity: 0;
+  animation: croqueta-crumb var(--cycle) var(--start) ease-out infinite;
+}
+
+@keyframes croqueta-drop {
+  from { transform: translateY(-70vh) rotate(-50deg); }
+}
+@keyframes croqueta-hop {
+  0% { transform: scale(1.14, 0.8); animation-timing-function: ease-out; }
+  14% { transform: scale(0.95, 1.06); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  48% { transform: translateY(-5.5rem); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+  82% { transform: scale(0.97, 1.04); animation-timing-function: ease-out; }
+  100% { transform: scale(1.14, 0.8); }
+}
+@keyframes croqueta-spin {
+  0%, 12% { transform: rotate(0deg); }
+  82%, 100% { transform: rotate(360deg); }
+}
+@keyframes croqueta-shadow {
+  0%, 14%, 82%, 100% { transform: scale(1); opacity: 1; }
+  48% { transform: scale(0.5); opacity: 0.4; }
+}
+@keyframes croqueta-crumb {
+  0% { transform: none; opacity: 1; }
+  35% { transform: translate(var(--x), var(--y)); opacity: 0.9; }
+  60%, 100% { transform: translate(calc(var(--x) * 1.25), 0.4rem); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .croqueta-drop, .croqueta-hop, .croqueta-spin, .croqueta-shadow, .croqueta-crumb { animation: none; }
+}
