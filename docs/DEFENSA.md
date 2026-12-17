@@ -184,3 +184,27 @@ Diego usaba la misma contraseña en todas partes. Si una web la filtra, los atac
 **3. ¿Qué es una puerta trasera y cómo se encuentra aquí?**
 
 Es un acceso que el intruso deja preparado para volver aunque le quiten el primero. Aquí es una cuenta nueva. Se encuentra comparando la lista de cuentas con el directorio de la empresa: la que no es de nadie sobra.
+
+## Nivel 5: El gusano y el chat de grupo
+
+### Decisiones importantes, explicadas
+
+- **Hay que elegir por dónde empezar.** El gusano salta al minuto y después cada 45 segundos. Analizar, limpiar y actualizar lleva tiempo y solo se hace una cosa a la vez.
+- **El chat da las pistas.** Nadie avisa de qué equipo está infectado: lo cuentan los compañeros al quejarse. Pero hay que comprobarlo, porque Paco solo tiene 83 pestañas abiertas.
+- **Aislar no siempre es la respuesta.** Parar el servidor sano deja la tienda cerrada y resta 150 puntos. A un equipo sano se le protege actualizándolo.
+- **Limpiar no basta.** Si se limpia sin actualizar, el gusano vuelve a entrar y el objetivo se desmarca.
+- **Los niveles cuentan una historia.** Cada caso deja una firma del hacker, Croqueta Quemada, y en este se cuela en el grupo.
+
+### Preguntas
+
+**1. ¿En qué se diferencia un gusano de otros virus?**
+
+En que no necesita que nadie abra nada. Aprovecha un fallo del sistema y salta solo por la red. Por eso un equipo puede infectarse aunque su dueño no haya hecho nada mal, como le pasa a Lucía.
+
+**2. ¿Por qué hay que actualizar antes de volver a conectar?**
+
+Porque la limpieza quita el virus, pero no el fallo por el que entró. Si se conecta sin actualizar y queda otro equipo infectado, se contagia otra vez. La actualización cierra ese fallo.
+
+**3. Si el gusano salta solo, ¿cómo comprueba el servidor la puntuación?**
+
+El salto no es aleatorio. Depende del tiempo de cada acción y del estado de los equipos, y sigue siempre el mismo orden. El servidor repite las acciones con el mismo motor y llega al mismo resultado.

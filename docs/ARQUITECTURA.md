@@ -62,6 +62,15 @@ Solo aparece en los casos con `access`. No tiene que ver con las cuentas reales 
 - `packages/engine/src/reduce.ts`: acciones `BLOCK_ACCOUNT` y `SECURE_ACCOUNT`, avisos mientras el intruso sigue dentro y robo de datos al acabarse el tiempo.
 - `apps/web/src/apps/AccountsApp.tsx`: pinta el registro y las cuentas. No indica cuál es sospechosa.
 
+## Gusano y chat de grupo
+
+- `packages/engine/src/worm.ts`: elige el siguiente equipo que se contagia. Hace falta uno infectado y conectado, y otro conectado y sin actualizar. No hay azar: con las mismas acciones salta siempre igual.
+- `apps/web/src/apps/MachineControls.tsx`: controles de cada equipo en la app Red. Solo se hace una tarea a la vez.
+- `groupChat` en el caso: con `locked`, el grupo sale con candado y una excusa (niveles 1 a 4). Con `script`, la conversación llega sola con el tiempo.
+- `briefingStyle: "group"`: la introducción ocurre en el grupo y el reloj no corre hasta que termina.
+- `doneWhen` en un objetivo: se marca y se desmarca solo, según el estado de los equipos.
+- `hackerTrace`: la firma del hacker que sale en el informe y une los niveles.
+
 ## Cuentas y partidas
 
 ```text

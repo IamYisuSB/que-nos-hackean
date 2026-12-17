@@ -14,8 +14,8 @@
 | Archivos | Ver archivos y sus propiedades: tipo real y último uso |
 | Seguridad | Aislar el equipo, analizarlo, poner en cuarentena, restaurar copias y avisar |
 | Mensajes | Hablar con Paco, ver los objetivos y pedir pistas (50 puntos cada una) |
-| Red (niveles 3 y 4) | Mapa de la oficina: ver direcciones, hacer ping y cambiar las de algunos aparatos |
-| Terminal (niveles 3 y 4) | Escribir órdenes. `help` enseña la lista y Tab completa las palabras |
+| Red (niveles 3 a 5) | Mapa de la oficina: ver direcciones, hacer ping y cambiar las de algunos aparatos |
+| Terminal (niveles 3 a 5) | Escribir órdenes. `help` enseña la lista y Tab completa las palabras |
 | Cuentas (nivel 4) | Ver quién ha entrado y desde dónde, bloquear cuentas y devolverlas protegidas |
 | Ajustes | Fondo, tema y tono de las llamadas |
 
@@ -29,6 +29,7 @@
 2. **Lunes negro:** el ordenador de Lucía ya está cifrado. Corta, investiga y recupera. El tiempo empieza a contar al colgar el teléfono.
 3. **La impresora desaparecida:** nadie puede imprimir. ¿Es un ataque? Investiga la red con el mapa y la terminal.
 4. **Alguien ha entrado:** copiaron la receta de madrugada con la cuenta de un compañero. Averigua cuál, échalo y comprueba que no puede volver. A los 4 minutos se lleva la lista de clientes.
+5. **El gusano:** un virus salta solo entre los equipos sin actualizar. Lee el chat de grupo para saber a quién le falla el suyo y, en Red, aísla, limpia y actualiza. El servidor es lo más importante.
 
 ## Para instalarlo en local
 
