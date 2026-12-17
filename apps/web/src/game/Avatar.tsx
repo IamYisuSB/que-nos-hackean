@@ -1,9 +1,10 @@
+import luciaUrl from "../assets/lucia.webp";
 import pacoUrl from "../assets/paco.webp";
 
 /** Fotos de perfil por id de personaje. Quien no tenga foto sale con sus iniciales. */
-const PHOTOS: Record<string, string> = { paco: pacoUrl };
+const PHOTOS: Record<string, string> = { paco: pacoUrl, lucia: luciaUrl };
 
-export const initials = (name: string) =>
+const initials = (name: string) =>
   name
     .split(" ")
     .map((p) => p[0])
@@ -14,7 +15,7 @@ export function Avatar({ id, name, className = "size-12" }: { id: string; name: 
   const photo = PHOTOS[id];
   if (photo) return <img src={photo} alt="" draggable={false} className={`shrink-0 rounded-full object-cover ring-2 ring-os-accent/60 ${className}`} />;
   return (
-    <div className={`grid shrink-0 place-items-center rounded-full bg-[oklch(0.50_0.16_300)] font-bold text-white ${className}`} aria-hidden="true">
+    <div className={`grid shrink-0 place-items-center rounded-full bg-os-accent font-bold text-os-accent-fg ${className}`} aria-hidden="true">
       {initials(name)}
     </div>
   );

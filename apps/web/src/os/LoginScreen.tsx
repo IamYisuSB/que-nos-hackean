@@ -1,7 +1,7 @@
 import { type FormEvent, useId, useState } from "react";
 import { formatLongDate, formatTime, useNow } from "./hooks.ts";
 import { PowerIcon } from "./icons.tsx";
-import { initials } from "../game/Avatar.tsx";
+import { Avatar } from "../game/Avatar.tsx";
 import { useGame, usePcInfo } from "../game/store.ts";
 import { useOs } from "./store.ts";
 
@@ -11,7 +11,7 @@ export const EMPLOYEE_PIN = "1234";
 export function LoginScreen() {
   const login = useOs((s) => s.login);
   const shutdown = useOs((s) => s.shutdown);
-  const { user, machine } = usePcInfo();
+  const { user, userId, machine } = usePcInfo();
   const now = useNow();
   const [pin, setPin] = useState("");
   const [error, setError] = useState(false);
@@ -44,9 +44,7 @@ export function LoginScreen() {
           {/* Hueco del mismo ancho que el pósit, para que el formulario quede centrado en pantalla ancha. */}
           <div className="hidden w-40 shrink-0 lg:block" aria-hidden="true" />
           <form onSubmit={submit} className="relative flex w-full max-w-xs flex-col items-center gap-4">
-            <div className="grid size-24 place-items-center rounded-full bg-os-accent text-3xl font-bold text-os-accent-fg shadow-lg" aria-hidden="true">
-              {initials(user.name)}
-            </div>
+            <Avatar id={userId} name={user.name} className="size-24 text-3xl shadow-lg" />
             <div className="text-center">
               <h1 className="text-xl font-semibold">{user.name}</h1>
               <p className="text-sm text-white/70">{user.role} · {machine?.name}</p>

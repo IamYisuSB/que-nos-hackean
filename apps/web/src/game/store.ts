@@ -312,7 +312,10 @@ const ALEX = { name: "Alex Martín", role: "Técnico/a de sistemas", address: "a
 /** Dueño del PC simulado y datos del equipo: cambian según el caso. */
 export const usePcInfo = () => {
   const caseData = useGame((g) => g.caseData);
-  return { user: caseData?.user ?? ALEX, machine: caseData?.initialState.machines.find((m) => m.id === caseData.playerMachine) };
+  const user = caseData?.user ?? ALEX;
+  // Si el dueño del PC es un personaje del caso, sale con su foto.
+  const userId = caseData?.characters.find((c) => c.name === user.name)?.id ?? "alex";
+  return { user, userId, machine: caseData?.initialState.machines.find((m) => m.id === caseData.playerMachine) };
 };
 
 /** Atajos para los componentes. */

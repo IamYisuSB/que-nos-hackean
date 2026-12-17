@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { APP_REGISTRY } from "../apps/registry.tsx";
-import { initials } from "../game/Avatar.tsx";
+import { Avatar } from "../game/Avatar.tsx";
 import { usePcInfo } from "../game/store.ts";
 import { APP_META, DESKTOP_APPS } from "./appMeta.ts";
 import { LogoutIcon, PowerIcon } from "./icons.tsx";
@@ -9,7 +9,7 @@ import { useOs } from "./store.ts";
 export function StartMenu() {
   const open = useOs((s) => s.startMenuOpen);
   const { setStartMenuOpen, openApp, logout, shutdown } = useOs.getState();
-  const { user } = usePcInfo();
+  const { user, userId } = usePcInfo();
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Al abrir, el foco va al primer elemento. Escape cierra y devuelve el foco al botón de inicio.
@@ -39,9 +39,7 @@ export function StartMenu() {
         className="animate-pop-in absolute bottom-14 left-2 z-[9001] flex w-[min(20rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-2xl border border-os-border bg-os-surface/95 text-os-text shadow-2xl backdrop-blur-md"
       >
         <div className="flex items-center gap-3 border-b border-os-border p-4">
-          <div className="grid size-10 place-items-center rounded-full bg-os-accent font-bold text-os-accent-fg" aria-hidden="true">
-            {initials(user.name)}
-          </div>
+          <Avatar id={userId} name={user.name} className="size-10" />
           <div>
             <p className="font-semibold">{user.name}</p>
             <p className="text-xs text-os-muted">{user.role}</p>
