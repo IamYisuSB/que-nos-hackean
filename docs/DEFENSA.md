@@ -136,3 +136,27 @@ Porque puede haberse hecho después de la infección y contener ya los archivos 
 **3. ¿Cuánto cuesta añadir un nivel nuevo?**
 
 Un archivo JSON en `cases/`. El esquema de Zod lo revisa al arrancar: si menciona un archivo o un correo que no existe, la API falla con un mensaje claro en vez de romperse a mitad de partida. Solo hay que tocar el motor si el nivel necesita un comportamiento nuevo, como aquí el salto a otro equipo.
+
+## Nivel 3: La impresora desaparecida
+
+### Decisiones importantes, explicadas
+
+- **No todo es un ataque.** Los dos primeros niveles enseñan a sospechar; este, a comprobar antes de acusar. El problema es una dirección IP mal puesta.
+- **El ping que engaña.** `ping impresora` responde desde el principio, pero quien contesta es la cafetera, que ocupa su dirección. Que algo responda no significa que sea quien crees.
+- **El orden cuenta.** Hay que mover primero la cafetera. Si se asigna la dirección antes de liberarla, hay un conflicto y se pierden 150 puntos, pero se puede arreglar.
+- **La terminal es un intérprete propio** (`packages/engine/src/terminal.ts`). Un `switch` con nueve comandos que reciben texto y devuelven texto. Está en el motor, sin React, para poder probarlo con tests.
+- **Red y Terminal solo salen cuando hacen falta.** Los niveles 1 y 2 siguen con el mismo escritorio sencillo.
+
+### Preguntas
+
+**1. ¿Puede un jugador escribir algo peligroso en la terminal?**
+
+No. Lo que escribe nunca llega a una consola de verdad: se compara con una lista cerrada de comandos. No se usa `eval` ni nada parecido, y los archivos que se leen son textos del caso. Hay un test que prueba órdenes como `rm -rf /` y `eval(1)` y comprueba que no hacen nada.
+
+**2. ¿Qué pasa cuando dos aparatos tienen la misma IP?**
+
+Los dos contestan en la misma dirección y los datos llegan unas veces a uno y otras al otro. En el juego, el ping sale como «DUPLICADA» y el mapa marca a los dos. Se evita con un inventario al día y dejando que el router reparta las direcciones.
+
+**3. ¿Por qué 192.168.1.50 no funciona en la red 192.168.10.X?**
+
+Con la máscara 255.255.255.0, los tres primeros números dicen a qué red pertenece un aparato. Como el tercero es distinto, la impresora está en otra red y los ordenadores no la encuentran.

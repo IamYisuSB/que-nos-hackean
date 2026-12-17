@@ -106,7 +106,7 @@ En producción, Hono sirve la API y la web compilada desde el **mismo dominio**.
 - **Correo** [ENTREGA]: leer, ver remitente completo, inspeccionar enlaces, reportar, borrar y abrir adjuntos.
 - **Archivos** [ENTREGA]: carpetas, visor de texto y propiedades con la extensión real.
 - **Seguridad** [ENTREGA]: análisis, cuarentena, aislar el equipo y copias de seguridad.
-- **Terminal** [PORTFOLIO]: `help`, `ls`, `cd`, `cat`, `grep`, `ping`, `ipconfig`, `ps`, `kill`, `scan`, `clear`.
+- **Terminal** [PORTFOLIO]: `help`, `ls`, `cd`, `cat`, `grep`, `ping`, `ipconfig`, `ps`, `kill`, `scan`, `clear`. Hechos todos menos `ps` y `kill`, que llegarán con el caso que los necesite.
 - **Navegador** [PORTFOLIO]: páginas internas ficticias, algunas falsas.
 - **Red** [PORTFOLIO]: mapa de equipos, estado y botón para aislar un equipo.
 - **Chat** [PORTFOLIO]: compañeros que dan pistas, meten prisa o la lían. En la entrega, sus mensajes llegan como correos o notificaciones.
@@ -220,7 +220,7 @@ Las reglas usan una lista cerrada de acciones, condiciones y efectos validada co
 ### Casos
 
 1. **El correo sospechoso** [ENTREGA]: phishing con adjunto. Si lo abre, empieza el ransomware.
-2. **La impresora desaparecida** [PORTFOLIO]: IP mal configurada. Se resuelve con la terminal y el mapa de red.
+2. **La impresora desaparecida** [PORTFOLIO, hecho]: IP mal configurada. Se resuelve con la terminal y el mapa de red. Es el nivel 3: tras un corte de luz la impresora perdió su dirección y la cafetera nueva la ocupa.
 3. **Alguien ha entrado** [PORTFOLIO]: revisar logs, encontrar la cuenta comprometida y bloquearla.
 4. **Lunes negro** [ENTREGA]: el compañero ya ha infectado su equipo. Hay que contener, limpiar y restaurar. Empieza con una llamada de Paco transcrita en directo; si no se corta la red en 60 segundos, el virus salta al servidor. Se llega desde el informe del caso 1 y es el nivel 2.
 

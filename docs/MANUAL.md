@@ -14,6 +14,8 @@
 | Archivos | Ver archivos y sus propiedades: tipo real y último uso |
 | Seguridad | Aislar el equipo, analizarlo, poner en cuarentena, restaurar copias y avisar |
 | Mensajes | Hablar con Paco, ver los objetivos y pedir pistas (50 puntos cada una) |
+| Red (nivel 3) | Mapa de la oficina: ver direcciones, hacer ping y cambiar las de algunos aparatos |
+| Terminal (nivel 3) | Escribir órdenes. `help` enseña la lista y Tab completa las palabras |
 | Ajustes | Fondo, tema y tono de las llamadas |
 
 **La cuenta es opcional.** Sirve para salir en el ranking y para seguir la partida en otro dispositivo.
@@ -24,6 +26,7 @@
 
 1. **El correo sospechoso:** encuentra la trampa antes de abrirla.
 2. **Lunes negro:** el ordenador de Lucía ya está cifrado. Corta, investiga y recupera. El tiempo empieza a contar al colgar el teléfono.
+3. **La impresora desaparecida:** nadie puede imprimir. ¿Es un ataque? Investiga la red con el mapa y la terminal.
 
 ## Para instalarlo en local
 
@@ -53,4 +56,6 @@ Las variables de entorno están explicadas en `.env.example`. Los casos de la ca
 | 4:15 | Notificar y enseñar el informe | El debrief explica el porqué de cada paso. |
 | 4:40 | Enseñar `cases/lunes-negro.json` | Un caso nuevo son datos, no código. |
 
-Antes de la demo: juega los dos niveles una vez y comprueba el volumen si quieres que se oiga la llamada.
+Si sobra tiempo, el nivel 3 luce mucho: en la terminal, `ping impresora` responde... pero contesta la cafetera.
+
+Antes de la demo: juega los niveles una vez y comprueba el volumen si quieres que se oiga la llamada.

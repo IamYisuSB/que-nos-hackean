@@ -46,6 +46,14 @@ Las ventanas falsas del virus (`game/FakePopups.tsx`) son solo decoración: apar
 
 La introducción puede ser un chat o una llamada (`briefingStyle` en el caso). La llamada (`game/CallScreen.tsx`) deja el reloj parado hasta colgar. `user` indica de quién es el PC: en el nivel 2 es el de Lucía.
 
+## Red y terminal
+
+Solo aparecen en los casos con `network`. Todo es simulado: son datos del caso y no se abre ninguna conexión.
+
+- `packages/engine/src/network.ts`: dice si la dirección de un aparato está bien, repetida, fuera de su sitio o en otra red, y quién contesta a un ping.
+- `packages/engine/src/terminal.ts`: el intérprete. Recibe el texto, lo compara con una lista cerrada de comandos y devuelve líneas de texto y las acciones que hay que enviar al motor. No ejecuta nada.
+- `apps/web/src/apps/TerminalApp.tsx` y `NetworkApp.tsx`: solo pintan y envían acciones.
+
 ## Cuentas y partidas
 
 ```text
