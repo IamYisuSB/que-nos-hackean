@@ -64,7 +64,7 @@ export function FilesApp() {
           </p>
         )}
 
-        <ul className="min-h-0 flex-1 overflow-y-auto p-2" aria-label={`Archivos de ${folder}`}>
+        <ul className="relative min-h-0 flex-1 overflow-y-auto p-2" aria-label={`Archivos de ${folder}`}>
           {files.length === 0 && <li className="p-6 text-center text-sm text-os-muted">Carpeta vacía.</li>}
           {files.map((file) => {
             const name = nameOf(file);

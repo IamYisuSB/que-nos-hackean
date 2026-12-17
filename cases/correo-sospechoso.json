@@ -18,37 +18,37 @@
   "briefing": [
     {
       "from": "paco",
-      "text": "¡Hola, Alex! Soy Paco, tu jefe. Bienvenido/a a Croquetas Digitales, la tienda online de croquetas más famosa del barrio. 🥘"
+      "text": "¡Hola, Alex! Soy Paco, tu jefe. ¡Te doy la bienvenida a Croquetas Digitales! 🥘"
     },
     {
       "from": "paco",
-      "text": "Te cuento rápido tu trabajo: eres el nuevo técnico de sistemas. Si pasa algo raro con los ordenadores, te toca a ti arreglarlo."
+      "text": "Tú llevas los ordenadores. Si pasa algo raro, lo arreglas tú."
     },
     {
       "from": "paco",
-      "text": "Últimamente nos llegan correos trampa. Quieren colarnos virus... ¡y robarnos la receta secreta de las croquetas!", "sticker": "suspicious"
+      "text": "Nos llegan correos trampa con virus. ¡Quieren robarnos la receta secreta!", "sticker": "suspicious"
     },
     {
       "from": "paco",
-      "text": "Apúntate esto: los correos de la empresa SIEMPRE terminan exactamente en «@croquetas-digitales.example». Si ves uno parecido pero con algo de más (otra palabra, un guion...), viene de fuera. Tienes la lista de compañeros en Archivos › Documentos › directorio_empresa.",
+      "text": "Los correos de la empresa terminan SIEMPRE en «@croquetas-digitales.example». Si cambia algo, es falso. Lo tienes apuntado en Archivos › Documentos › directorio_empresa.",
       "highlight": "files"
     },
     {
       "from": "paco",
-      "text": "Tu primera misión: revisa tu bandeja de entrada. Abre el Correo, el icono del sobre en el escritorio.",
+      "text": "Tu misión: encuentra el correo trampa. Abre el Correo, el icono del sobre.",
       "highlight": "mail"
     },
     {
       "from": "paco",
-      "text": "Antes de fiarte de un correo, mira tres cosas: quién lo envía de verdad (pulsa en el nombre), a dónde lleva cada enlace (pasa el ratón por encima) y qué tipo de archivo es cada adjunto (mira sus propiedades)."
+      "text": "Antes de fiarte, mira tres cosas:\n1. Quién lo envía: pulsa en el nombre.\n2. A dónde va el enlace: pasa el ratón por encima.\n3. Qué archivo es: abre sus propiedades."
     },
     {
       "from": "paco",
-      "text": "Si un correo es una trampa, pulsa «Reportar». Y si alguien la lía, la app Seguridad sirve para analizar el equipo, aislarlo de la red y restaurar copias."
+      "text": "¿Es una trampa? Pulsa «Reportar». ¿Se ha colado un virus? Abre «Seguridad»."
     },
     {
       "from": "paco",
-      "text": "Si te atascas, pídeme una pista aquí mismo. Eso sí, cada pista te cuesta 50 puntos: aquí no regalamos ni una croqueta. ¡A por ello!",
+      "text": "Si te atascas, pídeme una pista. Cada una cuesta 50 puntos. ¡A por ello!",
       "highlight": "mail"
     }
   ],
@@ -126,9 +126,9 @@
       "encryptAfterMs": 45000,
       "symptoms": [
         { "afterMs": 2000, "title": "Error al abrir el documento", "text": "No se ha podido mostrar «factura_0423.pdf». El archivo puede estar dañado." },
-        { "afterMs": 15000, "from": "paco", "text": "Oye, ¿por qué va todo tan lento? ¿Has abierto algo raro? 🤔", "sticker": "under-control" },
+        { "afterMs": 15000, "from": "paco", "text": "¿Por qué va todo tan lento? ¿Has abierto algo raro? 🤔", "sticker": "under-control" },
         { "afterMs": 30000, "title": "Uso de disco: 100 %", "text": "Un proceso desconocido está modificando muchos archivos de Documentos." },
-        { "afterMs": 47000, "from": "paco", "text": "¡¡MI RECETA SECRETA!! 😱 No pagues: nadie garantiza que nos devuelvan nada. Cierra esa nota y abre «Seguridad»: arriba tienes el plan de rescate, paso a paso." }
+        { "afterMs": 47000, "from": "paco", "text": "¡¡MI RECETA SECRETA!! 😱 ¡No pagues! Cierra la nota y abre «Seguridad»: ahí está el plan de rescate." }
       ]
     }
   ],
@@ -150,7 +150,7 @@
         {
           "effect": "MESSAGE",
           "from": "paco",
-          "text": "¿Has pinchado en el enlace del correo? Esa web NO es nuestra, aunque se parezca. Nunca escribas tu contraseña ahí. Te lo apunto... 📝", "sticker": "trap"
+          "text": "¡Esa web NO es nuestra! Es una copia para robarte la contraseña. Nunca la escribas ahí.", "sticker": "trap"
         }
       ],
       "dangerous": true,
@@ -164,7 +164,7 @@
         {
           "effect": "MESSAGE",
           "from": "paco",
-          "text": "¡Bien visto! Ese correo venía de «croquetas-digitales-seguridad.example», que no es nuestro dominio. Se lo paso al equipo de seguridad. 👏", "sticker": "reported"
+          "text": "¡Bien visto! Esa dirección no es la nuestra: le sobra «-seguridad». 👏", "sticker": "reported"
         }
       ]
     },
@@ -173,7 +173,7 @@
       "then": [
         { "effect": "COMPLETE_OBJECTIVE", "objective": "report" },
         { "effect": "MARK_REPORTED" },
-        { "effect": "MESSAGE", "from": "paco", "text": "Recibido. Aviso al resto de la oficina para que nadie abra ese correo. Bien hecho por avisar." }
+        { "effect": "MESSAGE", "from": "paco", "text": "Recibido. Aviso a todos para que nadie abra ese correo. ¡Bien hecho!" }
       ]
     },
     {
@@ -182,7 +182,7 @@
         {
           "effect": "MESSAGE",
           "from": "paco",
-          "text": "¡Oye! Que ese correo es mío 😅. Bien que sospeches, pero mira el remitente: es de nuestro dominio. Eso sí, las cadenas... mejor no reenviarlas.", "sticker": "ola-ke-ase"
+          "text": "¡Oye, que ese correo es mío! 😅 Mira el remitente: es de la empresa.", "sticker": "ola-ke-ase"
         }
       ]
     },
@@ -192,7 +192,7 @@
         {
           "effect": "MESSAGE",
           "from": "paco",
-          "text": "Ese es de Marta, de Recursos Humanos, y viene de nuestro dominio. Es legítimo, pero más vale pasarse de prudente."
+          "text": "Ese es de Marta, de Recursos Humanos. Es de fiar, pero haces bien en dudar."
         }
       ]
     },
@@ -203,26 +203,26 @@
         {
           "effect": "MESSAGE",
           "from": "paco",
-          "text": "¡Bien! Equipo desconectado de la red: así no salta a los demás ordenadores. Ahora analízalo y elimina la amenaza."
+          "text": "¡Bien! Sin red, el virus no salta a otros ordenadores. Ahora analiza el equipo."
         }
       ],
       "else": [
         {
           "effect": "MESSAGE",
           "from": "paco",
-          "text": "¿Desconectas el equipo? Si no ha pasado nada raro no hace falta... pero vale, más vale prevenir."
+          "text": "¿Sin red? No ha pasado nada raro... pero vale, mejor prevenir."
         }
       ]
     },
     {
       "when": { "action": "QUARANTINE", "target": "ransomware-1" },
       "if": [{ "type": "machineIsolated", "machine": "pc-1", "value": true }],
-      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Amenaza en cuarentena y equipo aislado. ¡Así se hace!", "sticker": "croquetonks" }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Virus atrapado! ¡Así se hace!", "sticker": "croquetonks" }],
       "else": [
         {
           "effect": "MESSAGE",
           "from": "paco",
-          "text": "Amenaza eliminada, ¡bien! Pero la próxima vez aísla el equipo ANTES de limpiarlo: mientras tanto podía saltar a otros ordenadores."
+          "text": "¡Virus atrapado! La próxima vez aísla el equipo ANTES, para que no salte a otros."
         }
       ]
     },
@@ -232,7 +232,7 @@
         {
           "effect": "MESSAGE",
           "from": "paco",
-          "text": "¿¡HAS PAGADO!? 😱 Eran 2.000 € del presupuesto de croquetas... y no hay ninguna garantía de que nos devuelvan nada. A los delincuentes no se les paga.", "sticker": "press-f"
+          "text": "¿¡HAS PAGADO!? 😱 Adiós a 2.000 €... y seguimos sin archivos. A los delincuentes no se les paga.", "sticker": "press-f"
         }
       ]
     },
@@ -242,19 +242,19 @@
         {
           "effect": "MESSAGE",
           "from": "paco",
-          "text": "Esa copia se hizo DESPUÉS de la infección, así que está igual de cifrada. Busca una copia anterior."
+          "text": "Esa copia es de DESPUÉS del virus: también está cifrada. Busca una anterior."
         }
       ]
     },
     {
       "when": { "action": "RESTORE_BACKUP", "target": "backup-lunes" },
       "if": [{ "type": "threatRemoved", "threat": "ransomware-1", "value": true }],
-      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Archivos recuperados! La receta secreta está a salvo. 🥳", "sticker": "croquetonks" }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Archivos recuperados! La receta está a salvo. 🥳", "sticker": "croquetonks" }],
       "else": [
         {
           "effect": "MESSAGE",
           "from": "paco",
-          "text": "¡No! El ransomware seguía activo y ha cifrado también la copia. Primero hay que eliminar la amenaza y después restaurar."
+          "text": "¡No! El virus seguía activo y ha cifrado la copia. Primero elimínalo y luego restaura."
         }
       ]
     }
@@ -284,31 +284,31 @@
   ],
   "hints": [
     {
-      "text": "Abre el correo de «Soporte Técnico» y pulsa en el nombre del remitente. Compáralo con el directorio_empresa de Documentos: ¿termina exactamente en croquetas-digitales.example?",
+      "text": "Abre el correo de «Soporte Técnico» y pulsa en el remitente. ¿Su dirección termina como las nuestras?",
       "when": [{ "type": "machineStatus", "machine": "pc-1", "in": ["clean"] }]
     },
     {
-      "text": "Antes de abrir un adjunto, mira sus Propiedades. Un PDF de verdad no termina en .exe.",
+      "text": "Mira las Propiedades del adjunto. Un PDF de verdad no termina en .exe.",
       "when": [{ "type": "machineStatus", "machine": "pc-1", "in": ["clean"] }]
     },
     {
-      "text": "Cuando tengas claro que un correo es una trampa, pulsa «Reportar».",
+      "text": "¿Has encontrado el correo trampa? Pulsa «Reportar».",
       "when": [{ "type": "machineStatus", "machine": "pc-1", "in": ["clean"] }]
     },
     {
-      "text": "¡Algo se ha ejecutado! Abre Seguridad y aísla el equipo de la red cuanto antes.",
+      "text": "¡Hay un virus! Abre Seguridad y aísla el equipo de la red.",
       "when": [{ "type": "machineStatus", "machine": "pc-1", "in": ["infected"] }]
     },
     {
-      "text": "Analiza el equipo en Seguridad y pon la amenaza en cuarentena antes de que cifre los archivos.",
+      "text": "En Seguridad, analiza el equipo y pon el virus en cuarentena. ¡Rápido!",
       "when": [{ "type": "machineStatus", "machine": "pc-1", "in": ["infected"] }]
     },
     {
-      "text": "No pagues. Aísla el equipo, analízalo y elimina la amenaza. Después restaura una copia de ANTES de la infección.",
+      "text": "No pagues. Abre Seguridad y sigue el plan de rescate.",
       "when": [{ "type": "machineStatus", "machine": "pc-1", "in": ["encrypted"] }]
     },
     {
-      "text": "Falta avisar: en Seguridad pulsa «Notificar incidente» o reporta el correo trampa.",
+      "text": "Solo falta avisar: en Seguridad, pulsa «Notificar incidente».",
       "when": [
         { "type": "machineStatus", "machine": "pc-1", "in": ["contained", "recovered"] },
         { "type": "objectiveDone", "objective": "report", "value": false }

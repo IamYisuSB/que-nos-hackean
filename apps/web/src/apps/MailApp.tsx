@@ -33,7 +33,7 @@ export function MailApp() {
       <p className="border-b border-os-border px-4 py-2 text-sm font-semibold">
         Bandeja de entrada {unread > 0 && <span className="ml-1 rounded-full bg-os-accent px-2 text-xs text-os-accent-fg">{unread}</span>}
       </p>
-      <ul className="min-h-0 flex-1 overflow-y-auto">
+      <ul className="relative min-h-0 flex-1 overflow-y-auto">
         {inbox.map((email) => {
           const st = emailsState[email.id]!;
           return (
@@ -126,7 +126,7 @@ function EmailReader({ email, onBack, onDeleted }: { email: CaseEmail; onBack?: 
         </button>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-5">
+      <div className="relative min-h-0 flex-1 overflow-y-auto p-5">
         <h3 className="text-lg font-semibold">{email.subject}</h3>
         <div className="mt-3 text-sm">
           <p>

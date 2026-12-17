@@ -48,7 +48,8 @@ export function ChatApp() {
         </p>
       </header>
 
-      <ol className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4" aria-label="Conversación" aria-live="polite">
+      {/* `relative`: los textos sr-only son absolutos; sin esto se salen de la lista y la ventana se puede bajar de más. */}
+      <ol className="relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4" aria-label="Conversación" aria-live="polite">
         <li className="text-center text-xs text-os-muted">Caso: {caseData.title}</li>
         {caseData.briefing.slice(0, briefingStep + 1).map((line, i) => (
           // El sticker llega cuando el jefe termina de escribir.
@@ -162,7 +163,7 @@ function Avatar({ id, name }: { id: string; name: string }) {
 function Bubble({ from, sticker, children }: { from: string; sticker?: StickerId | undefined; children: React.ReactNode }) {
   return (
     <li className="max-w-[90%] self-start">
-      <div className="animate-pop-in w-fit rounded-2xl rounded-tl-sm bg-os-surface-2 px-3.5 py-2 text-sm leading-relaxed">
+      <div className="animate-pop-in w-fit whitespace-pre-line rounded-2xl rounded-tl-sm bg-os-surface-2 px-3.5 py-2 text-sm leading-relaxed">
         <span className="sr-only">{from}: </span>
         {children}
       </div>
