@@ -1,4 +1,4 @@
-# Hackea la empresa (nombre provisional)
+# ¡Que nos hackean! (antes «Hackea la empresa»)
 
 Juego web de ciberseguridad. El jugador es el nuevo técnico de una empresa ficticia y trabaja desde un ordenador simulado en el navegador: escritorio, ventanas, correo, terminal y archivos. Resuelve casos y, si se equivoca, puede infectar el equipo y acabar con los archivos secuestrados.
 

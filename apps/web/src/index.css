@@ -58,7 +58,9 @@
   }
 }
 
-:root {
+/* .force-dark: las pantallas de fuera del PC son siempre oscuras, aunque el PC use el tema claro. */
+:root,
+.force-dark {
   --os-bg: oklch(0.17 0.02 160);
   --os-surface: oklch(0.22 0.02 160);
   --os-surface-2: oklch(0.27 0.025 160);
@@ -251,4 +253,68 @@ body {
   10%, 30% { transform: rotate(-5deg); }
   20%, 40% { transform: rotate(5deg); }
   55% { box-shadow: 0 0 0 26px transparent; }
+}
+
+/* ---------- Portada de la web ---------- */
+.web-backdrop {
+  background:
+    radial-gradient(ellipse 60% 55% at 25% 40%, oklch(0.42 0.12 160 / 0.55), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 90% 90%, oklch(0.38 0.10 230 / 0.40), transparent 70%),
+    oklch(0.15 0.02 170);
+}
+/* Código que cae despacio. Muy tenue: es ambiente, no tiene que distraer del texto. */
+.code-rain {
+  position: absolute;
+  top: 0;
+  font: 600 14px/1.5 ui-monospace, Consolas, monospace;
+  white-space: pre;
+  color: oklch(0.80 0.17 155 / 0.17);
+  mask-image: linear-gradient(transparent, black 70%, transparent);
+  animation: code-rain 40s linear infinite;
+}
+@keyframes code-rain {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(100vh); }
+}
+.logo-float {
+  filter: drop-shadow(0 0 28px oklch(0.75 0.17 155 / 0.35));
+  animation: logo-float 6s ease-in-out infinite;
+}
+@keyframes logo-float {
+  50% { transform: translateY(-10px) rotate(-1deg); }
+}
+.play-button {
+  border-radius: 0.9rem;
+  padding: 0.9rem 1.5rem;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: oklch(0.17 0.04 155);
+  background: linear-gradient(oklch(0.87 0.19 152), oklch(0.70 0.17 155));
+  box-shadow: 0 5px 0 oklch(0.45 0.12 158), 0 10px 30px oklch(0.75 0.17 155 / 0.35);
+  transition: transform 100ms, box-shadow 100ms, filter 100ms;
+}
+.play-button:hover { filter: brightness(1.08); }
+/* Se hunde al pulsarlo, como una tecla. */
+.play-button:active { transform: translateY(4px); box-shadow: 0 1px 0 oklch(0.45 0.12 158), 0 4px 14px oklch(0.75 0.17 155 / 0.35); }
+.play-button:disabled { opacity: 0.55; pointer-events: none; }
+.level-card {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--os-border);
+  border-radius: 1.1rem;
+  background: color-mix(in oklch, var(--os-surface) 88%, transparent);
+  transition: border-color 160ms, transform 160ms, box-shadow 160ms;
+}
+.level-card:hover,
+.level-card:focus-within {
+  border-color: var(--os-accent);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 34px oklch(0.75 0.17 155 / 0.22);
+}
+.level-icon { transition: transform 200ms; }
+.level-card:hover .level-icon { transform: scale(1.12) rotate(-6deg); }
+@media (prefers-reduced-motion: reduce) {
+  /* Sin caída: el código se queda quieto y visible. */
+  .code-rain { animation: none; }
+  .level-card, .level-card:hover .level-icon { transform: none !important; }
 }

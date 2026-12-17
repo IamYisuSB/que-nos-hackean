@@ -6,15 +6,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { authClient, authErrorMessage } from "./auth.ts";
+import { GameLogo, WebFrame } from "./WebFrame.tsx";
 
 /** Registro e inicio de sesión reales (no confundir con el PIN del PC, que es parte del juego). */
 export function AccountScreen({ onBack }: { onBack: () => void }) {
   return (
-    <main className="fixed inset-0 overflow-y-auto bg-background text-foreground">
-      <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center gap-6 p-4 py-8">
+    <WebFrame>
+      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 p-4 py-8">
         <header className="text-center">
-          <h1 className="text-3xl font-black tracking-tight">Hackea la empresa</h1>
-          <p className="mt-2 text-muted-foreground">Aprende a reconocer amenazas en un PC simulado. Nada de lo que pasa dentro es real.</p>
+          <GameLogo className="mx-auto w-44" />
         </header>
         <Card>
           <CardHeader>
@@ -40,7 +40,7 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
           ← Seguir sin cuenta
         </Button>
       </div>
-    </main>
+    </WebFrame>
   );
 }
 

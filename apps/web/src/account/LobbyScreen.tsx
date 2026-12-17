@@ -1,12 +1,13 @@
 import type { CaseSummary, RankingEntry, Run } from "@hle/shared";
-import { useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { newGuestRun, readGuestRun } from "../game/guest.ts";
 import { flushSync, useGame } from "../game/store.ts";
+import { CroquetaLogo, LockIcon, MailIcon } from "../os/icons.tsx";
 import { useOs } from "../os/store.ts";
 import { ApiError, api } from "./api.ts";
 import { authClient } from "./auth.ts";
+import { GameLogo, WebFrame } from "./WebFrame.tsx";
 
 interface LobbyData {
   cases: CaseSummary[];
@@ -16,7 +17,7 @@ interface LobbyData {
 
 const message = (err: unknown) => (err instanceof ApiError ? err.message : "Algo ha fallado. Inténtalo de nuevo.");
 
-/** Elección de caso, partida a medias y ranking. `alias` es null si se juega sin cuenta. */
+/** Portada de la web: logo, elección de nivel, partida a medias y ranking. `alias` es null si se juega sin cuenta. */
 export function LobbyScreen({ alias, onAccount }: { alias: string | null; onAccount: () => void }) {
   const guest = alias === null;
   const [data, setData] = useState<LobbyData | null>(null);
@@ -70,89 +71,144 @@ export function LobbyScreen({ alias, onAccount }: { alias: string | null; onAcco
       if (failed) throw new ApiError(0, "No se ha podido cerrar la sesión.");
     });
 
+  const active = data?.active ?? null;
+  const first = data?.cases[0];
+
   return (
-    <main className="fixed inset-0 overflow-y-auto bg-background text-foreground">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 py-8">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-black tracking-tight">Hackea la empresa</h1>
-            <p className="text-muted-foreground">
-              {guest ? "Aprende a reconocer amenazas en un PC simulado. Elige un caso y juega." : `Hola, ${alias}. Elige un caso.`}
-            </p>
+    <WebFrame>
+      <div className="mx-auto grid min-h-dvh w-full max-w-6xl content-center items-center gap-8 p-5 py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14 lg:px-10">
+        <header className="flex flex-col items-center gap-5 text-center">
+          <GameLogo className="w-60 sm:w-72 lg:w-[min(25rem,52vh)]" />
+          <p className="max-w-sm text-balance text-muted-foreground">
+            {guest ? "Hay un virus suelto en la oficina. Descubre la trampa antes de que cifre la receta secreta." : `Hola, ${alias}. La oficina te necesita.`}
+          </p>
+          <div className="flex w-full max-w-xs flex-col gap-2">
+            {active ? (
+              <button type="button" className="play-button" onClick={() => void resume()} disabled={busy}>
+                ▶ Continuar partida
+              </button>
+            ) : (
+              <button type="button" className="play-button" onClick={() => first && void startNew(first.slug)} disabled={busy || !first}>
+                ▶ Empezar a jugar
+              </button>
+            )}
+            <Button variant="ghost" className="h-10 text-muted-foreground" onClick={guest ? onAccount : () => void signOut()} disabled={busy}>
+              {guest ? "Cuenta (opcional)" : "Salir de la cuenta"}
+            </Button>
           </div>
-          {guest ? (
-            <Button variant="outline" className="h-9 px-3" onClick={onAccount} disabled={busy}>
-              Cuenta (opcional)
-            </Button>
-          ) : (
-            <Button variant="outline" className="h-9 px-3" onClick={() => void signOut()} disabled={busy}>
-              Salir de la cuenta
-            </Button>
-          )}
         </header>
 
-        {error && (
-          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/60 bg-destructive/15 px-4 py-3 text-sm">
-            <span>✖ {error}</span>
-            <Button variant="outline" onClick={() => void refresh()}>
-              Reintentar
-            </Button>
-          </div>
-        )}
-        {!data && !error && <p role="status">Cargando los casos…</p>}
+        <section aria-labelledby="levels-title" className="grid gap-4">
+          <h2 id="levels-title" className="text-center text-sm font-bold tracking-[0.25em] text-primary uppercase lg:text-left">
+            Elige tu nivel
+          </h2>
 
-        {data?.cases.map((c) => {
-          const active = data.active?.case.slug === c.slug ? data.active : null;
-          return (
-            <Card key={c.slug}>
-              <CardHeader>
-                <CardTitle className="text-xl font-bold">
-                  <h2>
-                    Nivel {c.difficulty} · {c.title}
-                  </h2>
-                </CardTitle>
-                <CardDescription>{c.summary}</CardDescription>
-              </CardHeader>
-              <CardContent className="grid gap-5">
-                <div className="flex flex-wrap items-center gap-2">
-                  {active && (
-                    <Button className="h-10 px-4" onClick={() => void resume()} disabled={busy}>
-                      ▶ Continuar partida
-                    </Button>
-                  )}
-                  <Button variant={active ? "outline" : "default"} className="h-10 px-4" onClick={() => void startNew(c.slug)} disabled={busy}>
-                    {active ? "Empezar de cero" : "Jugar"}
-                  </Button>
-                  {active && <p className="text-sm text-muted-foreground">Si empiezas de cero, la partida a medias se pierde.</p>}
-                </div>
-                <RankingList entries={data.rankings[c.slug] ?? []} />
-                {guest && <p className="text-sm text-muted-foreground">Sin cuenta, tu partida se guarda en este navegador y no sale en el ranking.</p>}
-              </CardContent>
-            </Card>
-          );
-        })}
+          {error && (
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/60 bg-destructive/15 px-4 py-3 text-sm">
+              <span>✖ {error}</span>
+              <Button variant="outline" onClick={() => void refresh()}>
+                Reintentar
+              </Button>
+            </div>
+          )}
+          {!data && !error && <p role="status">Cargando los niveles…</p>}
+
+          {data?.cases.map((c) => (
+            <LevelCard
+              key={c.slug}
+              level={c}
+              ranking={data.rankings[c.slug] ?? []}
+              inProgress={active?.case.slug === c.slug}
+              busy={busy}
+              onPlay={() => void startNew(c.slug)}
+            />
+          ))}
+
+          <p className="text-center text-xs text-muted-foreground lg:text-left">
+            {active
+              ? "Tienes una partida a medias. Si empiezas otra, se pierde."
+              : guest
+                ? "Juegas sin cuenta: la partida se guarda en este navegador y no sale en el ranking."
+                : "Tus mejores puntuaciones salen en el ranking."}{" "}
+            Todo es una simulación: aquí no hay virus de verdad.
+          </p>
+        </section>
       </div>
-    </main>
+    </WebFrame>
   );
 }
 
-function RankingList({ entries }: { entries: RankingEntry[] }) {
+/** Dibujo de cada nivel. Un caso sin dibujo propio usa el de la croqueta. */
+const LEVEL_ART: Record<string, { background: string; Icon: (props: { className?: string }) => ReactNode }> = {
+  "correo-sospechoso": { background: "radial-gradient(circle at 50% 40%, oklch(0.50 0.12 235), oklch(0.24 0.06 250))", Icon: MailIcon },
+  "lunes-negro": { background: "repeating-linear-gradient(45deg, oklch(0.34 0.13 27) 0 14px, oklch(0.28 0.11 27) 14px 28px)", Icon: LockIcon },
+};
+const DEFAULT_ART = { background: "radial-gradient(circle, oklch(0.50 0.10 70), oklch(0.28 0.06 60))", Icon: CroquetaLogo };
+
+function LevelCard({
+  level,
+  ranking,
+  inProgress,
+  busy,
+  onPlay,
+}: {
+  level: CaseSummary;
+  ranking: RankingEntry[];
+  inProgress: boolean;
+  busy: boolean;
+  onPlay: () => void;
+}) {
+  const { background, Icon } = LEVEL_ART[level.slug] ?? DEFAULT_ART;
   return (
-    <section>
-      <h3 className="mb-2 font-semibold">Mejores puntuaciones</h3>
-      {entries.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Todavía no hay puntuaciones en este caso.</p>
-      ) : (
-        <ol className="text-sm">
-          {entries.map((e, i) => (
-            <li key={`${e.finishedAt}-${e.alias}`} className="flex gap-3 border-t border-border py-2">
-              <span className="w-6 text-right text-muted-foreground tabular-nums">{i + 1}.</span>
-              <span className="min-w-0 flex-1 truncate">{e.alias}</span>
-              <span className="font-semibold tabular-nums">{e.score}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
+    <article className="level-card">
+      <div className="relative grid w-24 shrink-0 place-items-center overflow-hidden sm:w-36" style={{ background }} aria-hidden="true">
+        <Icon className="level-icon size-14 drop-shadow-lg sm:size-20" />
+        <span className="absolute top-1.5 left-2.5 text-2xl font-black text-white/90 italic [text-shadow:0_2px_4px_rgb(0_0_0/0.6)]">{level.difficulty}</span>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-primary">
+          <span>Nivel {level.difficulty}</span>
+          {inProgress && <span className="rounded-full bg-yellow-300 px-2 py-0.5 font-bold text-neutral-900">A medias</span>}
+        </p>
+        <h3 className="text-xl leading-tight font-black tracking-tight">{level.title}</h3>
+        <p className="text-sm text-muted-foreground">{level.summary}</p>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+          <Button
+            variant={inProgress ? "outline" : "default"}
+            className="h-10 px-5 font-bold"
+            aria-label={`${inProgress ? "Empezar de cero" : "Jugar"} el nivel ${level.difficulty}: ${level.title}`}
+            onClick={onPlay}
+            disabled={busy}
+          >
+            {inProgress ? "Empezar de cero" : "Jugar"}
+          </Button>
+          {ranking.length === 0 && <span className="text-xs text-muted-foreground">🏆 Nadie en el ranking todavía</span>}
+        </div>
+        {ranking.length > 0 && <RankingList entries={ranking} />}
+      </div>
+    </article>
+  );
+}
+
+const MEDALS = ["🥇", "🥈", "🥉"];
+
+/** El mejor jugador siempre a la vista; el resto, al desplegar. */
+function RankingList({ entries }: { entries: RankingEntry[] }) {
+  const best = entries[0]!;
+  return (
+    <details className="text-sm">
+      <summary className="cursor-pointer rounded text-muted-foreground hover:text-foreground">
+        🏆 Récord: <strong className="text-foreground tabular-nums">{best.score}</strong> de {best.alias}
+      </summary>
+      <ol className="mt-2">
+        {entries.map((e, i) => (
+          <li key={`${e.finishedAt}-${e.alias}`} className="flex gap-3 border-t border-border py-1.5">
+            <span className="w-6 text-right text-muted-foreground tabular-nums">{MEDALS[i] ?? `${i + 1}.`}</span>
+            <span className="min-w-0 flex-1 truncate">{e.alias}</span>
+            <span className="font-semibold tabular-nums">{e.score}</span>
+          </li>
+        ))}
+      </ol>
+    </details>
   );
 }
