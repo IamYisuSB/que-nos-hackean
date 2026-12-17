@@ -9,7 +9,7 @@ import { useOs } from "./store.ts";
 export function StartMenu() {
   const open = useOs((s) => s.startMenuOpen);
   const { setStartMenuOpen, openApp, logout, shutdown } = useOs.getState();
-  const hasNetwork = useGame((g) => g.caseData?.network !== undefined);
+  const caseData = useGame((g) => g.caseData);
   const { user, userId } = usePcInfo();
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -49,7 +49,7 @@ export function StartMenu() {
 
         <p className="px-4 pt-3 text-xs font-semibold tracking-wider text-os-muted uppercase">Aplicaciones</p>
         <ul className="p-2">
-          {desktopApps(hasNetwork).map((appId) => {
+          {desktopApps(caseData).map((appId) => {
             const { Icon } = APP_REGISTRY[appId];
             const meta = APP_META[appId];
             return (

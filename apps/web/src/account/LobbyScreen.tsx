@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { newGuestRun, readGuestRun } from "../game/guest.ts";
 import { flushSync, useGame } from "../game/store.ts";
-import { CroquetaLogo, LockIcon, MailIcon, PrinterIcon } from "../os/icons.tsx";
+import { AccountsIcon, CroquetaLogo, LockIcon, MailIcon, PrinterIcon } from "../os/icons.tsx";
 import { useOs } from "../os/store.ts";
 import { ApiError, api } from "./api.ts";
 import { authClient } from "./auth.ts";
@@ -113,16 +113,20 @@ export function LobbyScreen({ alias, onAccount }: { alias: string | null; onAcco
           )}
           {!data && !error && <p role="status">Cargando los niveles…</p>}
 
-          {data?.cases.map((c) => (
-            <LevelCard
-              key={c.slug}
-              level={c}
-              ranking={data.rankings[c.slug] ?? []}
-              inProgress={active?.case.slug === c.slug}
-              busy={busy}
-              onPlay={() => void startNew(c.slug)}
-            />
-          ))}
+          {data && (
+            <div className="grid gap-4 lg:grid-cols-2">
+              {data.cases.map((c) => (
+                <LevelCard
+                  key={c.slug}
+                  level={c}
+                  ranking={data.rankings[c.slug] ?? []}
+                  inProgress={active?.case.slug === c.slug}
+                  busy={busy}
+                  onPlay={() => void startNew(c.slug)}
+                />
+              ))}
+            </div>
+          )}
 
           <p className="text-center text-xs text-muted-foreground lg:text-left">
             {active
@@ -143,6 +147,7 @@ const LEVEL_ART: Record<string, { background: string; Icon: (props: { className?
   "correo-sospechoso": { background: "radial-gradient(circle at 50% 40%, oklch(0.50 0.12 235), oklch(0.24 0.06 250))", Icon: MailIcon },
   "lunes-negro": { background: "repeating-linear-gradient(45deg, oklch(0.34 0.13 27) 0 14px, oklch(0.28 0.11 27) 14px 28px)", Icon: LockIcon },
   "impresora-desaparecida": { background: "radial-gradient(circle at 50% 40%, oklch(0.52 0.11 75), oklch(0.27 0.06 60))", Icon: PrinterIcon },
+  "alguien-ha-entrado": { background: "radial-gradient(circle at 50% 40%, oklch(0.42 0.13 300), oklch(0.22 0.07 290))", Icon: AccountsIcon },
 };
 const DEFAULT_ART = { background: "radial-gradient(circle, oklch(0.50 0.10 70), oklch(0.28 0.06 60))", Icon: CroquetaLogo };
 
@@ -161,21 +166,21 @@ function LevelCard({
 }) {
   const { background, Icon } = LEVEL_ART[level.slug] ?? DEFAULT_ART;
   return (
-    <article className="level-card">
-      <div className="relative grid w-24 shrink-0 place-items-center overflow-hidden sm:w-36" style={{ background }} aria-hidden="true">
-        <Icon className="level-icon size-14 drop-shadow-lg sm:size-18" />
+    <article className="level-card lg:flex-col">
+      <div className="relative grid w-24 shrink-0 place-items-center overflow-hidden sm:w-36 lg:h-20 lg:w-full" style={{ background }} aria-hidden="true">
+        <Icon className="level-icon size-14 drop-shadow-lg sm:size-18 lg:size-14" />
         <span className="absolute top-1.5 left-2.5 text-2xl font-black text-white/90 italic [text-shadow:0_2px_4px_rgb(0_0_0/0.6)]">{level.difficulty}</span>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-4 py-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h3 className="text-xl leading-tight font-black tracking-tight">
+          <h3 className="text-xl leading-tight lg:text-lg font-black tracking-tight">
             <span className="sr-only">Nivel {level.difficulty}: </span>
             {level.title}
           </h3>
           {inProgress && <span className="rounded-full bg-yellow-300 px-2 py-0.5 text-xs font-bold text-neutral-900">A medias</span>}
         </div>
         <p className="text-sm text-muted-foreground">{level.summary}</p>
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
           <Button
             variant={inProgress ? "outline" : "default"}
             className="h-9 px-5 font-bold"

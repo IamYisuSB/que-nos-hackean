@@ -188,6 +188,18 @@ export function NetworkMapIcon({ className }: IconProps) {
   );
 }
 
+/** Una persona y una llave. */
+export function AccountsIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <circle cx="19" cy="15" r="9" fill="oklch(0.72 0.13 300)" />
+      <path d="M3 42c0-10 6-15 16-15s16 5 16 15z" fill="oklch(0.55 0.16 300)" />
+      <path d="M35 28v15M35 37h5M35 42h6" fill="none" stroke="oklch(0.84 0.15 85)" strokeWidth="3.5" strokeLinecap="round" />
+      <circle cx="35" cy="23" r="5.5" fill="none" stroke="oklch(0.84 0.15 85)" strokeWidth="3.5" />
+    </svg>
+  );
+}
+
 export function PrinterIcon({ className }: IconProps) {
   return (
     <svg {...base} viewBox="0 0 48 48" className={className}>

@@ -1,7 +1,8 @@
+import type { CaseData } from "@hle/shared";
 import type { Size } from "./windowManager.ts";
 
 /** Identificadores de las apps del PC simulado. */
-export type AppId = "mail" | "files" | "security" | "chat" | "terminal" | "network" | "notes" | "trash" | "settings" | "ransom" | "report";
+export type AppId = "mail" | "files" | "security" | "chat" | "terminal" | "network" | "accounts" | "notes" | "trash" | "settings" | "ransom" | "report";
 
 export interface AppMeta {
   title: string;
@@ -18,6 +19,7 @@ export const APP_META: Record<AppId, AppMeta> = {
   chat: { title: "Mensajes", description: "Chat con tu jefe", size: { width: 420, height: 580 } },
   terminal: { title: "Terminal", description: "Órdenes escritas", size: { width: 680, height: 440 } },
   network: { title: "Red", description: "Mapa de la oficina", size: { width: 760, height: 520 } },
+  accounts: { title: "Cuentas", description: "Quién entra y desde dónde", size: { width: 680, height: 540 } },
   notes: { title: "Notas", description: "Apuntes rápidos", size: { width: 520, height: 420 } },
   trash: { title: "Papelera", description: "Archivos eliminados", size: { width: 680, height: 380 } },
   settings: { title: "Ajustes", description: "Fondo, tema y equipo", size: { width: 520, height: 520 } },
@@ -26,6 +28,11 @@ export const APP_META: Record<AppId, AppMeta> = {
 };
 
 /** Orden de los iconos en el escritorio y en el menú de inicio. */
-const DESKTOP_APPS: AppId[] = ["mail", "files", "security", "chat", "terminal", "network", "notes", "trash", "settings"];
-/** Red y Terminal solo están instaladas en los casos que tienen una red que investigar. */
-export const desktopApps = (hasNetwork: boolean) => DESKTOP_APPS.filter((app) => hasNetwork || (app !== "terminal" && app !== "network"));
+const DESKTOP_APPS: AppId[] = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "notes", "trash", "settings"];
+/** Red y Terminal solo están instaladas si el caso tiene una red que investigar; Cuentas, si tiene registro de accesos. */
+export const desktopApps = (caseData: CaseData | null) =>
+  DESKTOP_APPS.filter((app) => {
+    if (app === "terminal" || app === "network") return caseData?.network !== undefined;
+    if (app === "accounts") return caseData?.access !== undefined;
+    return true;
+  });

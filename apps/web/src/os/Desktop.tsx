@@ -18,7 +18,7 @@ export function Desktop() {
   const areaRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<AppId | null>(null);
   const machineStatus = usePlayerMachine()?.status;
-  const hasNetwork = useGame((g) => g.caseData?.network !== undefined);
+  const caseData = useGame((g) => g.caseData);
   const inCall = useGame((g) => g.inCall);
   const infected = machineStatus === "infected";
   const encrypted = machineStatus === "encrypted" || machineStatus === "lost";
@@ -64,7 +64,7 @@ export function Desktop() {
           className="flex h-full flex-col flex-wrap content-start gap-2 p-3"
           onPointerDown={(e) => e.target === e.currentTarget && setSelected(null)}
         >
-          {desktopApps(hasNetwork).map((appId) => (
+          {desktopApps(caseData).map((appId) => (
             <li key={appId}>
               <DesktopIcon appId={appId} selected={selected === appId} onSelect={() => setSelected(appId)} />
             </li>

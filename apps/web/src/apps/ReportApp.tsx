@@ -27,6 +27,10 @@ export function ReportApp() {
     ? machine.status === "lost"
       ? "Caso perdido: los archivos no se pudieron recuperar"
       : "Caso sin resolver"
+    : caseData.access
+      ? state.dataStolen
+        ? "Caso resuelto, pero se llevaron datos"
+        : "¡Caso resuelto: el intruso está fuera!"
     : !state.everInfected
       ? "¡Caso resuelto sin infecciones!"
       : machine.status === "recovered"

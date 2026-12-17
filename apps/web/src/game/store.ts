@@ -175,7 +175,8 @@ export const useGame = create<GameStore>()((set, get) => ({
     }),
 
   endCall: () => {
-    set({ inCall: false, briefingStep: (get().caseData?.briefing.length ?? 1) - 1, briefingDone: true });
+    const briefing = get().caseData?.briefing ?? [];
+    set({ inCall: false, briefingStep: Math.max(0, briefing.length - 1), briefingDone: true, highlight: briefing.at(-1)?.highlight ?? null });
     get().resume();
   },
 
