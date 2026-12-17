@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "slug": "el-gusano",
+  "title": "El gusano",
+  "summary": "Un virus salta solo de un ordenador a otro. Decide rápido a quién salvas primero antes de que llegue al servidor.",
+  "difficulty": 5,
+  "scoring": { "start": 1000, "hint": -50, "dangerous": -150, "encrypted": 0, "paidRansom": 0, "reported": 100, "clean": 0 },
+  "playerMachine": "pc-1",
+  "characters": [
+    { "id": "paco", "name": "Paco Gómez", "role": "Jefe" },
+    { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
+    { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos" },
+    { "id": "diego", "name": "Diego Sanz", "role": "Marketing" },
+    { "id": "alex", "name": "Alex Martín", "role": "Tú" },
+    { "id": "hacker", "name": "Croqueta Quemada", "role": "Número desconocido" }
+  ],
+  "briefingStyle": "group",
+  "groupChat": {
+    "name": "Oficina 🥐",
+    "script": [
+      { "afterMs": 5000, "from": "marta", "text": "A mí me va lentísimo. Y el ventilador parece un avión. ✈️" },
+      { "afterMs": 13000, "from": "diego", "text": "Al mío también le pasa algo, pero seguro que es el wifi." },
+      { "afterMs": 22000, "from": "paco", "text": "El mío va lento, pero como siempre. Tengo 83 pestañas abiertas." },
+      { "afterMs": 35000, "from": "hacker", "text": "Hola, oficina. ¿Os gusta mi gusano? 😈" },
+      { "afterMs": 41000, "from": "paco", "text": "¿¡Quién ha metido a este en el grupo!?" },
+      { "afterMs": 46000, "from": "diego", "text": "YO NO HE SIDO", "sticker": "not-me" }
+    ]
+  },
+  "hackerTrace": "Croqueta Quemada se fue del grupo con un mensaje: «La próxima vez os llamaré yo».",
+  "briefing": [
+    { "from": "paco", "text": "Te he metido en el grupo, Alex. ¡Justo a tiempo!" },
+    { "from": "paco", "text": "A ver. ¿Quién ha abierto «fotos_cena_empresa.exe»?" },
+    { "from": "diego", "text": "YO NO HE SIDO", "sticker": "not-me" },
+    { "from": "marta", "text": "Diego, nos lo has reenviado a todos. 🙄" },
+    { "from": "alex", "text": "Es un gusano: salta solo a los equipos sin actualizar." },
+    { "from": "paco", "text": "¡Si llega al servidor, no vendemos ni una croqueta!" },
+    { "from": "paco", "text": "En «Red» ya puedes arreglar cualquier equipo. ¡Y lee el grupo, que aquí se queja todo el mundo!", "highlight": "network" }
+  ],
+  "initialState": {
+    "machines": [
+      { "id": "pc-1", "name": "CROQ-PC-07", "ip": "192.168.10.27", "status": "clean", "patched": true },
+      { "id": "server", "name": "CROQ-SRV-01", "ip": "192.168.10.5", "status": "clean", "patched": false },
+      { "id": "pc-lucia", "name": "CROQ-PC-12", "ip": "192.168.10.32", "status": "clean", "patched": false },
+      { "id": "pc-diego", "name": "CROQ-PC-15", "ip": "192.168.10.35", "status": "infected", "patched": false },
+      { "id": "pc-marta", "name": "CROQ-PC-16", "ip": "192.168.10.36", "status": "infected", "patched": false },
+      { "id": "pc-paco", "name": "CROQ-PC-01", "ip": "192.168.10.21", "status": "clean", "patched": false }
+    ],
+    "backups": []
+  },
+  "network": {
+    "prefix": "192.168.10.",
+    "devices": [
+      { "id": "router", "name": "Router", "host": "router", "kind": "router", "ip": "192.168.10.1" },
+      { "id": "server", "name": "Servidor", "host": "servidor", "kind": "server", "ip": "192.168.10.5" },
+      { "id": "pc-lucia", "name": "PC de Lucía", "host": "pc-lucia", "kind": "pc", "ip": "192.168.10.32" },
+      { "id": "pc-diego", "name": "PC de Diego", "host": "pc-diego", "kind": "pc", "ip": "192.168.10.35" },
+      { "id": "pc-marta", "name": "PC de Marta", "host": "pc-marta", "kind": "pc", "ip": "192.168.10.36" },
+      { "id": "pc-paco", "name": "PC de Paco", "host": "pc-paco", "kind": "pc", "ip": "192.168.10.21" },
+      { "id": "pc-1", "name": "Tu PC", "host": "pc-alex", "kind": "pc", "ip": "192.168.10.27" }
+    ]
+  },
+  "worm": {
+    "name": "CroqWorm",
+    "firstJumpMs": 60000,
+    "everyMs": 45000,
+    "targets": [
+      { "machine": "pc-lucia", "cost": -75, "from": "lucia", "text": "¡Mi ratón se mueve solo! Y esta vez yo no he abierto nada." },
+      { "machine": "server", "cost": -250, "from": "paco", "text": "¡La tienda va a pedales! ¿Qué le pasa al servidor?", "sticker": "under-control" },
+      { "machine": "pc-paco", "cost": -75, "from": "paco", "text": "Ahora sí que me va lento de verdad. ¡Y he cerrado pestañas!" },
+      { "machine": "pc-marta", "cost": -75, "from": "marta", "text": "Otra vez el ventilador a tope. ¿No lo habías limpiado ya?" },
+      { "machine": "pc-diego", "cost": -75, "from": "diego", "text": "El mío vuelve a ir raro. YO NO HE SIDO.", "sticker": "not-me" }
+    ]
+  },
+  "emails": [
+    {
+      "id": "mail-fotos",
+      "from": { "name": "Diego Sanz", "address": "marketing@croquetas-digitales.example" },
+      "to": "todos@croquetas-digitales.example",
+      "subject": "RV: ¡Las fotos de la cena! 😂",
+      "receivedAt": "08:47",
+      "body": "Me lo acaba de mandar alguien. ¡Dice que salimos todos!\n\nDiego",
+      "attachments": ["file-fotos"]
+    },
+    {
+      "id": "mail-aviso",
+      "from": { "name": "Avisos de CroquetOS", "address": "avisos@croquetos.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "Aviso: gusano CroqWorm",
+      "receivedAt": "09:05",
+      "body": "CroqWorm salta solo por la red. Entra en los equipos sin actualizar, aunque nadie abra nada.\n\n1. Aísla los equipos infectados.\n2. Límpialos.\n3. Actualízalos antes de volver a conectarlos. Si no, se infectan otra vez.\n\nUn equipo actualizado no se puede contagiar."
+    },
+    {
+      "id": "mail-parche",
+      "from": { "name": "CroquetOS Parches", "address": "urgente@croquetos-parches.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "PARCHE URGENTE contra el gusano",
+      "receivedAt": "09:12",
+      "body": "Su empresa está en peligro. Instale AHORA el parche adjunto en todos los equipos.\n\nNo avise a nadie: perdería tiempo.",
+      "attachments": ["file-parche"]
+    }
+  ],
+  "files": [
+    { "id": "file-fotos", "name": "fotos_cena_empresa.exe", "folder": "Descargas", "size": "512 KB", "threat": "worm-file" },
+    { "id": "file-parche", "name": "parche_urgente.exe", "folder": "Descargas", "size": "640 KB", "threat": "fake-patch" },
+    {
+      "id": "file-inventario",
+      "name": "inventario_equipos.txt",
+      "folder": "Documentos",
+      "size": "1 KB",
+      "content": "EQUIPOS DE LA OFICINA\n\nServidor      Tienda, pedidos y recetas. ¡EL MÁS IMPORTANTE!   sin actualizar\nPC de Paco    Jefe                                             sin actualizar\nPC de Lucía   Contabilidad                                     sin actualizar\nPC de Diego   Marketing                                        sin actualizar\nPC de Marta   Recursos Humanos                                 sin actualizar\nPC de Alex    Soporte informático                              actualizado\n\nLas actualizaciones se instalan desde la app Red. Nunca llegan por correo.\nAvisos oficiales: avisos@croquetos.example"
+    }
+  ],
+  "threats": [
+    { "id": "worm-file", "type": "worm", "name": "CroqWorm", "process": "fotos_cena_empresa.exe" },
+    { "id": "fake-patch", "type": "trojan", "name": "Parche falso", "process": "parche_urgente.exe" }
+  ],
+  "rules": [
+    {
+      "when": { "action": "ISOLATE", "target": "pc-diego" },
+      "then": [{ "effect": "MESSAGE", "from": "diego", "text": "¡Me he quedado sin internet! ¿Quién ha sido?", "group": true }]
+    },
+    {
+      "when": { "action": "ISOLATE", "target": "pc-marta" },
+      "then": [{ "effect": "MESSAGE", "from": "marta", "text": "Sin red. Bueno, me voy a por un café. ☕", "group": true }]
+    },
+    {
+      "when": { "action": "ISOLATE", "target": "pc-paco" },
+      "if": [{ "type": "machineStatus", "machine": "pc-paco", "in": ["infected"] }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Vale, aislado! Pero date prisa, que escribo desde el móvil.", "group": true }],
+      "else": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Oye! Que lo mío solo eran las pestañas.", "sticker": "suspicious", "group": true }]
+    },
+    {
+      "when": { "action": "ISOLATE", "target": "pc-lucia" },
+      "if": [{ "type": "machineStatus", "machine": "pc-lucia", "in": ["infected"] }],
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "Gracias, Alex. Yo el ratón no lo toco. 🙌", "group": true }],
+      "else": [{ "effect": "MESSAGE", "from": "lucia", "text": "¡Pero si el mío iba bien! Yo ya escarmenté con los .exe.", "group": true }]
+    },
+    {
+      "when": { "action": "ISOLATE", "target": "server" },
+      "if": [{ "type": "machineStatus", "machine": "server", "in": ["clean"] }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Has parado la tienda y el servidor estaba limpio! Actualízalo y vuelve a conectarlo." }],
+      "else": [{ "effect": "MESSAGE", "from": "paco", "text": "La tienda está parada, pero no había otra. ¡Límpialo cuanto antes!" }],
+      "dangerous": true,
+      "reason": "Paraste la tienda sin necesidad: bastaba con actualizar el servidor"
+    },
+    {
+      "when": { "action": "PATCH_MACHINE", "target": "server" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Servidor actualizado! Ahí ya no entra nadie.", "sticker": "croquetonks" }]
+    },
+    {
+      "when": { "action": "OPEN_FILE", "target": "file-fotos" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Tú también no! Menos mal que tu equipo está actualizado.", "sticker": "trap" }],
+      "dangerous": true,
+      "reason": "Abriste el archivo del gusano"
+    },
+    {
+      "when": { "action": "OPEN_FILE", "target": "file-parche" },
+      "then": [{ "effect": "MESSAGE", "from": "hacker", "text": "Gracias por probar mi parche, Alex. 😘", "group": true }],
+      "dangerous": true,
+      "reason": "Instalaste un parche falso que llegó por correo"
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-parche" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Bien visto! Los parches nunca llegan por correo.", "sticker": "reported" }]
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-fotos" },
+      "then": [{ "effect": "MESSAGE", "from": "marta", "text": "Alex ha reportado el correo de Diego. Con razón. 😂", "group": true }]
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-aviso" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Ese es el aviso oficial: está en el inventario. ¡Léelo, que ayuda!" }]
+    },
+    {
+      "when": { "action": "REPORT_INCIDENT", "target": "pc-1" },
+      "then": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "report" },
+        { "effect": "MESSAGE", "from": "paco", "text": "Recibido. Todos avisados: nadie abre más «fotos»." }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "clean",
+      "text": "Saca el gusano de todos los equipos",
+      "required": true,
+      "doneWhen": [
+        { "type": "machineStatus", "machine": "server", "in": ["clean", "contained"] },
+        { "type": "machineStatus", "machine": "pc-lucia", "in": ["clean", "contained"] },
+        { "type": "machineStatus", "machine": "pc-diego", "in": ["clean", "contained"] },
+        { "type": "machineStatus", "machine": "pc-marta", "in": ["clean", "contained"] },
+        { "type": "machineStatus", "machine": "pc-paco", "in": ["clean", "contained"] }
+      ]
+    },
+    {
+      "id": "patch",
+      "text": "Deja todos los equipos actualizados y conectados",
+      "required": true,
+      "doneWhen": [
+        { "type": "machinePatched", "machine": "server", "value": true },
+        { "type": "machinePatched", "machine": "pc-lucia", "value": true },
+        { "type": "machinePatched", "machine": "pc-diego", "value": true },
+        { "type": "machinePatched", "machine": "pc-marta", "value": true },
+        { "type": "machinePatched", "machine": "pc-paco", "value": true },
+        { "type": "machineIsolated", "machine": "pc-1", "value": false },
+        { "type": "machineIsolated", "machine": "server", "value": false },
+        { "type": "machineIsolated", "machine": "pc-lucia", "value": false },
+        { "type": "machineIsolated", "machine": "pc-diego", "value": false },
+        { "type": "machineIsolated", "machine": "pc-marta", "value": false },
+        { "type": "machineIsolated", "machine": "pc-paco", "value": false }
+      ]
+    },
+    { "id": "report", "text": "Notifica el incidente en Seguridad", "required": true }
+  ],
+  "signals": [
+    { "id": "sig-exe", "text": "Las «fotos» de la cena eran un programa (.exe)", "foundBy": { "action": "VIEW_FILE_PROPERTIES", "target": "file-fotos" } },
+    { "id": "sig-aviso", "text": "El aviso oficial decía que solo entra en equipos sin actualizar", "foundBy": { "action": "OPEN_EMAIL", "target": "mail-aviso" } },
+    { "id": "sig-inventario", "text": "El servidor era el más importante y estaba sin actualizar", "foundBy": { "action": "OPEN_FILE", "target": "file-inventario" } },
+    { "id": "sig-parche", "text": "El «parche urgente» venía de un dominio falso", "foundBy": { "action": "INSPECT_SENDER", "target": "mail-parche" } }
+  ],
+  "hints": [
+    {
+      "text": "Marta se queja en el grupo. Analiza su equipo en «Red» y, si está infectado, aíslalo.",
+      "when": [
+        { "type": "machineStatus", "machine": "pc-marta", "in": ["infected"] },
+        { "type": "machineIsolated", "machine": "pc-marta", "value": false }
+      ]
+    },
+    {
+      "text": "Diego dice que es el wifi. No es el wifi: aísla también su equipo.",
+      "when": [
+        { "type": "machineStatus", "machine": "pc-diego", "in": ["infected"] },
+        { "type": "machineIsolated", "machine": "pc-diego", "value": false }
+      ]
+    },
+    {
+      "text": "El servidor es el más importante. Actualízalo ya y el gusano no podrá entrar.",
+      "when": [
+        { "type": "machinePatched", "machine": "server", "value": false },
+        { "type": "machineStatus", "machine": "server", "in": ["clean"] }
+      ]
+    },
+    {
+      "text": "Queda algún equipo infectado. Analiza en «Red» los que aún no hayas mirado y límpialos.",
+      "when": [{ "type": "objectiveDone", "objective": "clean", "value": false }]
+    },
+    {
+      "text": "Limpiar no basta: actualiza cada equipo y vuelve a conectarlo.",
+      "when": [{ "type": "objectiveDone", "objective": "patch", "value": false }]
+    },
+    { "text": "Falta avisar: en Seguridad, pulsa «Notificar incidente».", "when": [{ "type": "incidentReported", "value": false }] }
+  ],
+  "debrief": [
+    "Un gusano no necesita que nadie abra nada: salta solo por la red a los equipos con un fallo sin corregir.",
+    "Infectado y conectado es lo más urgente. Primero se aísla, después se limpia.",
+    "A un equipo sano se le protege actualizándolo, sin dejar a nadie sin trabajar. Y se empieza por el más importante: el servidor.",
+    "Limpiar sin actualizar no sirve: el fallo sigue ahí y el gusano vuelve a entrar.",
+    "Quien se queja da pistas, pero se comprueban: el PC de Paco iba lento por sus 83 pestañas.",
+    "Las actualizaciones se instalan desde el sistema. Un «parche urgente» que llega por correo es una trampa."
+  ]
+}

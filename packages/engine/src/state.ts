@@ -4,6 +4,8 @@ export interface MachineState {
   status: MachineStatus;
   isolated: boolean;
   patched: boolean;
+  /** Ya se ha analizado: a partir de ahí se sabe si está infectado. */
+  scanned: boolean;
 }
 
 export interface ThreatState {
@@ -31,6 +33,8 @@ export interface ChatMessage {
   text: string;
   at: number;
   sticker?: StickerId;
+  /** Va al grupo de la oficina, no al chat con el jefe. */
+  group?: true;
 }
 
 export type GameStatus = "playing" | "won" | "lost";
@@ -44,6 +48,12 @@ export interface GameState {
   emails: Record<string, { read: boolean; reported: boolean; deleted: boolean }>;
   objectivesDone: string[];
   accounts: Record<string, { status: AccountStatus; firstBlockedAt: number | null }>;
+  /** Cuántos mensajes del grupo han llegado ya. */
+  groupScriptShown: number;
+  /** Momento del próximo intento de salto del gusano. */
+  wormNextAt: number | null;
+  /** Equipos que el gusano ha contagiado durante la partida. */
+  wormJumps: string[];
   /** Cuántos avisos del intruso se han mostrado ya. */
   intruderWarnings: number;
   /** El intruso se ha llevado los datos. */
@@ -72,7 +82,7 @@ export function createInitialState(caseData: CaseData): GameState {
     status: "playing",
     elapsedMs: 0,
     machines: Object.fromEntries(
-      caseData.initialState.machines.map((m) => [m.id, { status: m.status, isolated: false, patched: m.patched }]),
+      caseData.initialState.machines.map((m) => [m.id, { status: m.status, isolated: false, patched: m.patched, scanned: false }]),
     ),
     threats: Object.fromEntries(
       caseData.threats.map((t) => [t.id, { machine: null, infectedAt: null, detected: false, removed: false, symptomsShown: 0, spread: false }]),
@@ -83,6 +93,9 @@ export function createInitialState(caseData: CaseData): GameState {
     deviceIps: Object.fromEntries((caseData.network?.devices ?? []).map((d) => [d.id, d.ip])),
     networkScanned: false,
     accounts: Object.fromEntries((caseData.access?.accounts ?? []).map((a) => [a.id, { status: "active", firstBlockedAt: null }])),
+    groupScriptShown: 0,
+    wormNextAt: caseData.worm?.firstJumpMs ?? null,
+    wormJumps: [],
     intruderWarnings: 0,
     dataStolen: false,
     signalsFound: [],

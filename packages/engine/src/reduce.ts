@@ -8,10 +8,11 @@ import type { CaseData, Condition, Effect, GameAction, StickerId } from "@hle/sh
 import { allAccountsOk, isIntruderInside } from "./access.ts";
 import { ipStatus, isPlayerOnline } from "./network.ts";
 import { type GameState, SAFE_STATUSES } from "./state.ts";
+import { nextWormTarget } from "./worm.ts";
 
 export type GameEffect =
   | { type: "NOTIFY"; title: string; text: string }
-  | { type: "MESSAGE"; from: string; text: string; sticker?: StickerId }
+  | { type: "MESSAGE"; from: string; text: string; sticker?: StickerId; group?: true }
   | { type: "INFECTED"; machine: string }
   | { type: "ENCRYPTED"; machine: string }
   | { type: "SCAN_RESULT"; machine: string; threats: string[] }
@@ -83,7 +84,34 @@ function advanceIntruder(ctx: Ctx) {
   }
 }
 
+function advanceGroupChat(ctx: Ctx) {
+  const script = ctx.c.groupChat?.script ?? [];
+  while (ctx.s.groupScriptShown < script.length && script[ctx.s.groupScriptShown]!.afterMs <= ctx.at) {
+    const m = script[ctx.s.groupScriptShown]!;
+    say(ctx, m.from, m.text, m.sticker, true);
+    ctx.s.groupScriptShown++;
+  }
+}
+
+function advanceWorm(ctx: Ctx) {
+  const { c, s, at } = ctx;
+  if (!c.worm) return;
+  while (s.wormNextAt !== null && s.wormNextAt <= at) {
+    s.wormNextAt += c.worm.everyMs;
+    const target = nextWormTarget(c, s);
+    if (!target) continue;
+    s.machines[target.machine]!.status = "infected";
+    s.wormJumps.push(target.machine);
+    const name = c.network?.devices.find((d) => d.id === target.machine)?.name ?? target.machine;
+    addScore(ctx, `El gusano saltó: ${name}`, target.cost);
+    // No se dice qué equipo es: se nota porque alguien se queja en el grupo.
+    say(ctx, target.from, target.text, target.sticker, true);
+  }
+}
+
 function advanceTime(ctx: Ctx) {
+  advanceGroupChat(ctx);
+  advanceWorm(ctx);
   advanceIntruder(ctx);
   const { c, s, at } = ctx;
   for (const def of c.threats) {
@@ -124,6 +152,12 @@ function applyAction(ctx: Ctx, action: GameAction) {
   const { c, s } = ctx;
   const target = action.target;
   const need = <T>(value: T | undefined, what: string): T => value ?? reject(`${what} no existe.`);
+  /** Equipo sobre el que se actúa. Para tocar el de otra persona hace falta tener red. */
+  const needMachine = () => {
+    const machine = need(s.machines[target ?? ""], "El equipo");
+    if (target !== c.playerMachine && !isPlayerOnline(c, s)) reject("Tu equipo está aislado: no llegas a los demás.");
+    return machine;
+  };
 
   switch (action.type) {
     case "TICK":
@@ -173,19 +207,21 @@ function applyAction(ctx: Ctx, action: GameAction) {
     }
 
     case "SCAN": {
-      need(s.machines[target ?? ""], "El equipo");
+      const scanned = needMachine();
+      scanned.scanned = true;
       const found = Object.entries(s.threats)
         .filter(([, t]) => t.machine === target && !t.removed)
         .map(([threatId, t]) => {
           t.detected = true;
           return threatId;
         });
+      if (c.worm && scanned.status === "infected") found.push(c.worm.name);
       ctx.effects.push({ type: "SCAN_RESULT", machine: target!, threats: found });
       return;
     }
 
     case "ISOLATE": {
-      const machine = need(s.machines[target ?? ""], "El equipo");
+      const machine = needMachine();
       if (machine.isolated) reject("El equipo ya está aislado.");
       machine.isolated = true;
       return;
@@ -251,10 +287,26 @@ function applyAction(ctx: Ctx, action: GameAction) {
       markReported(ctx);
       return;
 
+    case "CLEAN_MACHINE": {
+      const machine = needMachine();
+      if (!c.worm || !machine.scanned) reject("Primero analiza el equipo.");
+      if (machine.status !== "infected") reject("Ese equipo está limpio.");
+      machine.status = "contained";
+      return;
+    }
+
+    case "PATCH_MACHINE": {
+      const machine = needMachine();
+      if (machine.patched) reject("Ese equipo ya está actualizado.");
+      if (machine.status === "infected") reject("Algo bloquea la actualización. Analiza y limpia antes el equipo.");
+      machine.patched = true;
+      return;
+    }
+
     case "RECONNECT": {
-      const machine = need(s.machines[target ?? ""], "El equipo");
+      const machine = needMachine();
       if (!machine.isolated) reject("El equipo ya está conectado.");
-      if (Object.values(s.threats).some((t) => t.machine === target && !t.removed)) reject("Hay una amenaza activa. Elimínala antes de conectar el equipo.");
+      if (machine.status === "infected" || Object.values(s.threats).some((t) => t.machine === target && !t.removed)) reject("Hay una amenaza activa. Elimínala antes de conectar el equipo.");
       machine.isolated = false;
       return;
     }
@@ -337,6 +389,8 @@ function conditionsHold(ctx: Ctx, conditions: Condition[]): boolean {
         return cond.in.includes(s.machines[cond.machine]!.status);
       case "machineIsolated":
         return s.machines[cond.machine]!.isolated === cond.value;
+      case "machinePatched":
+        return s.machines[cond.machine]!.patched === cond.value;
       case "threatRemoved":
         return s.threats[cond.threat]!.removed === cond.value;
       case "objectiveDone":
@@ -374,7 +428,7 @@ function applyEffect(ctx: Ctx, effect: Effect) {
       ctx.effects.push({ type: "NOTIFY", title: effect.title, text: effect.text });
       return;
     case "MESSAGE":
-      say(ctx, effect.from, effect.text, effect.sticker);
+      say(ctx, effect.from, effect.text, effect.sticker, effect.group);
       return;
   }
 }
@@ -393,6 +447,12 @@ function findSignals(ctx: Ctx, action: GameAction["type"], target: string) {
 
 function checkEnd(ctx: Ctx, finishRequested: boolean) {
   const { c, s } = ctx;
+
+  for (const o of c.objectives) {
+    if (!o.doneWhen) continue;
+    s.objectivesDone = s.objectivesDone.filter((done) => done !== o.id);
+    if (conditionsHold(ctx, o.doneWhen)) s.objectivesDone.push(o.id);
+  }
 
   // Un equipo cifrado sin ninguna copia válida se da por perdido.
   for (const [machineId, machine] of Object.entries(s.machines)) {
@@ -423,8 +483,8 @@ function addScore(ctx: Ctx, reason: string, delta: number) {
   if (delta !== 0) ctx.s.scoreLog.push({ reason, delta, at: ctx.at });
 }
 
-function say(ctx: Ctx, from: string, text: string, sticker?: StickerId) {
-  const message = sticker ? { from, text, sticker } : { from, text };
+function say(ctx: Ctx, from: string, text: string, sticker?: StickerId, group = false) {
+  const message = { from, text, ...(sticker ? { sticker } : {}), ...(group ? { group: true as const } : {}) };
   ctx.s.messages.push({ ...message, at: ctx.at });
   ctx.effects.push({ type: "MESSAGE", ...message });
 }

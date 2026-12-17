@@ -22,6 +22,8 @@
     { "id": "alex", "name": "Alex Martín", "role": "Tú" }
   ],
   "briefingStyle": "call",
+  "groupChat": { "name": "Oficina 🥐", "locked": "Lucía tiene este grupo silenciado hasta el año 2050." },
+  "hackerTrace": "La nota de rescate acababa con dos letras muy pequeñas: «C. Q.». Como en el primer correo.",
   "briefing": [
     { "from": "paco", "text": "¡Alex! ¿Has llegado ya a la oficina?" },
     { "from": "alex", "text": "Sí, acabo de entrar. ¿Qué pasa?" },

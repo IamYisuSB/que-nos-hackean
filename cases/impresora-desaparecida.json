@@ -10,6 +10,8 @@
     { "id": "paco", "name": "Paco Gómez", "role": "Jefe" },
     { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" }
   ],
+  "groupChat": { "name": "Oficina 🥐", "locked": "Paco lleva tres días buscando el botón de añadir gente." },
+  "hackerTrace": "La avería fue un accidente, pero el falso reparador no: su programa iba firmado por «C. Q.».",
   "briefing": [
     { "from": "paco", "text": "¡Alex! ¡Nos han hackeado la impresora! 🖨️", "sticker": "under-control" },
     { "from": "paco", "text": "Nadie puede imprimir desde el lunes. Mi cuñado dice que es un ataque." },

@@ -14,6 +14,8 @@
     { "id": "diego", "name": "Diego Sanz", "role": "Marketing" }
   ],
   "briefingStyle": "call",
+  "groupChat": { "name": "Oficina 🥐", "locked": "Paco quiere añadirte, pero en la feria no tiene cobertura." },
+  "hackerTrace": "El intruso dejó un archivo: «Gracias por la receta. Nos vemos pronto. — Croqueta Quemada». Ya sabemos qué es «C. Q.».",
   "briefing": [
     { "from": "paco", "text": "Alex, es grave. ¡Alguien ha copiado la receta secreta!" },
     { "from": "alex", "text": "¿Cuándo ha sido?" },
@@ -186,7 +188,7 @@
     },
     {
       "when": { "action": "BLOCK_ACCOUNT", "target": "paco" },
-      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Me has echado a MÍ! Estoy en la feria, lo avisé por correo. Devuélveme la cuenta.", "sticker": "press-f" }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Me has echado a MÍ! Estoy en la feria, lo avisé por correo. Devuélveme la cuenta." }],
       "dangerous": true,
       "reason": "Bloqueaste a Paco, que estaba de viaje"
     },

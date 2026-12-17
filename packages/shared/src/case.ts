@@ -46,7 +46,7 @@ export type MachineStatus = z.infer<typeof machineStatusSchema>;
 export const THREAT_TYPES = ["ransomware", "trojan", "adware", "worm"] as const;
 export const FOLDERS = ["Documentos", "Descargas", "Escritorio"] as const;
 /** Stickers que pueden mandar los personajes en el chat. El dibujo de cada uno está en la web (game/Sticker.tsx). */
-export const STICKERS = ["suspicious", "trap", "under-control", "croquetonks", "reported", "press-f", "ola-ke-ase"] as const;
+export const STICKERS = ["suspicious", "trap", "under-control", "croquetonks", "reported", "press-f", "ola-ke-ase", "not-me"] as const;
 export type StickerId = (typeof STICKERS)[number];
 export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts"] as const;
 /** Normal, robada por el intruso o creada por él. El jugador tiene que averiguar cuál es cuál. */
@@ -83,6 +83,8 @@ export const ACTION_TYPES = [
   "SET_IP",
   "BLOCK_ACCOUNT",
   "SECURE_ACCOUNT",
+  "CLEAN_MACHINE",
+  "PATCH_MACHINE",
   "USE_HINT",
   "FINISH",
 ] as const;
@@ -111,6 +113,7 @@ const RULE_ACTIONS = ACTION_TYPES.filter((a) => a !== "TICK" && a !== "USE_HINT"
 export const conditionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("machineStatus"), machine: id, in: z.array(machineStatusSchema).min(1) }),
   z.object({ type: z.literal("machineIsolated"), machine: id, value: z.boolean() }),
+  z.object({ type: z.literal("machinePatched"), machine: id, value: z.boolean() }),
   z.object({ type: z.literal("threatRemoved"), threat: id, value: z.boolean() }),
   z.object({ type: z.literal("objectiveDone"), objective: id, value: z.boolean() }),
   z.object({ type: z.literal("incidentReported"), value: z.boolean() }),
@@ -124,7 +127,8 @@ export const effectSchema = z.discriminatedUnion("effect", [
   z.object({ effect: z.literal("COMPLETE_OBJECTIVE"), objective: id }),
   z.object({ effect: z.literal("MARK_REPORTED") }),
   z.object({ effect: z.literal("NOTIFY"), title: shortText, text }),
-  z.object({ effect: z.literal("MESSAGE"), from: id, text, sticker: z.enum(STICKERS).optional() }),
+  /** Mensaje de un personaje: por privado o, con `group`, en el chat de la oficina. */
+  z.object({ effect: z.literal("MESSAGE"), from: id, text, sticker: z.enum(STICKERS).optional(), group: z.boolean().optional() }),
 ]);
 export type Effect = z.infer<typeof effectSchema>;
 
@@ -168,8 +172,23 @@ export const caseSchema = z
     /** Dueño del PC donde se juega. Si falta, es el de Alex. */
     user: z.object({ name: shortText, role: shortText, address: fictionalEmail }).optional(),
     characters: z.array(z.object({ id, name: shortText, role: shortText })).min(1),
-    /** Cómo llega la introducción: mensajes de chat (por defecto) o una llamada transcrita. El tiempo no corre durante la llamada. */
-    briefingStyle: z.enum(["chat", "call"]).optional(),
+    /**
+     * Cómo llega la introducción: chat con el jefe (por defecto), una llamada transcrita o el grupo de la oficina.
+     * En la llamada y en el grupo, el tiempo no corre hasta que termina.
+     */
+    briefingStyle: z.enum(["chat", "call", "group"]).optional(),
+    /** Grupo de la oficina en Mensajes. Con `locked` sale bloqueado y ese texto explica por qué. */
+    groupChat: z
+      .object({
+        name: shortText,
+        locked: text.optional(),
+        /** Conversación que llega sola con el paso del tiempo. Ordenada por `afterMs`. */
+        script: z.array(z.object({ afterMs: z.number().int().min(0), from: id, text, sticker: z.enum(STICKERS).optional() })).optional(),
+      })
+      .refine((g) => g.locked === undefined || g.script === undefined, "Un grupo bloqueado no puede tener conversación")
+      .optional(),
+    /** Firma que el hacker deja en el caso. Sale en el informe y une la historia de los niveles. */
+    hackerTrace: text.optional(),
     /** Lo que cuenta el jefe al empezar, paso a paso. `highlight` señala una app del escritorio. */
     briefing: z.array(z.object({ from: id, text, highlight: z.enum(GUIDE_APPS).optional(), sticker: z.enum(STICKERS).optional() })).min(1),
     initialState: z.object({
@@ -232,6 +251,18 @@ export const caseSchema = z
         theft: z.object({ afterMs: z.number().int().min(1000).max(MAX_GAME_MS), title: shortText, text }),
       })
       .optional(),
+    /** Gusano que salta solo entre equipos. Empieza en los que tienen `status: "infected"`; los actualizados no se contagian. */
+    worm: z
+      .object({
+        name: shortText,
+        firstJumpMs: z.number().int().min(1000).max(MAX_GAME_MS),
+        everyMs: z.number().int().min(1000).max(MAX_GAME_MS),
+        /** Equipos que puede contagiar, por orden. `cost` son los puntos que resta y el mensaje es la queja en el grupo. */
+        targets: z
+          .array(z.object({ machine: id, cost: z.number().int().max(0), from: id, text, sticker: z.enum(STICKERS).optional() }))
+          .min(1),
+      })
+      .optional(),
     emails: z.array(
       z.object({
         id,
@@ -285,7 +316,17 @@ export const caseSchema = z
       }),
     ),
     rules: z.array(ruleSchema),
-    objectives: z.array(z.object({ id, text: shortText, required: z.boolean() })).min(1),
+    objectives: z
+      .array(
+        z.object({
+          id,
+          text: shortText,
+          required: z.boolean(),
+          /** Se marca y se desmarca solo, según se cumplan estas condiciones. */
+          doneWhen: z.array(conditionSchema).min(1).optional(),
+        }),
+      )
+      .min(1),
     /** Señales de alarma del caso y qué acción del jugador demuestra que las vio. */
     signals: z.array(z.object({ id, text: shortText, foundBy: z.object({ action: z.enum(RULE_ACTIONS), target: id }) })),
     hints: z.array(z.object({ text, when: z.array(conditionSchema).optional() })).min(1),
@@ -329,6 +370,8 @@ export const caseSchema = z
       SET_IP: "device",
       BLOCK_ACCOUNT: "account",
       SECURE_ACCOUNT: "account",
+      CLEAN_MACHINE: "machine",
+      PATCH_MACHINE: "machine",
     };
     const checkTarget = (action: ActionType, target: string, path: (string | number)[]) => {
       const kind = ACTION_TARGET[action];
@@ -358,6 +401,14 @@ export const caseSchema = z
     c.access?.warnings.forEach((w, i) => check("character", w.from, ["access", "warnings", i]));
     if (c.access && c.scoring.theft === undefined)
       ctx.addIssue({ code: "custom", message: "Un caso con access necesita scoring.theft", path: ["scoring"] });
+    c.worm?.targets.forEach((t, i) => {
+      check("machine", t.machine, ["worm", "targets", i]);
+      check("character", t.from, ["worm", "targets", i]);
+    });
+    c.groupChat?.script?.forEach((m, i) => check("character", m.from, ["groupChat", "script", i]));
+    const groupOpen = c.groupChat !== undefined && c.groupChat.locked === undefined;
+    if (!groupOpen && (c.briefingStyle === "group" || c.worm)) ctx.addIssue({ code: "custom", message: "Este caso necesita el chat de grupo abierto", path: ["groupChat"] });
+    c.objectives.forEach((o, i) => o.doneWhen?.forEach((cond, j) => checkCondition(cond, ["objectives", i, "doneWhen", j])));
     if (c.network) check("device", c.playerMachine, ["network", "devices"]);
     c.briefing.forEach((b, i) => check("character", b.from, ["briefing", i, "from"]));
     c.initialState.backups.forEach((b, i) => check("machine", b.machine, ["initialState", "backups", i]));

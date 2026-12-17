@@ -18,10 +18,10 @@ export function ipStatus(c: CaseData, s: GameState, deviceId: string): IpStatus 
 /** El PC del jugador está conectado (no se ha aislado). */
 export const isPlayerOnline = (c: CaseData, s: GameState) => !s.machines[c.playerMachine]?.isolated;
 
-/** Aparatos que contestan en una dirección. Si hay conflicto, contesta más de uno. */
+/** Aparatos que contestan en una dirección. Si hay conflicto, contesta más de uno; un equipo aislado no contesta. */
 export function respondersAt(c: CaseData, s: GameState, ip: string): CaseDevice[] {
   if (!inOfficeNetwork(c, ip)) return [];
-  return devicesOf(c).filter((d) => s.deviceIps[d.id] === ip);
+  return devicesOf(c).filter((d) => s.deviceIps[d.id] === ip && !s.machines[d.id]?.isolated);
 }
 
 /** Dirección apuntada para un nombre (el DNS de la oficina), o undefined si nadie se llama así. */
