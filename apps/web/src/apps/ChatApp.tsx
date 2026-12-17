@@ -1,5 +1,6 @@
 import { computeScore } from "@hle/engine";
 import { useEffect, useRef, useState } from "react";
+import pacoUrl from "../assets/paco.webp";
 import { useGame } from "../game/store.ts";
 import { useMediaQuery } from "../os/hooks.ts";
 
@@ -35,7 +36,7 @@ export function ChatApp() {
   return (
     <div className="flex h-full flex-col">
       <header className="flex items-center gap-3 border-b border-os-border px-4 py-2.5">
-        <Avatar name={boss.name} />
+        <Avatar id={boss.id} name={boss.name} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{boss.name}</p>
           <p className="text-xs text-os-muted">{boss.role} · en línea</p>
@@ -136,14 +137,20 @@ export function ChatApp() {
   );
 }
 
-function Avatar({ name }: { name: string }) {
+/** Fotos de perfil por id de personaje. Quien no tenga foto sale con sus iniciales. */
+const PHOTOS: Record<string, string> = { paco: pacoUrl };
+
+function Avatar({ id, name }: { id: string; name: string }) {
+  const photo = PHOTOS[id];
+  if (photo) return <img src={photo} alt="" draggable={false} className="size-12 shrink-0 rounded-full object-cover ring-2 ring-os-accent/60" />;
+
   const initials = name
     .split(" ")
     .map((p) => p[0])
     .join("")
     .slice(0, 2);
   return (
-    <div className="grid size-10 shrink-0 place-items-center rounded-full bg-[oklch(0.68_0.16_300)] font-bold text-white" aria-hidden="true">
+    <div className="grid size-12 shrink-0 place-items-center rounded-full bg-[oklch(0.68_0.16_300)] font-bold text-white" aria-hidden="true">
       {initials}
     </div>
   );
