@@ -40,6 +40,21 @@ describe("caso 6: la voz del jefe", () => {
     expect(twice.payments["pay-espiga"]).toBe("stopped");
   });
 
+  test("cada llamada de comprobación marca su propia tarea, pero devolver la llamada falsa no", () => {
+    expect(state(...callPaco).objectivesDone).toEqual(["verify-paco"]);
+    expect(state(...callEspiga).objectivesDone).toEqual(["verify-espiga"]);
+    expect(state(["CALL", "recent-voice"], ["HANG_UP", "call-back"]).objectivesDone).toEqual([]);
+  });
+
+  test("Lucía explica cada paso cuando toca, en orden y una sola vez", () => {
+    const steps = (...a: [ActionType, string?][]) => state(...a).messages.flatMap((m) => m.text.match(/Paso \d/)?.[0] ?? []);
+    expect(steps(...callPaco)).toEqual(["Paso 1", "Paso 2"]);
+    expect(steps(...callPaco, ...callPaco)).toEqual(["Paso 1", "Paso 2"]);
+    expect(steps(...callPaco, ...callEspiga, ...payments, report)).toEqual(["Paso 1", "Paso 2", "Paso 3", "Paso 4", "Paso 5"]);
+    // Si alguien se adelanta, no se le pide lo que ya ha hecho.
+    expect(steps(...callEspiga, ...callPaco)).toEqual(["Paso 1", "Paso 3"]);
+  });
+
   test("con dinero en camino no se gana", () => {
     const s = state(...callPaco, ...callEspiga, ["APPROVE_PAYMENT", "pay-gold"], ["REJECT_PAYMENT", "pay-espiga"], ["APPROVE_PAYMENT", "pay-luz"], report);
     expect(s.objectivesDone).not.toContain("payments");
@@ -69,7 +84,7 @@ describe("caso 6: la voz del jefe", () => {
   });
 
   test("no se puede responder fuera de lugar ni llamar dos veces a la vez", () => {
-    const rejected = (...steps: [ActionType, string?][]) => replay(caseData, run(...steps)).effects.at(-1)!.type === "REJECTED";
+    const rejected = (...steps: [ActionType, string?][]) => replay(caseData, run(...steps)).effects.some((e) => e.type === "REJECTED");
     expect(rejected(["REPLY", "final-doors"])).toBe(true);
     expect(rejected(["CALL", "contact-paco"], ["CALL", "contact-lucia"])).toBe(true);
     expect(rejected(["CALL", "contact-paco"], ["HANG_UP", "call-final"])).toBe(true);

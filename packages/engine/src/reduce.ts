@@ -90,7 +90,7 @@ function advanceGroupChat(ctx: Ctx) {
   const script = ctx.c.groupChat?.script ?? [];
   while (ctx.s.groupScriptShown < script.length && script[ctx.s.groupScriptShown]!.afterMs <= ctx.at) {
     const m = script[ctx.s.groupScriptShown]!;
-    say(ctx, m.from, m.text, m.sticker, !m.private);
+    say(ctx, m.from, m.text, m.sticker, true);
     ctx.s.groupScriptShown++;
   }
 }
@@ -512,6 +512,7 @@ function checkEnd(ctx: Ctx, finishRequested: boolean) {
     if (conditionsHold(ctx, o.doneWhen)) s.objectivesDone.push(o.id);
   }
 
+  guideNext(ctx);
   ringIncoming(ctx);
 
   // Un equipo cifrado sin ninguna copia válida se da por perdido.
@@ -551,6 +552,15 @@ function ringIncoming(ctx: Ctx) {
 
 function addScore(ctx: Ctx, reason: string, delta: number) {
   if (delta !== 0) ctx.s.scoreLog.push({ reason, delta, at: ctx.at });
+}
+
+/** Explica por el chat el siguiente objetivo por hacer, una sola vez. */
+function guideNext(ctx: Ctx) {
+  const { c, s } = ctx;
+  const next = c.objectives.find((o) => !s.objectivesDone.includes(o.id));
+  if (!next?.guide || s.objectivesGuided.includes(next.id)) return;
+  s.objectivesGuided.push(next.id);
+  say(ctx, next.guide.from, next.guide.text);
 }
 
 function say(ctx: Ctx, from: string, text: string, sticker?: StickerId, group = false) {

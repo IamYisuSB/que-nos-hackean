@@ -30,7 +30,6 @@
   "groupChat": {
     "name": "Oficina 🥐",
     "script": [
-      { "afterMs": 3000, "from": "lucia", "text": "¡Buenos días! Te dejo aquí las tareas de hoy. Si dudas con un pago, llama y pregunta.", "private": true },
       { "afterMs": 12000, "from": "diego", "text": "¿Alguien ha visto a Paco? Le debo un café." },
       { "afterMs": 19000, "from": "marta", "text": "Hoy es jueves: peluquería. 💇" },
       { "afterMs": 30000, "from": "lucia", "text": "Harinas La Espiga me ha escrito: dice que cambia de cuenta. ¿A alguien más?" },
@@ -216,7 +215,8 @@
       "incoming": {
         "when": [
           { "type": "objectiveDone", "objective": "payments", "value": true },
-          { "type": "objectiveDone", "objective": "verify", "value": true },
+          { "type": "objectiveDone", "objective": "verify-paco", "value": true },
+          { "type": "objectiveDone", "objective": "verify-espiga", "value": true },
           { "type": "incidentReported", "value": true }
         ]
       },
@@ -286,7 +286,7 @@
             },
             {
               "id": "final-doors",
-              "text": "No. Cuentas protegidas, equipos actualizados y pagos parados. Ya no te queda ninguna puerta.",
+              "text": "No. Cuentas protegidas, equipos actualizados y pagos parados. Ya no tienes por dónde entrar.",
               "ok": true,
               "lines": [
                 { "from": "hacker", "text": "¿Ninguna? Pruebo el correo... ERROR. El servidor... ERROR." },
@@ -358,7 +358,9 @@
     },
     {
       "when": { "action": "REJECT_PAYMENT", "target": "pay-espiga" },
-      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "¡Bien visto! Esa cuenta no es la de siempre. ¿Los has llamado?" }]
+      "if": [{ "type": "callDone", "call": "call-espiga", "value": true }],
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "¡Bien visto! Esa cuenta no es la de siempre." }],
+      "else": [{ "effect": "MESSAGE", "from": "lucia", "text": "¡Bien visto! Esa cuenta no es la de siempre. Llámalos para confirmarlo." }]
     },
     {
       "when": { "action": "APPROVE_PAYMENT", "target": "pay-luz" },
@@ -402,7 +404,7 @@
     },
     {
       "when": { "action": "REPORT_INCIDENT", "target": "pc-1" },
-      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "Aviso dado. Si vuelve a llamar, ya sabes qué decirle." }]
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "Aviso dado. ¡Buen trabajo!" }]
     },
     {
       "when": { "action": "HANG_UP", "target": "call-final" },
@@ -414,26 +416,44 @@
   ],
   "objectives": [
     {
+      "id": "verify-paco",
+      "text": "1. Llama a Paco (en Contactos) y pregúntale por los 18.000 €",
+      "required": true,
+      "doneWhen": [{ "type": "callDone", "call": "call-paco", "value": true }],
+      "guide": { "from": "lucia", "text": "¡Buenos días! Veo un pago raro de 18.000 € a nombre de Paco. Paso 1: abre «Teléfono», búscalo en Contactos y pregúntale." }
+    },
+    {
+      "id": "verify-espiga",
+      "text": "2. Llama a Harinas La Espiga y pregunta si ha cambiado de cuenta",
+      "required": true,
+      "doneWhen": [{ "type": "callDone", "call": "call-espiga", "value": true }],
+      "guide": { "from": "lucia", "text": "Paso 2: Harinas La Espiga dice por correo que cambia de cuenta. Llámalos desde «Teléfono» y pregunta si es verdad." }
+    },
+    {
       "id": "payments",
-      "text": "Resuelve los tres pagos pendientes en Banco",
+      "text": "3. En Banco, paga lo que sea de verdad y rechaza lo falso",
       "required": true,
       "doneWhen": [
         { "type": "paymentStatus", "payment": "pay-gold", "in": ["rejected", "stopped"] },
         { "type": "paymentStatus", "payment": "pay-espiga", "in": ["rejected", "stopped"] },
         { "type": "paymentStatus", "payment": "pay-luz", "in": ["approved"] }
-      ]
+      ],
+      "guide": { "from": "lucia", "text": "Paso 3: abre «Banco». Paga lo que sea de verdad y rechaza lo falso. Las cuentas buenas están en el archivo «proveedores», en Documentos." }
     },
     {
-      "id": "verify",
-      "text": "Confirma los pagos raros con quien los pide",
+      "id": "report",
+      "text": "4. Notifica el incidente en Seguridad",
       "required": true,
-      "doneWhen": [
-        { "type": "callDone", "call": "call-paco", "value": true },
-        { "type": "callDone", "call": "call-espiga", "value": true }
-      ]
+      "doneWhen": [{ "type": "incidentReported", "value": true }],
+      "guide": { "from": "lucia", "text": "¡Pagos resueltos! Paso 4: abre «Seguridad» y pulsa «Notificar incidente»." }
     },
-    { "id": "report", "text": "Notifica el incidente en Seguridad", "required": true, "doneWhen": [{ "type": "incidentReported", "value": true }] },
-    { "id": "door", "text": "Cierra la última puerta", "required": true, "doneWhen": [{ "type": "callDone", "call": "call-final", "value": true }] }
+    {
+      "id": "final-call",
+      "text": "5. Contesta la última llamada (sonará al terminar lo demás)",
+      "required": true,
+      "doneWhen": [{ "type": "callDone", "call": "call-final", "value": true }],
+      "guide": { "from": "lucia", "text": "Paso 5: ¡te llama otra vez! Pídele la palabra clave, pero no se la digas tú." }
+    }
   ],
   "signals": [
     { "id": "sig-rules", "text": "Las normas decían: se cuelga y se llama al número de Contactos", "foundBy": { "action": "OPEN_EMAIL", "target": "mail-protocolo" } },

@@ -58,6 +58,8 @@ export interface GameState {
   backups: Record<string, { valid: boolean; corrupted: boolean }>;
   emails: Record<string, { read: boolean; reported: boolean; deleted: boolean }>;
   objectivesDone: string[];
+  /** Objetivos cuya indicación ya ha llegado al chat. */
+  objectivesGuided: string[];
   accounts: Record<string, { status: AccountStatus; firstBlockedAt: number | null }>;
   payments: Record<string, PaymentStatus>;
   /** Se ha enviado dinero a un estafador en algún momento. */
@@ -107,6 +109,7 @@ export function createInitialState(caseData: CaseData): GameState {
     backups: Object.fromEntries(caseData.initialState.backups.map((b) => [b.id, { valid: b.valid, corrupted: false }])),
     emails: Object.fromEntries(caseData.emails.map((e) => [e.id, { read: false, reported: false, deleted: false }])),
     objectivesDone: [],
+    objectivesGuided: [],
     deviceIps: Object.fromEntries((caseData.network?.devices ?? []).map((d) => [d.id, d.ip])),
     networkScanned: false,
     accounts: Object.fromEntries((caseData.access?.accounts ?? []).map((a) => [a.id, { status: "active", firstBlockedAt: null }])),

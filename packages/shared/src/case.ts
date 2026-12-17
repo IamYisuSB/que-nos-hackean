@@ -219,9 +219,9 @@ export const caseSchema = z
       .object({
         name: shortText,
         locked: text.optional(),
-        /** Conversación que llega sola con el paso del tiempo. Ordenada por `afterMs`. Con `private` va al otro chat. */
+        /** Conversación que llega sola con el paso del tiempo. Ordenada por `afterMs`. */
         script: z
-          .array(z.object({ afterMs: z.number().int().min(0), from: id, text, sticker: z.enum(STICKERS).optional(), private: z.boolean().optional() }))
+          .array(z.object({ afterMs: z.number().int().min(0), from: id, text, sticker: z.enum(STICKERS).optional() }))
           .optional(),
       })
       .refine((g) => g.locked === undefined || g.script === undefined, "Un grupo bloqueado no puede tener conversación")
@@ -397,6 +397,8 @@ export const caseSchema = z
           required: z.boolean(),
           /** Se marca y se desmarca solo, según se cumplan estas condiciones. */
           doneWhen: z.array(conditionSchema).min(1).optional(),
+          /** Mensaje que llega al chat cuando este pasa a ser el siguiente objetivo por hacer. */
+          guide: z.object({ from: id, text }).optional(),
         }),
       )
       .min(1),
@@ -508,7 +510,10 @@ export const caseSchema = z
     c.groupChat?.script?.forEach((m, i) => check("character", m.from, ["groupChat", "script", i]));
     const groupOpen = c.groupChat !== undefined && c.groupChat.locked === undefined;
     if (!groupOpen && (c.briefingStyle === "group" || c.worm)) ctx.addIssue({ code: "custom", message: "Este caso necesita el chat de grupo abierto", path: ["groupChat"] });
-    c.objectives.forEach((o, i) => o.doneWhen?.forEach((cond, j) => checkCondition(cond, ["objectives", i, "doneWhen", j])));
+    c.objectives.forEach((o, i) => {
+      o.doneWhen?.forEach((cond, j) => checkCondition(cond, ["objectives", i, "doneWhen", j]));
+      if (o.guide) check("character", o.guide.from, ["objectives", i, "guide", "from"]);
+    });
     if (c.network) check("device", c.playerMachine, ["network", "devices"]);
     c.briefing.forEach((b, i) => check("character", b.from, ["briefing", i, "from"]));
     c.initialState.backups.forEach((b, i) => check("machine", b.machine, ["initialState", "backups", i]));
