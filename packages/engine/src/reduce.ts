@@ -75,12 +75,21 @@ function advanceTime(ctx: Ctx) {
     const symptoms = def.symptoms ?? [];
     while (t.symptomsShown < symptoms.length && symptoms[t.symptomsShown]!.afterMs <= sinceInfection) {
       const sym = symptoms[t.symptomsShown]!;
-      if (sym.from) say(ctx, sym.from, sym.text, sym.sticker);
+      const skip = sym.whileConnected && s.machines[t.machine]?.isolated;
+      if (skip) {
+        // El equipo está aislado: este síntoma ya no tiene sentido.
+      } else if (sym.from) say(ctx, sym.from, sym.text, sym.sticker);
       else ctx.effects.push({ type: "NOTIFY", title: sym.title ?? def.name, text: sym.text });
       t.symptomsShown++;
     }
 
     const machine = s.machines[t.machine];
+    if (def.spread && !t.spread && !machine?.isolated && sinceInfection >= def.spread.afterMs) {
+      t.spread = true;
+      ctx.effects.push({ type: "NOTIFY", title: def.spread.title, text: def.spread.text });
+      addScore(ctx, "El virus saltó a otro equipo", c.scoring.spread ?? 0);
+    }
+
     if (def.type === "ransomware" && def.encryptAfterMs !== undefined && machine?.status === "infected" && sinceInfection >= def.encryptAfterMs) {
       machine.status = "encrypted";
       ctx.effects.push({ type: "ENCRYPTED", machine: t.machine });
@@ -136,7 +145,8 @@ function applyAction(ctx: Ctx, action: GameAction) {
         c.files.find((f) => f.id === target),
         "El archivo",
       );
-      if (file.threat && s.threats[file.threat]?.removed) reject("El archivo está en cuarentena.");
+      // En cuarentena no se puede ejecutar, pero sus propiedades se pueden seguir consultando.
+      if (action.type === "OPEN_FILE" && file.threat && s.threats[file.threat]?.removed) reject("El archivo está en cuarentena.");
       if (action.type === "OPEN_FILE" && !file.threat && isPlayerEncrypted(ctx)) {
         reject("No se puede abrir: el archivo está cifrado.");
       }

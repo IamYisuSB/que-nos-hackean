@@ -16,6 +16,8 @@ export interface ThreatState {
   removed: boolean;
   /** Cuántos síntomas se han mostrado ya. */
   symptomsShown: number;
+  /** Ha saltado a otro equipo. */
+  spread: boolean;
 }
 
 export interface ScoreEntry {
@@ -49,6 +51,7 @@ export interface GameState {
   incidentReported: boolean;
   paidRansom: boolean;
   everInfected: boolean;
+  /** Se cifró DURANTE la partida (false si el caso ya empieza con el equipo cifrado). */
   everEncrypted: boolean;
   scoreLog: ScoreEntry[];
   messages: ChatMessage[];
@@ -63,7 +66,7 @@ export function createInitialState(caseData: CaseData): GameState {
       caseData.initialState.machines.map((m) => [m.id, { status: m.status, isolated: false, patched: m.patched }]),
     ),
     threats: Object.fromEntries(
-      caseData.threats.map((t) => [t.id, { machine: null, infectedAt: null, detected: false, removed: false, symptomsShown: 0 }]),
+      caseData.threats.map((t) => [t.id, { machine: null, infectedAt: null, detected: false, removed: false, symptomsShown: 0, spread: false }]),
     ),
     backups: Object.fromEntries(caseData.initialState.backups.map((b) => [b.id, { valid: b.valid, corrupted: false }])),
     emails: Object.fromEntries(caseData.emails.map((e) => [e.id, { read: false, reported: false, deleted: false }])),

@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "slug": "lunes-negro",
+  "title": "Lunes negro",
+  "summary": "Lunes, 8:05. El ordenador de Lucía ha amanecido cifrado y sigue conectado al servidor. Corta, investiga y recupera sus archivos.",
+  "difficulty": 2,
+  "scoring": {
+    "start": 1000,
+    "hint": -50,
+    "dangerous": -150,
+    "encrypted": -300,
+    "paidRansom": -400,
+    "reported": 100,
+    "clean": 0,
+    "spread": -250
+  },
+  "playerMachine": "pc-lucia",
+  "user": { "name": "Lucía Pérez", "role": "Contabilidad", "address": "contabilidad@croquetas-digitales.example" },
+  "characters": [
+    { "id": "paco", "name": "Paco Gómez", "role": "Jefe" },
+    { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
+    { "id": "alex", "name": "Alex Martín", "role": "Tú" }
+  ],
+  "briefingStyle": "call",
+  "briefing": [
+    { "from": "paco", "text": "¡Alex! ¿Has llegado ya a la oficina?" },
+    { "from": "alex", "text": "Sí, acabo de entrar. ¿Qué pasa?" },
+    { "from": "paco", "text": "¡El ordenador de Lucía! Está todo rojo y pide dinero." },
+    { "from": "alex", "text": "Lo tengo delante. Lucía, ¿abriste algo raro?" },
+    { "from": "lucia", "text": "Solo la etiqueta de un paquete... Pero no recuerdo cuándo fue." },
+    { "from": "alex", "text": "Vale. Que nadie toque nada, me pongo con ello." },
+    { "from": "paco", "text": "¡Corre! Está conectado al servidor. Si el virus salta, cerramos." },
+    { "from": "paco", "text": "Hoy no hay plan de rescate: ya sabes lo que hay que hacer. ¡Y no pagues!" }
+  ],
+  "initialState": {
+    "machines": [{ "id": "pc-lucia", "name": "CROQ-PC-12", "ip": "192.168.10.32", "status": "encrypted", "patched": false }],
+    "backups": [
+      { "id": "backup-lunes", "machine": "pc-lucia", "label": "Copia automática · hoy lunes 07:00", "valid": false },
+      { "id": "backup-viernes-noche", "machine": "pc-lucia", "label": "Copia automática · viernes 20:00", "valid": false },
+      { "id": "backup-viernes", "machine": "pc-lucia", "label": "Copia automática · viernes 14:00", "valid": true },
+      { "id": "backup-jueves", "machine": "pc-lucia", "label": "Copia completa · jueves 20:00", "valid": true }
+    ],
+    "infections": [{ "threat": "ransomware-2", "machine": "pc-lucia" }]
+  },
+  "emails": [
+    {
+      "id": "mail-harina",
+      "from": { "name": "Harinas La Espiga", "address": "pedidos@harinas-laespiga.example" },
+      "to": "contabilidad@croquetas-digitales.example",
+      "subject": "Confirmación de tu pedido de harina",
+      "receivedAt": "viernes 09:20",
+      "body": "Hola, Lucía:\n\nConfirmamos tu pedido de 50 kg de harina. Llegará el martes, como siempre.\n\nGracias,\nHarinas La Espiga",
+      "attachments": ["file-harina"]
+    },
+    {
+      "id": "mail-paquete",
+      "from": { "name": "Paquetón Express", "address": "avisos@paqueton-entregas.example" },
+      "to": "contabilidad@croquetas-digitales.example",
+      "subject": "Su paquete NO se ha podido entregar",
+      "receivedAt": "viernes 13:10",
+      "body": "Estimado cliente:\n\nNo hemos podido entregar su paquete. Abra la etiqueta adjunta e imprímala para recogerlo.\n\nSi no lo hace en 24 horas, el paquete será destruido.\n\nPaquetón Express",
+      "attachments": ["file-etiqueta"]
+    },
+    {
+      "id": "mail-finde",
+      "from": { "name": "Paco Gómez", "address": "paco.gomez@croquetas-digitales.example" },
+      "to": "contabilidad@croquetas-digitales.example",
+      "subject": "¡Buen finde!",
+      "receivedAt": "viernes 18:30",
+      "body": "Equipo: a descansar. El lunes será un día tranquilo, lo presiento.\n\nPaco"
+    }
+  ],
+  "files": [
+    { "id": "file-harina", "name": "pedido_harina.pdf", "folder": "Descargas", "size": "96 KB", "lastOpened": "viernes 09:25" },
+    { "id": "file-etiqueta", "name": "etiqueta_envio.pdf.exe", "folder": "Descargas", "size": "388 KB", "lastOpened": "viernes 15:41", "threat": "ransomware-2" },
+    { "id": "file-facturas", "name": "facturas_2026.xlsx", "folder": "Documentos", "size": "212 KB", "lastOpened": "viernes 13:55" },
+    { "id": "file-nominas", "name": "nominas_diciembre.xlsx", "folder": "Documentos", "size": "74 KB", "lastOpened": "viernes 12:40" },
+    { "id": "file-gastos", "name": "gastos_en_jamon.xlsx", "folder": "Documentos", "size": "1,2 MB", "lastOpened": "jueves 17:10" },
+    { "id": "file-foto", "name": "gato_de_lucia.jpg", "folder": "Escritorio", "size": "890 KB", "lastOpened": "miércoles 11:02" }
+  ],
+  "threats": [
+    {
+      "id": "ransomware-2",
+      "type": "ransomware",
+      "name": "CroqLocker",
+      "process": "etiqueta_envio.pdf.exe",
+      "encryptAfterMs": 1000,
+      "spread": {
+        "afterMs": 60000,
+        "title": "⚠ El virus ha saltado al servidor",
+        "text": "El equipo de Lucía seguía conectado a la red. Un técnico externo tendrá que limpiar el servidor."
+      },
+      "symptoms": [
+        { "afterMs": 20000, "title": "Actividad de red sospechosa", "text": "Este equipo está buscando otros ordenadores en la oficina.", "whileConnected": true },
+        { "afterMs": 40000, "from": "paco", "text": "¡Corta la red de ese equipo! ¡El virus va a por el servidor!", "whileConnected": true },
+        { "afterMs": 62000, "from": "paco", "text": "¡Ha llegado al servidor! 😱 Corta la red antes de que siga.", "sticker": "under-control", "whileConnected": true }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "when": { "action": "ISOLATE", "target": "pc-lucia" },
+      "then": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "isolate" },
+        { "effect": "MESSAGE", "from": "paco", "text": "Red cortada: el virus ya no puede salir de ahí. Ahora mira qué abrió Lucía y a qué hora." }
+      ]
+    },
+    {
+      "when": { "action": "VIEW_FILE_PROPERTIES", "target": "file-etiqueta" },
+      "then": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "origin" },
+        { "effect": "MESSAGE", "from": "lucia", "text": "¡Esa es la etiqueta que abrí! ¿No era un PDF? Apúntate la hora, que la necesitarás." }
+      ]
+    },
+    {
+      "when": { "action": "OPEN_FILE", "target": "file-etiqueta" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡No lo abras otra vez! Eso ES el virus. Mira solo sus Propiedades.", "sticker": "trap" }],
+      "dangerous": true,
+      "reason": "Volviste a abrir el archivo del virus"
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-paquete" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Bien visto! Ese correo fue la puerta de entrada.", "sticker": "reported" }]
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-harina" },
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "Ese es de fiar: es nuestro proveedor y yo hice el pedido." }]
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-finde" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Oye, que solo deseaba un buen finde! 😅", "sticker": "ola-ke-ase" }]
+    },
+    {
+      "when": { "action": "QUARANTINE", "target": "ransomware-2" },
+      "if": [{ "type": "machineIsolated", "machine": "pc-lucia", "value": true }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Virus atrapado! Ahora, la copia de seguridad. Elige bien la hora." }],
+      "else": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Virus atrapado! Pero corta también la red, por si dejó algo más." }]
+    },
+    {
+      "when": { "action": "RESTORE_BACKUP", "target": "backup-viernes" },
+      "if": [{ "type": "threatRemoved", "threat": "ransomware-2", "value": true }],
+      "then": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "recover" },
+        { "effect": "MESSAGE", "from": "lucia", "text": "¡Mis facturas! ¡Está todo! Gracias, Alex. 🥹", "sticker": "croquetonks" }
+      ],
+      "else": [{ "effect": "MESSAGE", "from": "paco", "text": "¡No! El virus seguía activo y ha cifrado la copia. Primero elimínalo." }]
+    },
+    {
+      "when": { "action": "RESTORE_BACKUP", "target": "backup-jueves" },
+      "if": [{ "type": "threatRemoved", "threat": "ransomware-2", "value": true }],
+      "then": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "recover" },
+        { "effect": "MESSAGE", "from": "lucia", "text": "Funciona, pero falta todo lo del viernes por la mañana. Había una copia más nueva que servía..." }
+      ],
+      "else": [{ "effect": "MESSAGE", "from": "paco", "text": "¡No! El virus seguía activo y ha cifrado la copia. Primero elimínalo." }],
+      "dangerous": true,
+      "reason": "Restauraste una copia demasiado antigua: se perdió la mañana del viernes"
+    },
+    {
+      "when": { "action": "RESTORE_BACKUP", "target": "backup-viernes-noche" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Esa copia también está cifrada. ¿A qué hora abrió Lucía el archivo?" }]
+    },
+    {
+      "when": { "action": "RESTORE_BACKUP", "target": "backup-lunes" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "La más nueva no siempre es la buena: esa ya estaba cifrada." }]
+    },
+    {
+      "when": { "action": "PAY_RANSOM", "target": "pc-lucia" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¿¡Has pagado!? 😱 ¡Si te dije que no! Adiós a 2.000 €.", "sticker": "press-f" }]
+    },
+    {
+      "when": { "action": "REPORT_INCIDENT", "target": "pc-lucia" },
+      "then": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "report" },
+        { "effect": "MARK_REPORTED" },
+        { "effect": "MESSAGE", "from": "paco", "text": "Recibido. Aviso a todos: nadie abre «etiquetas» de paquetes." }
+      ]
+    }
+  ],
+  "objectives": [
+    { "id": "isolate", "text": "Evita que el virus salte a otros equipos", "required": true },
+    { "id": "origin", "text": "Averigua qué abrió Lucía y a qué hora", "required": false },
+    { "id": "recover", "text": "Elimina el virus y recupera los archivos", "required": true },
+    { "id": "report", "text": "Notifica el incidente", "required": true }
+  ],
+  "signals": [
+    {
+      "id": "sig-domain",
+      "text": "El remitente era desconocido: paqueton-entregas.example",
+      "foundBy": { "action": "INSPECT_SENDER", "target": "mail-paquete" }
+    },
+    {
+      "id": "sig-urgency",
+      "text": "El correo metía prisa («24 horas») y no decía el nombre de Lucía",
+      "foundBy": { "action": "OPEN_EMAIL", "target": "mail-paquete" }
+    },
+    {
+      "id": "sig-extension",
+      "text": "La «etiqueta» era un programa (.exe) y se abrió el viernes a las 15:41",
+      "foundBy": { "action": "VIEW_FILE_PROPERTIES", "target": "file-etiqueta" }
+    }
+  ],
+  "hints": [
+    { "text": "Lo primero es cortar: abre Seguridad y aísla el equipo de la red.", "when": [{ "type": "machineIsolated", "machine": "pc-lucia", "value": false }] },
+    { "text": "Ve a Archivos › Descargas y mira las Propiedades de la etiqueta. Fíjate en la hora.", "when": [{ "type": "objectiveDone", "objective": "origin", "value": false }] },
+    { "text": "En Seguridad, analiza el equipo y pon el virus en cuarentena.", "when": [{ "type": "threatRemoved", "threat": "ransomware-2", "value": false }] },
+    {
+      "text": "El virus se abrió el viernes a las 15:41. Busca la última copia hecha ANTES de esa hora.",
+      "when": [
+        { "type": "machineStatus", "machine": "pc-lucia", "in": ["encrypted"] },
+        { "type": "threatRemoved", "threat": "ransomware-2", "value": true }
+      ]
+    },
+    { "text": "Falta avisar: en Seguridad, pulsa «Notificar incidente».", "when": [{ "type": "incidentReported", "value": false }] }
+  ],
+  "debrief": [
+    "Lo primero, cortar la red: así el virus no llega a otros equipos. Después ya habrá tiempo de investigar.",
+    "El virus entró por un correo de paquetería falso. El archivo «etiqueta_envio.pdf.exe» parecía un PDF, pero era un programa.",
+    "El correo llegó a las 13:10, pero Lucía lo abrió a las 15:41. Lo que cuenta es cuándo se ABRIÓ, no cuándo llegó.",
+    "Por eso la copia buena era la del viernes a las 14:00: la última antes de las 15:41. Las posteriores ya estaban cifradas y la del jueves perdía trabajo.",
+    "Hay que eliminar el virus antes de restaurar. Si no, también cifra la copia.",
+    "No se paga el rescate: nadie garantiza que devuelvan los archivos.",
+    "A Lucía no se le echa la culpa. Si la gente tiene miedo, la próxima vez avisará más tarde."
+  ]
+}

@@ -140,9 +140,15 @@ export const caseSchema = z
       paidRansom: z.number().int().max(0),
       reported: z.number().int().min(0),
       clean: z.number().int().min(0),
+      /** Resta si el virus salta a otro equipo. Obligatorio si alguna amenaza tiene `spread`. */
+      spread: z.number().int().max(0).optional(),
     }),
     playerMachine: id,
+    /** Dueño del PC donde se juega. Si falta, es el de Alex. */
+    user: z.object({ name: shortText, role: shortText, address: fictionalEmail }).optional(),
     characters: z.array(z.object({ id, name: shortText, role: shortText })).min(1),
+    /** Cómo llega la introducción: mensajes de chat (por defecto) o una llamada transcrita. El tiempo no corre durante la llamada. */
+    briefingStyle: z.enum(["chat", "call"]).optional(),
     /** Lo que cuenta el jefe al empezar, paso a paso. `highlight` señala una app del escritorio. */
     briefing: z.array(z.object({ from: id, text, highlight: z.enum(GUIDE_APPS).optional(), sticker: z.enum(STICKERS).optional() })).min(1),
     initialState: z.object({
@@ -179,6 +185,8 @@ export const caseSchema = z
         name: z.string().regex(/^[\p{L}\p{N} _().-]+$/u).max(80),
         folder: z.enum(FOLDERS),
         size: shortText,
+        /** Cuándo se abrió por última vez: sale en Propiedades. */
+        lastOpened: shortText.optional(),
         content: text.optional(),
         threat: id.optional(),
       }),
@@ -190,11 +198,21 @@ export const caseSchema = z
         name: shortText,
         process: shortText,
         encryptAfterMs: z.number().int().min(1000).max(MAX_GAME_MS).optional(),
+        /** Si el equipo sigue conectado pasado este tiempo, el virus salta a otro: aviso y penalización. */
+        spread: z.object({ afterMs: z.number().int().min(1000).max(MAX_GAME_MS), title: shortText, text }).optional(),
         /** Síntomas visibles tras la infección: un aviso del sistema (`title`) o un mensaje de un personaje (`from`). */
         symptoms: z
           .array(
             z
-              .object({ afterMs: z.number().int().min(0), title: shortText.optional(), from: id.optional(), text, sticker: z.enum(STICKERS).optional() })
+              .object({
+                afterMs: z.number().int().min(0),
+                title: shortText.optional(),
+                from: id.optional(),
+                text,
+                sticker: z.enum(STICKERS).optional(),
+                /** Solo sale si el equipo sigue conectado a la red. */
+                whileConnected: z.boolean().optional(),
+              })
               .refine((s) => (s.title === undefined) !== (s.from === undefined), "Indica title o from, no los dos")
               .refine((s) => s.sticker === undefined || s.from !== undefined, "Un sticker necesita un personaje (from)"),
           )
@@ -275,6 +293,8 @@ export const caseSchema = z
     c.hints.forEach((h, i) => h.when?.forEach((cond, j) => checkCondition(cond, ["hints", i, "when", j])));
     c.threats.forEach((t, i) => {
       t.symptoms?.forEach((s, j) => s.from && check("character", s.from, ["threats", i, "symptoms", j, "from"]));
+      if (t.spread && c.scoring.spread === undefined)
+        ctx.addIssue({ code: "custom", message: "Una amenaza con spread necesita scoring.spread", path: ["scoring"] });
       if (t.type === "ransomware" && t.encryptAfterMs === undefined)
         ctx.addIssue({ code: "custom", message: "Un ransomware necesita encryptAfterMs", path: ["threats", i] });
     });
