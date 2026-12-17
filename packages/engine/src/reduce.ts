@@ -5,6 +5,7 @@
  * Con los mismos datos devuelve siempre lo mismo; por eso el servidor puede repetir la partida y comprobar la puntuación.
  */
 import type { CaseData, Condition, Effect, GameAction, StickerId } from "@hle/shared";
+import { allAccountsOk, isIntruderInside } from "./access.ts";
 import { ipStatus, isPlayerOnline } from "./network.ts";
 import { type GameState, SAFE_STATUSES } from "./state.ts";
 
@@ -66,7 +67,24 @@ export function reduce(caseData: CaseData, state: GameState, action: GameAction)
 
 // ---------- Tiempo: síntomas y cifrado ----------
 
+function advanceIntruder(ctx: Ctx) {
+  const { c, s, at } = ctx;
+  if (!c.access || !isIntruderInside(c, s)) return;
+  const { warnings, theft } = c.access;
+  while (s.intruderWarnings < warnings.length && warnings[s.intruderWarnings]!.afterMs <= at) {
+    const w = warnings[s.intruderWarnings]!;
+    say(ctx, w.from, w.text, w.sticker);
+    s.intruderWarnings++;
+  }
+  if (!s.dataStolen && at >= theft.afterMs) {
+    s.dataStolen = true;
+    ctx.effects.push({ type: "NOTIFY", title: theft.title, text: theft.text });
+    addScore(ctx, "El intruso se llevó datos", c.scoring.theft ?? 0);
+  }
+}
+
 function advanceTime(ctx: Ctx) {
+  advanceIntruder(ctx);
   const { c, s, at } = ctx;
   for (const def of c.threats) {
     const t = s.threats[def.id];
@@ -267,6 +285,21 @@ function applyAction(ctx: Ctx, action: GameAction) {
       return;
     }
 
+    case "BLOCK_ACCOUNT": {
+      const account = need(s.accounts[target ?? ""], "La cuenta");
+      if (account.status === "blocked") reject("Esa cuenta ya está bloqueada.");
+      account.status = "blocked";
+      account.firstBlockedAt ??= ctx.at;
+      return;
+    }
+
+    case "SECURE_ACCOUNT": {
+      const account = need(s.accounts[target ?? ""], "La cuenta");
+      if (account.status !== "blocked") reject("Primero bloquéala: quien esté dentro seguiría con la sesión abierta.");
+      account.status = "secured";
+      return;
+    }
+
     case "USE_HINT": {
       const index = c.hints.findIndex((h, i) => !s.hintsUsed.includes(i) && conditionsHold(ctx, h.when ?? []));
       if (index === -1) reject("Paco no tiene más pistas ahora mismo.");
@@ -310,6 +343,8 @@ function conditionsHold(ctx: Ctx, conditions: Condition[]): boolean {
         return s.objectivesDone.includes(cond.objective) === cond.value;
       case "incidentReported":
         return s.incidentReported === cond.value;
+      case "accountStatus":
+        return cond.in.includes(s.accounts[cond.account]!.status);
       case "deviceIp":
         return cond.in.includes(ipStatus(ctx.c, s, cond.device));
     }
@@ -373,7 +408,7 @@ function checkEnd(ctx: Ctx, finishRequested: boolean) {
 
   let outcome: "won" | "lost" | null = null;
   if (anyLost) outcome = "lost";
-  else if (allSafe && networkOk && objectivesDone) outcome = "won";
+  else if (allSafe && networkOk && allAccountsOk(c, s) && objectivesDone) outcome = "won";
   else if (finishRequested) outcome = "lost";
   if (!outcome) return;
 

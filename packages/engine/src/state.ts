@@ -1,4 +1,4 @@
-import type { CaseData, MachineStatus, StickerId } from "@hle/shared";
+import type { AccountStatus, CaseData, MachineStatus, StickerId } from "@hle/shared";
 
 export interface MachineState {
   status: MachineStatus;
@@ -43,6 +43,11 @@ export interface GameState {
   backups: Record<string, { valid: boolean; corrupted: boolean }>;
   emails: Record<string, { read: boolean; reported: boolean; deleted: boolean }>;
   objectivesDone: string[];
+  accounts: Record<string, { status: AccountStatus; firstBlockedAt: number | null }>;
+  /** Cuántos avisos del intruso se han mostrado ya. */
+  intruderWarnings: number;
+  /** El intruso se ha llevado los datos. */
+  dataStolen: boolean;
   /** IP actual de cada aparato de la red. */
   deviceIps: Record<string, string>;
   /** Ya se ha analizado la red: el mapa se puede ver. */
@@ -77,6 +82,9 @@ export function createInitialState(caseData: CaseData): GameState {
     objectivesDone: [],
     deviceIps: Object.fromEntries((caseData.network?.devices ?? []).map((d) => [d.id, d.ip])),
     networkScanned: false,
+    accounts: Object.fromEntries((caseData.access?.accounts ?? []).map((a) => [a.id, { status: "active", firstBlockedAt: null }])),
+    intruderWarnings: 0,
+    dataStolen: false,
     signalsFound: [],
     firedRules: [],
     hintsUsed: [],

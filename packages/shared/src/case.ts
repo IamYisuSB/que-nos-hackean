@@ -48,7 +48,11 @@ export const FOLDERS = ["Documentos", "Descargas", "Escritorio"] as const;
 /** Stickers que pueden mandar los personajes en el chat. El dibujo de cada uno está en la web (game/Sticker.tsx). */
 export const STICKERS = ["suspicious", "trap", "under-control", "croquetonks", "reported", "press-f", "ola-ke-ase"] as const;
 export type StickerId = (typeof STICKERS)[number];
-export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network"] as const;
+export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts"] as const;
+/** Normal, robada por el intruso o creada por él. El jugador tiene que averiguar cuál es cuál. */
+export const ACCOUNT_KINDS = ["staff", "stolen", "fake"] as const;
+export const ACCOUNT_STATUSES = ["active", "blocked", "secured"] as const;
+export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
 export const DEVICE_KINDS = ["router", "server", "pc", "printer", "coffee"] as const;
 /** Situación de la dirección de un aparato: bien, repetida, libre pero no es la suya, o de otra red. */
 export const IP_STATUSES = ["ok", "conflict", "unreserved", "outside"] as const;
@@ -77,6 +81,8 @@ export const ACTION_TYPES = [
   "NET_SCAN",
   "PING",
   "SET_IP",
+  "BLOCK_ACCOUNT",
+  "SECURE_ACCOUNT",
   "USE_HINT",
   "FINISH",
 ] as const;
@@ -108,6 +114,7 @@ export const conditionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("threatRemoved"), threat: id, value: z.boolean() }),
   z.object({ type: z.literal("objectiveDone"), objective: id, value: z.boolean() }),
   z.object({ type: z.literal("incidentReported"), value: z.boolean() }),
+  z.object({ type: z.literal("accountStatus"), account: id, in: z.array(z.enum(ACCOUNT_STATUSES)).min(1) }),
   z.object({ type: z.literal("deviceIp"), device: id, in: z.array(z.enum(IP_STATUSES)).min(1) }),
 ]);
 export type Condition = z.infer<typeof conditionSchema>;
@@ -154,6 +161,8 @@ export const caseSchema = z
       clean: z.number().int().min(0),
       /** Resta si el virus salta a otro equipo. Obligatorio si alguna amenaza tiene `spread`. */
       spread: z.number().int().max(0).optional(),
+      /** Resta si el intruso se lleva datos. Obligatorio si el caso tiene `access`. */
+      theft: z.number().int().max(0).optional(),
     }),
     playerMachine: id,
     /** Dueño del PC donde se juega. Si falta, es el de Alex. */
@@ -199,6 +208,28 @@ export const caseSchema = z
             }),
           )
           .min(1),
+      })
+      .optional(),
+    /** Cuentas de la empresa y quién ha entrado con ellas. Si el caso las trae, el PC tiene la app Cuentas. */
+    access: z
+      .object({
+        accounts: z.array(z.object({ id, name: shortText, role: shortText, kind: z.enum(ACCOUNT_KINDS) })).min(1),
+        log: z.array(
+          z.object({
+            time: shortText,
+            account: id,
+            ip: fictionalIpSchema,
+            place: shortText,
+            ok: z.boolean(),
+            /** Aparece durante la partida: ms desde el inicio, o desde que se bloquea la cuenta `afterBlocked`. */
+            afterMs: z.number().int().min(0).max(MAX_GAME_MS).optional(),
+            afterBlocked: id.optional(),
+          }),
+        ),
+        /** Mensajes que llegan solo mientras el intruso sigue dentro. Ordenados por tiempo. */
+        warnings: z.array(z.object({ afterMs: z.number().int().min(0), from: id, text, sticker: z.enum(STICKERS).optional() })),
+        /** Si a esta hora sigue dentro, se lleva los datos. */
+        theft: z.object({ afterMs: z.number().int().min(1000).max(MAX_GAME_MS), title: shortText, text }),
       })
       .optional(),
     emails: z.array(
@@ -272,6 +303,7 @@ export const caseSchema = z
       objective: new Set(c.objectives.map((o) => o.id)),
       character: new Set(c.characters.map((ch) => ch.id)),
       device: new Set(c.network?.devices.map((d) => d.id)),
+      account: new Set(c.access?.accounts.map((a) => a.id)),
     };
     const check = (kind: keyof typeof sets, value: string, path: (string | number)[]) => {
       if (!sets[kind].has(value)) ctx.addIssue({ code: "custom", message: `No existe ${kind} "${value}"`, path });
@@ -295,6 +327,8 @@ export const caseSchema = z
       NET_SCAN: "machine",
       PING: "device",
       SET_IP: "device",
+      BLOCK_ACCOUNT: "account",
+      SECURE_ACCOUNT: "account",
     };
     const checkTarget = (action: ActionType, target: string, path: (string | number)[]) => {
       const kind = ACTION_TARGET[action];
@@ -305,6 +339,7 @@ export const caseSchema = z
       if ("threat" in cond) check("threat", cond.threat, path);
       if ("objective" in cond) check("objective", cond.objective, path);
       if ("device" in cond) check("device", cond.device, path);
+      if ("account" in cond) check("account", cond.account, path);
     };
     const checkEffect = (e: Effect, path: (string | number)[]) => {
       if (e.effect === "INFECT") {
@@ -316,6 +351,13 @@ export const caseSchema = z
     };
 
     check("machine", c.playerMachine, ["playerMachine"]);
+    c.access?.log.forEach((e, i) => {
+      check("account", e.account, ["access", "log", i]);
+      if (e.afterBlocked) check("account", e.afterBlocked, ["access", "log", i]);
+    });
+    c.access?.warnings.forEach((w, i) => check("character", w.from, ["access", "warnings", i]));
+    if (c.access && c.scoring.theft === undefined)
+      ctx.addIssue({ code: "custom", message: "Un caso con access necesita scoring.theft", path: ["scoring"] });
     if (c.network) check("device", c.playerMachine, ["network", "devices"]);
     c.briefing.forEach((b, i) => check("character", b.from, ["briefing", i, "from"]));
     c.initialState.backups.forEach((b, i) => check("machine", b.machine, ["initialState", "backups", i]));
@@ -345,4 +387,6 @@ export type CaseData = z.infer<typeof caseSchema>;
 export type CaseEmail = CaseData["emails"][number];
 export type CaseFile = CaseData["files"][number];
 export type CaseDevice = NonNullable<CaseData["network"]>["devices"][number];
+export type CaseAccount = NonNullable<CaseData["access"]>["accounts"][number];
+export type AccessEntry = NonNullable<CaseData["access"]>["log"][number];
 export type CaseThreat = CaseData["threats"][number];

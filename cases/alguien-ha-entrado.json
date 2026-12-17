@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "slug": "alguien-ha-entrado",
+  "title": "Alguien ha entrado",
+  "summary": "A las 3:12 alguien copió la receta secreta con la cuenta de un compañero. Averigua cuál y échalo.",
+  "difficulty": 4,
+  "scoring": { "start": 1000, "hint": -50, "dangerous": -150, "encrypted": 0, "paidRansom": 0, "reported": 100, "clean": 0, "theft": -250 },
+  "playerMachine": "pc-1",
+  "characters": [
+    { "id": "paco", "name": "Paco Gómez", "role": "Jefe" },
+    { "id": "alex", "name": "Alex Martín", "role": "Tú" },
+    { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
+    { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos" },
+    { "id": "diego", "name": "Diego Sanz", "role": "Marketing" }
+  ],
+  "briefingStyle": "call",
+  "briefing": [
+    { "from": "paco", "text": "Alex, es grave. ¡Alguien ha copiado la receta secreta!" },
+    { "from": "alex", "text": "¿Cuándo ha sido?" },
+    { "from": "paco", "text": "Esta noche, a las 3:12. ¡Y yo aquí, en la Feria de la Croqueta!" },
+    { "from": "alex", "text": "A esa hora no había nadie. Habrán usado la cuenta de un compañero." },
+    { "from": "paco", "text": "¿La de quién?" },
+    { "from": "alex", "text": "Lo dirán los registros. Cada conexión deja huella." },
+    { "from": "paco", "text": "Te he instalado «Cuentas». Corre, que puede seguir dentro. ¡Y no bloquees a quien no es!", "highlight": "accounts" }
+  ],
+  "initialState": {
+    "machines": [{ "id": "pc-1", "name": "CROQ-PC-07", "ip": "192.168.10.27", "status": "clean", "patched": true }],
+    "backups": []
+  },
+  "network": {
+    "prefix": "192.168.10.",
+    "devices": [
+      { "id": "router", "name": "Router", "host": "router", "kind": "router", "ip": "192.168.10.1" },
+      { "id": "server", "name": "Servidor", "host": "servidor", "kind": "server", "ip": "192.168.10.5" },
+      { "id": "pc-1", "name": "Tu PC", "host": "pc-alex", "kind": "pc", "ip": "192.168.10.27" },
+      { "id": "pc-lucia", "name": "PC de Lucía", "host": "pc-lucia", "kind": "pc", "ip": "192.168.10.32" },
+      { "id": "pc-diego", "name": "PC de Diego", "host": "pc-diego", "kind": "pc", "ip": "192.168.10.35" },
+      { "id": "pc-marta", "name": "PC de Marta", "host": "pc-marta", "kind": "pc", "ip": "192.168.10.36" },
+      { "id": "printer", "name": "Impresora", "host": "impresora", "kind": "printer", "ip": "192.168.10.50" }
+    ]
+  },
+  "access": {
+    "accounts": [
+      { "id": "paco", "name": "Paco Gómez", "role": "Jefe", "kind": "staff" },
+      { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad", "kind": "staff" },
+      { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos", "kind": "staff" },
+      { "id": "diego", "name": "Diego Sanz", "role": "Marketing", "kind": "stolen" },
+      { "id": "copias", "name": "Copias nocturnas", "role": "Cuenta automática", "kind": "staff" },
+      { "id": "soporte2", "name": "Soporte 2", "role": "Administración", "kind": "fake" }
+    ],
+    "log": [
+      { "time": "ayer 08:58", "account": "diego", "ip": "192.168.10.35", "place": "Oficina", "ok": true },
+      { "time": "ayer 20:15", "account": "lucia", "ip": "198.51.100.23", "place": "Fuera", "ok": true },
+      { "time": "ayer 22:40", "account": "paco", "ip": "198.51.100.77", "place": "Fuera", "ok": true },
+      { "time": "hoy 02:00", "account": "copias", "ip": "192.168.10.5", "place": "Oficina", "ok": true },
+      { "time": "hoy 03:02", "account": "paco", "ip": "203.0.113.66", "place": "Fuera", "ok": false },
+      { "time": "hoy 03:04", "account": "marta", "ip": "203.0.113.66", "place": "Fuera", "ok": false },
+      { "time": "hoy 03:06", "account": "lucia", "ip": "203.0.113.66", "place": "Fuera", "ok": false },
+      { "time": "hoy 03:09", "account": "diego", "ip": "203.0.113.66", "place": "Fuera", "ok": true },
+      { "time": "hoy 08:02", "account": "marta", "ip": "192.168.10.36", "place": "Oficina", "ok": false },
+      { "time": "hoy 08:03", "account": "marta", "ip": "192.168.10.36", "place": "Oficina", "ok": false },
+      { "time": "hoy 08:04", "account": "marta", "ip": "192.168.10.36", "place": "Oficina", "ok": false },
+      { "time": "hoy 08:06", "account": "marta", "ip": "192.168.10.36", "place": "Oficina", "ok": true },
+      { "time": "hoy 08:30", "account": "lucia", "ip": "192.168.10.32", "place": "Oficina", "ok": true },
+      { "time": "hoy 08:55", "account": "diego", "ip": "192.168.10.35", "place": "Oficina", "ok": true },
+      { "time": "hoy 09:10", "account": "paco", "ip": "198.51.100.77", "place": "Fuera", "ok": true },
+      { "time": "ahora", "account": "diego", "ip": "203.0.113.66", "place": "Fuera", "ok": true, "afterMs": 40000 },
+      { "time": "ahora", "account": "diego", "ip": "203.0.113.66", "place": "Fuera", "ok": false, "afterMs": 3000, "afterBlocked": "diego" },
+      { "time": "ahora", "account": "soporte2", "ip": "203.0.113.66", "place": "Fuera", "ok": true, "afterMs": 8000, "afterBlocked": "diego" },
+      { "time": "ahora", "account": "soporte2", "ip": "203.0.113.66", "place": "Fuera", "ok": false, "afterMs": 3000, "afterBlocked": "soporte2" }
+    ],
+    "warnings": [
+      { "afterMs": 90000, "from": "lucia", "text": "Alex, alguien está mirando la carpeta de clientes. Y yo no soy." },
+      { "afterMs": 180000, "from": "paco", "text": "¡Sigue dentro! Está copiando la lista de clientes. ¡Échalo ya!", "sticker": "under-control" }
+    ],
+    "theft": {
+      "afterMs": 240000,
+      "title": "⚠ Se han llevado datos",
+      "text": "El intruso ha copiado la lista de clientes. Habrá que avisarlos a todos."
+    }
+  },
+  "emails": [
+    {
+      "id": "mail-paco",
+      "from": { "name": "Paco Gómez", "address": "paco.gomez@croquetas-digitales.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "Me voy a la Feria de la Croqueta",
+      "receivedAt": "lunes 13:05",
+      "body": "Equipo: estaré fuera hasta el jueves. Me conectaré desde el hotel.\n\nPaco"
+    },
+    {
+      "id": "mail-lucia",
+      "from": { "name": "Lucía Pérez", "address": "contabilidad@croquetas-digitales.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "Cierre de mes",
+      "receivedAt": "ayer 17:50",
+      "body": "Hola, Alex:\n\nEsta tarde termino las cuentas desde casa, sobre las ocho. Lo digo por si ves algo raro.\n\nLucía"
+    },
+    {
+      "id": "mail-fake",
+      "from": { "name": "Soporte Técnico", "address": "soporte2@croquetas-digitales.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "Confirma tu contraseña hoy",
+      "receivedAt": "03:31",
+      "body": "Hola:\n\nEstamos renovando las cuentas. Confirma tu contraseña en el siguiente enlace para no perder el acceso.\n\nSoporte Técnico",
+      "links": [{ "id": "link-fake", "text": "Confirmar contraseña", "href": "http://croquetas-digitales.acceso-seguro.example/entrar" }]
+    },
+    {
+      "id": "mail-marta",
+      "from": { "name": "Marta Ruiz", "address": "rrhh@croquetas-digitales.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "¡Ya he vuelto!",
+      "receivedAt": "08:10",
+      "body": "Hola, Alex:\n\nVuelvo de vacaciones y casi no puedo entrar: no me acordaba de la contraseña. A la cuarta ha ido. 😅\n\nMarta"
+    },
+    {
+      "id": "mail-diego",
+      "from": { "name": "Diego Sanz", "address": "marketing@croquetas-digitales.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "Una duda tonta",
+      "receivedAt": "09:02",
+      "body": "Hola, Alex:\n\n¿Pasa algo si uso la misma contraseña en todas partes? Es que así no se me olvida.\n\nDiego"
+    }
+  ],
+  "files": [
+    {
+      "id": "file-folders",
+      "name": "registro_carpetas.txt",
+      "folder": "Documentos",
+      "size": "2 KB",
+      "content": "ayer 17:20   facturas_2026.xlsx abierto desde 192.168.10.32\nayer 20:40   facturas_2026.xlsx abierto desde 198.51.100.23\nayer 22:51   discurso_feria.txt abierto desde 198.51.100.77\nhoy 02:00    copia de seguridad completa desde 192.168.10.5\nhoy 03:12    receta_secreta.txt COPIADO desde 203.0.113.66\nhoy 03:20    panel de administración abierto desde 203.0.113.66\nhoy 08:41    nominas.xlsx abierto desde 192.168.10.36\nhoy 09:15    discurso_feria.txt abierto desde 198.51.100.77"
+    },
+    {
+      "id": "file-directory",
+      "name": "directorio_empresa.txt",
+      "folder": "Documentos",
+      "size": "1 KB",
+      "content": "CUENTAS DE LA EMPRESA\n\npaco       Paco Gómez, jefe\nlucia      Lucía Pérez, contabilidad\nmarta      Marta Ruiz, recursos humanos\ndiego      Diego Sanz, marketing\nalex       Alex Martín, soporte informático\ncopias     Automática: entra cada noche a las 02:00 desde el servidor\n\nNo hay más cuentas."
+    },
+    {
+      "id": "file-speech",
+      "name": "discurso_feria.txt",
+      "folder": "Escritorio",
+      "size": "1 KB",
+      "content": "Señoras y señores: la croqueta no se come, se vive."
+    }
+  ],
+  "threats": [],
+  "rules": [
+    {
+      "when": { "action": "BLOCK_ACCOUNT", "target": "diego" },
+      "if": [{ "type": "accountStatus", "account": "soporte2", "in": ["blocked"] }],
+      "then": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "stolen" },
+        { "effect": "MESSAGE", "from": "paco", "text": "¡Ya no le queda ninguna puerta! Ahora devuélvele la cuenta a Diego, bien protegida.", "sticker": "croquetonks" }
+      ],
+      "else": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "stolen" },
+        { "effect": "MESSAGE", "from": "paco", "text": "¡Fuera! Espera... el registro se sigue moviendo. ¿Habrá dejado otra puerta abierta?", "sticker": "suspicious" }
+      ]
+    },
+    {
+      "when": { "action": "BLOCK_ACCOUNT", "target": "soporte2" },
+      "if": [{ "type": "accountStatus", "account": "diego", "in": ["active"] }],
+      "then": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "backdoor" },
+        { "effect": "MESSAGE", "from": "paco", "text": "¡Esa cuenta no es de nadie! La creó el intruso. Pero ¿con cuál entró primero?" }
+      ],
+      "else": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "backdoor" },
+        { "effect": "MESSAGE", "from": "paco", "text": "¡Esa cuenta no era de nadie! Ya no puede volver a entrar.", "sticker": "croquetonks" }
+      ]
+    },
+    {
+      "when": { "action": "SECURE_ACCOUNT", "target": "diego" },
+      "then": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "secure" },
+        { "effect": "MESSAGE", "from": "diego", "text": "¡Ya puedo entrar! Contraseña nueva y código en el móvil. Y no la repetiré más, prometido." }
+      ]
+    },
+    {
+      "when": { "action": "SECURE_ACCOUNT", "target": "soporte2" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Le has devuelto la llave al intruso! Esa cuenta no es de nadie: bloquéala otra vez.", "sticker": "trap" }],
+      "dangerous": true,
+      "reason": "Reactivaste la cuenta del intruso"
+    },
+    {
+      "when": { "action": "BLOCK_ACCOUNT", "target": "paco" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Me has echado a MÍ! Estoy en la feria, lo avisé por correo. Devuélveme la cuenta.", "sticker": "press-f" }],
+      "dangerous": true,
+      "reason": "Bloqueaste a Paco, que estaba de viaje"
+    },
+    {
+      "when": { "action": "BLOCK_ACCOUNT", "target": "marta" },
+      "then": [{ "effect": "MESSAGE", "from": "marta", "text": "¡No puedo entrar! Solo olvidé la contraseña, te lo conté por correo. ¿Me devuelves la cuenta?" }],
+      "dangerous": true,
+      "reason": "Bloqueaste a Marta, que solo olvidó su contraseña"
+    },
+    {
+      "when": { "action": "BLOCK_ACCOUNT", "target": "lucia" },
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "¡Estaba con las facturas! Ayer trabajé desde casa, te avisé. ¿Me devuelves la cuenta?" }],
+      "dangerous": true,
+      "reason": "Bloqueaste a Lucía, que trabajaba desde casa"
+    },
+    {
+      "when": { "action": "BLOCK_ACCOUNT", "target": "copias" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Esa es la de las copias de seguridad! Está en el directorio. Vuelve a activarla." }],
+      "dangerous": true,
+      "reason": "Bloqueaste las copias de seguridad"
+    },
+    {
+      "when": { "action": "CLICK_LINK", "target": "link-fake" },
+      "then": [
+        { "effect": "NOTIFY", "title": "Página web (simulada)", "text": "Una copia de vuestra web te pide la contraseña. Has cerrado la pestaña sin escribir nada." },
+        { "effect": "MESSAGE", "from": "paco", "text": "¿Soporte Técnico? ¡Pero si soporte eres tú!", "sticker": "trap" }
+      ],
+      "dangerous": true,
+      "reason": "Pinchaste en el enlace del intruso"
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-fake" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Bien visto! Viene de nuestro dominio, pero soporte eres tú. ¿Quién ha creado esa cuenta?", "sticker": "reported" }]
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-diego" },
+      "then": [{ "effect": "MESSAGE", "from": "diego", "text": "¡Que soy yo de verdad! ¿Tan mala es la pregunta?" }]
+    },
+    {
+      "when": { "action": "REPORT_INCIDENT", "target": "pc-1" },
+      "then": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "report" },
+        { "effect": "MESSAGE", "from": "paco", "text": "Recibido. Aviso a todos para que cambien su contraseña." }
+      ]
+    }
+  ],
+  "objectives": [
+    { "id": "stolen", "text": "Encuentra la cuenta robada y bloquéala", "required": true },
+    { "id": "backdoor", "text": "Asegúrate de que el intruso no puede volver", "required": true },
+    { "id": "secure", "text": "Devuelve la cuenta a su dueño, ya protegida", "required": true },
+    { "id": "report", "text": "Notifica el incidente en Seguridad", "required": true }
+  ],
+  "signals": [
+    { "id": "sig-ip", "text": "La receta se copió desde 203.0.113.66", "foundBy": { "action": "OPEN_FILE", "target": "file-folders" } },
+    { "id": "sig-directory", "text": "La cuenta «soporte2» no estaba en el directorio", "foundBy": { "action": "OPEN_FILE", "target": "file-directory" } },
+    { "id": "sig-fake", "text": "El enlace de «Soporte Técnico» llevaba a otra web", "foundBy": { "action": "INSPECT_LINK", "target": "link-fake" } },
+    { "id": "sig-trip", "text": "Paco estaba de viaje: sus accesos desde fuera eran normales", "foundBy": { "action": "OPEN_EMAIL", "target": "mail-paco" } },
+    { "id": "sig-forgot", "text": "Marta olvidó su contraseña: sus fallos eran normales", "foundBy": { "action": "OPEN_EMAIL", "target": "mail-marta" } }
+  ],
+  "hints": [
+    {
+      "text": "Lee registro_carpetas, en Documentos. ¿Desde qué IP copiaron la receta a las 3:12?",
+      "when": [{ "type": "accountStatus", "account": "diego", "in": ["active"] }]
+    },
+    {
+      "text": "Busca 203.0.113.66 en Cuentas. Prueba con varias cuentas, pero solo entra en una.",
+      "when": [{ "type": "accountStatus", "account": "diego", "in": ["active"] }]
+    },
+    { "text": "La cuenta robada es la de Diego. Bloquéala en Cuentas.", "when": [{ "type": "accountStatus", "account": "diego", "in": ["active"] }] },
+    {
+      "text": "Compara la lista de cuentas con directorio_empresa. ¿Hay alguna que no sea de nadie?",
+      "when": [{ "type": "accountStatus", "account": "soporte2", "in": ["active", "secured"] }]
+    },
+    { "text": "Diego no puede trabajar. En Cuentas, protege la suya y devuélvesela.", "when": [{ "type": "accountStatus", "account": "diego", "in": ["blocked"] }] },
+    { "text": "Falta avisar: en Seguridad, pulsa «Notificar incidente».", "when": [{ "type": "incidentReported", "value": false }] }
+  ],
+  "debrief": [
+    "La receta se copió desde la IP 203.0.113.66. Esa misma IP probó cuatro cuentas de madrugada y solo entró en la de Diego.",
+    "Diego usaba la misma contraseña en todas partes. Si se filtra en una web, abre todas las demás.",
+    "No todo lo raro es malo: Paco estaba de viaje, Lucía trabajaba desde casa y Marta olvidó su contraseña. Antes de bloquear, se comprueba.",
+    "El intruso creó la cuenta «soporte2» para poder volver. Tras echar a alguien, siempre se busca si dejó otra puerta.",
+    "Su correo venía del dominio auténtico de la empresa. Un dominio correcto no basta si alguien ha entrado: importa quién escribe y qué pide.",
+    "Primero se bloquea, porque cierra la sesión abierta. Después se cambia la contraseña y se activa el código en el móvil (doble factor)."
+  ]
+}
