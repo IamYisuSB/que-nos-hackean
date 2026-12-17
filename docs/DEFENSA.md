@@ -83,3 +83,29 @@ Los casos son JSON y no pueden contener código: las reglas solo pueden usar acc
 **3. ¿Cómo sabes que el caso se puede ganar, perder y recuperar?**
 
 Hay 25 tests del motor que recorren los caminos: reportar el correo sin abrir nada (gana con bonus), abrir el adjunto y dejar que se cifre sin copia válida (pierde), restaurar con la amenaza activa (la copia se corrompe), aislar, limpiar y restaurar la copia buena (recupera), pagar el rescate (penaliza y no recupera) y repetir la partida con `replay` sin los `TICK`. Además lo probé a mano en el navegador: el camino limpio dio 1300 puntos y el camino infectado y recuperado, 650.
+
+## Fase 3: Usuarios y partidas
+
+### Decisiones importantes, explicadas
+
+- **El servidor no se fía del navegador.** El navegador envía la lista de acciones, nunca los puntos. El servidor repite la partida con el mismo motor (`verifyRun`) y calcula la puntuación oficial. Si alguien añade `"score": 999999` a la petición, se ignora.
+- **Comprobaciones de la partida:** los tiempos no pueden ir hacia atrás, la partida no puede durar más que el tiempo real desde que se creó, no puede haber acciones después del final y no se puede reescribir lo que ya estaba guardado.
+- **Login con Better Auth** (email y contraseña). Guarda las contraseñas con hash, usa cookies `HttpOnly` (JavaScript no puede leerlas), rechaza peticiones de otras webs y limita a 5 intentos de login por minuto. El rol de administrador no se puede enviar desde el registro.
+- **Guardado automático en cola** (`apps/web/src/game/sync.ts`). Se guarda un segundo después de cada acción importante, con una sola petición a la vez. Sin conexión, reintenta solo. Al ocultar o cerrar la pestaña se intenta guardar el momento exacto.
+- **Retomar es repetir.** No se guarda el estado del PC, solo las acciones. Al continuar, el motor las repite y llega al mismo punto. Las ventanas abiertas no se guardan.
+- **Los casos tienen versiones.** Al arrancar, el servidor carga `cases/`. Si un caso ha cambiado, crea una versión nueva y las partidas antiguas siguen usando la suya.
+- **shadcn/ui** en las pantallas de fuera del PC (cuenta y elección de caso). Los componentes están copiados en `src/components/ui` y usan los colores del sistema.
+
+### Preguntas
+
+**1. ¿Cómo evitas que alguien haga trampas en el ranking?**
+
+La puntuación la calcula el servidor repitiendo las acciones con el motor. Hay tests que comprueban que una puntuación inventada no cuenta y que se rechazan los tiempos imposibles. Lo que no evita es que alguien envíe a mano la lista de acciones correcta: los datos del caso están en el navegador. Para un juego educativo es aceptable, y está documentado en `ARQUITECTURA.md`.
+
+**2. ¿Qué pasa si abro la misma partida en dos dispositivos a la vez?**
+
+Cada guardado tiene que continuar lo que ya hay en el servidor. El primero que guarda sigue jugando; al otro, el servidor le responde con un error 409 (conflicto) y el juego le avisa de que su partida ya no se guarda. Así no se mezclan dos partidas distintas.
+
+**3. ¿Dónde están las contraseñas y quién puede verlas?**
+
+En la tabla `account`, pero solo su hash: un resultado del que no se puede volver a la contraseña. Ni el administrador de la base de datos puede leerla. Todavía no hay recuperación de contraseña porque haría falta un servicio para enviar correos.

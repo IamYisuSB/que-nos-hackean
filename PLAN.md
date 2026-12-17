@@ -241,6 +241,8 @@ El rol (`player` o `admin`) va en el usuario, solo lo cambia el servidor y nunca
 | `GET /api/cases` | Casos publicados | Público |
 | `GET /api/cases/:slug` | Contenido del caso | Público |
 | `POST /api/runs` | Iniciar partida | Jugador |
+| `GET /api/runs/active` | Partida a medias, para retomarla | Jugador |
+| `GET /api/runs/:id` | Ver una partida | Dueño |
 | `PUT /api/runs/:id` | Guardar progreso | Dueño |
 | `POST /api/runs/:id/finish` | Validar y puntuar | Dueño |
 | `GET /api/ranking` | Mejores puntuaciones por caso | Público |

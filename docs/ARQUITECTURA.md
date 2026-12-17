@@ -7,13 +7,13 @@ Resumen técnico de cómo está montado el juego. El plan completo está en [PLA
 ```text
 cases/*.json  ──►  packages/shared (esquema Zod)  ──►  packages/engine (reduce, replay)
                                                           │
-                                   apps/web (React) ◄─────┘──────► apps/api (Hono, Fase 3)
+                                   apps/web (React) ◄─────┘──────► apps/api (Hono)
 ```
 
 - **`packages/shared`**: esquemas Zod y tipos comunes. `case.ts` define qué es un caso válido.
 - **`packages/engine`**: el motor. TypeScript puro, sin React, red, reloj ni base de datos.
 - **`apps/web`**: el PC simulado. Pinta el estado del motor y traduce sus efectos en ventanas, avisos y mensajes.
-- **`apps/api`**: servidor Hono. Sirve la web compilada y, desde la Fase 3, guardará partidas y validará puntuaciones.
+- **`apps/api`**: servidor Hono. Cuentas, partidas, ranking y validación de puntuaciones. También sirve la web compilada.
 
 ## El motor
 
@@ -27,7 +27,7 @@ reduce(caseData, state, action) -> { state, effects }
 4. Aplica las reglas del caso cuyo `when` coincide y cuyo `if` se cumple (o su `else`).
 5. Busca señales detectadas, comprueba si la partida ha terminado y calcula la puntuación.
 
-`replay(caseData, actions)` repite una partida entera desde el estado inicial. Los `TICK` no hace falta guardarlos: cada acción lleva su `at`, y el motor calcula el tiempo que ha pasado.
+`replay(caseData, actions)` repite una partida entera desde el estado inicial. Los `TICK` solo se guardan si cambian algo (un síntoma, el cifrado) o al hacer una pausa; los demás solo mueven el reloj.
 
 ## La web y el motor
 
@@ -44,6 +44,26 @@ reduce(caseData, state, action) -> { state, effects }
 
 Las ventanas falsas del virus (`game/FakePopups.tsx`) son solo decoración: aparecen mientras el equipo está infectado y no cambian la puntuación.
 
+## Cuentas y partidas
+
+```text
+Cuenta (Better Auth) ─► elegir caso ─► POST /api/runs ─► PC simulado
+                                                         │  PUT  /api/runs/:id         guardar acciones
+                                                         └► POST /api/runs/:id/finish  validar y puntuar
+```
+
+- `apps/api/src/routes.ts`: rutas del juego. Solo conocen la interfaz `GameStore`, así que se prueban sin base de datos.
+- `apps/api/src/store.ts`: esa interfaz con PostgreSQL y Drizzle. `schema.ts` define las tablas y `drizzle/` tiene las migraciones.
+- `packages/engine/src/verify.ts`: repite la partida y decide si es creíble.
+- `apps/web/src/game/sync.ts`: cola de guardado automático.
+
+Al arrancar, la API aplica las migraciones pendientes y carga los casos de `cases/`. Cada jugador tiene como mucho una partida a medias: empezar otra abandona la anterior.
+
+## Pendiente para el despliegue
+
+- Definir `BETTER_AUTH_SECRET` (nuevo, no el de desarrollo) y `BETTER_AUTH_URL` (la URL pública).
+- Configurar en `auth.ts` de qué cabecera se lee la IP detrás del proxy de Coolify. Sin eso, el límite de intentos de login es común a todos los usuarios y cualquiera podría agotarlo.
+
 ## Seguridad
 
 - Todo es simulado: no hay cifrado real, ni red, ni acceso a archivos del jugador.
@@ -54,5 +74,5 @@ Las ventanas falsas del virus (`game/FakePopups.tsx`) son solo decoración: apar
 ## Limitaciones asumidas
 
 - **Los datos del caso están en el navegador.** Alguien podría abrir las herramientas de desarrollo y ver qué correo es el malo. Para un juego educativo es aceptable: quien hace eso ya está investigando.
-- **Los tiempos los envía el cliente.** El servidor (Fase 3) rechazará tiempos que retroceden o duraciones imposibles, pero un jugador decidido podría ajustar los tiempos dentro de esos márgenes.
-- **La puntuación del navegador no es la oficial.** La oficial será la que calcule el servidor repitiendo la partida con `replay`.
+- **Los tiempos los envía el cliente.** El servidor rechaza tiempos que retroceden o duraciones imposibles, pero un jugador decidido podría ajustar los tiempos dentro de esos márgenes.
+- **La puntuación del navegador no es la oficial.** La oficial la calcula el servidor al repetir la partida; hasta que llega, el informe lo indica.
