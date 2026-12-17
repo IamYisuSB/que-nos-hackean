@@ -48,7 +48,10 @@ export const FOLDERS = ["Documentos", "Descargas", "Escritorio"] as const;
 /** Stickers que pueden mandar los personajes en el chat. El dibujo de cada uno está en la web (game/Sticker.tsx). */
 export const STICKERS = ["suspicious", "trap", "under-control", "croquetonks", "reported", "press-f", "ola-ke-ase", "not-me"] as const;
 export type StickerId = (typeof STICKERS)[number];
-export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts"] as const;
+export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone"] as const;
+/** Pago pendiente, enviado, rechazado o parado a tiempo por el banco. */
+export const PAYMENT_STATUSES = ["pending", "approved", "rejected", "stopped"] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 /** Normal, robada por el intruso o creada por él. El jugador tiene que averiguar cuál es cuál. */
 export const ACCOUNT_KINDS = ["staff", "stolen", "fake"] as const;
 export const ACCOUNT_STATUSES = ["active", "blocked", "secured"] as const;
@@ -85,6 +88,11 @@ export const ACTION_TYPES = [
   "SECURE_ACCOUNT",
   "CLEAN_MACHINE",
   "PATCH_MACHINE",
+  "APPROVE_PAYMENT",
+  "REJECT_PAYMENT",
+  "CALL",
+  "REPLY",
+  "HANG_UP",
   "USE_HINT",
   "FINISH",
 ] as const;
@@ -118,6 +126,8 @@ export const conditionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("objectiveDone"), objective: id, value: z.boolean() }),
   z.object({ type: z.literal("incidentReported"), value: z.boolean() }),
   z.object({ type: z.literal("accountStatus"), account: id, in: z.array(z.enum(ACCOUNT_STATUSES)).min(1) }),
+  z.object({ type: z.literal("paymentStatus"), payment: id, in: z.array(z.enum(PAYMENT_STATUSES)).min(1) }),
+  z.object({ type: z.literal("callDone"), call: id, value: z.boolean() }),
   z.object({ type: z.literal("deviceIp"), device: id, in: z.array(z.enum(IP_STATUSES)).min(1) }),
 ]);
 export type Condition = z.infer<typeof conditionSchema>;
@@ -126,6 +136,8 @@ export const effectSchema = z.discriminatedUnion("effect", [
   z.object({ effect: z.literal("INFECT"), threat: id, machine: id }),
   z.object({ effect: z.literal("COMPLETE_OBJECTIVE"), objective: id }),
   z.object({ effect: z.literal("MARK_REPORTED") }),
+  /** El banco para los pagos que iban a un estafador. */
+  z.object({ effect: z.literal("STOP_PAYMENTS") }),
   z.object({ effect: z.literal("NOTIFY"), title: shortText, text }),
   /** Mensaje de un personaje: por privado o, con `group`, en el chat de la oficina. */
   z.object({ effect: z.literal("MESSAGE"), from: id, text, sticker: z.enum(STICKERS).optional(), group: z.boolean().optional() }),
@@ -148,13 +160,37 @@ const ruleSchema = z.object({
 });
 export type Rule = z.infer<typeof ruleSchema>;
 
+const callLineSchema = z.object({ from: id, text });
+export type CaseCallLine = z.infer<typeof callLineSchema>;
+
+const callSchema = z.object({
+  id,
+  /** Quién aparece en la pantalla de la llamada. */
+  with: id,
+  /** Si está, la llamada entra sola cuando se cumplen las condiciones y ha pasado ese tiempo de partida. */
+  incoming: z.object({ when: z.array(conditionSchema), afterMs: z.number().int().min(0).optional() }).optional(),
+  /** La conversación avanza al acertar la respuesta; si se falla, se puede volver a elegir. */
+  steps: z
+    .array(
+      z.object({
+        lines: z.array(callLineSchema).min(1),
+        replies: z
+          .array(z.object({ id, text, ok: z.boolean(), cost: z.number().int().max(0).optional(), reason: shortText.optional(), lines: z.array(callLineSchema) }))
+          .min(2)
+          .optional(),
+      }),
+    )
+    .min(1),
+});
+export type CaseCall = z.infer<typeof callSchema>;
+
 export const caseSchema = z
   .object({
     schemaVersion: z.literal(1),
     slug: id,
     title: shortText,
     summary: text,
-    difficulty: z.number().int().min(1).max(5),
+    difficulty: z.number().int().min(1).max(6),
     scoring: z.object({
       start: z.number().int().min(0).max(10_000),
       hint: z.number().int().max(0),
@@ -171,7 +207,8 @@ export const caseSchema = z
     playerMachine: id,
     /** Dueño del PC donde se juega. Si falta, es el de Alex. */
     user: z.object({ name: shortText, role: shortText, address: fictionalEmail }).optional(),
-    characters: z.array(z.object({ id, name: shortText, role: shortText })).min(1),
+    /** El primero es quien explica los objetivos y da las pistas. `outsider`: no está en el grupo de la oficina. */
+    characters: z.array(z.object({ id, name: shortText, role: shortText, outsider: z.boolean().optional() })).min(1),
     /**
      * Cómo llega la introducción: chat con el jefe (por defecto), una llamada transcrita o el grupo de la oficina.
      * En la llamada y en el grupo, el tiempo no corre hasta que termina.
@@ -182,13 +219,49 @@ export const caseSchema = z
       .object({
         name: shortText,
         locked: text.optional(),
-        /** Conversación que llega sola con el paso del tiempo. Ordenada por `afterMs`. */
-        script: z.array(z.object({ afterMs: z.number().int().min(0), from: id, text, sticker: z.enum(STICKERS).optional() })).optional(),
+        /** Conversación que llega sola con el paso del tiempo. Ordenada por `afterMs`. Con `private` va al otro chat. */
+        script: z
+          .array(z.object({ afterMs: z.number().int().min(0), from: id, text, sticker: z.enum(STICKERS).optional(), private: z.boolean().optional() }))
+          .optional(),
       })
       .refine((g) => g.locked === undefined || g.script === undefined, "Un grupo bloqueado no puede tener conversación")
       .optional(),
     /** Firma que el hacker deja en el caso. Sale en el informe y une la historia de los niveles. */
     hackerTrace: text.optional(),
+    /** Al ganar este caso se ve el vídeo final del juego. */
+    finale: z.boolean().optional(),
+    /** Pagos pendientes. Si el caso los trae, el PC tiene la app Banco. */
+    payments: z
+      .array(
+        z.object({
+          id,
+          to: shortText,
+          concept: shortText,
+          amount: shortText,
+          /** Últimas cifras de la cuenta. Nunca una cuenta completa. */
+          account: z.string().regex(/^\d{4}$/),
+          requestedBy: shortText,
+          fraud: z.boolean(),
+          /** Puntos que resta equivocarse: pagar una estafa o rechazar un pago auténtico. */
+          cost: z.number().int().max(0),
+        }),
+      )
+      .optional(),
+    /** Agenda del teléfono. Si el caso la trae, el PC tiene la app Teléfono. `recent` es la hora de una llamada recibida. */
+    contacts: z
+      .array(
+        z.object({
+          id,
+          name: shortText,
+          detail: shortText,
+          number: z.string().regex(/^555 \d{4}$/, "Solo números ficticios 555"),
+          recent: shortText.optional(),
+          /** Se usa la primera llamada cuyas condiciones se cumplan. */
+          calls: z.array(z.object({ call: id, when: z.array(conditionSchema).optional() })).min(1),
+        }),
+      )
+      .optional(),
+    calls: z.array(callSchema).optional(),
     /** Lo que cuenta el jefe al empezar, paso a paso. `highlight` señala una app del escritorio. */
     briefing: z.array(z.object({ from: id, text, highlight: z.enum(GUIDE_APPS).optional(), sticker: z.enum(STICKERS).optional() })).min(1),
     initialState: z.object({
@@ -345,6 +418,10 @@ export const caseSchema = z
       character: new Set(c.characters.map((ch) => ch.id)),
       device: new Set(c.network?.devices.map((d) => d.id)),
       account: new Set(c.access?.accounts.map((a) => a.id)),
+      payment: new Set(c.payments?.map((p) => p.id)),
+      contact: new Set(c.contacts?.map((p) => p.id)),
+      call: new Set(c.calls?.map((p) => p.id)),
+      reply: new Set(c.calls?.flatMap((p) => p.steps.flatMap((s) => s.replies?.map((r) => r.id) ?? []))),
     };
     const check = (kind: keyof typeof sets, value: string, path: (string | number)[]) => {
       if (!sets[kind].has(value)) ctx.addIssue({ code: "custom", message: `No existe ${kind} "${value}"`, path });
@@ -372,6 +449,11 @@ export const caseSchema = z
       SECURE_ACCOUNT: "account",
       CLEAN_MACHINE: "machine",
       PATCH_MACHINE: "machine",
+      APPROVE_PAYMENT: "payment",
+      REJECT_PAYMENT: "payment",
+      CALL: "contact",
+      REPLY: "reply",
+      HANG_UP: "call",
     };
     const checkTarget = (action: ActionType, target: string, path: (string | number)[]) => {
       const kind = ACTION_TARGET[action];
@@ -383,6 +465,8 @@ export const caseSchema = z
       if ("objective" in cond) check("objective", cond.objective, path);
       if ("device" in cond) check("device", cond.device, path);
       if ("account" in cond) check("account", cond.account, path);
+      if ("payment" in cond) check("payment", cond.payment, path);
+      if ("call" in cond) check("call", cond.call, path);
     };
     const checkEffect = (e: Effect, path: (string | number)[]) => {
       if (e.effect === "INFECT") {
@@ -401,6 +485,22 @@ export const caseSchema = z
     c.access?.warnings.forEach((w, i) => check("character", w.from, ["access", "warnings", i]));
     if (c.access && c.scoring.theft === undefined)
       ctx.addIssue({ code: "custom", message: "Un caso con access necesita scoring.theft", path: ["scoring"] });
+    c.contacts?.forEach((contact, i) =>
+      contact.calls.forEach((entry, j) => {
+        check("call", entry.call, ["contacts", i, "calls", j]);
+        entry.when?.forEach((cond) => checkCondition(cond, ["contacts", i, "calls", j]));
+      }),
+    );
+    c.calls?.forEach((call, i) => {
+      check("character", "alex", ["characters"]);
+      check("character", call.with, ["calls", i, "with"]);
+      call.incoming?.when.forEach((cond) => checkCondition(cond, ["calls", i, "incoming"]));
+      call.steps.forEach((step, j) => {
+        for (const line of [...step.lines, ...(step.replies ?? []).flatMap((r) => r.lines)]) check("character", line.from, ["calls", i, "steps", j]);
+        if (step.replies && step.replies.filter((r) => r.ok).length !== 1) ctx.addIssue({ code: "custom", message: "Cada paso necesita una sola respuesta buena", path: ["calls", i, "steps", j] });
+        if (!step.replies && j < call.steps.length - 1) ctx.addIssue({ code: "custom", message: "Solo el último paso puede no tener respuestas", path: ["calls", i, "steps", j] });
+      });
+    });
     c.worm?.targets.forEach((t, i) => {
       check("machine", t.machine, ["worm", "targets", i]);
       check("character", t.from, ["worm", "targets", i]);
@@ -440,4 +540,6 @@ export type CaseFile = CaseData["files"][number];
 export type CaseDevice = NonNullable<CaseData["network"]>["devices"][number];
 export type CaseAccount = NonNullable<CaseData["access"]>["accounts"][number];
 export type AccessEntry = NonNullable<CaseData["access"]>["log"][number];
+export type CasePayment = NonNullable<CaseData["payments"]>[number];
+export type CaseContact = NonNullable<CaseData["contacts"]>[number];
 export type CaseThreat = CaseData["threats"][number];

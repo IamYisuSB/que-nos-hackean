@@ -12,7 +12,7 @@
     { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos" },
     { "id": "diego", "name": "Diego Sanz", "role": "Marketing" },
     { "id": "alex", "name": "Alex Martín", "role": "Tú" },
-    { "id": "hacker", "name": "Croqueta Quemada", "role": "Número desconocido" }
+    { "id": "hacker", "name": "Croqueta Quemada", "role": "Número desconocido", "outsider": true }
   ],
   "briefingStyle": "group",
   "groupChat": {

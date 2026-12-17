@@ -1,0 +1,475 @@
+{
+  "schemaVersion": 1,
+  "slug": "la-voz-del-jefe",
+  "title": "La voz del jefe",
+  "summary": "Paco te llama con mucha prisa: hay que pagar 18.000 € ahora mismo. Es el último caso. No te fíes de nadie.",
+  "difficulty": 6,
+  "scoring": { "start": 1000, "hint": -50, "dangerous": -150, "encrypted": 0, "paidRansom": 0, "reported": 100, "clean": 0 },
+  "playerMachine": "pc-1",
+  "characters": [
+    { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
+    { "id": "paco", "name": "Paco Gómez", "role": "Jefe" },
+    { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos" },
+    { "id": "diego", "name": "Diego Sanz", "role": "Marketing" },
+    { "id": "alex", "name": "Alex Martín", "role": "Tú" },
+    { "id": "voice", "name": "Paco Gómez", "role": "Jefe", "outsider": true },
+    { "id": "hacker", "name": "Croqueta Quemada", "role": "Número desconocido", "outsider": true },
+    { "id": "espiga", "name": "Harinas La Espiga", "role": "Proveedor", "outsider": true },
+    { "id": "banco", "name": "Banco Croquetero", "role": "Atención al cliente", "outsider": true }
+  ],
+  "briefingStyle": "call",
+  "briefing": [
+    { "from": "voice", "text": "¡Alex! Soy Paco. Escúchame, que no tengo tiempo." },
+    { "from": "alex", "text": "Dime, jefe." },
+    { "from": "voice", "text": "Voy a cerrar el negocio del año: ¡la Croqueta de Oro!" },
+    { "from": "voice", "text": "Hay que pagar 18.000 € ahora mismo. Lo tienes preparado en «Banco»." },
+    { "from": "alex", "text": "¿18.000? ¿Lo sabe Lucía?" },
+    { "from": "voice", "text": "¡No se lo digas a nadie! Es una sorpresa. Y no me llames, que estoy reunido." },
+    { "from": "voice", "text": "Confío en ti. ¡Tienes cinco minutos!", "highlight": "bank" }
+  ],
+  "groupChat": {
+    "name": "Oficina 🥐",
+    "script": [
+      { "afterMs": 3000, "from": "lucia", "text": "¡Buenos días! Te dejo aquí las tareas de hoy. Si dudas con un pago, llama y pregunta.", "private": true },
+      { "afterMs": 12000, "from": "diego", "text": "¿Alguien ha visto a Paco? Le debo un café." },
+      { "afterMs": 19000, "from": "marta", "text": "Hoy es jueves: peluquería. 💇" },
+      { "afterMs": 30000, "from": "lucia", "text": "Harinas La Espiga me ha escrito: dice que cambia de cuenta. ¿A alguien más?" },
+      { "afterMs": 37000, "from": "diego", "text": "A mí solo me escribe mi madre." }
+    ]
+  },
+  "finale": true,
+  "hackerTrace": "No queda ninguna. Croqueta Quemada está fuera de servicio para siempre.",
+  "initialState": {
+    "machines": [{ "id": "pc-1", "name": "CROQ-PC-07", "ip": "192.168.10.27", "status": "clean", "patched": true }],
+    "backups": []
+  },
+  "payments": [
+    {
+      "id": "pay-gold",
+      "to": "Croqueta de Oro Internacional",
+      "concept": "Operación secreta. URGENTE",
+      "amount": "18.000 €",
+      "account": "9966",
+      "requestedBy": "Paco Gómez, por teléfono",
+      "fraud": true,
+      "cost": -400
+    },
+    {
+      "id": "pay-luz",
+      "to": "Luz del Sur",
+      "concept": "Factura de la luz de noviembre",
+      "amount": "212 €",
+      "account": "4018",
+      "requestedBy": "Lucía Pérez",
+      "fraud": false,
+      "cost": -75
+    },
+    {
+      "id": "pay-espiga",
+      "to": "Harinas La Espiga",
+      "concept": "50 kg de harina",
+      "amount": "640 €",
+      "account": "7731",
+      "requestedBy": "Harinas La Espiga, por correo",
+      "fraud": true,
+      "cost": -200
+    }
+  ],
+  "contacts": [
+    { "id": "recent-voice", "name": "Paco Gómez", "detail": "Llamada recibida", "number": "555 0139", "recent": "hoy 10:02", "calls": [{ "call": "call-back" }] },
+    { "id": "contact-paco", "name": "Paco Gómez", "detail": "Jefe", "number": "555 0101", "calls": [{ "call": "call-paco" }] },
+    { "id": "contact-lucia", "name": "Lucía Pérez", "detail": "Contabilidad", "number": "555 0102", "calls": [{ "call": "call-lucia" }] },
+    { "id": "contact-espiga", "name": "Harinas La Espiga", "detail": "Proveedor de harina", "number": "555 0150", "calls": [{ "call": "call-espiga" }] },
+    {
+      "id": "contact-banco",
+      "name": "Banco Croquetero",
+      "detail": "Urgencias, 24 horas",
+      "number": "555 0199",
+      "calls": [
+        { "call": "call-stop", "when": [{ "type": "paymentStatus", "payment": "pay-gold", "in": ["approved"] }] },
+        { "call": "call-stop", "when": [{ "type": "paymentStatus", "payment": "pay-espiga", "in": ["approved"] }] },
+        { "call": "call-banco" }
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "id": "call-back",
+      "with": "voice",
+      "steps": [
+        {
+          "lines": [
+            { "from": "alex", "text": "Paco, ¿de verdad eres tú?" },
+            { "from": "voice", "text": "¡Claro que soy yo! ¿Quién voy a ser? ¡Paga ya!" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "call-paco",
+      "with": "paco",
+      "steps": [
+        {
+          "lines": [
+            { "from": "paco", "text": "¿Alex? Habla alto, que tengo el secador encima." },
+            { "from": "alex", "text": "¿Me acabas de pedir que pague 18.000 €?" },
+            { "from": "paco", "text": "¿¡QUÉ!? ¡Si llevo una hora en la peluquería!" },
+            { "from": "alex", "text": "Pues era tu voz. Igualita." },
+            { "from": "paco", "text": "¡Me han copiado la voz! No pagues nada. Y si vuelve a llamar, pídele la palabra clave." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "call-lucia",
+      "with": "lucia",
+      "steps": [
+        {
+          "lines": [
+            { "from": "alex", "text": "Lucía, ¿te suena un pago de 18.000 €?" },
+            { "from": "lucia", "text": "¿A la Croqueta de Oro? Ni idea. No está en proveedores." },
+            { "from": "lucia", "text": "Llama a Paco. Pero al número de Contactos, no al de antes." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "call-espiga",
+      "with": "espiga",
+      "steps": [
+        {
+          "lines": [
+            { "from": "espiga", "text": "Harinas La Espiga, ¡dígame!" },
+            { "from": "alex", "text": "¿Habéis cambiado de cuenta bancaria?" },
+            { "from": "espiga", "text": "¡Qué va! La de siempre, la que acaba en 2205." },
+            { "from": "alex", "text": "Entonces alguien escribe en vuestro nombre." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "call-banco",
+      "with": "banco",
+      "steps": [
+        {
+          "lines": [
+            { "from": "banco", "text": "Banco Croquetero. Todo en orden en su cuenta." },
+            { "from": "banco", "text": "Si paga algo por error, llámenos enseguida: cada minuto cuenta." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "call-stop",
+      "with": "banco",
+      "steps": [
+        {
+          "lines": [
+            { "from": "alex", "text": "¡He pagado a un estafador! ¿Se puede parar?" },
+            { "from": "banco", "text": "Ha llamado a tiempo. Bloqueo el envío... ¡Listo! El dinero no ha salido." },
+            { "from": "banco", "text": "Guarde los correos y los números: hacen falta para la denuncia." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "call-rush",
+      "with": "voice",
+      "incoming": {
+        "afterMs": 75000,
+        "when": [
+          { "type": "paymentStatus", "payment": "pay-gold", "in": ["pending"] },
+          { "type": "callDone", "call": "call-paco", "value": false }
+        ]
+      },
+      "steps": [
+        {
+          "lines": [{ "from": "voice", "text": "¿Has pagado ya? ¡Que se me escapa el negocio!" }],
+          "replies": [
+            {
+              "id": "rush-yes",
+              "text": "Perdona, jefe. Lo hago ahora mismo.",
+              "ok": false,
+              "cost": -75,
+              "lines": [{ "from": "voice", "text": "¡Eso es! Rápido, y sin preguntar a nadie." }]
+            },
+            {
+              "id": "rush-check",
+              "text": "Cuelgo y te llamo yo a tu número de siempre.",
+              "ok": true,
+              "lines": [{ "from": "voice", "text": "¡No, no! A ese no, que... no tiene cobertura." }]
+            },
+            {
+              "id": "rush-alone",
+              "text": "No sé qué hacer. Hoy Lucía trabaja desde casa.",
+              "ok": false,
+              "cost": -75,
+              "lines": [{ "from": "voice", "text": "¿En casa? Qué bien... digo, ¡qué pena! Paga ya." }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "call-final",
+      "with": "voice",
+      "incoming": {
+        "when": [
+          { "type": "objectiveDone", "objective": "payments", "value": true },
+          { "type": "objectiveDone", "objective": "verify", "value": true },
+          { "type": "incidentReported", "value": true }
+        ]
+      },
+      "steps": [
+        {
+          "lines": [{ "from": "voice", "text": "¡Alex! ¿¡Por qué no llega mi dinero!? ¡Te vas a la calle!" }],
+          "replies": [
+            {
+              "id": "final-word-leak",
+              "text": "¿Seguro que eres Paco? La palabra clave es «bechamel», ¿no?",
+              "ok": false,
+              "cost": -75,
+              "lines": [{ "from": "voice", "text": "¡Eso, bechamel! Justo iba a decirla yo. Y ahora, paga." }]
+            },
+            {
+              "id": "final-sorry",
+              "text": "¡Perdona! ¿Qué cuenta era?",
+              "ok": false,
+              "cost": -75,
+              "lines": [{ "from": "voice", "text": "La que acaba en 9966. ¡Corre!" }]
+            },
+            {
+              "id": "final-word",
+              "text": "Si eres Paco, dime la palabra clave de la oficina.",
+              "ok": true,
+              "lines": [{ "from": "voice", "text": "¿La... palabra clave? Eh... ¿«croqueta»?" }]
+            }
+          ]
+        },
+        {
+          "lines": [{ "from": "voice", "text": "¡Da igual! Estoy en una reunión importantísima." }],
+          "replies": [
+            {
+              "id": "final-hair",
+              "text": "Paco está en la peluquería. Acabo de hablar con él.",
+              "ok": true,
+              "lines": [{ "from": "voice", "text": "¿En la... peluquería? 😰" }]
+            },
+            {
+              "id": "final-wait",
+              "text": "Vale. Espero a que salgas de la reunión.",
+              "ok": false,
+              "cost": -75,
+              "lines": [{ "from": "voice", "text": "¡No esperes! ¡Paga mientras tanto!" }]
+            }
+          ]
+        },
+        {
+          "lines": [
+            { "from": "hacker", "text": "Vale. Se acabó el teatro. Soy Croqueta Quemada." },
+            { "from": "hacker", "text": "Dame tu contraseña y os dejaré en paz. Palabra de croqueta." }
+          ],
+          "replies": [
+            {
+              "id": "final-trust",
+              "text": "¿Me lo prometes?",
+              "ok": false,
+              "cost": -75,
+              "lines": [{ "from": "hacker", "text": "¡Claro que sí! 😈 Venga, letra a letra." }]
+            },
+            {
+              "id": "final-insult",
+              "text": "¡Te voy a hackear yo a ti!",
+              "ok": false,
+              "cost": -75,
+              "lines": [{ "from": "hacker", "text": "¡Ja! Eso también es delito. Ya somos dos." }]
+            },
+            {
+              "id": "final-doors",
+              "text": "No. Cuentas protegidas, equipos actualizados y pagos parados. Ya no te queda ninguna puerta.",
+              "ok": true,
+              "lines": [
+                { "from": "hacker", "text": "¿Ninguna? Pruebo el correo... ERROR. El servidor... ERROR." },
+                { "from": "hacker", "text": "¿¡NINGUNA!? ¡ERROR! ¡ERROR! ¡ME ESTOY CALENTANDO!" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "emails": [
+    {
+      "id": "mail-protocolo",
+      "from": { "name": "Paco Gómez", "address": "paco.gomez@croquetas-digitales.example" },
+      "to": "todos@croquetas-digitales.example",
+      "subject": "Nuevas normas para pagar",
+      "receivedAt": "lunes 12:30",
+      "body": "Equipo:\n\nDespués de tanto susto, desde hoy:\n\n1. Si alguien mete prisa para pagar, AUNQUE SEA YO, se cuelga y se llama al número de Contactos. Nunca al que acaba de llamar.\n2. Los pagos van solo a las cuentas de «proveedores». Si una cambia, se confirma por teléfono.\n3. La palabra clave de la oficina es «bechamel». Se pregunta, nunca se dice primero.\n\nPaco"
+    },
+    {
+      "id": "mail-luz",
+      "from": { "name": "Luz del Sur", "address": "facturas@luzdelsur.example" },
+      "to": "contabilidad@croquetas-digitales.example",
+      "subject": "Tu factura de noviembre",
+      "receivedAt": "ayer 10:15",
+      "body": "Hola:\n\nTu factura de noviembre es de 212 €. Se paga en la cuenta de siempre, la que acaba en 4018.\n\nLuz del Sur"
+    },
+    {
+      "id": "mail-espiga",
+      "from": { "name": "Harinas La Espiga", "address": "cobros@harinas-laespiga-pagos.example" },
+      "to": "contabilidad@croquetas-digitales.example",
+      "subject": "Hemos cambiado de cuenta bancaria",
+      "receivedAt": "09:40",
+      "body": "Estimado cliente:\n\nPor una revisión, nuestra cuenta ha cambiado. Pague su pedido de 640 € en la nueva, que acaba en 7731.\n\nNo hace falta que llame: nuestras líneas están ocupadas.\n\nHarinas La Espiga"
+    }
+  ],
+  "files": [
+    {
+      "id": "file-suppliers",
+      "name": "proveedores.txt",
+      "folder": "Documentos",
+      "size": "1 KB",
+      "content": "PROVEEDORES DE CONFIANZA\n\nHarinas La Espiga   cuenta acabada en 2205   pedidos@harinas-laespiga.example\nLuz del Sur         cuenta acabada en 4018   facturas@luzdelsur.example\nAceites Dorados     cuenta acabada en 8852   hola@aceites-dorados.example\n\nSi no está en esta lista, no se paga sin preguntar."
+    },
+    {
+      "id": "file-diary",
+      "name": "agenda_de_paco.txt",
+      "folder": "Escritorio",
+      "size": "1 KB",
+      "content": "JUEVES\n\n09:00  Peluquería (¡no llamar salvo incendio!)\n11:00  Café con Marta\n12:00  Pensar en croquetas"
+    }
+  ],
+  "threats": [],
+  "rules": [
+    {
+      "when": { "action": "APPROVE_PAYMENT", "target": "pay-gold" },
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "¿¡Has pagado 18.000 €!? ¡Llama al banco AHORA MISMO, desde «Teléfono»!", "sticker": "under-control" }]
+    },
+    {
+      "when": { "action": "REJECT_PAYMENT", "target": "pay-gold" },
+      "if": [{ "type": "callDone", "call": "call-paco", "value": true }],
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "¡18.000 € a salvo! Con eso se compran muchas croquetas.", "sticker": "croquetonks" }],
+      "else": [{ "effect": "MESSAGE", "from": "lucia", "text": "Yo tampoco lo habría pagado. Pero llama a Paco y confírmalo." }]
+    },
+    {
+      "when": { "action": "APPROVE_PAYMENT", "target": "pay-espiga" },
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "¡Esa no es la cuenta de Harinas! Mira «proveedores». ¡Corre, llama al banco!", "sticker": "trap" }]
+    },
+    {
+      "when": { "action": "REJECT_PAYMENT", "target": "pay-espiga" },
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "¡Bien visto! Esa cuenta no es la de siempre. ¿Los has llamado?" }]
+    },
+    {
+      "when": { "action": "APPROVE_PAYMENT", "target": "pay-luz" },
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "Luz pagada. Esa sí era buena. 💡" }]
+    },
+    {
+      "when": { "action": "REJECT_PAYMENT", "target": "pay-luz" },
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "¡Que nos cortan la luz! Esa factura es buena: su cuenta está en «proveedores»." }]
+    },
+    {
+      "when": { "action": "HANG_UP", "target": "call-back" },
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "¿Has llamado al mismo número? Así te contesta el mismo. Usa el de Contactos.", "sticker": "suspicious" }]
+    },
+    {
+      "when": { "action": "HANG_UP", "target": "call-paco" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Que alguien me ha robado la voz! Voy para allá con medio flequillo. 💇", "sticker": "trap", "group": true }]
+    },
+    {
+      "when": { "action": "HANG_UP", "target": "call-espiga" },
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "¿Lo de Harinas también era mentira? ¡Menos mal que has llamado!" }]
+    },
+    {
+      "when": { "action": "HANG_UP", "target": "call-stop" },
+      "then": [
+        { "effect": "STOP_PAYMENTS" },
+        { "effect": "MESSAGE", "from": "lucia", "text": "¡El banco lo ha parado! Uf. Casi me da algo." }
+      ],
+      "repeat": true
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-espiga" },
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "¡Reportado! El dominio bueno es harinas-laespiga.example, sin «pagos».", "sticker": "reported" }]
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-luz" },
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "Ese es auténtico: el correo y la cuenta están en «proveedores»." }]
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-protocolo" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¿Reportas mis normas? ¡Con lo que me costó escribirlas!", "sticker": "ola-ke-ase", "group": true }]
+    },
+    {
+      "when": { "action": "REPORT_INCIDENT", "target": "pc-1" },
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "Aviso dado. Si vuelve a llamar, ya sabes qué decirle." }]
+    },
+    {
+      "when": { "action": "HANG_UP", "target": "call-final" },
+      "then": [
+        { "effect": "MESSAGE", "from": "paco", "text": "¿Qué ha sido ese «BOOM»? ¿¡Alex!?", "group": true },
+        { "effect": "MESSAGE", "from": "diego", "text": "YO NO HE SIDO", "sticker": "not-me", "group": true }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "payments",
+      "text": "Resuelve los tres pagos pendientes en Banco",
+      "required": true,
+      "doneWhen": [
+        { "type": "paymentStatus", "payment": "pay-gold", "in": ["rejected", "stopped"] },
+        { "type": "paymentStatus", "payment": "pay-espiga", "in": ["rejected", "stopped"] },
+        { "type": "paymentStatus", "payment": "pay-luz", "in": ["approved"] }
+      ]
+    },
+    {
+      "id": "verify",
+      "text": "Confirma los pagos raros con quien los pide",
+      "required": true,
+      "doneWhen": [
+        { "type": "callDone", "call": "call-paco", "value": true },
+        { "type": "callDone", "call": "call-espiga", "value": true }
+      ]
+    },
+    { "id": "report", "text": "Notifica el incidente en Seguridad", "required": true, "doneWhen": [{ "type": "incidentReported", "value": true }] },
+    { "id": "door", "text": "Cierra la última puerta", "required": true, "doneWhen": [{ "type": "callDone", "call": "call-final", "value": true }] }
+  ],
+  "signals": [
+    { "id": "sig-rules", "text": "Las normas decían: se cuelga y se llama al número de Contactos", "foundBy": { "action": "OPEN_EMAIL", "target": "mail-protocolo" } },
+    { "id": "sig-diary", "text": "Paco estaba en la peluquería, no reunido", "foundBy": { "action": "OPEN_FILE", "target": "file-diary" } },
+    { "id": "sig-suppliers", "text": "La cuenta de Harinas no era la de «proveedores»", "foundBy": { "action": "OPEN_FILE", "target": "file-suppliers" } },
+    { "id": "sig-domain", "text": "El correo de Harinas venía de otro dominio", "foundBy": { "action": "INSPECT_SENDER", "target": "mail-espiga" } }
+  ],
+  "hints": [
+    {
+      "text": "Prisa, secreto y «no me llames»: huele a estafa. Llama a Paco al número de Contactos.",
+      "when": [{ "type": "callDone", "call": "call-paco", "value": false }]
+    },
+    {
+      "text": "¡Hay dinero en camino! En «Teléfono», llama al Banco Croquetero para pararlo.",
+      "when": [{ "type": "paymentStatus", "payment": "pay-gold", "in": ["approved"] }]
+    },
+    {
+      "text": "¡Hay dinero en camino! Llama al Banco Croquetero para pararlo.",
+      "when": [{ "type": "paymentStatus", "payment": "pay-espiga", "in": ["approved"] }]
+    },
+    {
+      "text": "Compara las cuentas de «Banco» con el archivo proveedores, en Documentos.",
+      "when": [{ "type": "objectiveDone", "objective": "payments", "value": false }]
+    },
+    {
+      "text": "Llama a Harinas La Espiga y pregunta si ha cambiado de cuenta.",
+      "when": [{ "type": "callDone", "call": "call-espiga", "value": false }]
+    },
+    { "text": "Falta avisar: en Seguridad, pulsa «Notificar incidente».", "when": [{ "type": "incidentReported", "value": false }] }
+  ],
+  "debrief": [
+    "Hoy se puede copiar una voz con unos segundos de audio. Que suene como tu jefe no demuestra que lo sea.",
+    "Las señales eran las de siempre: autoridad, mucha prisa, secreto y «no me llames».",
+    "Se cuelga y se llama al número que ya tenías. Si devuelves la llamada, contesta el mismo estafador.",
+    "Una palabra clave acordada antes ayuda mucho. Se pregunta, nunca se dice primero.",
+    "Si un proveedor cambia de cuenta por correo, se confirma por teléfono. Es una de las estafas más comunes en las empresas.",
+    "Si ya has pagado, llama al banco cuanto antes: los primeros minutos son los que cuentan."
+  ]
+}

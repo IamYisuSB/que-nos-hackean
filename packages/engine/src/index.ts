@@ -9,6 +9,7 @@ export const ENGINE_VERSION = 1;
 
 export { type GameEffect, reduce, type ReduceResult } from "./reduce.ts";
 export * from "./access.ts";
+export * from "./calls.ts";
 export * from "./network.ts";
 export * from "./worm.ts";
 export * from "./state.ts";

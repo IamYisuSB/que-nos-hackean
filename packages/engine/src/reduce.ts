@@ -6,6 +6,7 @@
  */
 import type { CaseData, Condition, Effect, GameAction, StickerId } from "@hle/shared";
 import { allAccountsOk, isIntruderInside } from "./access.ts";
+import { pendingReplies } from "./calls.ts";
 import { ipStatus, isPlayerOnline } from "./network.ts";
 import { type GameState, SAFE_STATUSES } from "./state.ts";
 import { nextWormTarget } from "./worm.ts";
@@ -17,6 +18,7 @@ export type GameEffect =
   | { type: "ENCRYPTED"; machine: string }
   | { type: "SCAN_RESULT"; machine: string; threats: string[] }
   | { type: "RECOVERED"; machine: string }
+  | { type: "CALL_IN"; call: string }
   | { type: "REJECTED"; reason: string }
   | { type: "CASE_ENDED"; outcome: "won" | "lost" };
 
@@ -88,7 +90,7 @@ function advanceGroupChat(ctx: Ctx) {
   const script = ctx.c.groupChat?.script ?? [];
   while (ctx.s.groupScriptShown < script.length && script[ctx.s.groupScriptShown]!.afterMs <= ctx.at) {
     const m = script[ctx.s.groupScriptShown]!;
-    say(ctx, m.from, m.text, m.sticker, true);
+    say(ctx, m.from, m.text, m.sticker, !m.private);
     ctx.s.groupScriptShown++;
   }
 }
@@ -352,9 +354,58 @@ function applyAction(ctx: Ctx, action: GameAction) {
       return;
     }
 
+    case "APPROVE_PAYMENT":
+    case "REJECT_PAYMENT": {
+      const payment = need(
+        c.payments?.find((p) => p.id === target),
+        "El pago",
+      );
+      const status = s.payments[payment.id]!;
+      const approve = action.type === "APPROVE_PAYMENT";
+      if (status === "approved" || status === "stopped") reject("Ese pago ya se envió. Si fue un error, llama al banco cuanto antes.");
+      if (!approve && status === "rejected") reject("Ese pago ya está rechazado.");
+      s.payments[payment.id] = approve ? "approved" : "rejected";
+      if (approve && payment.fraud) {
+        s.everScammed = true;
+        addScore(ctx, `Pagaste a un estafador: ${payment.to}`, payment.cost);
+      }
+      if (!approve && !payment.fraud) addScore(ctx, `Rechazaste un pago auténtico: ${payment.to}`, payment.cost);
+      return;
+    }
+
+    case "CALL": {
+      const contact = need(
+        c.contacts?.find((p) => p.id === target),
+        "El contacto",
+      );
+      if (s.call) reject("Ya estás en una llamada.");
+      const entry = contact.calls.find((e) => conditionsHold(ctx, e.when ?? [])) ?? reject("Comunica. Prueba más tarde.");
+      s.call = { id: entry.call, step: 0, incoming: false, replies: [] };
+      return;
+    }
+
+    case "REPLY": {
+      const call = s.call ?? reject("No estás en ninguna llamada.");
+      const reply = pendingReplies(c, call).find((r) => r.id === target) ?? reject("Esa respuesta no toca ahora.");
+      if (call.replies.includes(reply.id)) reject("Eso ya lo has dicho.");
+      call.replies.push(reply.id);
+      if (reply.ok) call.step++;
+      else addScore(ctx, reply.reason ?? "Le seguiste el juego al estafador", reply.cost ?? 0);
+      return;
+    }
+
+    case "HANG_UP": {
+      const call = s.call ?? reject("No estás en ninguna llamada.");
+      if (call.id !== target) reject("No estás en esa llamada.");
+      if (pendingReplies(c, call).length > 0) reject("Todavía tienes que contestar.");
+      s.call = null;
+      if (!s.callsDone.includes(call.id)) s.callsDone.push(call.id);
+      return;
+    }
+
     case "USE_HINT": {
       const index = c.hints.findIndex((h, i) => !s.hintsUsed.includes(i) && conditionsHold(ctx, h.when ?? []));
-      if (index === -1) reject("Paco no tiene más pistas ahora mismo.");
+      if (index === -1) reject(`${c.characters[0]!.name.split(" ")[0]} no tiene más pistas ahora mismo.`);
       s.hintsUsed.push(index);
       addScore(ctx, "Pediste una pista", c.scoring.hint);
       say(ctx, c.characters[0]!.id, c.hints[index]!.text);
@@ -399,6 +450,10 @@ function conditionsHold(ctx: Ctx, conditions: Condition[]): boolean {
         return s.incidentReported === cond.value;
       case "accountStatus":
         return cond.in.includes(s.accounts[cond.account]!.status);
+      case "paymentStatus":
+        return cond.in.includes(s.payments[cond.payment]!);
+      case "callDone":
+        return s.callsDone.includes(cond.call) === cond.value;
       case "deviceIp":
         return cond.in.includes(ipStatus(ctx.c, s, cond.device));
     }
@@ -423,6 +478,9 @@ function applyEffect(ctx: Ctx, effect: Effect) {
       return;
     case "MARK_REPORTED":
       markReported(ctx);
+      return;
+    case "STOP_PAYMENTS":
+      for (const p of ctx.c.payments ?? []) if (p.fraud && s.payments[p.id] === "approved") s.payments[p.id] = "stopped";
       return;
     case "NOTIFY":
       ctx.effects.push({ type: "NOTIFY", title: effect.title, text: effect.text });
@@ -454,6 +512,8 @@ function checkEnd(ctx: Ctx, finishRequested: boolean) {
     if (conditionsHold(ctx, o.doneWhen)) s.objectivesDone.push(o.id);
   }
 
+  ringIncoming(ctx);
+
   // Un equipo cifrado sin ninguna copia válida se da por perdido.
   for (const [machineId, machine] of Object.entries(s.machines)) {
     if (machine.status !== "encrypted") continue;
@@ -475,6 +535,16 @@ function checkEnd(ctx: Ctx, finishRequested: boolean) {
   if (outcome === "won" && !s.everInfected) addScore(ctx, "Caso resuelto sin infección", c.scoring.clean);
   s.status = outcome;
   ctx.effects.push({ type: "CASE_ENDED", outcome });
+}
+
+/** Hace sonar el teléfono si a alguien le toca llamar. */
+function ringIncoming(ctx: Ctx) {
+  const { c, s, at } = ctx;
+  if (s.call) return;
+  const next = c.calls?.find((call) => call.incoming && !s.callsDone.includes(call.id) && at >= (call.incoming.afterMs ?? 0) && conditionsHold(ctx, call.incoming.when));
+  if (!next) return;
+  s.call = { id: next.id, step: 0, incoming: true, replies: [] };
+  ctx.effects.push({ type: "CALL_IN", call: next.id });
 }
 
 // ---------- Utilidades ----------

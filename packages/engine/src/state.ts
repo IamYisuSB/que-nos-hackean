@@ -1,4 +1,4 @@
-import type { AccountStatus, CaseData, MachineStatus, StickerId } from "@hle/shared";
+import type { AccountStatus, CaseData, MachineStatus, PaymentStatus, StickerId } from "@hle/shared";
 
 export interface MachineState {
   status: MachineStatus;
@@ -37,6 +37,17 @@ export interface ChatMessage {
   group?: true;
 }
 
+/** Llamada en curso. */
+export interface CallState {
+  id: string;
+  /** Paso de la conversación. Si ya no quedan, solo falta colgar. */
+  step: number;
+  /** Ha entrado sola: primero suena. */
+  incoming: boolean;
+  /** Respuestas elegidas, en orden. */
+  replies: string[];
+}
+
 export type GameStatus = "playing" | "won" | "lost";
 
 export interface GameState {
@@ -48,6 +59,12 @@ export interface GameState {
   emails: Record<string, { read: boolean; reported: boolean; deleted: boolean }>;
   objectivesDone: string[];
   accounts: Record<string, { status: AccountStatus; firstBlockedAt: number | null }>;
+  payments: Record<string, PaymentStatus>;
+  /** Se ha enviado dinero a un estafador en algún momento. */
+  everScammed: boolean;
+  call: CallState | null;
+  /** Llamadas terminadas. */
+  callsDone: string[];
   /** Cuántos mensajes del grupo han llegado ya. */
   groupScriptShown: number;
   /** Momento del próximo intento de salto del gusano. */
@@ -93,6 +110,10 @@ export function createInitialState(caseData: CaseData): GameState {
     deviceIps: Object.fromEntries((caseData.network?.devices ?? []).map((d) => [d.id, d.ip])),
     networkScanned: false,
     accounts: Object.fromEntries((caseData.access?.accounts ?? []).map((a) => [a.id, { status: "active", firstBlockedAt: null }])),
+    payments: Object.fromEntries((caseData.payments ?? []).map((p) => [p.id, "pending"])),
+    everScammed: false,
+    call: null,
+    callsDone: [],
     groupScriptShown: 0,
     wormNextAt: caseData.worm?.firstJumpMs ?? null,
     wormJumps: [],
