@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "slug": "correo-sospechoso",
   "title": "El correo sospechoso",
-  "summary": "Tu primer día en Croquetas Digitales. Entre los correos de la mañana se ha colado una trampa. Encuéntrala antes de que alguien la abra.",
+  "summary": "Tu primer día. Entre los correos de la mañana hay una trampa: encuéntrala antes de que alguien la abra.",
   "difficulty": 1,
   "scoring": {
     "start": 1000,

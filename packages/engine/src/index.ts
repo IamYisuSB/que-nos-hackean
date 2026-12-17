@@ -8,7 +8,9 @@ import { createInitialState, type GameState } from "./state.ts";
 export const ENGINE_VERSION = 1;
 
 export { type GameEffect, reduce, type ReduceResult } from "./reduce.ts";
+export * from "./network.ts";
 export * from "./state.ts";
+export * from "./terminal.ts";
 export * from "./verify.ts";
 
 /**

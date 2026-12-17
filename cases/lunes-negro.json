@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "slug": "lunes-negro",
   "title": "Lunes negro",
-  "summary": "Lunes, 8:05. El ordenador de Lucía ha amanecido cifrado y sigue conectado al servidor. Corta, investiga y recupera sus archivos.",
+  "summary": "El ordenador de Lucía ha amanecido cifrado y sigue conectado al servidor. Corta, investiga y recupera.",
   "difficulty": 2,
   "scoring": {
     "start": 1000,

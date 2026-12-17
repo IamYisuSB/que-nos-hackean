@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "slug": "impresora-desaparecida",
+  "title": "La impresora desaparecida",
+  "summary": "Nadie puede imprimir y Paco jura que es un ataque. ¿Lo es? Investiga la red de la oficina.",
+  "difficulty": 3,
+  "scoring": { "start": 1000, "hint": -50, "dangerous": -150, "encrypted": 0, "paidRansom": 0, "reported": 100, "clean": 200 },
+  "playerMachine": "pc-1",
+  "characters": [
+    { "id": "paco", "name": "Paco Gómez", "role": "Jefe" },
+    { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" }
+  ],
+  "briefing": [
+    { "from": "paco", "text": "¡Alex! ¡Nos han hackeado la impresora! 🖨️", "sticker": "under-control" },
+    { "from": "paco", "text": "Nadie puede imprimir desde el lunes. Mi cuñado dice que es un ataque." },
+    { "from": "paco", "text": "Tienes dos programas nuevos. «Red» dibuja todo lo que está conectado.", "highlight": "network" },
+    { "from": "paco", "text": "Y en «Terminal» das órdenes escribiendo. Escribe help para ver cuáles hay.", "highlight": "terminal" },
+    { "from": "paco", "text": "Una dirección IP es como el número de una casa: no puede haber dos iguales en la misma calle." },
+    { "from": "paco", "text": "En Documentos está inventario_red: dice qué dirección le toca a cada aparato.", "highlight": "files" },
+    { "from": "paco", "text": "Averigua qué pasa y devuélvenos la impresora. ¡Hay que imprimir el menú del viernes!", "highlight": "network" }
+  ],
+  "initialState": {
+    "machines": [{ "id": "pc-1", "name": "CROQ-PC-07", "ip": "192.168.10.27", "status": "clean", "patched": true }],
+    "backups": []
+  },
+  "network": {
+    "prefix": "192.168.10.",
+    "devices": [
+      { "id": "router", "name": "Router", "host": "router", "kind": "router", "ip": "192.168.10.1" },
+      { "id": "server", "name": "Servidor", "host": "servidor", "kind": "server", "ip": "192.168.10.5" },
+      { "id": "pc-1", "name": "Tu PC", "host": "pc-alex", "kind": "pc", "ip": "192.168.10.27" },
+      { "id": "pc-lucia", "name": "PC de Lucía", "host": "pc-lucia", "kind": "pc", "ip": "192.168.10.32" },
+      { "id": "pc-paco", "name": "PC de Paco", "host": "pc-paco", "kind": "pc", "ip": "192.168.10.21" },
+      { "id": "coffee", "name": "Cafetera", "host": "cafetera-smart", "kind": "coffee", "ip": "192.168.10.50", "ipRange": { "from": 100, "to": 199 } },
+      { "id": "printer", "name": "Impresora", "host": "impresora", "kind": "printer", "ip": "192.168.1.50", "dnsIp": "192.168.10.50", "ipRange": { "from": 50, "to": 50 } }
+    ]
+  },
+  "emails": [
+    {
+      "id": "mail-coffee",
+      "from": { "name": "Paco Gómez", "address": "paco.gomez@croquetas-digitales.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "¡Cafetera nueva!",
+      "receivedAt": "lunes 08:31",
+      "body": "Equipo: ya tenemos cafetera inteligente. ¡Se conecta a internet!\n\nLa ha configurado mi cuñado en un momento.\n\nPaco"
+    },
+    {
+      "id": "mail-lucia",
+      "from": { "name": "Lucía Pérez", "address": "contabilidad@croquetas-digitales.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "No puedo imprimir las facturas",
+      "receivedAt": "08:40",
+      "body": "Hola, Alex:\n\nMi PC dice que la factura se ha enviado bien, pero de la impresora no sale nada.\n\nY una cosa rara: cada vez que imprimo, la cafetera hace ruidos. 😅\n\nLucía"
+    },
+    {
+      "id": "mail-driver",
+      "from": { "name": "Asistencia de Impresoras", "address": "ayuda@impresoras-rapidas.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "Hemos detectado un error en su impresora",
+      "receivedAt": "09:02",
+      "body": "Estimado cliente:\n\nSu impresora tiene un error GRAVE. Instale el programa adjunto para repararla en 1 minuto.\n\nAsistencia de Impresoras",
+      "attachments": ["file-driver"]
+    }
+  ],
+  "files": [
+    {
+      "id": "file-inventory",
+      "name": "inventario_red.txt",
+      "folder": "Documentos",
+      "size": "1 KB",
+      "content": "INVENTARIO DE RED\nLa red de la oficina es 192.168.10.X\n\n192.168.10.1     Router\n192.168.10.5     Servidor\n192.168.10.21    PC de Paco\n192.168.10.27    PC de Alex\n192.168.10.32    PC de Lucía\n192.168.10.50    Impresora (todos los PC la buscan aquí)\n\nAparatos nuevos: de 192.168.10.100 a 192.168.10.199\n\nNo repitas direcciones."
+    },
+    {
+      "id": "file-log",
+      "name": "registro_router.txt",
+      "folder": "Documentos",
+      "size": "2 KB",
+      "content": "viernes 18:02  pc-lucia se desconecta\nviernes 18:10  pc-paco se desconecta\nsábado 03:12   CORTE DE LUZ\nsábado 03:14   router se enciende\nsábado 03:14   servidor se enciende\nsábado 03:15   impresora se enciende con los valores de fábrica: 192.168.1.50\nlunes 07:58    pc-alex se conecta\nlunes 08:01    pc-lucia se conecta\nlunes 08:20    cafetera-smart se conecta. Dirección escrita a mano: 192.168.10.50\nlunes 08:25    pc-paco se conecta\nlunes 08:33    0 intentos de acceso desde fuera"
+    },
+    {
+      "id": "file-coffee",
+      "name": "manual_cafetera.txt",
+      "folder": "Descargas",
+      "size": "3 KB",
+      "content": "CAFETERA INTELIGENTE · 14 tipos de café\n\nPaso 1: enchúfala.\nPaso 2: dale una dirección que esté LIBRE.\n\nNota del cuñado: «he puesto la 50, que es un número redondo»."
+    },
+    { "id": "file-driver", "name": "instalador_impresora.exe", "folder": "Descargas", "size": "2,4 MB", "threat": "adware-1" },
+    { "id": "file-menu", "name": "menu_viernes.pdf", "folder": "Escritorio", "size": "120 KB" }
+  ],
+  "threats": [
+    {
+      "id": "adware-1",
+      "type": "adware",
+      "name": "TurboCroqueta",
+      "process": "instalador_impresora.exe",
+      "symptoms": [
+        { "afterMs": 2000, "title": "Instalación completada", "text": "Se ha instalado TurboCroqueta 2026. Tu impresora sigue sin funcionar." },
+        { "afterMs": 14000, "from": "paco", "text": "¿Por qué tu PC está lleno de anuncios? Abre Seguridad y límpialo. 🤨", "sticker": "suspicious" }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "when": { "action": "NET_SCAN", "target": "pc-1" },
+      "then": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "scan" },
+        { "effect": "MESSAGE", "from": "paco", "text": "¡Ahí está la impresora! Pero mira su dirección... ¿Es la que pone en el inventario?" }
+      ]
+    },
+    {
+      "when": { "action": "SET_IP", "target": "coffee" },
+      "if": [{ "type": "deviceIp", "device": "coffee", "in": ["ok"] }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "La cafetera ya tiene su propio sitio. ¡Y sigue haciendo café!" }],
+      "repeat": true
+    },
+    {
+      "when": { "action": "SET_IP", "target": "coffee" },
+      "if": [
+        { "type": "deviceIp", "device": "coffee", "in": ["ok"] },
+        { "type": "deviceIp", "device": "printer", "in": ["ok"] }
+      ],
+      "then": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "fix" },
+        { "effect": "MESSAGE", "from": "lucia", "text": "¡Se ha encendido la luz verde de la impresora! Haz un ping para asegurarte." }
+      ],
+      "repeat": true
+    },
+    {
+      "when": { "action": "SET_IP", "target": "coffee" },
+      "if": [{ "type": "deviceIp", "device": "coffee", "in": ["unreserved"] }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Esa dirección no es para aparatos nuevos. Mira el inventario." }],
+      "repeat": true
+    },
+    {
+      "when": { "action": "SET_IP", "target": "coffee" },
+      "if": [{ "type": "deviceIp", "device": "coffee", "in": ["outside"] }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡La cafetera se ha quedado sin red! Esa dirección es de otra red. Mi café... 😢" }],
+      "repeat": true
+    },
+    {
+      "when": { "action": "SET_IP", "target": "coffee" },
+      "if": [{ "type": "deviceIp", "device": "coffee", "in": ["conflict"] }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Esa dirección ya la usa otro aparato! Ahora se molestan los dos.", "sticker": "under-control" }],
+      "dangerous": true,
+      "reason": "Pusiste a la cafetera una dirección ocupada",
+      "repeat": true
+    },
+    {
+      "when": { "action": "SET_IP", "target": "printer" },
+      "if": [{ "type": "deviceIp", "device": "printer", "in": ["ok"] }],
+      "then": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "fix" },
+        { "effect": "MESSAGE", "from": "lucia", "text": "¡Se ha encendido la luz verde de la impresora! Haz un ping para asegurarte." }
+      ],
+      "repeat": true
+    },
+    {
+      "when": { "action": "SET_IP", "target": "printer" },
+      "if": [{ "type": "deviceIp", "device": "printer", "in": ["unreserved"] }],
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "Sigo sin poder imprimir. Mi PC la busca en la dirección del inventario." }],
+      "repeat": true
+    },
+    {
+      "when": { "action": "SET_IP", "target": "printer" },
+      "if": [{ "type": "deviceIp", "device": "printer", "in": ["outside"] }],
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "Nada, sigue sin aparecer. ¿No es esa dirección de otra red?" }],
+      "repeat": true
+    },
+    {
+      "when": { "action": "SET_IP", "target": "printer" },
+      "if": [{ "type": "deviceIp", "device": "printer", "in": ["conflict"] }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Esa dirección está ocupada! Ahora dos aparatos contestan a la vez. ¿Quién la está usando?", "sticker": "under-control" }],
+      "dangerous": true,
+      "reason": "Pusiste a la impresora una dirección ocupada",
+      "repeat": true
+    },
+    {
+      "when": { "action": "PING", "target": "printer" },
+      "if": [{ "type": "deviceIp", "device": "printer", "in": ["ok"] }],
+      "then": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "verify" },
+        { "effect": "MESSAGE", "from": "paco", "text": "¡Está imprimiendo el menú del viernes! Así que no eran hackers... Era mi cuñado. 😳", "sticker": "croquetonks" }
+      ],
+      "repeat": true
+    },
+    {
+      "when": { "action": "OPEN_FILE", "target": "file-driver" },
+      "then": [{ "effect": "INFECT", "threat": "adware-1", "machine": "pc-1" }],
+      "dangerous": true,
+      "reason": "Instalaste un programa que llegó por correo"
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-driver" },
+      "then": [
+        { "effect": "MARK_REPORTED" },
+        { "effect": "MESSAGE", "from": "paco", "text": "¡Bien visto! Nosotros no hemos pedido ayuda a nadie.", "sticker": "reported" }
+      ]
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-coffee" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Oye, que esa cafetera es buenísima! 😅", "sticker": "ola-ke-ase" }]
+    },
+    {
+      "when": { "action": "REPORT_EMAIL", "target": "mail-lucia" },
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "text": "¡Que soy yo! Mira el remitente. Y lee lo de la cafetera, que es muy raro." }]
+    },
+    {
+      "when": { "action": "QUARANTINE", "target": "adware-1" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Adiós, anuncios! Si cortaste la red, vuelve a conectarte en Seguridad." }]
+    },
+    {
+      "when": { "action": "REPORT_INCIDENT", "target": "pc-1" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Recibido. Prefiero un aviso de más que uno de menos." }]
+    }
+  ],
+  "objectives": [
+    { "id": "scan", "text": "Encuentra la impresora en la red", "required": true },
+    { "id": "fix", "text": "Devuélvele su dirección, sin repetir ninguna", "required": true },
+    { "id": "verify", "text": "Comprueba con un ping que responde", "required": true }
+  ],
+  "signals": [
+    { "id": "sig-ping", "text": "En la dirección de la impresora contestaba otro aparato", "foundBy": { "action": "PING", "target": "coffee" } },
+    { "id": "sig-inventory", "text": "El inventario decía dónde tenía que estar cada aparato", "foundBy": { "action": "OPEN_FILE", "target": "file-inventory" } },
+    { "id": "sig-log", "text": "El registro contaba el corte de luz y la llegada de la cafetera", "foundBy": { "action": "OPEN_FILE", "target": "file-log" } },
+    { "id": "sig-noise", "text": "La cafetera hacía ruidos cada vez que Lucía imprimía", "foundBy": { "action": "OPEN_EMAIL", "target": "mail-lucia" } },
+    { "id": "sig-sender", "text": "El «reparador» escribía desde un dominio desconocido", "foundBy": { "action": "INSPECT_SENDER", "target": "mail-driver" } }
+  ],
+  "hints": [
+    { "text": "Tu PC tiene un programa basura. En Seguridad, analízalo y ponlo en cuarentena.", "when": [{ "type": "machineStatus", "machine": "pc-1", "in": ["infected"] }] },
+    { "text": "Abre Red y pulsa «Analizar la red».", "when": [{ "type": "objectiveDone", "objective": "scan", "value": false }] },
+    {
+      "text": "Compara el mapa con inventario_red. ¿Quién tiene ahora la dirección de la impresora?",
+      "when": [{ "type": "deviceIp", "device": "coffee", "in": ["unreserved", "conflict", "outside"] }]
+    },
+    {
+      "text": "Mueve primero la cafetera: dale una dirección libre entre la 100 y la 199.",
+      "when": [{ "type": "deviceIp", "device": "coffee", "in": ["unreserved", "conflict", "outside"] }]
+    },
+    { "text": "Ahora pon a la impresora la dirección que dice el inventario.", "when": [{ "type": "deviceIp", "device": "printer", "in": ["unreserved", "conflict", "outside"] }] },
+    { "text": "Comprueba que funciona: abre Terminal y escribe ping impresora.", "when": [{ "type": "objectiveDone", "objective": "verify", "value": false }] }
+  ],
+  "debrief": [
+    "No era un ataque: era un error de configuración. Antes de buscar culpables, se mira qué ha cambiado.",
+    "Tras el corte de luz, la impresora volvió a la dirección de fábrica, 192.168.1.50, que es de otra red. Por eso nadie la veía.",
+    "La cafetera ocupaba la 192.168.10.50. El ping respondía, pero contestaba la cafetera: que algo responda no significa que sea quien tú crees.",
+    "El orden importa: primero se libera la dirección y después se asigna. Dos aparatos con la misma IP se estorban.",
+    "Un inventario al día ahorra horas. Y todo aparato nuevo, cafeteras incluidas, tiene que estar en él.",
+    "El correo del «reparador» aprovechaba un problema muy común para colar un programa basura. Los programas se bajan solo de la web oficial."
+  ]
+}

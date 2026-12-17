@@ -31,12 +31,13 @@ const fictionalUrl = z
     }
   }, "La URL debe ser http(s) y su dominio terminar en .example o .test");
 /** Límites de seguridad: solo IP privadas o de documentación. */
-const fictionalIp = z
+export const fictionalIpSchema = z
   .string()
   .regex(
     /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.0\.2\.\d{1,3}|198\.51\.100\.\d{1,3}|203\.0\.113\.\d{1,3})$/,
     "Solo IP privadas o de documentación",
-  );
+  )
+  .refine((v) => v.split(".").every((n) => Number(n) <= 255), "Cada número de la IP va de 0 a 255");
 
 export const MACHINE_STATUSES = ["clean", "infected", "encrypted", "contained", "recovered", "lost"] as const;
 export const machineStatusSchema = z.enum(MACHINE_STATUSES);
@@ -47,7 +48,11 @@ export const FOLDERS = ["Documentos", "Descargas", "Escritorio"] as const;
 /** Stickers que pueden mandar los personajes en el chat. El dibujo de cada uno está en la web (game/Sticker.tsx). */
 export const STICKERS = ["suspicious", "trap", "under-control", "croquetonks", "reported", "press-f", "ola-ke-ase"] as const;
 export type StickerId = (typeof STICKERS)[number];
-export const GUIDE_APPS = ["mail", "files", "security", "chat"] as const;
+export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network"] as const;
+export const DEVICE_KINDS = ["router", "server", "pc", "printer", "coffee"] as const;
+/** Situación de la dirección de un aparato: bien, repetida, libre pero no es la suya, o de otra red. */
+export const IP_STATUSES = ["ok", "conflict", "unreserved", "outside"] as const;
+export type IpStatus = (typeof IP_STATUSES)[number];
 
 // ---------- Acciones del jugador ----------
 
@@ -68,6 +73,10 @@ export const ACTION_TYPES = [
   "RESTORE_BACKUP",
   "PAY_RANSOM",
   "REPORT_INCIDENT",
+  "RECONNECT",
+  "NET_SCAN",
+  "PING",
+  "SET_IP",
   "USE_HINT",
   "FINISH",
 ] as const;
@@ -79,6 +88,8 @@ export const MAX_GAME_MS = 2 * 60 * 60 * 1000;
 export const gameActionSchema = z.object({
   type: z.enum(ACTION_TYPES),
   target: id.optional(),
+  /** Dirección nueva, solo en SET_IP. */
+  value: fictionalIpSchema.optional(),
   at: z.number().int().min(0).max(MAX_GAME_MS),
 });
 export type GameAction = z.infer<typeof gameActionSchema>;
@@ -97,6 +108,7 @@ export const conditionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("threatRemoved"), threat: id, value: z.boolean() }),
   z.object({ type: z.literal("objectiveDone"), objective: id, value: z.boolean() }),
   z.object({ type: z.literal("incidentReported"), value: z.boolean() }),
+  z.object({ type: z.literal("deviceIp"), device: id, in: z.array(z.enum(IP_STATUSES)).min(1) }),
 ]);
 export type Condition = z.infer<typeof conditionSchema>;
 
@@ -157,7 +169,7 @@ export const caseSchema = z
           z.object({
             id,
             name: shortText,
-            ip: fictionalIp,
+            ip: fictionalIpSchema,
             status: z.enum(["clean", "infected", "encrypted"]),
             patched: z.boolean(),
           }),
@@ -167,6 +179,28 @@ export const caseSchema = z
       /** Infecciones que ya existen al empezar (por ejemplo, en "Lunes negro"). */
       infections: z.array(z.object({ threat: id, machine: id })).optional(),
     }),
+    /** Red de la oficina. Si el caso la trae, el PC tiene las apps Red y Terminal. */
+    network: z
+      .object({
+        /** Los tres primeros números de la red, acabados en punto: «192.168.10.». */
+        prefix: z.string().regex(/^(192\.168|10\.\d{1,3})\.\d{1,3}\.$/),
+        devices: z
+          .array(
+            z.object({
+              id,
+              name: shortText,
+              host: id,
+              kind: z.enum(DEVICE_KINDS),
+              ip: fictionalIpSchema,
+              /** Dirección apuntada para su nombre: es donde la buscan los demás. Si falta, la actual. */
+              dnsIp: fictionalIpSchema.optional(),
+              /** Últimos números que le corresponden. Solo se puede cambiar la IP de los aparatos que lo tienen. */
+              ipRange: z.object({ from: z.number().int().min(1).max(254), to: z.number().int().min(1).max(254) }).optional(),
+            }),
+          )
+          .min(1),
+      })
+      .optional(),
     emails: z.array(
       z.object({
         id,
@@ -237,6 +271,7 @@ export const caseSchema = z
       backup: new Set(c.initialState.backups.map((b) => b.id)),
       objective: new Set(c.objectives.map((o) => o.id)),
       character: new Set(c.characters.map((ch) => ch.id)),
+      device: new Set(c.network?.devices.map((d) => d.id)),
     };
     const check = (kind: keyof typeof sets, value: string, path: (string | number)[]) => {
       if (!sets[kind].has(value)) ctx.addIssue({ code: "custom", message: `No existe ${kind} "${value}"`, path });
@@ -256,6 +291,10 @@ export const caseSchema = z
       REPORT_INCIDENT: "machine",
       QUARANTINE: "threat",
       RESTORE_BACKUP: "backup",
+      RECONNECT: "machine",
+      NET_SCAN: "machine",
+      PING: "device",
+      SET_IP: "device",
     };
     const checkTarget = (action: ActionType, target: string, path: (string | number)[]) => {
       const kind = ACTION_TARGET[action];
@@ -265,6 +304,7 @@ export const caseSchema = z
       if ("machine" in cond) check("machine", cond.machine, path);
       if ("threat" in cond) check("threat", cond.threat, path);
       if ("objective" in cond) check("objective", cond.objective, path);
+      if ("device" in cond) check("device", cond.device, path);
     };
     const checkEffect = (e: Effect, path: (string | number)[]) => {
       if (e.effect === "INFECT") {
@@ -276,6 +316,7 @@ export const caseSchema = z
     };
 
     check("machine", c.playerMachine, ["playerMachine"]);
+    if (c.network) check("device", c.playerMachine, ["network", "devices"]);
     c.briefing.forEach((b, i) => check("character", b.from, ["briefing", i, "from"]));
     c.initialState.backups.forEach((b, i) => check("machine", b.machine, ["initialState", "backups", i]));
     c.initialState.infections?.forEach((inf, i) => {
@@ -303,4 +344,5 @@ export const caseSchema = z
 export type CaseData = z.infer<typeof caseSchema>;
 export type CaseEmail = CaseData["emails"][number];
 export type CaseFile = CaseData["files"][number];
+export type CaseDevice = NonNullable<CaseData["network"]>["devices"][number];
 export type CaseThreat = CaseData["threats"][number];

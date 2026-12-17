@@ -43,6 +43,10 @@ export interface GameState {
   backups: Record<string, { valid: boolean; corrupted: boolean }>;
   emails: Record<string, { read: boolean; reported: boolean; deleted: boolean }>;
   objectivesDone: string[];
+  /** IP actual de cada aparato de la red. */
+  deviceIps: Record<string, string>;
+  /** Ya se ha analizado la red: el mapa se puede ver. */
+  networkScanned: boolean;
   signalsFound: string[];
   /** Índices de las reglas que ya se han disparado. */
   firedRules: number[];
@@ -71,6 +75,8 @@ export function createInitialState(caseData: CaseData): GameState {
     backups: Object.fromEntries(caseData.initialState.backups.map((b) => [b.id, { valid: b.valid, corrupted: false }])),
     emails: Object.fromEntries(caseData.emails.map((e) => [e.id, { read: false, reported: false, deleted: false }])),
     objectivesDone: [],
+    deviceIps: Object.fromEntries((caseData.network?.devices ?? []).map((d) => [d.id, d.ip])),
+    networkScanned: false,
     signalsFound: [],
     firedRules: [],
     hintsUsed: [],

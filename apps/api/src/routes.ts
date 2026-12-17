@@ -43,7 +43,7 @@ async function readBody<T extends z.ZodType>(c: Context, schema: T): Promise<z.i
 
 /** Las acciones nuevas tienen que continuar las ya guardadas: no se puede reescribir lo que ya pasó. */
 /** Se comparan campo a campo: PostgreSQL (jsonb) puede devolver las claves en otro orden. */
-const sameAction = (a: GameAction, b: GameAction | undefined) => b !== undefined && a.type === b.type && a.target === b.target && a.at === b.at;
+const sameAction = (a: GameAction, b: GameAction | undefined) => b !== undefined && a.type === b.type && a.target === b.target && a.value === b.value && a.at === b.at;
 const extendsSaved = (saved: readonly GameAction[], next: readonly GameAction[]) =>
   next.length >= saved.length && saved.every((a, i) => sameAction(a, next[i]));
 

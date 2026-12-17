@@ -5,6 +5,7 @@
  * Con los mismos datos devuelve siempre lo mismo; por eso el servidor puede repetir la partida y comprobar la puntuación.
  */
 import type { CaseData, Condition, Effect, GameAction, StickerId } from "@hle/shared";
+import { ipStatus, isPlayerOnline } from "./network.ts";
 import { type GameState, SAFE_STATUSES } from "./state.ts";
 
 export type GameEffect =
@@ -232,6 +233,40 @@ function applyAction(ctx: Ctx, action: GameAction) {
       markReported(ctx);
       return;
 
+    case "RECONNECT": {
+      const machine = need(s.machines[target ?? ""], "El equipo");
+      if (!machine.isolated) reject("El equipo ya está conectado.");
+      if (Object.values(s.threats).some((t) => t.machine === target && !t.removed)) reject("Hay una amenaza activa. Elimínala antes de conectar el equipo.");
+      machine.isolated = false;
+      return;
+    }
+
+    case "NET_SCAN":
+      need(c.network, "La red");
+      if (!isPlayerOnline(c, s)) reject("Este equipo está aislado de la red.");
+      s.networkScanned = true;
+      return;
+
+    case "PING":
+      need(s.deviceIps[target ?? ""], "El aparato");
+      if (!isPlayerOnline(c, s)) reject("Este equipo está aislado de la red.");
+      return;
+
+    case "SET_IP": {
+      const device = need(
+        c.network?.devices.find((d) => d.id === target),
+        "El aparato",
+      );
+      const ip = need(action.value, "La dirección");
+      if (!isPlayerOnline(c, s)) reject("Este equipo está aislado de la red.");
+      if (!s.networkScanned) reject("Primero analiza la red.");
+      if (!device.ipRange) reject(`${device.name}: no tienes permiso para cambiar su dirección.`);
+      if (s.deviceIps[device.id] === ip) reject("Ya tiene esa dirección.");
+      s.deviceIps[device.id] = ip;
+      ctx.effects.push({ type: "NOTIFY", title: device.name, text: `Nueva dirección: ${ip}` });
+      return;
+    }
+
     case "USE_HINT": {
       const index = c.hints.findIndex((h, i) => !s.hintsUsed.includes(i) && conditionsHold(ctx, h.when ?? []));
       if (index === -1) reject("Paco no tiene más pistas ahora mismo.");
@@ -275,6 +310,8 @@ function conditionsHold(ctx: Ctx, conditions: Condition[]): boolean {
         return s.objectivesDone.includes(cond.objective) === cond.value;
       case "incidentReported":
         return s.incidentReported === cond.value;
+      case "deviceIp":
+        return cond.in.includes(ipStatus(ctx.c, s, cond.device));
     }
   });
 }
@@ -331,11 +368,12 @@ function checkEnd(ctx: Ctx, finishRequested: boolean) {
 
   const anyLost = Object.values(s.machines).some((m) => m.status === "lost");
   const allSafe = Object.values(s.machines).every((m) => SAFE_STATUSES.includes(m.status));
+  const networkOk = (c.network?.devices ?? []).every((d) => !d.ipRange || ipStatus(c, s, d.id) === "ok");
   const objectivesDone = c.objectives.filter((o) => o.required).every((o) => s.objectivesDone.includes(o.id));
 
   let outcome: "won" | "lost" | null = null;
   if (anyLost) outcome = "lost";
-  else if (allSafe && objectivesDone) outcome = "won";
+  else if (allSafe && networkOk && objectivesDone) outcome = "won";
   else if (finishRequested) outcome = "lost";
   if (!outcome) return;
 
