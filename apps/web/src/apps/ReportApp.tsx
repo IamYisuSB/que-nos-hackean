@@ -11,7 +11,9 @@ const formatDuration = (ms: number) => {
 export function ReportApp() {
   const caseData = useGame((g) => g.caseData);
   const state = useGame((g) => g.state);
-  const restart = useGame((g) => g.restart);
+  const { restart, leave } = useGame.getState();
+  const restarting = useGame((g) => g.restarting);
+  const official = useGame((g) => g.official);
   if (!caseData || !state) return null;
   if (state.status === "playing") return <p className="p-6 text-sm text-os-muted">El caso sigue en curso.</p>;
 
@@ -26,7 +28,8 @@ export function ReportApp() {
       : machine.status === "recovered"
         ? "Caso resuelto: archivos recuperados"
         : "Caso resuelto: amenaza contenida a tiempo";
-  const score = computeScore(caseData, state);
+  // Manda la puntuación del servidor; la del navegador solo se enseña mientras llega.
+  const score = official?.score ?? computeScore(caseData, state);
 
   return (
     <div className="space-y-5 p-5">
@@ -42,6 +45,7 @@ export function ReportApp() {
           </span>
           <span className="text-sm text-os-muted">Tiempo: {formatDuration(state.elapsedMs)}</span>
         </p>
+        <OfficialStatus />
       </header>
 
       <section>
@@ -87,11 +91,33 @@ export function ReportApp() {
         <button type="button" onClick={() => useOs.getState().closeAllWindows()} className="rounded-lg border border-os-border px-4 py-2 text-sm hover:bg-os-text/10">
           Cerrar
         </button>
-        <button type="button" onClick={restart} className="rounded-lg bg-os-accent px-4 py-2 text-sm font-semibold text-os-accent-fg hover:brightness-110">
+        <button type="button" onClick={leave} className="rounded-lg border border-os-border px-4 py-2 text-sm hover:bg-os-text/10">
+          Casos y ranking
+        </button>
+        <button type="button" onClick={() => void restart()} disabled={restarting} className="rounded-lg bg-os-accent px-4 py-2 text-sm font-semibold text-os-accent-fg hover:brightness-110 disabled:opacity-60">
           ↻ Jugar otra vez
         </button>
       </div>
     </div>
+  );
+}
+
+/** Dice si el servidor ya ha comprobado la partida (solo entonces cuenta para el ranking). */
+function OfficialStatus() {
+  const official = useGame((g) => g.official);
+  const sync = useGame((g) => g.sync);
+  const message = useGame((g) => g.syncMessage);
+  const text = official
+    ? "✔ Puntuación comprobada por el servidor: cuenta para el ranking."
+    : sync === "blocked"
+      ? `⚠ No cuenta para el ranking: ${message ?? "el servidor no la ha aceptado."}`
+      : sync === "offline"
+        ? "⚠ Sin conexión. Se volverá a intentar sola; no cierres la pestaña."
+        : "Comprobando la puntuación en el servidor…";
+  return (
+    <p role="status" className={`mt-2 text-sm ${!official && (sync === "blocked" || sync === "offline") ? "font-medium text-os-danger" : "text-os-muted"}`}>
+      {text}
+    </p>
   );
 }
 

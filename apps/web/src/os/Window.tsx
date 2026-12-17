@@ -42,6 +42,8 @@ export function Window({ win, isMobile }: { win: WindowState; isMobile: boolean 
     drag.current = null;
   };
 
+  const hasToast = useOs((s) => s.toasts.length > 0);
+
   // Teclado: Alt + flechas mueve la ventana.
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (!e.altKey || fullscreen) return;
@@ -97,7 +99,8 @@ export function Window({ win, isMobile }: { win: WindowState; isMobile: boolean 
       </div>
       {/* El contenido ocupa exactamente el hueco de la ventana: cada app decide qué parte se desplaza. */}
       <div className="relative min-h-0 flex-1 select-text">
-        <div className="absolute inset-0 overflow-auto">
+        {/* En móvil el aviso sale abajo: la app se encoge mientras dura, para que no tape ningún botón. */}
+        <div className={`absolute inset-x-0 top-0 overflow-auto ${isMobile && hasToast ? "bottom-30" : "bottom-0"}`}>
           <Component />
         </div>
       </div>

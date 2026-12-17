@@ -1,6 +1,7 @@
 import { type FormEvent, useId, useState } from "react";
 import { formatLongDate, formatTime, useNow } from "./hooks.ts";
 import { PowerIcon } from "./icons.tsx";
+import { useGame } from "../game/store.ts";
 import { useOs } from "./store.ts";
 
 /** PIN del empleado ficticio. Está escrito en un pósit a propósito: es la primera mala práctica del juego. */
@@ -93,7 +94,10 @@ export function LoginScreen() {
         </div>
 
         <div className="mt-auto flex w-full items-center justify-between gap-4 pt-2 text-xs text-white/70">
-          <span>Simulación educativa · ningún dato sale de este navegador</span>
+          <span>Simulación educativa · este PIN es parte del juego</span>
+          <button type="button" onClick={() => useGame.getState().leave()} className="ml-auto shrink-0 rounded-md px-2 py-1 hover:bg-white/10">
+            ← Volver a los casos
+          </button>
           <button type="button" onClick={shutdown} className="flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 hover:bg-white/10">
             <PowerIcon className="size-4" /> Apagar
           </button>

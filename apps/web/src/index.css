@@ -1,5 +1,29 @@
 @import "tailwindcss";
 
+/* Variantes que usan los componentes de shadcn/ui (src/components/ui). El tema oscuro es el de por defecto. */
+@custom-variant dark (&:is(:root:not(.theme-light) *));
+@custom-variant data-active (&:where([data-state="active"]));
+@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
+
+/* Los colores de shadcn/ui son los del sistema: así toda la web cambia de tema a la vez. */
+@theme inline {
+  --color-background: var(--os-bg);
+  --color-foreground: var(--os-text);
+  --color-card: var(--os-surface);
+  --color-card-foreground: var(--os-text);
+  --color-primary: var(--os-accent);
+  --color-primary-foreground: var(--os-accent-fg);
+  --color-secondary: var(--os-surface-2);
+  --color-secondary-foreground: var(--os-text);
+  --color-muted: var(--os-surface-2);
+  --color-muted-foreground: var(--os-muted);
+  --color-destructive: var(--os-danger);
+  --color-border: var(--os-border);
+  --color-input: var(--os-border);
+  --color-ring: var(--os-accent);
+}
+
 /* Colores del sistema: cambian con el tema (oscuro por defecto, claro con .theme-light). */
 @theme inline {
   --color-os-bg: var(--os-bg);

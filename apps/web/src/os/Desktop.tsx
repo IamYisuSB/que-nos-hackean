@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { APP_REGISTRY } from "../apps/registry.tsx";
 import { FakePopups } from "../game/FakePopups.tsx";
-import { CASE_1, useGame, usePlayerMachine } from "../game/store.ts";
+import { useGame, usePlayerMachine } from "../game/store.ts";
 import { APP_META, type AppId, DESKTOP_APPS } from "./appMeta.ts";
 import { useIsMobile } from "./hooks.ts";
 import { NotificationCenter, Toasts } from "./Notifications.tsx";
@@ -20,10 +20,10 @@ export function Desktop() {
   const infected = machineStatus === "infected";
   const encrypted = machineStatus === "encrypted" || machineStatus === "lost";
 
-  // Al llegar al escritorio empieza el caso; al cerrar sesión o apagar, se descarta.
+  // El caso avanza mientras el escritorio está en pantalla; al cerrar sesión o apagar, queda en pausa y guardado.
   useEffect(() => {
-    useGame.getState().start(CASE_1);
-    return () => useGame.getState().reset();
+    useGame.getState().resume();
+    return () => useGame.getState().pause();
   }, []);
 
   // Reloj del juego: un TICK por segundo mientras se juega (para síntomas y cuenta atrás del ransomware).
