@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { APP_REGISTRY } from "../apps/registry.tsx";
-import { CallScreen } from "../game/CallScreen.tsx";
+import { CallScreen, GameCallScreen } from "../game/CallScreen.tsx";
 import { FakePopups } from "../game/FakePopups.tsx";
+import { Finale } from "../game/Finale.tsx";
 import { useGame, usePcInfo, usePlayerMachine } from "../game/store.ts";
 import { APP_META, type AppId, desktopApps } from "./appMeta.ts";
 import { useIsMobile } from "./hooks.ts";
@@ -21,6 +22,10 @@ export function Desktop() {
   const machineStatus = usePlayerMachine()?.status;
   const caseData = useGame((g) => g.caseData);
   const inCall = useGame((g) => g.inCall);
+  const gameCallId = useGame((g) => (g.state?.status === "playing" ? g.state.call?.id : undefined));
+  const finale = useGame((g) => g.finale);
+  // Con una llamada o el vídeo en pantalla, lo de detrás no se puede usar.
+  const covered = inCall || gameCallId !== undefined || finale;
   const infected = machineStatus === "infected";
   const encrypted = machineStatus === "encrypted" || machineStatus === "lost";
 
@@ -59,7 +64,9 @@ export function Desktop() {
         </p>
       )}
       {inCall && <CallScreen />}
-      <div ref={areaRef} inert={inCall} className="absolute inset-x-0 top-0 bottom-12" onPointerDown={(e) => e.target === e.currentTarget && setSelected(null)}>
+      {gameCallId && <GameCallScreen key={gameCallId} />}
+      {finale && <Finale closeLabel="Ver mi informe" onClose={() => useGame.getState().endFinale()} />}
+      <div ref={areaRef} inert={covered} className="absolute inset-x-0 top-0 bottom-12" onPointerDown={(e) => e.target === e.currentTarget && setSelected(null)}>
         <ul
           aria-label="Escritorio"
           className="flex h-full flex-col flex-wrap content-start gap-2 p-3"
@@ -83,7 +90,7 @@ export function Desktop() {
         <FakePopups />
       </div>
 
-      <div inert={inCall}>
+      <div inert={covered}>
         <Taskbar isMobile={isMobile} />
       </div>
       <StartMenu />

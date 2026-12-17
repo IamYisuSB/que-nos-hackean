@@ -5,8 +5,8 @@ import luciaUrl from "../assets/lucia.webp";
 import martaUrl from "../assets/marta.webp";
 import pacoUrl from "../assets/paco.webp";
 
-/** Fotos de perfil por id de personaje. Quien no tenga foto sale con sus iniciales. */
-const PHOTOS: Record<string, string> = { alex: alexUrl, paco: pacoUrl, lucia: luciaUrl, marta: martaUrl, diego: diegoUrl, hacker: hackerUrl };
+/** Fotos de perfil por id de personaje. «voice» es el falso Paco del nivel 6: a propósito, se ve igual que el auténtico. Quien no tenga foto sale con sus iniciales. */
+const PHOTOS: Record<string, string> = { alex: alexUrl, paco: pacoUrl, lucia: luciaUrl, marta: martaUrl, diego: diegoUrl, hacker: hackerUrl, voice: pacoUrl };
 
 const initials = (name: string) =>
   name

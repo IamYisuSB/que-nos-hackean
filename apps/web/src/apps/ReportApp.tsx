@@ -1,7 +1,9 @@
 import { computeScore } from "@hle/engine";
 import type { CaseSummary } from "@hle/shared";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { api } from "../account/api.ts";
+import { Finale } from "../game/Finale.tsx";
 import { useGame } from "../game/store.ts";
 import { useOs } from "../os/store.ts";
 
@@ -17,6 +19,7 @@ export function ReportApp() {
   const { restart, leave, playNext } = useGame.getState();
   const restarting = useGame((g) => g.restarting);
   const official = useGame((g) => g.official);
+  const [replayFinale, setReplayFinale] = useState(false);
   const next = useNextCase(caseData?.slug, state?.status === "won");
   if (!caseData || !state) return null;
   if (state.status === "playing") return <p className="p-6 text-sm text-os-muted">El caso sigue en curso.</p>;
@@ -27,6 +30,10 @@ export function ReportApp() {
     ? machine.status === "lost"
       ? "Caso perdido: los archivos no se pudieron recuperar"
       : "Caso sin resolver"
+    : caseData.payments
+      ? state.everScammed
+        ? "Caso resuelto: el banco paró el pago a tiempo"
+        : "¡Caso resuelto: no se ha llevado ni un euro!"
     : caseData.worm
       ? state.wormJumps.includes("server")
         ? "Caso resuelto, pero el gusano llegó al servidor"
@@ -71,6 +78,12 @@ export function ReportApp() {
           </button>
         )}
         {next === null && <p className="mt-4 font-semibold">🎉 ¡Has completado el último nivel!</p>}
+        {won && caseData.finale && (
+          <button type="button" onClick={() => setReplayFinale(true)} className="mt-3 rounded-lg border border-os-border px-4 py-2 text-sm hover:bg-os-text/10">
+            🎬 Ver el final otra vez
+          </button>
+        )}
+        {replayFinale && createPortal(<Finale closeLabel="Volver al informe" onClose={() => setReplayFinale(false)} />, document.body)}
       </header>
 
       <section>

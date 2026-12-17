@@ -46,6 +46,10 @@ interface GameStore {
   unread: Record<ChatView, number>;
   /** Hay una llamada en pantalla: el tiempo del caso no corre. */
   inCall: boolean;
+  /** Se está viendo el vídeo final. */
+  finale: boolean;
+  /** Cierra el vídeo final y abre el informe. */
+  endFinale: () => void;
 
   /** Prepara una partida nueva o a medias: repite sus acciones para volver al mismo punto. */
   load: (run: Run, guest: boolean) => void;
@@ -96,6 +100,7 @@ const emptyGame = {
   chatView: "boss" as ChatView,
   unread: { boss: 0, group: 0 },
   inCall: false,
+  finale: false,
 };
 
 const sync = createSync({
@@ -191,6 +196,11 @@ export const useGame = create<GameStore>()((set, get) => ({
       get().load(run, guestRun !== null);
       useOs.getState().boot();
     }),
+
+  endFinale: () => {
+    set({ finale: false });
+    useOs.getState().openApp("report");
+  },
 
   endCall: () => {
     const briefing = get().caseData?.briefing ?? [];
@@ -324,7 +334,11 @@ function handleEffects(caseData: CaseData, effects: GameEffect[]) {
         os.notify("No se puede hacer", effect.reason);
         break;
       case "CASE_ENDED":
-        later(() => useOs.getState().openApp("report"), REPORT_DELAY_MS);
+        if (effect.outcome === "won" && caseData.finale) useGame.setState({ finale: true });
+        else later(() => useOs.getState().openApp("report"), REPORT_DELAY_MS);
+        break;
+      case "CALL_IN":
+        // La pantalla de llamada sale sola: depende del estado de la partida.
         break;
       case "INFECTED":
         // A propósito no se avisa: el jugador tiene que notar los síntomas.

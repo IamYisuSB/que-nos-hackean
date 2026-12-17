@@ -51,7 +51,7 @@ export function SettingsApp() {
         <legend className="mb-2 font-semibold">Sonido</legend>
         <label className="flex w-fit cursor-pointer items-center gap-2 text-sm">
           <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} className="size-4 accent-[var(--os-accent)]" />
-          Tono de las llamadas
+          Sonidos del juego
         </label>
       </fieldset>
 

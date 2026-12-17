@@ -188,6 +188,29 @@ export function NetworkMapIcon({ className }: IconProps) {
   );
 }
 
+export function BankIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <path d="M24 5l19 10v4H5v-4z" fill="oklch(0.78 0.13 85)" />
+      <path d="M11 20v16M20 20v16M28 20v16M37 20v16" stroke="oklch(0.90 0.06 90)" strokeWidth="5" />
+      <rect x="5" y="36" width="38" height="6" rx="2" fill="oklch(0.68 0.13 75)" />
+      <circle cx="24" cy="13.5" r="2.5" fill="oklch(0.45 0.10 70)" />
+    </svg>
+  );
+}
+
+export function PhoneIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <rect x="5" y="5" width="38" height="38" rx="11" fill="oklch(0.62 0.17 150)" />
+      <path
+        d="M17 13l4 1 2 6-3 3c1.5 3 3 4.5 6 6l3-3 6 2 1 4c0 2-2 4-4 4-10 0-19-9-19-19 0-2 2-4 4-4z"
+        fill="white"
+      />
+    </svg>
+  );
+}
+
 /** Un gusano con cara de pocos amigos. */
 export function WormIcon({ className }: IconProps) {
   return (

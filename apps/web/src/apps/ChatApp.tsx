@@ -10,7 +10,7 @@ import { TypedText } from "../game/TypedText.tsx";
 const PLAYER = "alex";
 
 /**
- * Mensajes: el chat con el jefe (objetivos, pistas y puntos) y el grupo de la oficina.
+ * Mensajes: el chat con el jefe, o con quien lleve el caso (objetivos, pistas y puntos) y el grupo de la oficina.
  * La introducción del caso llega a uno de los dos, paso a paso, como el tutorial de un juego.
  */
 export function ChatApp() {
@@ -97,6 +97,8 @@ function BossChat({ caseData, state }: { caseData: CaseData; state: GameState })
   const briefingDone = useGame((g) => g.briefingDone);
   const boss = caseData.characters[0]!;
   const briefingHere = caseData.briefingStyle !== "group";
+  // Si la llamada no la hizo quien está en este chat, aquí no sale.
+  const callHere = caseData.briefingStyle === "call" && caseData.briefing[0]!.from === boss.id;
 
   return (
     <>
@@ -112,7 +114,7 @@ function BossChat({ caseData, state }: { caseData: CaseData; state: GameState })
       </header>
       <MessageList caseData={caseData} state={state} group={false}>
         <li className="text-center text-xs text-os-muted">Caso: {caseData.title}</li>
-        {caseData.briefingStyle === "call" && <li className="text-center text-xs text-os-muted">📞 Llamada transcrita</li>}
+        {callHere && <li className="text-center text-xs text-os-muted">📞 Llamada transcrita</li>}
         {!briefingHere && <li className="text-center text-xs text-os-muted">{boss.name} te ha añadido al grupo «{caseData.groupChat?.name}»</li>}
       </MessageList>
       <footer className="border-t border-os-border p-3">{briefingHere && !briefingDone ? <BriefingControls /> : <Objectives caseData={caseData} state={state} />}</footer>
@@ -123,14 +125,15 @@ function BossChat({ caseData, state }: { caseData: CaseData; state: GameState })
 function GroupChat({ caseData, state }: { caseData: CaseData; state: GameState }) {
   const briefingDone = useGame((g) => g.briefingDone);
   const openChat = useGame((g) => g.openChat);
-  // El hacker no está en la lista: se cuela.
-  const members = caseData.characters.filter((c) => c.id !== PLAYER && c.id !== "hacker").map((c) => c.name.split(" ")[0]);
+  const members = caseData.characters.filter((c) => c.id !== PLAYER && !c.outsider).map((c) => c.name.split(" ")[0]);
 
   return (
     <>
       <p className="truncate border-b border-os-border px-4 py-2 text-xs text-os-muted">{members.join(", ")} y tú</p>
       <MessageList caseData={caseData} state={state} group>
-        <li className="text-center text-xs text-os-muted">{caseData.characters[0]!.name} te ha añadido al grupo</li>
+        <li className="text-center text-xs text-os-muted">
+          {caseData.briefingStyle === "group" ? `${caseData.characters[0]!.name} te ha añadido al grupo` : "Grupo de la oficina"}
+        </li>
       </MessageList>
       <footer className="border-t border-os-border p-3">
         {caseData.briefingStyle === "group" && !briefingDone ? (
@@ -154,7 +157,9 @@ function MessageList({ caseData, state, group, children }: { caseData: CaseData;
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const boss = caseData.characters[0]!;
-  const briefing = group === (caseData.briefingStyle === "group") ? caseData.briefing.slice(0, briefingStep + 1) : [];
+  // Una llamada solo se guarda en el chat de quien llamó.
+  const briefingHere = caseData.briefingStyle === "group" ? group : !group && (caseData.briefingStyle !== "call" || caseData.briefing[0]!.from === boss.id);
+  const briefing = briefingHere ? caseData.briefing.slice(0, briefingStep + 1) : [];
   const messages = state.messages.filter((m) => (m.group ?? false) === group);
   const nameOf = (id: string) => caseData.characters.find((c) => c.id === id)?.name ?? id;
   const bubbleProps = (id: string) => ({ id, name: nameOf(id), group, showName: group ? id !== PLAYER : id !== boss.id });

@@ -41,7 +41,10 @@ interface SettingsState {
   notes: string;
   /** Como en un PC real, por defecto se ocultan las extensiones de archivo (y por eso engaña «factura.pdf.exe»). */
   showExtensions: boolean;
-  /** Tono de las llamadas. Se puede silenciar en la propia llamada. */
+  /** Ya ha visto el final: la portada deja repetirlo. */
+  finaleSeen: boolean;
+  setFinaleSeen: () => void;
+  /** Sonidos del juego: tono de las llamadas y vídeo final. */
   sound: boolean;
   setSound: (sound: boolean) => void;
   setTheme: (theme: Theme) => void;
@@ -64,6 +67,8 @@ export const useSettings = create<SettingsState>()(
       notes: DEFAULT_NOTE,
       showExtensions: false,
       sound: true,
+      finaleSeen: false,
+      setFinaleSeen: () => set({ finaleSeen: true }),
       setSound: (sound) => set({ sound }),
       setTheme: (theme) => set({ theme }),
       setWallpaper: (wallpaper, owner) =>
@@ -74,7 +79,7 @@ export const useSettings = create<SettingsState>()(
     {
       name: "hle-settings",
       version: 1,
-      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, ownerWallpapers: s.ownerWallpapers, notes: s.notes, showExtensions: s.showExtensions, sound: s.sound }),
+      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, ownerWallpapers: s.ownerWallpapers, notes: s.notes, showExtensions: s.showExtensions, sound: s.sound, finaleSeen: s.finaleSeen }),
     },
   ),
 );

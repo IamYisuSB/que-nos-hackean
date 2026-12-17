@@ -2,7 +2,7 @@ import type { CaseData } from "@hle/shared";
 import type { Size } from "./windowManager.ts";
 
 /** Identificadores de las apps del PC simulado. */
-export type AppId = "mail" | "files" | "security" | "chat" | "terminal" | "network" | "accounts" | "notes" | "trash" | "settings" | "ransom" | "report";
+export type AppId = "mail" | "files" | "security" | "chat" | "terminal" | "network" | "accounts" | "bank" | "phone" | "notes" | "trash" | "settings" | "ransom" | "report";
 
 export interface AppMeta {
   title: string;
@@ -20,6 +20,8 @@ export const APP_META: Record<AppId, AppMeta> = {
   terminal: { title: "Terminal", description: "Órdenes escritas", size: { width: 680, height: 440 } },
   network: { title: "Red", description: "Mapa de la oficina", size: { width: 690, height: 520 } },
   accounts: { title: "Cuentas", description: "Quién entra y desde dónde", size: { width: 680, height: 540 } },
+  bank: { title: "Banco", description: "Pagos pendientes", size: { width: 520, height: 600 } },
+  phone: { title: "Teléfono", description: "Llamar a tus contactos", size: { width: 420, height: 600 } },
   notes: { title: "Notas", description: "Apuntes rápidos", size: { width: 520, height: 420 } },
   trash: { title: "Papelera", description: "Archivos eliminados", size: { width: 680, height: 380 } },
   settings: { title: "Ajustes", description: "Fondo, tema y equipo", size: { width: 520, height: 520 } },
@@ -28,11 +30,13 @@ export const APP_META: Record<AppId, AppMeta> = {
 };
 
 /** Orden de los iconos en el escritorio y en el menú de inicio. */
-const DESKTOP_APPS: AppId[] = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "notes", "trash", "settings"];
-/** Red y Terminal solo están instaladas si el caso tiene una red que investigar; Cuentas, si tiene registro de accesos. */
+const DESKTOP_APPS: AppId[] = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "notes", "trash", "settings"];
+/** Algunas apps solo están instaladas en los casos que las necesitan. */
 export const desktopApps = (caseData: CaseData | null) =>
   DESKTOP_APPS.filter((app) => {
     if (app === "terminal" || app === "network") return caseData?.network !== undefined;
     if (app === "accounts") return caseData?.access !== undefined;
+    if (app === "bank") return caseData?.payments !== undefined;
+    if (app === "phone") return caseData?.contacts !== undefined;
     return true;
   });

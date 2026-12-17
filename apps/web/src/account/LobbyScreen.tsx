@@ -3,7 +3,9 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { newGuestRun, readGuestRun } from "../game/guest.ts";
 import { flushSync, useGame } from "../game/store.ts";
-import { AccountsIcon, CroquetaLogo, LockIcon, MailIcon, PrinterIcon, WormIcon } from "../os/icons.tsx";
+import { Finale } from "../game/Finale.tsx";
+import { AccountsIcon, CroquetaLogo, LockIcon, MailIcon, PhoneIcon, PrinterIcon, WormIcon } from "../os/icons.tsx";
+import { useSettings } from "../os/settings.ts";
 import { useOs } from "../os/store.ts";
 import { ApiError, api } from "./api.ts";
 import { authClient } from "./auth.ts";
@@ -23,6 +25,8 @@ export function LobbyScreen({ alias, onAccount }: { alias: string | null; onAcco
   const [data, setData] = useState<LobbyData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const finaleSeen = useSettings((s) => s.finaleSeen);
+  const [finale, setFinale] = useState(false);
 
   const refresh = useCallback(async () => {
     setError(null);
@@ -76,6 +80,7 @@ export function LobbyScreen({ alias, onAccount }: { alias: string | null; onAcco
 
   return (
     <WebFrame>
+      {finale && <Finale closeLabel="Volver a la portada" onClose={() => setFinale(false)} />}
       <div className="mx-auto grid min-h-dvh w-full max-w-6xl content-center items-center gap-8 p-5 py-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-10 lg:px-8 lg:py-5">
         <header className="flex flex-col items-center gap-5 text-center">
           <GameLogo className="w-60 sm:w-72 lg:w-[min(25rem,52vh)]" />
@@ -91,6 +96,11 @@ export function LobbyScreen({ alias, onAccount }: { alias: string | null; onAcco
               <button type="button" className="play-button" onClick={() => first && void startNew(first.slug)} disabled={busy || !first}>
                 ▶ Empezar a jugar
               </button>
+            )}
+            {finaleSeen && (
+              <Button variant="outline" className="mt-2 h-10" onClick={() => setFinale(true)}>
+                🎬 Ver el final
+              </Button>
             )}
             <Button variant="ghost" className="h-10 text-muted-foreground" onClick={guest ? onAccount : () => void signOut()} disabled={busy}>
               {guest ? "Cuenta (opcional)" : "Salir de la cuenta"}
@@ -149,6 +159,7 @@ const LEVEL_ART: Record<string, { background: string; Icon: (props: { className?
   "impresora-desaparecida": { background: "radial-gradient(circle at 50% 40%, oklch(0.52 0.11 75), oklch(0.27 0.06 60))", Icon: PrinterIcon },
   "alguien-ha-entrado": { background: "radial-gradient(circle at 50% 40%, oklch(0.42 0.13 300), oklch(0.22 0.07 290))", Icon: AccountsIcon },
   "el-gusano": { background: "radial-gradient(circle at 50% 40%, oklch(0.38 0.10 150), oklch(0.20 0.05 160))", Icon: WormIcon },
+  "la-voz-del-jefe": { background: "linear-gradient(120deg, oklch(0.20 0.02 60), oklch(0.40 0.14 45) 50%, oklch(0.20 0.02 60))", Icon: PhoneIcon },
 };
 const DEFAULT_ART = { background: "radial-gradient(circle, oklch(0.50 0.10 70), oklch(0.28 0.06 60))", Icon: CroquetaLogo };
 

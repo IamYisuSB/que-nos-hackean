@@ -1,14 +1,16 @@
 import type { ComponentType } from "react";
 import { useGame } from "../game/store.ts";
 import type { AppId } from "../os/appMeta.ts";
-import { AccountsIcon, ChatIcon, FolderIcon, LockIcon, MailIcon, NetworkMapIcon, NotesIcon, ReportIcon, SettingsIcon, ShieldIcon, TerminalIcon, TrashIcon } from "../os/icons.tsx";
+import { AccountsIcon, BankIcon, ChatIcon, FolderIcon, LockIcon, MailIcon, NetworkMapIcon, NotesIcon, PhoneIcon, ReportIcon, SettingsIcon, ShieldIcon, TerminalIcon, TrashIcon } from "../os/icons.tsx";
 import { useOs } from "../os/store.ts";
 import { AccountsApp } from "./AccountsApp.tsx";
+import { BankApp } from "./BankApp.tsx";
 import { ChatApp } from "./ChatApp.tsx";
 import { FilesApp } from "./FilesApp.tsx";
 import { MailApp } from "./MailApp.tsx";
 import { NetworkApp } from "./NetworkApp.tsx";
 import { NotesApp } from "./NotesApp.tsx";
+import { PhoneApp } from "./PhoneApp.tsx";
 import { RansomApp } from "./RansomApp.tsx";
 import { ReportApp } from "./ReportApp.tsx";
 import { SecurityApp } from "./SecurityApp.tsx";
@@ -49,6 +51,8 @@ export const APP_REGISTRY: Record<AppId, { Icon: IconComponent; Component: Compo
   terminal: { Icon: TerminalIcon, Component: TerminalApp },
   network: { Icon: NetworkMapIcon, Component: NetworkApp },
   accounts: { Icon: AccountsIcon, Component: AccountsApp },
+  bank: { Icon: BankIcon, Component: BankApp },
+  phone: { Icon: PhoneIcon, Component: PhoneApp },
   notes: { Icon: NotesIcon, Component: NotesApp },
   trash: { Icon: TrashAppIcon, Component: TrashApp },
   settings: { Icon: SettingsIcon, Component: SettingsApp },
