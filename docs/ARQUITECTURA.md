@@ -54,6 +54,14 @@ Solo aparecen en los casos con `network`. Todo es simulado: son datos del caso y
 - `packages/engine/src/terminal.ts`: el intérprete. Recibe el texto, lo compara con una lista cerrada de comandos y devuelve líneas de texto y las acciones que hay que enviar al motor. No ejecuta nada.
 - `apps/web/src/apps/TerminalApp.tsx` y `NetworkApp.tsx`: solo pintan y envían acciones.
 
+## Registro de accesos
+
+Solo aparece en los casos con `access`. No tiene que ver con las cuentas reales de los jugadores: son datos del caso.
+
+- `packages/engine/src/access.ts`: dice si el intruso sigue dentro, si cada cuenta ha quedado como debe y qué líneas del registro se ven ya. Algunas aparecen con el tiempo o un rato después de bloquear una cuenta.
+- `packages/engine/src/reduce.ts`: acciones `BLOCK_ACCOUNT` y `SECURE_ACCOUNT`, avisos mientras el intruso sigue dentro y robo de datos al acabarse el tiempo.
+- `apps/web/src/apps/AccountsApp.tsx`: pinta el registro y las cuentas. No indica cuál es sospechosa.
+
 ## Cuentas y partidas
 
 ```text

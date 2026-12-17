@@ -160,3 +160,27 @@ Los dos contestan en la misma dirección y los datos llegan unas veces a uno y o
 **3. ¿Por qué 192.168.1.50 no funciona en la red 192.168.10.X?**
 
 Con la máscara 255.255.255.0, los tres primeros números dicen a qué red pertenece un aparato. Como el tercero es distinto, la impresora está en otra red y los ordenadores no la encuentran.
+
+## Nivel 4: Alguien ha entrado
+
+### Decisiones importantes, explicadas
+
+- **Hay que cruzar datos.** El registro de carpetas da la IP que copió la receta. El registro de accesos dice con qué cuenta entró esa IP. Ninguno de los dos basta por separado.
+- **Lo raro no siempre es malo.** Paco se conecta desde un hotel, Lucía desde casa y Marta falla tres veces porque olvidó su contraseña. Los correos lo explican. Bloquear a un inocente resta 150 puntos y hay que devolverle la cuenta.
+- **El intruso deja otra puerta.** Creó la cuenta «soporte2» para poder volver. Al bloquear a Diego, el registro se mueve y se le ve entrar con ella.
+- **El correo trampa viene del dominio auténtico.** En el nivel 1 se aprende a mirar el dominio. Aquí se aprende que no basta si alguien ya está dentro.
+- **El registro «en directo» no es aleatorio.** Cada línea dice en el JSON cuándo aparece. Así el servidor puede repetir la partida y obtener los mismos puntos.
+
+### Preguntas
+
+**1. ¿Por qué se bloquea la cuenta antes de cambiar la contraseña?**
+
+Porque el intruso puede tener la sesión abierta, y en muchos sistemas cambiar la contraseña no la cierra. Bloquear corta el acceso en el momento. Después se pone una contraseña nueva y el doble factor, y se devuelve a su dueño.
+
+**2. ¿Cómo consiguió entrar y cómo se evita?**
+
+Diego usaba la misma contraseña en todas partes. Si una web la filtra, los atacantes la prueban en otras. Se evita con una contraseña distinta para cada sitio, un gestor de contraseñas y el doble factor, que pide además un código del móvil.
+
+**3. ¿Qué es una puerta trasera y cómo se encuentra aquí?**
+
+Es un acceso que el intruso deja preparado para volver aunque le quiten el primero. Aquí es una cuenta nueva. Se encuentra comparando la lista de cuentas con el directorio de la empresa: la que no es de nadie sobra.
