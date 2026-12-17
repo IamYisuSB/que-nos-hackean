@@ -1,0 +1,56 @@
+# Manual
+
+## Para jugar
+
+1. Abre la web y elige un nivel. No hace falta cuenta: la partida se guarda en tu navegador.
+2. El PC arranca. Entra con el PIN **1234** (está en el pósit).
+3. Paco, tu jefe, te explica el problema por chat o por teléfono.
+4. Investiga con las apps del escritorio y cumple los objetivos, que están en **Mensajes**.
+5. Al terminar sale un informe con tus puntos y lo que había que ver. Si ganas, un botón te lleva al siguiente nivel.
+
+| App | Para qué sirve |
+|---|---|
+| Correo | Leer, mirar el remitente, reportar y eliminar correos |
+| Archivos | Ver archivos y sus propiedades: tipo real y último uso |
+| Seguridad | Aislar el equipo, analizarlo, poner en cuarentena, restaurar copias y avisar |
+| Mensajes | Hablar con Paco, ver los objetivos y pedir pistas (50 puntos cada una) |
+| Ajustes | Fondo, tema y tono de las llamadas |
+
+**La cuenta es opcional.** Sirve para salir en el ranking y para seguir la partida en otro dispositivo.
+
+**Todo es una simulación.** No hay virus reales, no se cifra nada y el juego no toca tus archivos.
+
+### Niveles
+
+1. **El correo sospechoso:** encuentra la trampa antes de abrirla.
+2. **Lunes negro:** el ordenador de Lucía ya está cifrado. Corta, investiga y recupera. El tiempo empieza a contar al colgar el teléfono.
+
+## Para instalarlo en local
+
+Hace falta [Bun](https://bun.sh) y Docker.
+
+```sh
+bun install
+docker compose up -d     # base de datos
+bun run dev              # abre http://localhost:5173
+```
+
+Las variables de entorno están explicadas en `.env.example`. Los casos de la carpeta `cases/` se cargan solos al arrancar la API.
+
+## Guion de la demo (5 minutos)
+
+| Tiempo | Qué hacer | Qué decir |
+|---|---|---|
+| 0:00 | Enseñar la pantalla de niveles | Es un PC simulado para aprender a reconocer amenazas. Se juega sin registrarse. |
+| 0:30 | Nivel 1: entrar y saltar la introducción | El jefe guía al jugador, como en el tutorial de un juego. |
+| 1:00 | Abrir el correo de «Soporte Técnico», pulsar en el remitente y ver las propiedades del adjunto | Tres señales: dominio falso, prisas y un PDF que es un programa. |
+| 1:45 | Reportar el correo | El motor aplica una regla del caso, que es un archivo JSON. |
+| 2:00 | Informe y «Pasar al nivel 2» | Los puntos oficiales los calcula el servidor, no el navegador. |
+| 2:20 | Contestar la llamada (se puede saltar) | El segundo nivel enseña a reaccionar cuando el daño ya está hecho. |
+| 2:50 | Aislar el equipo | Si se tardan más de 60 segundos, el virus salta al servidor. |
+| 3:10 | Ver las propiedades de la etiqueta: viernes 15:41 | Esa hora decide qué copia de seguridad sirve. |
+| 3:40 | Analizar, cuarentena y restaurar la del viernes a las 14:00 | Restaurar con el virus activo estropearía la copia. |
+| 4:15 | Notificar y enseñar el informe | El debrief explica el porqué de cada paso. |
+| 4:40 | Enseñar `cases/lunes-negro.json` | Un caso nuevo son datos, no código. |
+
+Antes de la demo: juega los dos niveles una vez y comprueba el volumen si quieres que se oiga la llamada.

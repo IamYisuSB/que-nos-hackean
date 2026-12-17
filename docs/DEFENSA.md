@@ -111,3 +111,28 @@ Cada guardado tiene que continuar lo que ya hay en el servidor. El primero que g
 **3. ¿Dónde están las contraseñas y quién puede verlas?**
 
 En la tabla `account`, pero solo su hash: un resultado del que no se puede volver a la contraseña. Ni el administrador de la base de datos puede leerla. Todavía no hay recuperación de contraseña porque haría falta un servicio para enviar correos.
+
+## Fase 3.5: Lunes negro y acabado de entrega
+
+### Decisiones importantes, explicadas
+
+- **Los dos niveles enseñan cosas distintas.** El primero, a no caer en la trampa. El segundo, a reaccionar cuando alguien ya ha caído: cortar, investigar, limpiar, restaurar y avisar.
+- **El nivel 2 es sobre todo datos.** Está en `cases/lunes-negro.json`. Al motor solo se le añadió el salto del virus a otro equipo (`spread`) y los avisos que dejan de salir al cortar la red (`whileConnected`).
+- **La copia de seguridad es un acertijo con lógica.** Hay cuatro copias. El correo llegó a las 13:10, pero se abrió a las 15:41: la buena es la de las 14:00. Las posteriores están cifradas y la del jueves pierde trabajo, así que funciona pero resta puntos.
+- **El tiempo no corre durante la llamada.** Nadie pierde puntos por leer despacio. El reloj empieza al colgar.
+- **El tono se genera en el navegador** con Web Audio (`apps/web/src/game/ringtone.ts`). No hay archivos de sonido ni derechos de autor, no usa el micrófono y se puede silenciar en la propia llamada.
+- **Los dos niveles están abiertos desde el principio.** Así quien evalúa puede ir directo al que quiera.
+
+### Preguntas
+
+**1. ¿Por qué lo primero es aislar el equipo y no apagarlo?**
+
+Aislarlo corta el paso del virus a otros equipos y deja el ordenador encendido para investigar. Al apagarlo se pierde lo que hay en la memoria, que puede ayudar a saber qué ha pasado.
+
+**2. ¿Por qué no basta con restaurar la copia más reciente?**
+
+Porque puede haberse hecho después de la infección y contener ya los archivos cifrados. Hay que saber cuándo empezó el problema y elegir la última copia anterior. Por eso conviene guardar varias copias de fechas distintas y alguna desconectada de la red.
+
+**3. ¿Cuánto cuesta añadir un nivel nuevo?**
+
+Un archivo JSON en `cases/`. El esquema de Zod lo revisa al arrancar: si menciona un archivo o un correo que no existe, la API falla con un mensaje claro en vez de romperse a mitad de partida. Solo hay que tocar el motor si el nivel necesita un comportamiento nuevo, como aquí el salto a otro equipo.

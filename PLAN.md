@@ -222,7 +222,7 @@ Las reglas usan una lista cerrada de acciones, condiciones y efectos validada co
 1. **El correo sospechoso** [ENTREGA]: phishing con adjunto. Si lo abre, empieza el ransomware.
 2. **La impresora desaparecida** [PORTFOLIO]: IP mal configurada. Se resuelve con la terminal y el mapa de red.
 3. **Alguien ha entrado** [PORTFOLIO]: revisar logs, encontrar la cuenta comprometida y bloquearla.
-4. **Lunes negro** [ENTREGA]: el compañero ya ha infectado su equipo. Hay que contener, limpiar y restaurar.
+4. **Lunes negro** [ENTREGA]: el compañero ya ha infectado su equipo. Hay que contener, limpiar y restaurar. Empieza con una llamada de Paco transcrita en directo; si no se corta la red en 60 segundos, el virus salta al servidor. Se llega desde el informe del caso 1 y es el nivel 2.
 
 ## 6. Datos y API
 
@@ -269,7 +269,7 @@ Seguridad mínima: validar todas las entradas, limitar intentos de login y tama�
 - **Ordenador y tablet:** ventanas que se mueven, redimensionan, minimizan y maximizan.
 - **Móvil:** cada app ocupa toda la pantalla, con barra inferior. Sin arrastrar ventanas.
 - Todo se puede usar con teclado y el foco es visible.
-- Respetar `prefers-reduced-motion`. Sin destellos rápidos. Sonido desactivado al principio.
+- Respetar `prefers-reduced-motion`. Sin destellos rápidos. Solo suena el tono de las llamadas, que se puede silenciar en la propia llamada y en Ajustes.
 
 Qué se hace en cada meta:
 

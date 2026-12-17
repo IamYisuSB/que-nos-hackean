@@ -22,7 +22,7 @@ reduce(caseData, state, action) -> { state, effects }
 ```
 
 1. Comprueba que la partida sigue en juego y que la acción no viaja hacia atrás en el tiempo.
-2. Avanza el reloj interno hasta `action.at`: síntomas de la infección y cifrado si se acaba el tiempo.
+2. Avanza el reloj interno hasta `action.at`: síntomas de la infección, cifrado si se acaba el tiempo y salto a otro equipo si no se ha cortado la red.
 3. Aplica el comportamiento fijo de la acción (analizar, cuarentena, restaurar copia, pagar...). Si la acción no es posible, devuelve un efecto `REJECTED` y no cambia nada.
 4. Aplica las reglas del caso cuyo `when` coincide y cuyo `if` se cumple (o su `else`).
 5. Busca señales detectadas, comprueba si la partida ha terminado y calcula la puntuación.
@@ -43,6 +43,8 @@ reduce(caseData, state, action) -> { state, effects }
 | `CASE_ENDED` | Se abre el informe final |
 
 Las ventanas falsas del virus (`game/FakePopups.tsx`) son solo decoración: aparecen mientras el equipo está infectado y no cambian la puntuación.
+
+La introducción puede ser un chat o una llamada (`briefingStyle` en el caso). La llamada (`game/CallScreen.tsx`) deja el reloj parado hasta colgar. `user` indica de quién es el PC: en el nivel 2 es el de Lucía.
 
 ## Cuentas y partidas
 
