@@ -50,6 +50,11 @@ export const runSchema = z.object({
 });
 export type Run = z.infer<typeof runSchema>;
 
+/** GET /api/runs/active */
+export const activeRunSchema = z.object({ run: runSchema.nullable() });
+/** Forma de todos los errores de las rutas del juego. */
+export const apiErrorSchema = z.object({ error: z.string() });
+
 export const finishRunResultSchema = z.object({
   status: runStatusSchema,
   score: z.number(),

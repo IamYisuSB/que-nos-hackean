@@ -72,6 +72,9 @@ export function createGameStore(db: Database): GameStore {
     return row ?? null;
   };
 
+  /** Solo se escribe en partidas abiertas: un guardado que llega tarde no puede tocar una ya terminada. */
+  const stillPlaying = (id: string) => and(eq(runs.id, id), eq(runs.status, "playing"));
+
   return {
     listPublishedCases: () =>
       db
@@ -110,12 +113,12 @@ export function createGameStore(db: Database): GameStore {
     },
 
     saveActions: async (id, actions) => {
-      await db.update(runs).set({ actions, updatedAt: new Date() }).where(eq(runs.id, id));
+      await db.update(runs).set({ actions, updatedAt: new Date() }).where(stillPlaying(id));
     },
 
     finishRun: async (id, { status, score, durationMs, actions }) => {
       const now = new Date();
-      await db.update(runs).set({ status, score, durationMs, actions, updatedAt: now, finishedAt: now }).where(eq(runs.id, id));
+      await db.update(runs).set({ status, score, durationMs, actions, updatedAt: now, finishedAt: now }).where(stillPlaying(id));
     },
 
     ranking: async (caseSlug, limit) => {

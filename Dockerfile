@@ -29,6 +29,8 @@ COPY packages/shared/package.json packages/shared/
 RUN bun install --frozen-lockfile --production
 COPY tsconfig.base.json ./
 COPY packages ./packages
+# Los casos se cargan en la base de datos al arrancar
+COPY cases ./cases
 COPY apps/api ./apps/api
 COPY --from=build /app/apps/web/dist ./apps/web/dist
 
