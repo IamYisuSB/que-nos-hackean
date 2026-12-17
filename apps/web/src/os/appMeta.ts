@@ -13,12 +13,12 @@ export interface AppMeta {
 
 /** Datos de cada app sin React, para que el estado del sistema no dependa de los componentes. */
 export const APP_META: Record<AppId, AppMeta> = {
-  mail: { title: "Correo", description: "Tu bandeja de entrada", size: { width: 900, height: 560 } },
+  mail: { title: "Correo", description: "Tu bandeja de entrada", size: { width: 790, height: 560 } },
   files: { title: "Archivos", description: "Documentos y descargas", size: { width: 760, height: 480 } },
   security: { title: "Seguridad", description: "Análisis, red y copias", size: { width: 640, height: 600 } },
-  chat: { title: "Mensajes", description: "Chat con tu jefe", size: { width: 420, height: 580 } },
+  chat: { title: "Mensajes", description: "Tu jefe y la oficina", size: { width: 420, height: 620 } },
   terminal: { title: "Terminal", description: "Órdenes escritas", size: { width: 680, height: 440 } },
-  network: { title: "Red", description: "Mapa de la oficina", size: { width: 760, height: 520 } },
+  network: { title: "Red", description: "Mapa de la oficina", size: { width: 690, height: 520 } },
   accounts: { title: "Cuentas", description: "Quién entra y desde dónde", size: { width: 680, height: 540 } },
   notes: { title: "Notas", description: "Apuntes rápidos", size: { width: 520, height: 420 } },
   trash: { title: "Papelera", description: "Archivos eliminados", size: { width: 680, height: 380 } },

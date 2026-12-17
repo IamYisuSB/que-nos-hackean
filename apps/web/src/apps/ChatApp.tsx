@@ -1,41 +1,105 @@
-import { computeScore } from "@hle/engine";
-import type { StickerId } from "@hle/shared";
-import { useEffect, useRef, useState } from "react";
+import { computeScore, type GameState } from "@hle/engine";
+import type { CaseData, StickerId } from "@hle/shared";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Avatar } from "../game/Avatar.tsx";
 import { Sticker } from "../game/Sticker.tsx";
 import { useGame } from "../game/store.ts";
 import { TypedText } from "../game/TypedText.tsx";
 
+/** El jugador es Alex: en el grupo, sus mensajes salen a la derecha. */
+const PLAYER = "alex";
+
 /**
- * Chat con el jefe. Al empezar, explica el caso paso a paso (como el tutorial de un juego).
- * Después reacciona a lo que haces, da pistas y muestra los objetivos y los puntos.
+ * Mensajes: el chat con el jefe (objetivos, pistas y puntos) y el grupo de la oficina.
+ * La introducción del caso llega a uno de los dos, paso a paso, como el tutorial de un juego.
  */
 export function ChatApp() {
   const caseData = useGame((g) => g.caseData);
   const state = useGame((g) => g.state);
-  const briefingStep = useGame((g) => g.briefingStep);
-  const briefingDone = useGame((g) => g.briefingDone);
-  const { nextBriefingStep, skipBriefing, dispatch, markMessagesRead } = useGame.getState();
-  const [typing, setTyping] = useState(true);
-  const [confirmFinish, setConfirmFinish] = useState(false);
-  const bottomRef = useRef<HTMLDivElement>(null);
-
-  const messageCount = state?.messages.length ?? 0;
-  useEffect(() => {
-    markMessagesRead();
-    bottomRef.current?.scrollIntoView({ block: "end" });
-  }, [briefingStep, messageCount, typing, markMessagesRead]);
+  const view = useGame((g) => g.chatView);
 
   if (!caseData || !state) return <p className="p-4 text-sm text-os-muted">No hay ninguna partida en curso.</p>;
 
-  const boss = caseData.characters[0]!;
-  const nameOf = (id: string) => caseData.characters.find((c) => c.id === id)?.name ?? id;
-  const bubbleProps = (id: string) => ({ from: nameOf(id), showName: id !== boss.id });
-  const playing = state.status === "playing";
-  const isLastStep = briefingStep === caseData.briefing.length - 1;
-
+  const group = caseData.groupChat;
   return (
     <div className="flex h-full flex-col">
+      <ChatTabs caseData={caseData} />
+      {view === "boss" ? (
+        <BossChat caseData={caseData} state={state} />
+      ) : !group || group.locked !== undefined ? (
+        <LockedGroup reason={group?.locked ?? "Todavía no hay conversaciones."} />
+      ) : (
+        <GroupChat caseData={caseData} state={state} />
+      )}
+    </div>
+  );
+}
+
+function ChatTabs({ caseData }: { caseData: CaseData }) {
+  const view = useGame((g) => g.chatView);
+  const unread = useGame((g) => g.unread);
+  const openChat = useGame((g) => g.openChat);
+  const group = caseData.groupChat;
+  const locked = !group || group.locked !== undefined;
+
+  return (
+    <div role="group" aria-label="Conversaciones" className="flex shrink-0 gap-1 border-b border-os-border p-2">
+      <ChatTab active={view === "boss"} unread={unread.boss} onClick={() => openChat("boss")}>
+        {caseData.characters[0]!.name.split(" ")[0]}
+      </ChatTab>
+      <ChatTab active={view === "group"} unread={unread.group} onClick={() => openChat("group")}>
+        {locked && (
+          <>
+            <span aria-hidden="true">🔒 </span>
+            <span className="sr-only">Bloqueado: </span>
+          </>
+        )}
+        {group?.name ?? "Oficina 🥐"}
+      </ChatTab>
+    </div>
+  );
+}
+
+function ChatTab({ active, unread, onClick, children }: { active: boolean; unread: number; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold ${
+        active ? "bg-os-accent/20 text-os-accent" : "text-os-muted hover:bg-os-text/10 hover:text-os-text"
+      }`}
+    >
+      <span className="truncate">{children}</span>
+      {unread > 0 && (
+        <span className="grid min-w-5 place-items-center rounded-full bg-os-danger px-1 text-xs font-bold text-white">
+          {unread}
+          <span className="sr-only"> sin leer</span>
+        </span>
+      )}
+    </button>
+  );
+}
+
+function LockedGroup({ reason }: { reason: string }) {
+  return (
+    <div className="grid flex-1 place-content-center justify-items-center gap-3 p-8 text-center">
+      <span aria-hidden="true" className="text-5xl">
+        🔒
+      </span>
+      <h3 className="text-lg font-semibold">No estás en este grupo</h3>
+      <p className="max-w-xs text-sm text-os-muted">{reason}</p>
+    </div>
+  );
+}
+
+function BossChat({ caseData, state }: { caseData: CaseData; state: GameState }) {
+  const briefingDone = useGame((g) => g.briefingDone);
+  const boss = caseData.characters[0]!;
+  const briefingHere = caseData.briefingStyle !== "group";
+
+  return (
+    <>
       <header className="flex items-center gap-3 border-b border-os-border px-4 py-2.5">
         <Avatar id={boss.id} name={boss.name} />
         <div className="min-w-0 flex-1">
@@ -46,109 +110,194 @@ export function ChatApp() {
           🏅 {computeScore(caseData, state)}
         </p>
       </header>
-
-      {/* `relative`: los textos sr-only son absolutos; sin esto se salen de la lista y la ventana se puede bajar de más. */}
-      <ol className="relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4" aria-label="Conversación" aria-live="polite">
+      <MessageList caseData={caseData} state={state} group={false}>
         <li className="text-center text-xs text-os-muted">Caso: {caseData.title}</li>
         {caseData.briefingStyle === "call" && <li className="text-center text-xs text-os-muted">📞 Llamada transcrita</li>}
-        {caseData.briefing.slice(0, briefingStep + 1).map((line, i) => (
-          // El sticker llega cuando el jefe termina de escribir.
-          <Bubble key={`b${i}`} {...bubbleProps(line.from)} sticker={i < briefingStep || briefingDone || !typing ? line.sticker : undefined}>
-            {i === briefingStep && !briefingDone ? (
-              <TypedText key={i} text={line.text} onDone={() => setTyping(false)} onStart={() => setTyping(true)} />
-            ) : (
-              line.text
-            )}
-          </Bubble>
-        ))}
-        {state.messages.map((m, i) => (
-          <Bubble key={`m${i}`} {...bubbleProps(m.from)} sticker={m.sticker}>
-            {m.text}
-          </Bubble>
-        ))}
-        <div ref={bottomRef} />
-      </ol>
+        {!briefingHere && <li className="text-center text-xs text-os-muted">{boss.name} te ha añadido al grupo «{caseData.groupChat?.name}»</li>}
+      </MessageList>
+      <footer className="border-t border-os-border p-3">{briefingHere && !briefingDone ? <BriefingControls /> : <Objectives caseData={caseData} state={state} />}</footer>
+    </>
+  );
+}
 
+function GroupChat({ caseData, state }: { caseData: CaseData; state: GameState }) {
+  const briefingDone = useGame((g) => g.briefingDone);
+  const openChat = useGame((g) => g.openChat);
+  // El hacker no está en la lista: se cuela.
+  const members = caseData.characters.filter((c) => c.id !== PLAYER && c.id !== "hacker").map((c) => c.name.split(" ")[0]);
+
+  return (
+    <>
+      <p className="truncate border-b border-os-border px-4 py-2 text-xs text-os-muted">{members.join(", ")} y tú</p>
+      <MessageList caseData={caseData} state={state} group>
+        <li className="text-center text-xs text-os-muted">{caseData.characters[0]!.name} te ha añadido al grupo</li>
+      </MessageList>
       <footer className="border-t border-os-border p-3">
-        {!briefingDone ? (
-          <div className="flex items-center justify-between gap-2">
-            <button type="button" onClick={skipBriefing} className="rounded-md px-2 py-1 text-xs text-os-muted hover:bg-os-text/10 hover:text-os-text">
-              Saltar introducción
-            </button>
-            <span className="text-xs text-os-muted tabular-nums">
-              {briefingStep + 1} / {caseData.briefing.length}
-            </span>
-            <button
-              type="button"
-              onClick={nextBriefingStep}
-              disabled={typing}
-              autoFocus
-              className="rounded-lg bg-os-accent px-4 py-2 text-sm font-semibold text-os-accent-fg hover:brightness-110 disabled:opacity-50"
-            >
-              {isLastStep ? "¡Entendido!" : "Siguiente ▸"}
-            </button>
-          </div>
+        {caseData.briefingStyle === "group" && !briefingDone ? (
+          <BriefingControls />
         ) : (
-          <div className="space-y-3">
-            <section aria-label="Objetivos">
-              <p className="mb-1 text-xs font-semibold tracking-wider text-os-muted uppercase">Objetivos</p>
-              <ul className="space-y-1 text-sm">
-                {caseData.objectives.map((o) => (
-                  <Objective key={o.id} done={state.objectivesDone.includes(o.id)} text={o.text} />
-                ))}
-              </ul>
-              <p className="mt-1 text-xs text-os-muted">🛡 Regla de la casa: el equipo tiene que acabar a salvo.</p>
-            </section>
-
-            {playing &&
-              (confirmFinish ? (
-                <div role="alertdialog" aria-label="Confirmar fin del caso" className="rounded-lg border border-os-danger/50 bg-os-danger/10 p-2 text-sm">
-                  <p>Si los objetivos no están cumplidos, contará como derrota. ¿Terminar el caso?</p>
-                  <div className="mt-2 flex justify-end gap-2">
-                    <button type="button" autoFocus onClick={() => setConfirmFinish(false)} className="rounded-md border border-os-border px-3 py-1 hover:bg-os-text/10">
-                      Seguir jugando
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setConfirmFinish(false);
-                        dispatch("FINISH");
-                      }}
-                      className="rounded-md bg-os-danger px-3 py-1 font-medium text-white"
-                    >
-                      Terminar
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => dispatch("USE_HINT")}
-                    className="flex-1 rounded-lg bg-os-accent px-3 py-2 text-sm font-semibold text-os-accent-fg hover:brightness-110"
-                  >
-                    💡 Pedir pista ({caseData.scoring.hint})
-                  </button>
-                  <button type="button" onClick={() => setConfirmFinish(true)} className="rounded-lg border border-os-border px-3 py-2 text-sm hover:bg-os-text/10">
-                    Terminar caso
-                  </button>
-                </div>
-              ))}
-          </div>
+          <button type="button" onClick={() => openChat("boss")} className="w-full rounded-lg border border-os-border px-3 py-2 text-sm hover:bg-os-text/10">
+            Ver objetivos y pistas
+          </button>
         )}
       </footer>
+    </>
+  );
+}
+
+/** Mensajes de una conversación: la introducción, si llega aquí, y lo que se ha ido diciendo. */
+function MessageList({ caseData, state, group, children }: { caseData: CaseData; state: GameState; group: boolean; children: ReactNode }) {
+  const briefingStep = useGame((g) => g.briefingStep);
+  const briefingDone = useGame((g) => g.briefingDone);
+  const typing = useGame((g) => g.briefingTyping);
+  const { markMessagesRead, setBriefingTyping } = useGame.getState();
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  const boss = caseData.characters[0]!;
+  const briefing = group === (caseData.briefingStyle === "group") ? caseData.briefing.slice(0, briefingStep + 1) : [];
+  const messages = state.messages.filter((m) => (m.group ?? false) === group);
+  const nameOf = (id: string) => caseData.characters.find((c) => c.id === id)?.name ?? id;
+  const bubbleProps = (id: string) => ({ id, name: nameOf(id), group, showName: group ? id !== PLAYER : id !== boss.id });
+
+  useEffect(() => {
+    markMessagesRead(group ? "group" : "boss");
+    bottomRef.current?.scrollIntoView({ block: "end" });
+  }, [briefingStep, messages.length, typing, group, markMessagesRead]);
+
+  return (
+    // `relative`: los textos sr-only son absolutos; sin esto se salen de la lista y la ventana se puede bajar de más.
+    <ol className="relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4" aria-label="Conversación" aria-live="polite">
+      {children}
+      {briefing.map((line, i) => (
+        // El sticker llega cuando quien habla termina de escribir.
+        <Bubble key={`b${i}`} {...bubbleProps(line.from)} sticker={i < briefingStep || briefingDone || !typing ? line.sticker : undefined}>
+          {i === briefingStep && !briefingDone ? (
+            <TypedText key={i} text={line.text} onDone={() => setBriefingTyping(false)} onStart={() => setBriefingTyping(true)} />
+          ) : (
+            line.text
+          )}
+        </Bubble>
+      ))}
+      {messages.map((m, i) => (
+        <Bubble key={`m${i}`} {...bubbleProps(m.from)} sticker={m.sticker}>
+          {m.text}
+        </Bubble>
+      ))}
+      <div ref={bottomRef} />
+    </ol>
+  );
+}
+
+function BriefingControls() {
+  const total = useGame((g) => g.caseData?.briefing.length ?? 0);
+  const step = useGame((g) => g.briefingStep);
+  const typing = useGame((g) => g.briefingTyping);
+  const { nextBriefingStep, skipBriefing } = useGame.getState();
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <button type="button" onClick={skipBriefing} className="rounded-md px-2 py-1 text-xs text-os-muted hover:bg-os-text/10 hover:text-os-text">
+        Saltar introducción
+      </button>
+      <span className="text-xs text-os-muted tabular-nums">
+        {step + 1} / {total}
+      </span>
+      <button
+        type="button"
+        onClick={nextBriefingStep}
+        disabled={typing}
+        autoFocus
+        className="rounded-lg bg-os-accent px-4 py-2 text-sm font-semibold text-os-accent-fg hover:brightness-110 disabled:opacity-50"
+      >
+        {step === total - 1 ? "¡Entendido!" : "Siguiente ▸"}
+      </button>
     </div>
   );
 }
 
-function Bubble({ from, showName, sticker, children }: { from: string; showName: boolean; sticker?: StickerId | undefined; children: React.ReactNode }) {
+function Objectives({ caseData, state }: { caseData: CaseData; state: GameState }) {
+  const dispatch = useGame((g) => g.dispatch);
+  const [confirmFinish, setConfirmFinish] = useState(false);
+
   return (
-    <li className="max-w-[90%] self-start">
-      <div className="animate-pop-in w-fit whitespace-pre-line rounded-2xl rounded-tl-sm bg-os-surface-2 px-3.5 py-2 text-sm leading-relaxed">
-        <span className={showName ? "block text-xs font-semibold text-os-muted" : "sr-only"}>{from}: </span>
-        {children}
+    <div className="space-y-3">
+      <section aria-label="Objetivos">
+        <p className="mb-1 text-xs font-semibold tracking-wider text-os-muted uppercase">Objetivos</p>
+        <ul className="space-y-1 text-sm">
+          {caseData.objectives.map((o) => (
+            <Objective key={o.id} done={state.objectivesDone.includes(o.id)} text={o.text} />
+          ))}
+        </ul>
+        <p className="mt-1 text-xs text-os-muted">🛡 Regla de la casa: el equipo tiene que acabar a salvo.</p>
+      </section>
+
+      {state.status === "playing" &&
+        (confirmFinish ? (
+          <div role="alertdialog" aria-label="Confirmar fin del caso" className="rounded-lg border border-os-danger/50 bg-os-danger/10 p-2 text-sm">
+            <p>Si los objetivos no están cumplidos, contará como derrota. ¿Terminar el caso?</p>
+            <div className="mt-2 flex justify-end gap-2">
+              <button type="button" autoFocus onClick={() => setConfirmFinish(false)} className="rounded-md border border-os-border px-3 py-1 hover:bg-os-text/10">
+                Seguir jugando
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmFinish(false);
+                  dispatch("FINISH");
+                }}
+                className="rounded-md bg-os-danger px-3 py-1 font-medium text-white"
+              >
+                Terminar
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => dispatch("USE_HINT")}
+              className="flex-1 rounded-lg bg-os-accent px-3 py-2 text-sm font-semibold text-os-accent-fg hover:brightness-110"
+            >
+              💡 Pedir pista ({caseData.scoring.hint})
+            </button>
+            <button type="button" onClick={() => setConfirmFinish(true)} className="rounded-lg border border-os-border px-3 py-2 text-sm hover:bg-os-text/10">
+              Terminar caso
+            </button>
+          </div>
+        ))}
+    </div>
+  );
+}
+
+function Bubble({
+  id,
+  name,
+  group,
+  showName,
+  sticker,
+  children,
+}: {
+  id: string;
+  name: string;
+  group: boolean;
+  showName: boolean;
+  sticker?: StickerId | undefined;
+  children: ReactNode;
+}) {
+  const mine = group && id === PLAYER;
+  return (
+    <li className={`flex max-w-[90%] gap-2 ${mine ? "self-end" : "self-start"}`}>
+      {group && !mine && <Avatar id={id} name={name} className="size-8 text-xs" />}
+      <div className="min-w-0">
+        <div
+          className={`animate-pop-in w-fit whitespace-pre-line rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
+            mine ? "rounded-tr-sm bg-os-accent/25" : "rounded-tl-sm bg-os-surface-2"
+          }`}
+        >
+          <span className={showName ? `block text-xs font-semibold ${id === "hacker" ? "text-os-danger" : "text-os-muted"}` : "sr-only"}>{name}: </span>
+          {children}
+        </div>
+        {sticker && <Sticker id={sticker} className="sticker-in mt-2 w-44" />}
       </div>
-      {sticker && <Sticker id={sticker} className="sticker-in mt-2 w-44" />}
     </li>
   );
 }

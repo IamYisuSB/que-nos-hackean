@@ -36,6 +36,10 @@ export const MIN_VISIBLE = 96;
 /** Altura de la barra de título: nunca puede quedar fuera por abajo. */
 export const TITLEBAR_HEIGHT = 40;
 const CASCADE_STEP = 28;
+/** Hueco a la derecha para los avisos: así no tapan el botón de cerrar de las ventanas. */
+const TOAST_SPACE = 376;
+/** Primera columna de iconos: una ventana nueva no la tapa para dejar sitio a los avisos. */
+const ICON_COLUMN = 108;
 const MARGIN = 8;
 
 export const initialWindowManager: WindowManagerState = { windows: [], focusedId: null, nextZ: 1, nextId: 1 };
@@ -76,7 +80,8 @@ export function openWindow(state: WindowManagerState, appId: AppId, size: Size, 
   const width = Math.min(size.width, viewport.width - MARGIN * 2);
   const height = Math.min(size.height, viewport.height - MARGIN * 2);
   const offset = (state.windows.length % 6) * CASCADE_STEP;
-  const x = clamp(Math.round((viewport.width - width) / 2) - CASCADE_STEP * 2 + offset, MARGIN, viewport.width - width);
+  const centered = Math.round((viewport.width - width) / 2) - CASCADE_STEP * 2 + offset;
+  const x = clamp(Math.min(centered, Math.max(viewport.width - TOAST_SPACE - width, ICON_COLUMN)), MARGIN, viewport.width - width);
   const y = clamp(Math.round((viewport.height - height) / 2) - CASCADE_STEP * 2 + offset, MARGIN, viewport.height - height);
 
   const id = `win-${state.nextId}`;

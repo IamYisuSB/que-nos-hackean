@@ -2,11 +2,13 @@ import type { StickerId } from "@hle/shared";
 import type { ReactNode } from "react";
 import croquetaUrl from "../assets/croqueta.webp";
 import eyesUrl from "../assets/paco-ojos.webp";
+import dogStillUrl from "../assets/perro-ventanilla-fijo.webp";
+import dogUrl from "../assets/perro-ventanilla.webp";
 import pacoUrl from "../assets/paco-sticker.webp";
 
 /**
- * Stickers del chat. Son montajes propios con Paco y la croqueta, con el formato de los memes de internet:
- * no usamos las imágenes originales porque tienen derechos de autor.
+ * Stickers del chat. Son montajes propios con Paco y la croqueta, con el formato de los memes de internet.
+ * Excepción: `not-me` es un GIF de internet; hay que revisar sus derechos antes de publicar la web.
  */
 const STICKER_ART: Record<StickerId, { alt: string; art: ReactNode }> = {
   suspicious: {
@@ -86,6 +88,18 @@ const STICKER_ART: Record<StickerId, { alt: string; art: ReactNode }> = {
           </text>
         </svg>
         <Caption>Por los 2.000 €</Caption>
+      </>
+    ),
+  },
+  "not-me": {
+    alt: "Un perro sube la ventanilla del coche sin dejar de mirarte: «Yo no he sido»",
+    art: (
+      <>
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcSet={dogStillUrl} />
+          <img src={dogUrl} alt="" draggable={false} className="absolute inset-0 size-full object-cover" />
+        </picture>
+        <Caption>Yo no he sido</Caption>
       </>
     ),
   },

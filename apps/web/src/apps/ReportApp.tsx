@@ -27,6 +27,12 @@ export function ReportApp() {
     ? machine.status === "lost"
       ? "Caso perdido: los archivos no se pudieron recuperar"
       : "Caso sin resolver"
+    : caseData.worm
+      ? state.wormJumps.includes("server")
+        ? "Caso resuelto, pero el gusano llegó al servidor"
+        : state.wormJumps.length > 0
+          ? "Caso resuelto: gusano eliminado"
+          : "¡Caso resuelto: el gusano no llegó a saltar!"
     : caseData.access
       ? state.dataStolen
         ? "Caso resuelto, pero se llevaron datos"
@@ -105,6 +111,13 @@ export function ReportApp() {
           ))}
         </ol>
       </section>
+
+      {won && caseData.hackerTrace && (
+        <section className="rounded-xl border border-os-border bg-os-surface-2 p-4 text-sm">
+          <h4 className="mb-1 font-semibold">🕵️ Una pista del hacker</h4>
+          <p>{caseData.hackerTrace}</p>
+        </section>
+      )}
 
       <div className="flex flex-wrap justify-end gap-2 border-t border-os-border pt-4">
         <button type="button" onClick={() => useOs.getState().closeAllWindows()} className="rounded-lg border border-os-border px-4 py-2 text-sm hover:bg-os-text/10">

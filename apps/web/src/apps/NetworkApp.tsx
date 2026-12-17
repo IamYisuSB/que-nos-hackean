@@ -2,6 +2,7 @@ import { type GameState, ipStatus, isPlayerOnline, respondersAt } from "@hle/eng
 import { type CaseData, type CaseDevice, fictionalIpSchema } from "@hle/shared";
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { useGame } from "../game/store.ts";
+import { MachineControls, machineInfo, useRemoteTask } from "./MachineControls.tsx";
 
 const SCAN_MS = 1800;
 const KIND_ICON: Record<CaseDevice["kind"], string> = { router: "📡", server: "🗄️", pc: "🖥️", printer: "🖨️", coffee: "☕" };
@@ -14,6 +15,7 @@ export function NetworkApp() {
   const dispatch = useGame((g) => g.dispatch);
   const [scanning, setScanning] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [task, setTask] = useRemoteTask();
 
   useEffect(() => {
     if (!scanning || !caseData) return;
@@ -52,9 +54,11 @@ export function NetworkApp() {
       <NetworkMap caseData={caseData} state={state} selectedId={selectedId} onSelect={setSelectedId} />
       <aside className="max-h-1/2 shrink-0 overflow-y-auto border-t border-os-border p-4 sm:max-h-none sm:w-64 sm:border-t-0 sm:border-l" aria-label="Aparato seleccionado">
         {selected ? (
-          <DeviceDetails key={selected.id} caseData={caseData} state={state} device={selected} />
+          <DeviceDetails key={selected.id} caseData={caseData} state={state} device={selected}>
+            {caseData.worm && <MachineControls caseData={caseData} state={state} device={selected} task={task} onTask={setTask} />}
+          </DeviceDetails>
         ) : (
-          <p className="text-sm text-os-muted">Elige un aparato del mapa para ver su dirección.</p>
+          <p className="text-sm text-os-muted">{caseData.worm ? "Elige un equipo del mapa para analizarlo o arreglarlo." : "Elige un aparato del mapa para ver su dirección."}</p>
         )}
       </aside>
     </div>
@@ -63,10 +67,12 @@ export function NetworkApp() {
 
 /** Lo que el mapa enseña de cada aparato. No dice de quién es la culpa: eso lo averigua el jugador. */
 function describe(caseData: CaseData, state: GameState, device: CaseDevice) {
+  const machine = machineInfo(caseData, state, device.id);
+  if (machine) return { ...machine.label, bad: machine.infected, cut: machine.isolated };
   const status = ipStatus(caseData, state, device.id);
-  if (status === "outside") return { text: "Fuera de la red", icon: "✖", bad: true };
-  if (status === "conflict") return { text: "Dirección repetida", icon: "⚠", bad: true };
-  return { text: "Conectado", icon: "✔", bad: false };
+  if (status === "outside") return { text: "Fuera de la red", icon: "✖", bad: true, cut: true };
+  if (status === "conflict") return { text: "Dirección repetida", icon: "⚠", bad: true, cut: true };
+  return { text: "Conectado", icon: "✔", bad: false, cut: false };
 }
 
 function NetworkMap({
@@ -91,7 +97,7 @@ function NetworkMap({
     <div className="relative min-h-72 flex-1">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">
         {others.map((d, i) => {
-          const { bad } = describe(caseData, state, d);
+          const { bad, cut } = describe(caseData, state, d);
           const { x, y } = position(i);
           return (
             <line
@@ -102,7 +108,7 @@ function NetworkMap({
               y2={y}
               vectorEffect="non-scaling-stroke"
               strokeWidth="2"
-              strokeDasharray={bad ? "6 6" : undefined}
+              strokeDasharray={cut ? "6 6" : undefined}
               stroke={bad ? "var(--os-danger)" : "var(--os-accent)"}
               strokeOpacity={bad ? 0.9 : 0.45}
             />
@@ -113,6 +119,8 @@ function NetworkMap({
         {[hub, ...others].map((d, i) => {
           const info = describe(caseData, state, d);
           const { x, y } = i === 0 ? HUB : position(i - 1);
+          // Con gusano importa el estado del equipo, no su dirección.
+          const showState = caseData.worm !== undefined && state.machines[d.id] !== undefined;
           return (
             <li key={d.id} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${x}%`, top: `${y}%` }}>
               <button
@@ -127,11 +135,11 @@ function NetworkMap({
                   {KIND_ICON[d.kind]}
                 </span>
                 <span className="font-semibold">{d.name}</span>
-                <span className={`font-mono text-[11px] ${info.bad ? "font-semibold text-os-danger" : "text-os-muted"}`}>
-                  {info.bad && `${info.icon} `}
-                  {state.deviceIps[d.id]}
+                <span className={`text-[11px] ${showState ? "" : "font-mono"} ${info.bad ? "font-semibold text-os-danger" : "text-os-muted"}`}>
+                  {(info.bad || showState) && `${info.icon} `}
+                  {showState ? info.text : state.deviceIps[d.id]}
                 </span>
-                {info.bad && <span className="sr-only">{info.text}</span>}
+                {info.bad && !showState && <span className="sr-only">{info.text}</span>}
               </button>
             </li>
           );
@@ -141,7 +149,8 @@ function NetworkMap({
   );
 }
 
-function DeviceDetails({ caseData, state, device }: { caseData: CaseData; state: GameState; device: CaseDevice }) {
+/** Datos del aparato elegido. Si llegan `children`, sustituyen a los controles de dirección. */
+function DeviceDetails({ caseData, state, device, children }: { caseData: CaseData; state: GameState; device: CaseDevice; children?: React.ReactNode }) {
   const dispatch = useGame((g) => g.dispatch);
   const playing = state.status === "playing";
   const ip = state.deviceIps[device.id]!;
@@ -173,57 +182,65 @@ function DeviceDetails({ caseData, state, device }: { caseData: CaseData; state:
           <span aria-hidden="true">{KIND_ICON[device.kind]} </span>
           {device.name}
         </h3>
-        <p className={info.bad ? "font-medium text-os-danger" : "text-os-accent"}>
-          {info.icon} {info.text}
-        </p>
+        {children ? (
+          <p className="font-mono text-xs text-os-muted">{ip}</p>
+        ) : (
+          <p className={info.bad ? "font-medium text-os-danger" : "text-os-accent"}>
+            {info.icon} {info.text}
+          </p>
+        )}
       </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-        <dt className="text-os-muted">IP</dt>
-        <dd className="font-mono">{ip}</dd>
-        <dt className="text-os-muted">Nombre</dt>
-        <dd className="font-mono break-all">{device.host}</dd>
-      </dl>
+      {children ?? (
+        <>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+            <dt className="text-os-muted">IP</dt>
+            <dd className="font-mono">{ip}</dd>
+            <dt className="text-os-muted">Nombre</dt>
+            <dd className="font-mono break-all">{device.host}</dd>
+          </dl>
 
-      <div>
-        <button type="button" onClick={ping} disabled={!playing} className={secondaryButton}>
-          Hacer ping
-        </button>
-        <p role="status" className="mt-1.5 min-h-5 text-xs">
-          {pingResult}
-        </p>
-      </div>
-
-      {device.ipRange ? (
-        <form onSubmit={changeIp} className="space-y-2 border-t border-os-border pt-4">
-          <label htmlFor={inputId} className="font-semibold">
-            Dirección nueva
-          </label>
-          <input
-            id={inputId}
-            value={draft}
-            onChange={(e) => {
-              setDraft(e.target.value);
-              setError(null);
-            }}
-            maxLength={15}
-            inputMode="decimal"
-            autoComplete="off"
-            spellCheck={false}
-            aria-invalid={error !== null}
-            aria-describedby={error ? errorId : undefined}
-            className="w-full rounded-lg border border-os-border bg-os-bg px-3 py-2 font-mono text-base sm:text-sm"
-          />
-          {error && (
-            <p id={errorId} role="alert" className="text-xs font-medium text-os-danger">
-              ✖ {error}
+          <div>
+            <button type="button" onClick={ping} disabled={!playing} className={secondaryButton}>
+              Hacer ping
+            </button>
+            <p role="status" className="mt-1.5 min-h-5 text-xs">
+              {pingResult}
             </p>
+          </div>
+
+          {device.ipRange ? (
+            <form onSubmit={changeIp} className="space-y-2 border-t border-os-border pt-4">
+              <label htmlFor={inputId} className="font-semibold">
+                Dirección nueva
+              </label>
+              <input
+                id={inputId}
+                value={draft}
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  setError(null);
+                }}
+                maxLength={15}
+                inputMode="decimal"
+                autoComplete="off"
+                spellCheck={false}
+                aria-invalid={error !== null}
+                aria-describedby={error ? errorId : undefined}
+                className="w-full rounded-lg border border-os-border bg-os-bg px-3 py-2 font-mono text-base sm:text-sm"
+              />
+              {error && (
+                <p id={errorId} role="alert" className="text-xs font-medium text-os-danger">
+                  ✖ {error}
+                </p>
+              )}
+              <button type="submit" disabled={!playing || draft.trim() === ip} className={`${primaryButton} w-full`}>
+                Cambiar dirección
+              </button>
+            </form>
+          ) : (
+            <p className="border-t border-os-border pt-4 text-xs text-os-muted">🔒 Desde aquí no puedes cambiar su dirección.</p>
           )}
-          <button type="submit" disabled={!playing || draft.trim() === ip} className={`${primaryButton} w-full`}>
-            Cambiar dirección
-          </button>
-        </form>
-      ) : (
-        <p className="border-t border-os-border pt-4 text-xs text-os-muted">🔒 Desde aquí no puedes cambiar su dirección.</p>
+        </>
       )}
     </div>
   );

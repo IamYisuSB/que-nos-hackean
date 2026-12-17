@@ -1,8 +1,9 @@
+import hackerUrl from "../assets/favicon.png";
 import luciaUrl from "../assets/lucia.webp";
 import pacoUrl from "../assets/paco.webp";
 
 /** Fotos de perfil por id de personaje. Quien no tenga foto sale con sus iniciales. */
-const PHOTOS: Record<string, string> = { paco: pacoUrl, lucia: luciaUrl };
+const PHOTOS: Record<string, string> = { paco: pacoUrl, lucia: luciaUrl, hacker: hackerUrl };
 
 const initials = (name: string) =>
   name

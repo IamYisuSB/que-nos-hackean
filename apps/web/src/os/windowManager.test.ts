@@ -23,6 +23,11 @@ function twoWindows() {
   return s;
 }
 
+test("una ventana nueva deja libre el sitio de los avisos", () => {
+  const { windows } = openWindow(initialWindowManager, "network", { width: 690, height: 520 }, { width: 1280, height: 672 });
+  expect(windows[0]!.rect.x + 690).toBeLessThanOrEqual(1280 - 376);
+});
+
 describe("abrir ventanas", () => {
   test("una ventana nueva queda enfocada y dentro de la pantalla", () => {
     const s = openWindow(initialWindowManager, "notes", size, viewport);

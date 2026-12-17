@@ -14,6 +14,9 @@ import { createSync, type SyncStatus } from "./sync.ts";
 const REPORT_DELAY_MS = 2500;
 const CHAT_OPEN_DELAY_MS = 700;
 
+/** Las dos conversaciones de Mensajes: el jefe y el grupo de la oficina. */
+export type ChatView = "boss" | "group";
+
 interface GameStore {
   /** Partida elegida en la pantalla de casos. Sin partida no hay PC. */
   runId: string | null;
@@ -36,7 +39,11 @@ interface GameStore {
   briefingDone: boolean;
   /** App del escritorio que el jefe está señalando. */
   highlight: AppId | null;
-  unreadMessages: number;
+  /** La última frase de la introducción todavía se está escribiendo. */
+  briefingTyping: boolean;
+  /** Conversación abierta en Mensajes. */
+  chatView: ChatView;
+  unread: Record<ChatView, number>;
   /** Hay una llamada en pantalla: el tiempo del caso no corre. */
   inCall: boolean;
 
@@ -58,7 +65,9 @@ interface GameStore {
   nextBriefingStep: () => void;
   skipBriefing: () => void;
   clearHighlight: (app: AppId) => void;
-  markMessagesRead: () => void;
+  setBriefingTyping: (typing: boolean) => void;
+  openChat: (view: ChatView) => void;
+  markMessagesRead: (view: ChatView) => void;
 }
 
 let timers: ReturnType<typeof setTimeout>[] = [];
@@ -83,7 +92,9 @@ const emptyGame = {
   briefingStep: 0,
   briefingDone: false,
   highlight: null,
-  unreadMessages: 0,
+  briefingTyping: true,
+  chatView: "boss" as ChatView,
+  unread: { boss: 0, group: 0 },
   inCall: false,
 };
 
@@ -107,8 +118,9 @@ export const useGame = create<GameStore>()((set, get) => ({
 
   load: (run, guest) => {
     clearTimers();
-    // Con llamada, el reloj solo corre después de colgar: cualquier acción guardada indica que ya se escuchó.
-    const played = run.case.briefingStyle === "call" ? run.actions.length > 0 : run.actions.some((a) => a.type !== "TICK");
+    // Con llamada o grupo, el reloj solo corre después de la introducción: cualquier acción guardada indica que ya se vio.
+    const style = run.case.briefingStyle ?? "chat";
+    const played = style !== "chat" ? run.actions.length > 0 : run.actions.some((a) => a.type !== "TICK");
     set({
       ...emptyGame,
       runId: run.id,
@@ -118,6 +130,7 @@ export const useGame = create<GameStore>()((set, get) => ({
       actions: run.actions,
       briefingStep: played ? run.case.briefing.length - 1 : 0,
       briefingDone: played,
+      chatView: style === "group" ? "group" : "boss",
     });
   },
 
@@ -126,6 +139,11 @@ export const useGame = create<GameStore>()((set, get) => ({
     if (!runId || !caseData || !state) return;
     clearTimers();
     if (caseData.briefingStyle === "call" && !briefingDone) return set({ inCall: true });
+    // En el grupo, el reloj espera a que termine la introducción.
+    if (waitingForGroup()) {
+      later(() => useOs.getState().openApp("chat"), CHAT_OPEN_DELAY_MS);
+      return;
+    }
     set({ running: true, startedAt: performance.now() - state.elapsedMs });
     if (state.status !== "playing") {
       // Se cerró la pestaña justo al acabar: falta validar el resultado.
@@ -180,16 +198,16 @@ export const useGame = create<GameStore>()((set, get) => ({
     get().resume();
   },
 
-  dispatch: (type, target, value) => (get().running ? advance(type, target, value) : []),
+  dispatch: (type, target, value) => {
+    // Quien se pone a trabajar sin acabar la introducción del grupo, la da por leída.
+    if (type !== "TICK" && waitingForGroup()) get().skipBriefing();
+    return get().running ? advance(type, target, value) : [];
+  },
 
   nextBriefingStep: () => {
     const { caseData, briefingStep } = get();
     if (!caseData) return;
-    const last = caseData.briefing.length - 1;
-    if (briefingStep >= last) {
-      set({ briefingDone: true, highlight: caseData.briefing[last]?.highlight ?? null });
-      return;
-    }
+    if (briefingStep >= caseData.briefing.length - 1) return get().skipBriefing();
     const step = briefingStep + 1;
     set({ briefingStep: step, highlight: caseData.briefing[step]?.highlight ?? get().highlight });
   },
@@ -197,18 +215,30 @@ export const useGame = create<GameStore>()((set, get) => ({
   skipBriefing: () => {
     const { caseData } = get();
     if (!caseData) return;
+    const startClock = waitingForGroup();
     const last = caseData.briefing.length - 1;
     set({ briefingStep: last, briefingDone: true, highlight: caseData.briefing[last]?.highlight ?? null });
+    if (startClock) set({ running: true, startedAt: performance.now() - (get().state?.elapsedMs ?? 0) });
   },
 
   clearHighlight: (app) => {
     if (get().highlight === app) set({ highlight: null });
   },
 
-  markMessagesRead: () => {
-    if (get().unreadMessages > 0) set({ unreadMessages: 0 });
+  setBriefingTyping: (briefingTyping) => set({ briefingTyping }),
+
+  openChat: (chatView) => set({ chatView }),
+
+  markMessagesRead: (view) => {
+    if (get().unread[view] > 0) set((g) => ({ unread: { ...g.unread, [view]: 0 } }));
   },
 }));
+
+/** La introducción está en el grupo y el jugador todavía no la ha terminado. */
+function waitingForGroup() {
+  const { caseData, briefingDone, running, state } = useGame.getState();
+  return caseData?.briefingStyle === "group" && !briefingDone && !running && state?.status === "playing";
+}
 
 /** Cambia la partida actual por otra. Si algo falla, avisa y deja la que había. */
 async function replaceRun(start: (current: { caseData: CaseData; guestRun: Run | null }) => Promise<void>) {
@@ -259,9 +289,9 @@ function advance(type: ActionType, target?: string, value?: string, checkpoint =
 /** Convierte los efectos del motor en cosas visibles en el PC. */
 function handleEffects(caseData: CaseData, effects: GameEffect[]) {
   const os = useOs.getState();
-  const chatFocused = () => {
+  const reading = (view: ChatView) => {
     const { windows, focusedId } = useOs.getState().wm;
-    return windows.some((w) => w.id === focusedId && w.appId === "chat" && !w.minimized);
+    return useGame.getState().chatView === view && windows.some((w) => w.id === focusedId && w.appId === "chat" && !w.minimized);
   };
 
   for (const effect of effects) {
@@ -270,10 +300,11 @@ function handleEffects(caseData: CaseData, effects: GameEffect[]) {
         os.notify(effect.title, effect.text);
         break;
       case "MESSAGE": {
-        if (chatFocused()) break;
+        const view = effect.group ? "group" : "boss";
+        if (reading(view)) break;
         const who = caseData.characters.find((c) => c.id === effect.from);
-        useGame.setState((g) => ({ unreadMessages: g.unreadMessages + 1 }));
-        os.notify(`💬 ${who?.name ?? "Mensaje"}`, effect.text, effect.sticker);
+        useGame.setState((g) => ({ unread: { ...g.unread, [view]: g.unread[view] + 1 } }));
+        os.notify(`💬 ${who?.name ?? "Mensaje"}${effect.group ? " · grupo" : ""}`, effect.text, effect.sticker);
         break;
       }
       case "SCAN_RESULT":

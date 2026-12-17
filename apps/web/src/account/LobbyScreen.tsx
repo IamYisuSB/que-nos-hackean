@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { newGuestRun, readGuestRun } from "../game/guest.ts";
 import { flushSync, useGame } from "../game/store.ts";
-import { AccountsIcon, CroquetaLogo, LockIcon, MailIcon, PrinterIcon } from "../os/icons.tsx";
+import { AccountsIcon, CroquetaLogo, LockIcon, MailIcon, PrinterIcon, WormIcon } from "../os/icons.tsx";
 import { useOs } from "../os/store.ts";
 import { ApiError, api } from "./api.ts";
 import { authClient } from "./auth.ts";
@@ -76,7 +76,7 @@ export function LobbyScreen({ alias, onAccount }: { alias: string | null; onAcco
 
   return (
     <WebFrame>
-      <div className="mx-auto grid min-h-dvh w-full max-w-6xl content-center items-center gap-8 p-5 py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14 lg:px-10">
+      <div className="mx-auto grid min-h-dvh w-full max-w-6xl content-center items-center gap-8 p-5 py-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-10 lg:px-8 lg:py-5">
         <header className="flex flex-col items-center gap-5 text-center">
           <GameLogo className="w-60 sm:w-72 lg:w-[min(25rem,52vh)]" />
           <p className="max-w-sm text-balance text-muted-foreground">
@@ -114,7 +114,7 @@ export function LobbyScreen({ alias, onAccount }: { alias: string | null; onAcco
           {!data && !error && <p role="status">Cargando los niveles…</p>}
 
           {data && (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid gap-4 lg:grid-cols-2 lg:gap-3">
               {data.cases.map((c) => (
                 <LevelCard
                   key={c.slug}
@@ -148,6 +148,7 @@ const LEVEL_ART: Record<string, { background: string; Icon: (props: { className?
   "lunes-negro": { background: "repeating-linear-gradient(45deg, oklch(0.34 0.13 27) 0 14px, oklch(0.28 0.11 27) 14px 28px)", Icon: LockIcon },
   "impresora-desaparecida": { background: "radial-gradient(circle at 50% 40%, oklch(0.52 0.11 75), oklch(0.27 0.06 60))", Icon: PrinterIcon },
   "alguien-ha-entrado": { background: "radial-gradient(circle at 50% 40%, oklch(0.42 0.13 300), oklch(0.22 0.07 290))", Icon: AccountsIcon },
+  "el-gusano": { background: "radial-gradient(circle at 50% 40%, oklch(0.38 0.10 150), oklch(0.20 0.05 160))", Icon: WormIcon },
 };
 const DEFAULT_ART = { background: "radial-gradient(circle, oklch(0.50 0.10 70), oklch(0.28 0.06 60))", Icon: CroquetaLogo };
 
@@ -166,12 +167,12 @@ function LevelCard({
 }) {
   const { background, Icon } = LEVEL_ART[level.slug] ?? DEFAULT_ART;
   return (
-    <article className="level-card lg:flex-col">
-      <div className="relative grid w-24 shrink-0 place-items-center overflow-hidden sm:w-36 lg:h-20 lg:w-full" style={{ background }} aria-hidden="true">
-        <Icon className="level-icon size-14 drop-shadow-lg sm:size-18 lg:size-14" />
+    <article className="level-card lg:flex-col lg:last:odd:col-span-2">
+      <div className="relative grid w-24 shrink-0 place-items-center overflow-hidden sm:w-36 lg:h-13 lg:w-full" style={{ background }} aria-hidden="true">
+        <Icon className="level-icon size-14 drop-shadow-lg sm:size-18 lg:size-10" />
         <span className="absolute top-1.5 left-2.5 text-2xl font-black text-white/90 italic [text-shadow:0_2px_4px_rgb(0_0_0/0.6)]">{level.difficulty}</span>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-4 py-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-4 py-3 lg:gap-1 lg:py-2.5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h3 className="text-xl leading-tight lg:text-lg font-black tracking-tight">
             <span className="sr-only">Nivel {level.difficulty}: </span>
@@ -179,11 +180,11 @@ function LevelCard({
           </h3>
           {inProgress && <span className="rounded-full bg-yellow-300 px-2 py-0.5 text-xs font-bold text-neutral-900">A medias</span>}
         </div>
-        <p className="text-sm text-muted-foreground">{level.summary}</p>
+        <p className="text-sm text-muted-foreground lg:text-xs lg:leading-snug">{level.summary}</p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
           <Button
             variant={inProgress ? "outline" : "default"}
-            className="h-9 px-5 font-bold"
+            className="h-9 px-5 font-bold lg:h-8"
             aria-label={`${inProgress ? "Empezar de cero" : "Jugar"} el nivel ${level.difficulty}: ${level.title}`}
             onClick={onPlay}
             disabled={busy}

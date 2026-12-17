@@ -188,6 +188,21 @@ export function NetworkMapIcon({ className }: IconProps) {
   );
 }
 
+/** Un gusano con cara de pocos amigos. */
+export function WormIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <path d="M6 38c0-9 9-9 9-2s9 7 9-3-1-16 10-16" fill="none" stroke="oklch(0.72 0.19 140)" strokeWidth="9" strokeLinecap="round" />
+      <path d="M9 34l3 3M19 39l3-3M22 26h4" stroke="oklch(0.50 0.15 140)" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="35" cy="17" r="9" fill="oklch(0.78 0.19 140)" />
+      <path d="M29 11l5 3M41 11l-5 3" stroke="oklch(0.25 0.06 140)" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="32" cy="17" r="1.8" fill="oklch(0.20 0.05 140)" />
+      <circle cx="38" cy="17" r="1.8" fill="oklch(0.20 0.05 140)" />
+      <path d="M32 22c2-1.5 4-1.5 6 0" fill="none" stroke="oklch(0.25 0.06 140)" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /** Una persona y una llave. */
 export function AccountsIcon({ className }: IconProps) {
   return (

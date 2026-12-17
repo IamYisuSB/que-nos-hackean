@@ -26,7 +26,7 @@ function TrashAppIcon(props: { className?: string }) {
 
 /** El icono de Mensajes muestra cuántos mensajes hay sin leer. */
 function ChatAppIcon({ className }: { className?: string }) {
-  const unread = useGame((g) => g.unreadMessages);
+  const unread = useGame((g) => g.unread.boss + g.unread.group);
   return (
     <span className="relative inline-block">
       <ChatIcon {...(className ? { className } : {})} />
