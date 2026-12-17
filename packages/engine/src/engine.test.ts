@@ -36,11 +36,11 @@ describe("caso 1: el correo sospechoso", () => {
     expect(computeScore(caseData, state)).toBe(1000 - 150);
   });
 
-  test("si no se hace nada, el ransomware cifra los archivos a los 90 segundos", () => {
+  test("si no se hace nada, el ransomware cifra los archivos a los 45 segundos", () => {
     let { state } = replay(caseData, [openAttachment(1000)]);
-    let r = reduce(caseData, state, a("TICK", undefined, 90_999));
+    let r = reduce(caseData, state, a("TICK", undefined, 45_999));
     expect(r.state.machines["pc-1"]!.status).toBe("infected");
-    r = reduce(caseData, r.state, a("TICK", undefined, 91_000));
+    r = reduce(caseData, r.state, a("TICK", undefined, 46_000));
     state = r.state;
     expect(state.machines["pc-1"]!.status).toBe("encrypted");
     expect(effectTypes(r.effects)).toContain("ENCRYPTED");
@@ -48,9 +48,16 @@ describe("caso 1: el correo sospechoso", () => {
   });
 
   test("los síntomas aparecen con el tiempo, uno a uno", () => {
-    const { effects } = replay(caseData, [openAttachment(0), a("TICK", undefined, 30_000)]);
+    const { effects } = replay(caseData, [openAttachment(0), a("TICK", undefined, 20_000)]);
     const symptoms = effects.filter((e) => e.type === "NOTIFY" || e.type === "MESSAGE");
-    expect(symptoms).toHaveLength(2); // error del documento (2 s) y mensaje de Paco (25 s)
+    expect(symptoms).toHaveLength(2); // error del documento (2 s) y mensaje de Paco (15 s)
+  });
+
+  test("tras el cifrado, Paco guía el rescate solo si la amenaza sigue activa", () => {
+    const guide = (actions: Parameters<typeof replay>[1]) =>
+      replay(caseData, actions).state.messages.some((m) => m.text.includes("plan de rescate"));
+    expect(guide([openAttachment(0), a("TICK", undefined, 48_000)])).toBe(true);
+    expect(guide([openAttachment(0), ...contain(10_000), a("TICK", undefined, 48_000)])).toBe(false);
   });
 
   test("los stickers llegan con el mensaje al chat y a los efectos", () => {

@@ -123,11 +123,12 @@
       "type": "ransomware",
       "name": "CroqLocker",
       "process": "factura_0423.pdf.exe",
-      "encryptAfterMs": 90000,
+      "encryptAfterMs": 45000,
       "symptoms": [
         { "afterMs": 2000, "title": "Error al abrir el documento", "text": "No se ha podido mostrar «factura_0423.pdf». El archivo puede estar dañado." },
-        { "afterMs": 25000, "from": "paco", "text": "Oye, ¿por qué va todo tan lento? ¿Has abierto algo raro? 🤔", "sticker": "under-control" },
-        { "afterMs": 55000, "title": "Uso de disco: 100 %", "text": "Un proceso desconocido está modificando muchos archivos de Documentos." }
+        { "afterMs": 15000, "from": "paco", "text": "Oye, ¿por qué va todo tan lento? ¿Has abierto algo raro? 🤔", "sticker": "under-control" },
+        { "afterMs": 30000, "title": "Uso de disco: 100 %", "text": "Un proceso desconocido está modificando muchos archivos de Documentos." },
+        { "afterMs": 47000, "from": "paco", "text": "¡¡MI RECETA SECRETA!! 😱 No pagues: nadie garantiza que nos devuelvan nada. Cierra esa nota y abre «Seguridad»: arriba tienes el plan de rescate, paso a paso." }
       ]
     }
   ],

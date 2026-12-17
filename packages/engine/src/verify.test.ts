@@ -49,7 +49,7 @@ describe("verifyRun: el servidor repite la partida", () => {
   });
 
   test("los TICK guardados reproducen el cifrado por tiempo", () => {
-    const r = verifyRun(caseData, [a("OPEN_FILE", "file-invoice", 1000), a("TICK", undefined, 91_000)], { wallClockMs: 100_000 });
+    const r = verifyRun(caseData, [a("OPEN_FILE", "file-invoice", 1000), a("TICK", undefined, 46_000)], { wallClockMs: 100_000 });
     expect(r.ok && r.state.machines["pc-1"]!.status).toBe("encrypted");
   });
 });

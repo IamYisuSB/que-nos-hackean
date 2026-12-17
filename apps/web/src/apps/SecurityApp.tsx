@@ -32,6 +32,18 @@ export function SecurityApp() {
   const backups = caseData.initialState.backups.filter((b) => b.machine === machineId);
   const playing = state.status === "playing";
 
+  // Plan de rescate: cada paso se marca solo, mirando el estado real de la partida.
+  const threatRemoved = caseData.threats.some((t) => state.threats[t.id]?.machine === machineId && state.threats[t.id]?.removed);
+  const rescueSteps: RescueStep[] = [
+    { id: "isolate", done: machine.isolated || threatRemoved, title: "Aísla el equipo", why: "Sin red, el virus no puede saltar a otros ordenadores." },
+    { id: "scan", done: threats.length > 0, title: "Analiza el equipo", why: "Hay que saber qué programa está haciendo el daño." },
+    { id: "quarantine", done: threatRemoved, title: "Pon la amenaza en cuarentena", why: "Si restauras con el virus activo, cifrará también la copia." },
+    { id: "restore", done: machine.status === "recovered", title: "Restaura una copia de seguridad", why: "Elige una hecha ANTES de la infección: mira bien la fecha y la hora." },
+    { id: "report", done: state.incidentReported, title: "Notifica el incidente", why: "Así el equipo de seguridad puede proteger al resto." },
+  ];
+  const rescuing = state.everEncrypted && playing && machine.status !== "lost";
+  const currentStep = rescuing ? rescueSteps.find((s) => !s.done)?.id : undefined;
+
   const status = (() => {
     if (machine.status === "lost") return { ok: false, icon: "✖", text: "Archivos perdidos: no queda ninguna copia válida" };
     if (machine.status === "encrypted") return { ok: false, icon: "✖", text: "Archivos cifrados por ransomware" };
@@ -58,7 +70,9 @@ export function SecurityApp() {
         </div>
       </div>
 
-      <Card title="Red">
+      {rescuing && <RescuePlan steps={rescueSteps} current={currentStep} />}
+
+      <Card title="Red" guided={currentStep === "isolate"}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm">
             {machine.isolated ? (
@@ -79,7 +93,7 @@ export function SecurityApp() {
         </div>
       </Card>
 
-      <Card title="Análisis antivirus">
+      <Card title="Análisis antivirus" guided={currentStep === "scan" || currentStep === "quarantine"}>
         {scanning ? (
           <div>
             <p className="text-sm">Analizando el equipo…</p>
@@ -118,7 +132,7 @@ export function SecurityApp() {
         )}
       </Card>
 
-      <Card title="Copias de seguridad">
+      <Card title="Copias de seguridad" guided={currentStep === "restore"}>
         <ul className="space-y-2">
           {backups.map((b) => {
             const st = state.backups[b.id]!;
@@ -139,7 +153,7 @@ export function SecurityApp() {
         </ul>
       </Card>
 
-      <Card title="Avisar del incidente">
+      <Card title="Avisar del incidente" guided={currentStep === "report"}>
         {state.incidentReported ? (
           <p className="text-sm text-os-accent">✔ Incidente notificado al equipo de seguridad.</p>
         ) : (
@@ -159,9 +173,50 @@ const primaryButton = "rounded-lg bg-os-accent px-4 py-2 text-sm font-semibold t
 const secondaryButton = "rounded-lg border border-os-border px-3 py-1.5 text-sm hover:bg-os-text/10 disabled:opacity-50";
 const dangerButton = "rounded-lg bg-os-danger px-3 py-1.5 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-50";
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
+interface RescueStep {
+  id: "isolate" | "scan" | "quarantine" | "restore" | "report";
+  done: boolean;
+  title: string;
+  why: string;
+}
+
+/** Lista de pasos que aparece cuando el ransomware ya ha cifrado los archivos. */
+function RescuePlan({ steps, current }: { steps: RescueStep[]; current: RescueStep["id"] | undefined }) {
   return (
-    <section className="rounded-xl border border-os-border p-4">
+    <section aria-label="Plan de rescate" className="rounded-xl border border-os-accent/60 bg-os-accent/10 p-4">
+      <h3 className="font-semibold">🛟 Plan de rescate</h3>
+      <p className="mb-3 text-sm text-os-muted">No pagues. Sigue estos pasos en orden:</p>
+      <ol className="space-y-2">
+        {steps.map((step, i) => {
+          const isCurrent = step.id === current;
+          return (
+            <li key={step.id} aria-current={isCurrent ? "step" : undefined} className="flex gap-3 text-sm">
+              <span
+                aria-hidden="true"
+                className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${
+                  step.done || isCurrent ? "bg-os-accent text-os-accent-fg" : "bg-os-surface-2 text-os-muted"
+                }`}
+              >
+                {step.done ? "✔" : i + 1}
+              </span>
+              <div>
+                <p className={isCurrent ? "font-semibold" : "text-os-muted"}>
+                  {step.title}
+                  {step.done && <span className="sr-only"> (hecho)</span>}
+                </p>
+                {isCurrent && <p>{step.why}</p>}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+function Card({ title, guided = false, children }: { title: string; guided?: boolean; children: React.ReactNode }) {
+  return (
+    <section className={`rounded-xl border border-os-border p-4 ${guided ? "animate-guide-pulse" : ""}`}>
       <h3 className="mb-3 font-semibold">{title}</h3>
       {children}
     </section>

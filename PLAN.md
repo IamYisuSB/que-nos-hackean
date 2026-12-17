@@ -184,7 +184,7 @@ Los casos son datos. Ejemplo orientativo (el formato real está en `packages/sha
     { "id": "file-1", "name": "factura.pdf.exe", "threat": "ransomware-1" }
   ],
   "threats": [
-    { "id": "ransomware-1", "type": "ransomware", "encryptAfterMs": 90000 }
+    { "id": "ransomware-1", "type": "ransomware", "encryptAfterMs": 45000 }
   ],
   "rules": [
     {
