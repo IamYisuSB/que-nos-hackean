@@ -1,5 +1,5 @@
 import { usePcInfo } from "../game/store.ts";
-import { type Theme, useSettings, WALLPAPERS, type WallpaperId } from "../os/settings.ts";
+import { type Theme, useSettings, useWallpaper, WALLPAPERS, type WallpaperId } from "../os/settings.ts";
 
 const THEMES: { id: Theme; label: string }[] = [
   { id: "dark", label: "Oscuro" },
@@ -7,17 +7,19 @@ const THEMES: { id: Theme; label: string }[] = [
 ];
 
 export function SettingsApp() {
-  const { theme, wallpaper, setTheme, setWallpaper, sound, setSound } = useSettings();
-  const { user, machine } = usePcInfo();
+  const { theme, setTheme, setWallpaper, sound, setSound } = useSettings();
+  const { user, userId, machine } = usePcInfo();
+  const wallpaper = useWallpaper(userId);
+  const wallpapers = (Object.keys(WALLPAPERS) as WallpaperId[]).filter((id) => (WALLPAPERS[id].owner ?? userId) === userId);
 
   return (
     <div className="space-y-6 p-5">
       <fieldset>
         <legend className="mb-2 font-semibold">Fondo de escritorio</legend>
-        <div className="grid grid-cols-3 gap-3">
-          {(Object.keys(WALLPAPERS) as WallpaperId[]).map((id) => (
+        <div className={`grid gap-3 ${wallpapers.length > 3 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
+          {wallpapers.map((id) => (
             <label key={id} className="group cursor-pointer">
-              <input type="radio" name="wallpaper" value={id} checked={wallpaper === id} onChange={() => setWallpaper(id)} className="peer sr-only" />
+              <input type="radio" name="wallpaper" value={id} checked={wallpaper === id} onChange={() => setWallpaper(id, userId)} className="peer sr-only" />
               <span
                 className="block aspect-video rounded-lg border-2 border-os-border bg-cover peer-checked:border-os-accent peer-focus-visible:ring-2 peer-focus-visible:ring-os-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-os-surface"
                 style={{ background: WALLPAPERS[id].css }}

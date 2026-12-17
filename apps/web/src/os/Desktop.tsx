@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { APP_REGISTRY } from "../apps/registry.tsx";
 import { CallScreen } from "../game/CallScreen.tsx";
 import { FakePopups } from "../game/FakePopups.tsx";
-import { useGame, usePlayerMachine } from "../game/store.ts";
+import { useGame, usePcInfo, usePlayerMachine } from "../game/store.ts";
 import { APP_META, type AppId, desktopApps } from "./appMeta.ts";
 import { useIsMobile } from "./hooks.ts";
 import { NotificationCenter, Toasts } from "./Notifications.tsx";
+import { useWallpaper, WALLPAPERS } from "./settings.ts";
 import { StartMenu } from "./StartMenu.tsx";
 import { useOs } from "./store.ts";
 import { Taskbar } from "./Taskbar.tsx";
@@ -95,6 +96,7 @@ export function Desktop() {
 function DesktopIcon({ appId, selected, onSelect }: { appId: AppId; selected: boolean; onSelect: () => void }) {
   const openApp = useOs((s) => s.openApp);
   const highlighted = useGame((g) => g.highlight === appId);
+  const busyWallpaper = WALLPAPERS[useWallpaper(usePcInfo().userId)].busy;
   const pointerType = useRef("mouse");
   const { Icon } = APP_REGISTRY[appId];
   const title = APP_META[appId].title;
@@ -133,7 +135,7 @@ function DesktopIcon({ appId, selected, onSelect }: { appId: AppId; selected: bo
         </span>
       )}
       <Icon className="size-12 drop-shadow" />
-      <span className="leading-tight">{title}</span>
+      <span className={`leading-tight ${busyWallpaper ? "rounded bg-black/70 px-1.5 py-0.5" : ""}`}>{title}</span>
     </button>
   );
 }

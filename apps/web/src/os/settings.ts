@@ -1,10 +1,11 @@
 import { create } from "zustand";
+import luciaWallpaperUrl from "../assets/fondo-lucia.webp";
 import { persist } from "zustand/middleware";
 
 export type Theme = "dark" | "light";
-export type WallpaperId = "bosque" | "croqueta" | "circuito";
+export type WallpaperId = "bosque" | "croqueta" | "circuito" | "fiesta";
 
-export const WALLPAPERS: Record<WallpaperId, { name: string; css: string }> = {
+export const WALLPAPERS: Record<WallpaperId, { name: string; css: string; busy?: boolean; owner?: string }> = {
   bosque: {
     name: "Bosque",
     css: "radial-gradient(circle at 20% 20%, oklch(0.55 0.14 150) 0%, transparent 45%), radial-gradient(circle at 80% 70%, oklch(0.45 0.12 170) 0%, transparent 50%), linear-gradient(160deg, oklch(0.30 0.07 155), oklch(0.18 0.04 160))",
@@ -17,6 +18,14 @@ export const WALLPAPERS: Record<WallpaperId, { name: string; css: string }> = {
     name: "Circuito",
     css: "repeating-linear-gradient(0deg, oklch(0.70 0.17 150 / 0.08) 0 1px, transparent 1px 32px), repeating-linear-gradient(90deg, oklch(0.70 0.17 150 / 0.08) 0 1px, transparent 1px 32px), linear-gradient(180deg, oklch(0.20 0.03 160), oklch(0.13 0.02 160))",
   },
+  fiesta: {
+    name: "Fiesta",
+    // Dibujo muy cargado: lleva un velo oscuro y los nombres de los iconos, una etiqueta.
+    busy: true,
+    // Solo existe en el PC de Lucía («Lunes negro»).
+    owner: "lucia",
+    css: `linear-gradient(oklch(0.18 0.03 60 / 0.25), oklch(0.18 0.03 60 / 0.25)), url("${luciaWallpaperUrl}") center / cover`,
+  },
 };
 
 const DEFAULT_NOTE = `Cosas pendientes:
@@ -27,6 +36,8 @@ const DEFAULT_NOTE = `Cosas pendientes:
 interface SettingsState {
   theme: Theme;
   wallpaper: WallpaperId;
+  /** Fondo propio de los PC que no son de Alex, por id de su dueño. */
+  ownerWallpapers: Record<string, WallpaperId>;
   notes: string;
   /** Como en un PC real, por defecto se ocultan las extensiones de archivo (y por eso engaña «factura.pdf.exe»). */
   showExtensions: boolean;
@@ -34,10 +45,14 @@ interface SettingsState {
   sound: boolean;
   setSound: (sound: boolean) => void;
   setTheme: (theme: Theme) => void;
-  setWallpaper: (wallpaper: WallpaperId) => void;
+  /** Cambia el fondo del PC de `owner`. */
+  setWallpaper: (wallpaper: WallpaperId, owner: string) => void;
   setNotes: (notes: string) => void;
   setShowExtensions: (show: boolean) => void;
 }
+
+/** Fondo del PC de `owner`: el suyo si lo tiene; si no, el de Alex. */
+export const useWallpaper = (owner: string) => useSettings((s) => s.ownerWallpapers[owner] ?? s.wallpaper);
 
 /** Preferencias que se guardan en el navegador (localStorage) entre visitas. */
 export const useSettings = create<SettingsState>()(
@@ -45,19 +60,21 @@ export const useSettings = create<SettingsState>()(
     (set) => ({
       theme: "dark",
       wallpaper: "bosque",
+      ownerWallpapers: { lucia: "fiesta" },
       notes: DEFAULT_NOTE,
       showExtensions: false,
       sound: true,
       setSound: (sound) => set({ sound }),
       setTheme: (theme) => set({ theme }),
-      setWallpaper: (wallpaper) => set({ wallpaper }),
+      setWallpaper: (wallpaper, owner) =>
+        set((s) => (owner in s.ownerWallpapers ? { ownerWallpapers: { ...s.ownerWallpapers, [owner]: wallpaper } } : { wallpaper })),
       setNotes: (notes) => set({ notes: notes.slice(0, 20_000) }),
       setShowExtensions: (showExtensions) => set({ showExtensions }),
     }),
     {
       name: "hle-settings",
       version: 1,
-      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, notes: s.notes, showExtensions: s.showExtensions, sound: s.sound }),
+      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, ownerWallpapers: s.ownerWallpapers, notes: s.notes, showExtensions: s.showExtensions, sound: s.sound }),
     },
   ),
 );

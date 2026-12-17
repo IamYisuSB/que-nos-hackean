@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { AccountScreen } from "./account/AccountScreen.tsx";
 import { authClient } from "./account/auth.ts";
 import { LobbyScreen } from "./account/LobbyScreen.tsx";
-import { useGame } from "./game/store.ts";
+import { useGame, usePcInfo } from "./game/store.ts";
 import { OS } from "./os/OS.tsx";
-import { useSettings, WALLPAPERS } from "./os/settings.ts";
+import { useSettings, useWallpaper, WALLPAPERS } from "./os/settings.ts";
 
 /** Elección de caso -> PC simulado. Se juega sin cuenta; la cuenta es opcional, para el ranking y para seguir en otro dispositivo. */
 export function App() {
@@ -39,7 +39,7 @@ function Loading() {
 /** Aplica el tema y el fondo elegidos en Ajustes. */
 function useTheme() {
   const theme = useSettings((s) => s.theme);
-  const wallpaper = useSettings((s) => s.wallpaper);
+  const wallpaper = useWallpaper(usePcInfo().userId);
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle("theme-light", theme === "light");
