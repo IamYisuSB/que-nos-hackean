@@ -107,6 +107,8 @@ function OfficialStatus() {
   const official = useGame((g) => g.official);
   const sync = useGame((g) => g.sync);
   const message = useGame((g) => g.syncMessage);
+  const guest = useGame((g) => g.guestRun !== null);
+  if (guest) return <p className="mt-2 text-sm text-os-muted">Juegas sin cuenta: esta puntuación no sale en el ranking.</p>;
   const text = official
     ? "✔ Puntuación comprobada por el servidor: cuenta para el ranking."
     : sync === "blocked"

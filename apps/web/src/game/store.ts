@@ -8,6 +8,7 @@ import { create } from "zustand";
 import { ApiError, api } from "../account/api.ts";
 import type { AppId } from "../os/appMeta.ts";
 import { useOs } from "../os/store.ts";
+import { clearGuestRun, newGuestRun, writeGuestRun } from "./guest.ts";
 import { createSync, type SyncStatus } from "./sync.ts";
 
 const REPORT_DELAY_MS = 2500;
@@ -16,6 +17,8 @@ const CHAT_OPEN_DELAY_MS = 700;
 interface GameStore {
   /** Partida elegida en la pantalla de casos. Sin partida no hay PC. */
   runId: string | null;
+  /** Partida sin cuenta: se guarda en el navegador en vez de en el servidor. */
+  guestRun: Run | null;
   caseData: CaseData | null;
   state: GameState | null;
   /** Acciones de la partida. Los TICK solo se guardan si cambian algo (síntomas, cifrado) o al hacer una pausa. */
@@ -36,7 +39,7 @@ interface GameStore {
   unreadMessages: number;
 
   /** Prepara una partida nueva o a medias: repite sus acciones para volver al mismo punto. */
-  load: (run: Run) => void;
+  load: (run: Run, guest: boolean) => void;
   /** El escritorio está en pantalla: el reloj sigue donde se quedó. */
   resume: () => void;
   /** Para el reloj y guarda por dónde vamos. */
@@ -60,6 +63,7 @@ const clearTimers = () => {
 
 const emptyGame = {
   runId: null,
+  guestRun: null,
   caseData: null,
   state: null,
   actions: [],
@@ -93,12 +97,13 @@ export const flushSync = () => sync.flush();
 export const useGame = create<GameStore>()((set, get) => ({
   ...emptyGame,
 
-  load: (run) => {
+  load: (run, guest) => {
     clearTimers();
     const played = run.actions.some((a) => a.type !== "TICK");
     set({
       ...emptyGame,
       runId: run.id,
+      guestRun: guest ? run : null,
       caseData: run.case,
       state: run.actions.length > 0 ? replay(run.case, run.actions).state : createInitialState(run.case),
       actions: run.actions,
@@ -114,7 +119,7 @@ export const useGame = create<GameStore>()((set, get) => ({
     set({ running: true, startedAt: performance.now() - state.elapsedMs });
     if (state.status !== "playing") {
       // Se cerró la pestaña justo al acabar: falta validar el resultado.
-      if (!official) void sync.finish(runId, actions);
+      if (!official) persist(runId, actions, true);
       later(() => useOs.getState().openApp("report"), CHAT_OPEN_DELAY_MS);
       return;
     }
@@ -140,15 +145,15 @@ export const useGame = create<GameStore>()((set, get) => ({
   },
 
   restart: async () => {
-    const { caseData, restarting } = get();
+    const { caseData, restarting, guestRun } = get();
     if (!caseData || restarting) return;
     set({ restarting: true });
     try {
       await sync.flush();
-      const run = await api.startRun(caseData.slug);
+      const run = guestRun ? newGuestRun(caseData, guestRun.caseVersion) : await api.startRun(caseData.slug);
       useOs.getState().closeAllWindows();
       useOs.getState().clearNotifications();
-      get().load(run);
+      get().load(run, guestRun !== null);
       get().resume();
     } catch (err) {
       set({ restarting: false });
@@ -186,6 +191,22 @@ export const useGame = create<GameStore>()((set, get) => ({
   },
 }));
 
+/** Guarda la partida donde toque: en el servidor (con cuenta) o en el navegador (sin cuenta). */
+function persist(runId: string, actions: GameAction[], finished: boolean) {
+  const { guestRun, sync: status } = useGame.getState();
+  if (!guestRun) {
+    if (finished) void sync.finish(runId, actions);
+    else sync.save(runId, actions);
+    return;
+  }
+  if (finished) return clearGuestRun();
+  const ok = writeGuestRun(guestRun, actions);
+  if (!ok && status !== "blocked") {
+    useGame.setState({ sync: "blocked" });
+    useOs.getState().notify("⚠ La partida no se está guardando", "Tu navegador no deja guardar datos. Puedes seguir jugando, pero no cierres la pestaña.");
+  }
+}
+
 /** Pasa una acción por el motor, la apunta si hace falta y la deja lista para guardar. */
 function advance(type: ActionType, target?: string, checkpoint = false): GameEffect[] {
   const { runId, caseData, state, actions, startedAt } = useGame.getState();
@@ -196,8 +217,8 @@ function advance(type: ActionType, target?: string, checkpoint = false): GameEff
   const keep = type !== "TICK" || checkpoint || result.effects.length > 0;
   const next = keep ? [...actions, action] : actions;
   useGame.setState({ state: result.state, actions: next });
-  if (result.state.status !== "playing") void sync.finish(runId, next);
-  else if (keep) sync.save(runId, next);
+  if (result.state.status !== "playing") persist(runId, next, true);
+  else if (keep) persist(runId, next, false);
   handleEffects(caseData, result.effects);
   return result.effects;
 }

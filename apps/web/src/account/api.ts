@@ -7,6 +7,7 @@ import {
   type FinishRunResult,
   finishRunResultSchema,
   type GameAction,
+  publishedCaseSchema,
   type Ranking,
   rankingSchema,
   type Run,
@@ -50,6 +51,7 @@ async function request(method: string, path: string, body?: unknown): Promise<un
 
 export const api = {
   cases: async (): Promise<CaseSummary[]> => caseSummarySchema.array().parse(await request("GET", "/cases")),
+  case: async (slug: string) => publishedCaseSchema.parse(await request("GET", `/cases/${encodeURIComponent(slug)}`)),
   ranking: async (slug: string): Promise<Ranking> => rankingSchema.parse(await request("GET", `/ranking?case=${encodeURIComponent(slug)}`)),
   activeRun: async (): Promise<Run | null> => activeRunSchema.parse(await request("GET", "/runs/active")).run,
   run: async (id: string): Promise<Run> => runSchema.parse(await request("GET", `/runs/${id}`)),

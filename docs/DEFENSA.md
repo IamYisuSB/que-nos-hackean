@@ -88,6 +88,7 @@ Hay 25 tests del motor que recorren los caminos: reportar el correo sin abrir na
 
 ### Decisiones importantes, explicadas
 
+- **Se juega sin cuenta.** La web abre directamente en los casos, porque obligar a registrarse echa para atrás a quien solo quiere probar. Sin cuenta, la partida se guarda en el navegador (`apps/web/src/game/guest.ts`). La cuenta es opcional: sirve para salir en el ranking y seguir en otro dispositivo.
 - **El servidor no se fía del navegador.** El navegador envía la lista de acciones, nunca los puntos. El servidor repite la partida con el mismo motor (`verifyRun`) y calcula la puntuación oficial. Si alguien añade `"score": 999999` a la petición, se ignora.
 - **Comprobaciones de la partida:** los tiempos no pueden ir hacia atrás, la partida no puede durar más que el tiempo real desde que se creó, no puede haber acciones después del final y no se puede reescribir lo que ya estaba guardado.
 - **Login con Better Auth** (email y contraseña). Guarda las contraseñas con hash, usa cookies `HttpOnly` (JavaScript no puede leerlas), rechaza peticiones de otras webs y limita a 5 intentos de login por minuto. El rol de administrador no se puede enviar desde el registro.

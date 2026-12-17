@@ -2,6 +2,7 @@ import type { CaseSummary, RankingEntry, Run } from "@hle/shared";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { newGuestRun, readGuestRun } from "../game/guest.ts";
 import { flushSync, useGame } from "../game/store.ts";
 import { useOs } from "../os/store.ts";
 import { ApiError, api } from "./api.ts";
@@ -15,8 +16,9 @@ interface LobbyData {
 
 const message = (err: unknown) => (err instanceof ApiError ? err.message : "Algo ha fallado. Inténtalo de nuevo.");
 
-/** Elección de caso, partida a medias y ranking. */
-export function LobbyScreen({ alias }: { alias: string }) {
+/** Elección de caso, partida a medias y ranking. `alias` es null si se juega sin cuenta. */
+export function LobbyScreen({ alias, onAccount }: { alias: string | null; onAccount: () => void }) {
+  const guest = alias === null;
   const [data, setData] = useState<LobbyData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -26,17 +28,17 @@ export function LobbyScreen({ alias }: { alias: string }) {
     try {
       // Si venimos de una partida, primero termina de guardarse.
       await flushSync();
-      const [cases, active] = await Promise.all([api.cases(), api.activeRun()]);
+      const [cases, active] = await Promise.all([api.cases(), guest ? readGuestRun() : api.activeRun()]);
       const rankings = await Promise.all(cases.map((c) => api.ranking(c.slug)));
       setData({ cases, active, rankings: Object.fromEntries(rankings.map((r) => [r.caseSlug, r.entries])) });
     } catch (err) {
       setError(message(err));
     }
-  }, []);
+  }, [guest]);
   useEffect(() => void refresh(), [refresh]);
 
   const play = (run: Run) => {
-    useGame.getState().load(run);
+    useGame.getState().load(run, guest);
     useOs.getState().boot();
   };
   const run = async (task: () => Promise<void>) => {
@@ -49,11 +51,15 @@ export function LobbyScreen({ alias }: { alias: string }) {
       setBusy(false);
     }
   };
-  const startNew = (slug: string) => run(async () => play(await api.startRun(slug)));
+  const startNew = (slug: string) => run(async () => {
+      if (!guest) return play(await api.startRun(slug));
+      const { version, content } = await api.case(slug);
+      play(newGuestRun(content, version));
+    });
   // Se vuelve a pedir: puede que haya avanzado en otro dispositivo con esta pantalla abierta.
   const resume = () =>
     run(async () => {
-      const active = await api.activeRun();
+      const active = guest ? readGuestRun() : await api.activeRun();
       if (active) return play(active);
       await refresh();
       setBusy(false);
@@ -70,11 +76,19 @@ export function LobbyScreen({ alias }: { alias: string }) {
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-black tracking-tight">Hackea la empresa</h1>
-            <p className="text-muted-foreground">Hola, {alias}. Elige un caso.</p>
+            <p className="text-muted-foreground">
+              {guest ? "Aprende a reconocer amenazas en un PC simulado. Elige un caso y juega." : `Hola, ${alias}. Elige un caso.`}
+            </p>
           </div>
-          <Button variant="outline" className="h-9 px-3" onClick={() => void signOut()} disabled={busy}>
-            Salir de la cuenta
-          </Button>
+          {guest ? (
+            <Button variant="outline" className="h-9 px-3" onClick={onAccount} disabled={busy}>
+              Cuenta (opcional)
+            </Button>
+          ) : (
+            <Button variant="outline" className="h-9 px-3" onClick={() => void signOut()} disabled={busy}>
+              Salir de la cuenta
+            </Button>
+          )}
         </header>
 
         {error && (
@@ -110,6 +124,7 @@ export function LobbyScreen({ alias }: { alias: string }) {
                   {active && <p className="text-sm text-muted-foreground">Si empiezas de cero, la partida a medias se pierde.</p>}
                 </div>
                 <RankingList entries={data.rankings[c.slug] ?? []} />
+                {guest && <p className="text-sm text-muted-foreground">Sin cuenta, tu partida se guarda en este navegador y no sale en el ranking.</p>}
               </CardContent>
             </Card>
           );
@@ -124,7 +139,7 @@ function RankingList({ entries }: { entries: RankingEntry[] }) {
     <section>
       <h3 className="mb-2 font-semibold">Mejores puntuaciones</h3>
       {entries.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nadie ha terminado este caso todavía. Puedes ser la primera persona.</p>
+        <p className="text-sm text-muted-foreground">Todavía no hay puntuaciones en este caso.</p>
       ) : (
         <ol className="text-sm">
           {entries.map((e, i) => (

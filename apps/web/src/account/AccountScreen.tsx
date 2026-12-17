@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { authClient, authErrorMessage } from "./auth.ts";
 
 /** Registro e inicio de sesión reales (no confundir con el PIN del PC, que es parte del juego). */
-export function AccountScreen() {
+export function AccountScreen({ onBack }: { onBack: () => void }) {
   return (
     <main className="fixed inset-0 overflow-y-auto bg-background text-foreground">
       <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center gap-6 p-4 py-8">
@@ -19,7 +19,7 @@ export function AccountScreen() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Tu cuenta</CardTitle>
-            <CardDescription>Sirve para guardar tus partidas y salir en el ranking.</CardDescription>
+            <CardDescription>Es opcional. Sirve para salir en el ranking y seguir tus partidas en otro dispositivo.</CardDescription>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="sign-in" className="gap-4">
@@ -36,6 +36,9 @@ export function AccountScreen() {
             </Tabs>
           </CardContent>
         </Card>
+        <Button variant="ghost" className="h-10" onClick={onBack}>
+          ← Seguir sin cuenta
+        </Button>
       </div>
     </main>
   );

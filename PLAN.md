@@ -307,7 +307,7 @@ Motor con tests, esquema de casos (con `initialState`, condiciones y `scoring`),
 **Hecho cuando:** el caso 1 se puede ganar, perder y recuperar. **Pruébalo con 3 personas antes de seguir.**
 
 ### Fase 3: Usuarios y partidas [ENTREGA]
-Registro, login, guardado, puntuación validada en el servidor y ranking.
+Registro, login, guardado, puntuación validada en el servidor y ranking. **Se juega sin cuenta**; la cuenta es opcional, para el ranking y para seguir en otro dispositivo.
 
 **Hecho cuando:** una partida se retoma desde otro dispositivo y una puntuación inventada por el cliente no cuenta.
 

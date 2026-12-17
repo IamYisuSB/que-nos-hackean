@@ -47,6 +47,8 @@ Las ventanas falsas del virus (`game/FakePopups.tsx`) son solo decoración: apar
 ## Cuentas y partidas
 
 ```text
+Sin cuenta: elegir caso ─► PC simulado (la partida se guarda en el navegador, game/guest.ts)
+
 Cuenta (Better Auth) ─► elegir caso ─► POST /api/runs ─► PC simulado
                                                          │  PUT  /api/runs/:id         guardar acciones
                                                          └► POST /api/runs/:id/finish  validar y puntuar

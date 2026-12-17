@@ -30,6 +30,9 @@ export const caseSummarySchema = z.object({
 });
 export type CaseSummary = z.infer<typeof caseSummarySchema>;
 
+/** GET /api/cases/:slug */
+export const publishedCaseSchema = z.object({ version: z.number(), content: caseSchema });
+
 export const actionListSchema = z.array(gameActionSchema).max(MAX_RUN_ACTIONS);
 
 /** POST /api/runs */
