@@ -90,6 +90,11 @@ export function SecurityApp() {
               Aislar de la red
             </button>
           )}
+          {machine.isolated && caseData.network && (
+            <button type="button" disabled={!playing} onClick={() => dispatch("RECONNECT", machineId)} className={secondaryButton}>
+              Volver a conectar
+            </button>
+          )}
         </div>
       </Card>
 
@@ -133,6 +138,7 @@ export function SecurityApp() {
       </Card>
 
       <Card title="Copias de seguridad" guided={currentStep === "restore"}>
+        {backups.length === 0 && <p className="text-sm text-os-muted">No hay copias de este equipo.</p>}
         <ul className="space-y-2">
           {backups.map((b) => {
             const st = state.backups[b.id]!;

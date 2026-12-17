@@ -3,7 +3,7 @@ import { APP_REGISTRY } from "../apps/registry.tsx";
 import { CallScreen } from "../game/CallScreen.tsx";
 import { FakePopups } from "../game/FakePopups.tsx";
 import { useGame, usePlayerMachine } from "../game/store.ts";
-import { APP_META, type AppId, DESKTOP_APPS } from "./appMeta.ts";
+import { APP_META, type AppId, desktopApps } from "./appMeta.ts";
 import { useIsMobile } from "./hooks.ts";
 import { NotificationCenter, Toasts } from "./Notifications.tsx";
 import { StartMenu } from "./StartMenu.tsx";
@@ -18,6 +18,7 @@ export function Desktop() {
   const areaRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<AppId | null>(null);
   const machineStatus = usePlayerMachine()?.status;
+  const hasNetwork = useGame((g) => g.caseData?.network !== undefined);
   const inCall = useGame((g) => g.inCall);
   const infected = machineStatus === "infected";
   const encrypted = machineStatus === "encrypted" || machineStatus === "lost";
@@ -63,7 +64,7 @@ export function Desktop() {
           className="flex h-full flex-col flex-wrap content-start gap-2 p-3"
           onPointerDown={(e) => e.target === e.currentTarget && setSelected(null)}
         >
-          {DESKTOP_APPS.map((appId) => (
+          {desktopApps(hasNetwork).map((appId) => (
             <li key={appId}>
               <DesktopIcon appId={appId} selected={selected === appId} onSelect={() => setSelected(appId)} />
             </li>

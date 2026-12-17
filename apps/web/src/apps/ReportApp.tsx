@@ -74,7 +74,7 @@ export function ReportApp() {
       </section>
 
       <section>
-        <h4 className="mb-2 font-semibold">Señales de alarma que había</h4>
+        <h4 className="mb-2 font-semibold">Señales y pistas que había</h4>
         <ul className="space-y-1.5 text-sm">
           {caseData.signals.map((s) => {
             const found = state.signalsFound.includes(s.id);

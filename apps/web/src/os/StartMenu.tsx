@@ -1,14 +1,15 @@
 import { useEffect, useRef } from "react";
 import { APP_REGISTRY } from "../apps/registry.tsx";
 import { Avatar } from "../game/Avatar.tsx";
-import { usePcInfo } from "../game/store.ts";
-import { APP_META, DESKTOP_APPS } from "./appMeta.ts";
+import { useGame, usePcInfo } from "../game/store.ts";
+import { APP_META, desktopApps } from "./appMeta.ts";
 import { LogoutIcon, PowerIcon } from "./icons.tsx";
 import { useOs } from "./store.ts";
 
 export function StartMenu() {
   const open = useOs((s) => s.startMenuOpen);
   const { setStartMenuOpen, openApp, logout, shutdown } = useOs.getState();
+  const hasNetwork = useGame((g) => g.caseData?.network !== undefined);
   const { user, userId } = usePcInfo();
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -48,7 +49,7 @@ export function StartMenu() {
 
         <p className="px-4 pt-3 text-xs font-semibold tracking-wider text-os-muted uppercase">Aplicaciones</p>
         <ul className="p-2">
-          {DESKTOP_APPS.map((appId) => {
+          {desktopApps(hasNetwork).map((appId) => {
             const { Icon } = APP_REGISTRY[appId];
             const meta = APP_META[appId];
             return (

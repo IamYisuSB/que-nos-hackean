@@ -168,6 +168,39 @@ export function ChatIcon({ className }: IconProps) {
   );
 }
 
+export function TerminalIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <rect x="4" y="8" width="40" height="32" rx="5" fill="oklch(0.22 0.02 165)" stroke="oklch(0.55 0.10 155)" strokeWidth="2" />
+      <path d="M12 18l7 6-7 6M23 31h12" fill="none" stroke="oklch(0.82 0.17 150)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function NetworkMapIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <path d="M24 12v14M24 24L11 36M24 24l13 12" stroke="oklch(0.75 0.09 220)" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="24" cy="11" r="7" fill="oklch(0.65 0.14 220)" />
+      <circle cx="11" cy="37" r="6" fill="oklch(0.72 0.16 150)" />
+      <circle cx="37" cy="37" r="6" fill="oklch(0.78 0.15 80)" />
+    </svg>
+  );
+}
+
+export function PrinterIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <rect x="14" y="5" width="20" height="14" rx="2" fill="oklch(0.95 0.01 250)" />
+      <rect x="5" y="16" width="38" height="19" rx="5" fill="oklch(0.58 0.04 250)" />
+      <circle cx="36" cy="22" r="2" fill="oklch(0.65 0.22 27)" />
+      <rect x="13" y="27" width="22" height="16" rx="2" fill="oklch(0.97 0.01 250)" />
+      <path d="M21 32.5a3.2 3.2 0 1 1 4.6 2.9c-1 .5-1.6 1-1.6 2" fill="none" stroke="oklch(0.50 0.16 27)" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="24" cy="40.3" r="1.2" fill="oklch(0.50 0.16 27)" />
+    </svg>
+  );
+}
+
 export function ReportIcon({ className }: IconProps) {
   return (
     <svg {...base} viewBox="0 0 48 48" className={className}>

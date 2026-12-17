@@ -26,7 +26,8 @@ export function Window({ win, isMobile }: { win: WindowState; isMobile: boolean 
 
   // Al abrirse, la ventana recibe el foco del teclado y deja de estar señalada por el jefe.
   useEffect(() => {
-    ref.current?.focus();
+    // Si la app ya ha puesto el foco en algo suyo (como la línea de la terminal), se respeta.
+    if (!ref.current?.contains(document.activeElement)) ref.current?.focus();
     useGame.getState().clearHighlight(win.appId);
   }, [win.appId]);
 

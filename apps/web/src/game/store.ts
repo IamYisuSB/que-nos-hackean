@@ -53,7 +53,8 @@ interface GameStore {
   playNext: (slug: string) => Promise<void>;
   /** Cuelga la llamada de la introducción y pone el reloj en marcha. */
   endCall: () => void;
-  dispatch: (type: ActionType, target?: string) => GameEffect[];
+  /** `value` es la dirección nueva en SET_IP. */
+  dispatch: (type: ActionType, target?: string, value?: string) => GameEffect[];
   nextBriefingStep: () => void;
   skipBriefing: () => void;
   clearHighlight: (app: AppId) => void;
@@ -142,7 +143,7 @@ export const useGame = create<GameStore>()((set, get) => ({
     if (!runId || !state || !running) return;
     clearTimers();
     // Un último TICK: recargar la página no devuelve tiempo de la cuenta atrás.
-    if (state.status === "playing") advance("TICK", undefined, true);
+    if (state.status === "playing") advance("TICK", undefined, undefined, true);
     set({ running: false });
     void sync.flush();
   },
@@ -178,7 +179,7 @@ export const useGame = create<GameStore>()((set, get) => ({
     get().resume();
   },
 
-  dispatch: (type, target) => (get().running ? advance(type, target) : []),
+  dispatch: (type, target, value) => (get().running ? advance(type, target, value) : []),
 
   nextBriefingStep: () => {
     const { caseData, briefingStep } = get();
@@ -239,11 +240,11 @@ function persist(runId: string, actions: GameAction[], finished: boolean) {
 }
 
 /** Pasa una acción por el motor, la apunta si hace falta y la deja lista para guardar. */
-function advance(type: ActionType, target?: string, checkpoint = false): GameEffect[] {
+function advance(type: ActionType, target?: string, value?: string, checkpoint = false): GameEffect[] {
   const { runId, caseData, state, actions, startedAt } = useGame.getState();
   if (!runId || !caseData || !state || state.status !== "playing") return [];
   const at = Math.max(state.elapsedMs, Math.round(performance.now() - startedAt));
-  const action: GameAction = target === undefined ? { type, at } : { type, target, at };
+  const action: GameAction = { type, at, ...(target === undefined ? {} : { target }), ...(value === undefined ? {} : { value }) };
   const result = reduce(caseData, state, action);
   const keep = type !== "TICK" || checkpoint || result.effects.length > 0;
   const next = keep ? [...actions, action] : actions;
@@ -304,7 +305,7 @@ function handleEffects(caseData: CaseData, effects: GameEffect[]) {
 document.addEventListener("visibilitychange", () => {
   const { running, state } = useGame.getState();
   if (document.visibilityState !== "hidden" || !running || state?.status !== "playing") return;
-  advance("TICK", undefined, true);
+  advance("TICK", undefined, undefined, true);
   void sync.flush();
 });
 

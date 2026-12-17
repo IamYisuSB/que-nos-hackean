@@ -1,16 +1,18 @@
 import type { ComponentType } from "react";
 import { useGame } from "../game/store.ts";
 import type { AppId } from "../os/appMeta.ts";
-import { ChatIcon, FolderIcon, LockIcon, MailIcon, NotesIcon, ReportIcon, SettingsIcon, ShieldIcon, TrashIcon } from "../os/icons.tsx";
+import { ChatIcon, FolderIcon, LockIcon, MailIcon, NetworkMapIcon, NotesIcon, ReportIcon, SettingsIcon, ShieldIcon, TerminalIcon, TrashIcon } from "../os/icons.tsx";
 import { useOs } from "../os/store.ts";
 import { ChatApp } from "./ChatApp.tsx";
 import { FilesApp } from "./FilesApp.tsx";
 import { MailApp } from "./MailApp.tsx";
+import { NetworkApp } from "./NetworkApp.tsx";
 import { NotesApp } from "./NotesApp.tsx";
 import { RansomApp } from "./RansomApp.tsx";
 import { ReportApp } from "./ReportApp.tsx";
 import { SecurityApp } from "./SecurityApp.tsx";
 import { SettingsApp } from "./SettingsApp.tsx";
+import { TerminalApp } from "./TerminalApp.tsx";
 import { TrashApp } from "./TrashApp.tsx";
 
 type IconComponent = ComponentType<{ className?: string }>;
@@ -43,6 +45,8 @@ export const APP_REGISTRY: Record<AppId, { Icon: IconComponent; Component: Compo
   files: { Icon: FolderIcon, Component: FilesApp },
   security: { Icon: ShieldIcon, Component: SecurityApp },
   chat: { Icon: ChatAppIcon, Component: ChatApp },
+  terminal: { Icon: TerminalIcon, Component: TerminalApp },
+  network: { Icon: NetworkMapIcon, Component: NetworkApp },
   notes: { Icon: NotesIcon, Component: NotesApp },
   trash: { Icon: TrashAppIcon, Component: TrashApp },
   settings: { Icon: SettingsIcon, Component: SettingsApp },
