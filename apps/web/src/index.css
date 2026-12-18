@@ -507,23 +507,10 @@ body {
   }
 }
 
-/* Susto del nivel 11: el PC «infectado» por gato.exe. Líneas de interferencia suaves, sin destellos. */
+/* Susto del nivel 11: el reproductor «infectado» tapa el PC. Líneas de interferencia suaves, sin destellos. */
 .scare-layer {
-  background:
-    repeating-linear-gradient(0deg, oklch(0.8 0.17 145 / 0.06) 0 1px, transparent 1px 4px),
+  background-image:
+    repeating-linear-gradient(0deg, oklch(0.8 0.17 145 / 0.05) 0 1px, transparent 1px 4px),
     radial-gradient(ellipse at center, transparent 55%, oklch(0 0 0 / 0.35));
   backdrop-filter: saturate(0.6);
-}
-.scare-cat {
-  animation: scare-cat-in 700ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-}
-@keyframes scare-cat-in {
-  from {
-    opacity: 0;
-    transform: translateY(45%) scale(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }

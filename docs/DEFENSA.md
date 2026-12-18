@@ -534,13 +534,13 @@ Es una imagen hecha con IA de un bar inventado, El Rincón de Manoli. Como las d
 
 ## Nivel 11: La licencia Premium
 
-**1. ¿El gato que bloquea la pantalla no rompe la regla de no bloquear al jugador?**
+**1. ¿El vídeo que no se deja cerrar no rompe la regla de no bloquear al jugador?**
 
-No bloquea el navegador: solo tapa el PC del juego durante 12,5 segundos, como hace el *scareware* de verdad. No fuerza pantalla completa, dice «Simulación» y cuánto falta, y la pestaña se puede cerrar siempre. Al entrar en el nivel se avisa de que hay sonidos fuertes y se puede silenciar solo ese caso (también desde Ajustes). El sonido va al 40 % del volumen y, con «reducir movimiento», el gato sale quieto.
+No bloquea el navegador: es una ventana del PC del juego (un reproductor falso) que no se cierra ni se pausa durante un minuto, como hace el *scareware* de verdad, y luego se cierra sola. No fuerza pantalla completa, dice «Simulación», enseña cuánto falta y la pestaña se puede cerrar siempre. Cada vez que se entra en el nivel sale un aviso de fotosensibilidad y de sonido fuerte, con tres opciones: jugar entero, sin sonido o sin vídeo. Además, el vídeo se recodificó para suavizar los destellos (los cambios bruscos de brillo bajaron de 252 a 37 en el minuto que se usa), el sonido va al 40 % y, con «reducir movimiento», el vídeo no se ve.
 
 **2. ¿Qué enseña la cuenta atrás si al llegar a cero no pasa nada?**
 
-Justo eso: que es mentira. Los antivirus falsos meten prisa con alarmas y relojes para que pagues sin pensar. En el nivel, la cuenta llega a cero, vuelve a salir el gato y empieza otra cuenta con «¡ÚLTIMO AVISO!». El reloj de verdad es otro: la paciencia de Paco. Si nadie le convence a tiempo, paga y se pierde.
+Justo eso: que es mentira. Los antivirus falsos meten prisa con alarmas y relojes para que pagues sin pensar. En el nivel, la cuenta llega a cero, no pasa nada y empieza otra con «¡ÚLTIMO AVISO!». El reloj de verdad es otro: la paciencia de Paco. Si nadie le convence a tiempo, paga y se pierde.
 
 **3. ¿Cómo evitas que el informe de pruebas se gane adivinando?**
 

@@ -57,6 +57,12 @@ interface GameStore {
   endFinale: () => void;
   /** La tortilla se quita el disfraz (nivel 11): se ve antes del informe. */
   unmask: boolean;
+  /**
+   * Cómo se ve el susto de vídeo del caso (nivel 11): entero, sin sonido o sin vídeo (fotosensibilidad).
+   * Se pregunta cada vez que se entra en el caso: `null` es que aún no se ha elegido.
+   */
+  scareMode: "full" | "muted" | "novideo" | null;
+  setScareMode: (mode: "full" | "muted" | "novideo") => void;
   /** Cierra la escena de la tortilla y abre el informe. */
   endUnmask: () => void;
 
@@ -112,6 +118,7 @@ const emptyGame = {
   inCall: false,
   finale: false,
   unmask: false,
+  scareMode: null as "full" | "muted" | "novideo" | null,
 };
 
 const sync = createSync({
@@ -217,6 +224,8 @@ export const useGame = create<GameStore>()((set, get) => ({
     set({ finale: false });
     useOs.getState().openApp("report");
   },
+
+  setScareMode: (scareMode) => set({ scareMode }),
 
   endUnmask: () => {
     set({ unmask: false });

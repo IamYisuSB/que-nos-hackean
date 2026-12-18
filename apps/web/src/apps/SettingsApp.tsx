@@ -56,7 +56,6 @@ export function SettingsApp() {
           <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} className="size-4 accent-[var(--os-accent)]" />
           Sonidos del juego
         </label>
-        <CaseSoundToggle />
       </fieldset>
 
       <InstalledPrograms />
@@ -142,20 +141,6 @@ function ProgramRow({ program }: { program: CaseProgram }) {
       )}
       <EvidenceReport program={program.id} />
     </li>
-  );
-}
-
-/** En los casos con sustos: oírlos o no (se eligió al entrar; aquí se puede cambiar). */
-function CaseSoundToggle() {
-  const slug = useGame((g) => (g.caseData?.scares ? g.caseData.slug : undefined));
-  const muted = useSettings((s) => (slug ? s.caseSound[slug] === "muted" : false));
-  const setCaseSound = useSettings((s) => s.setCaseSound);
-  if (!slug) return null;
-  return (
-    <label className="mt-2 flex w-fit cursor-pointer items-center gap-2 text-sm">
-      <input type="checkbox" checked={muted} onChange={(e) => setCaseSound(slug, e.target.checked ? "muted" : "on")} className="size-4 accent-[var(--os-accent)]" />
-      Silenciar los sustos de este caso (no recomendado)
-    </label>
   );
 }
 

@@ -50,9 +50,6 @@ interface SettingsState {
   /** Objetivos plegados en el chat, para dejar sitio a la conversación. Vale para todos los niveles. */
   objectivesFolded: boolean;
   setObjectivesFolded: (folded: boolean) => void;
-  /** Sonido de los sustos de cada caso (por su `slug`): se elige al entrar en él. Sin valor, aún no se ha preguntado. */
-  caseSound: Record<string, "on" | "muted">;
-  setCaseSound: (slug: string, value: "on" | "muted") => void;
   setTheme: (theme: Theme) => void;
   /** Cambia el fondo del PC de `owner`. */
   setWallpaper: (wallpaper: WallpaperId, owner: string) => void;
@@ -74,12 +71,10 @@ export const useSettings = create<SettingsState>()(
       showExtensions: false,
       sound: true,
       objectivesFolded: false,
-      caseSound: {},
       finaleSeen: false,
       setFinaleSeen: () => set({ finaleSeen: true }),
       setSound: (sound) => set({ sound }),
       setObjectivesFolded: (objectivesFolded) => set({ objectivesFolded }),
-      setCaseSound: (slug, value) => set((s) => ({ caseSound: { ...s.caseSound, [slug]: value } })),
       setTheme: (theme) => set({ theme }),
       setWallpaper: (wallpaper, owner) =>
         set((s) => (owner in s.ownerWallpapers ? { ownerWallpapers: { ...s.ownerWallpapers, [owner]: wallpaper } } : { wallpaper })),
@@ -89,7 +84,7 @@ export const useSettings = create<SettingsState>()(
     {
       name: "hle-settings",
       version: 1,
-      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, ownerWallpapers: s.ownerWallpapers, notes: s.notes, showExtensions: s.showExtensions, sound: s.sound, objectivesFolded: s.objectivesFolded, caseSound: s.caseSound, finaleSeen: s.finaleSeen }),
+      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, ownerWallpapers: s.ownerWallpapers, notes: s.notes, showExtensions: s.showExtensions, sound: s.sound, objectivesFolded: s.objectivesFolded, finaleSeen: s.finaleSeen }),
     },
   ),
 );

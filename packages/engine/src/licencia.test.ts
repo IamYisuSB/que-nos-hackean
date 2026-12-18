@@ -16,8 +16,8 @@ const run = (...steps: Step[]): GameAction[] => {
 const play = (...steps: Step[]) => replay(caseData, run(...steps));
 const state = (...steps: Step[]) => play(...steps).state;
 
-const ALARM = 37_500;
-const PACO_ASKS = 45_000;
+const ALARM = 85_000;
+const PACO_ASKS = 92_000;
 const valid = ["ev-host", "ev-recipe", "ev-dsanz"];
 const stopPaco: Step[] = [["TICK", undefined, PACO_ASKS], ["CHAT_REPLY", "paco-premium-ok"], ["REJECT_PAYMENT", "tg-licencia"]];
 const mark = (...ids: string[]): Step[] => ids.map((id) => ["MARK_EVIDENCE", id]);
@@ -83,11 +83,10 @@ describe("caso 11: la licencia Premium", () => {
     expect(s.messages.at(-1)).toMatchObject({ from: "diego", group: true });
   });
 
-  test("el gato sale al saltar la alarma y otra vez cuando la cuenta atrás llega a cero", () => {
-    const [first, second] = caseData.scares!;
-    const alarm = caseData.antivirus!.alarm!;
-    expect(first!.afterMs + first!.durationMs).toBe(alarm.afterMs);
-    expect(second!.afterMs).toBe(alarm.afterMs + alarm.countdownMs);
+  test("el vídeo sale una sola vez y, al cerrarse solo, salta la alarma", () => {
+    expect(caseData.scares).toHaveLength(1);
+    const [video] = caseData.scares!;
+    expect(video!.afterMs + video!.durationMs).toBe(caseData.antivirus!.alarm!.afterMs);
   });
 
   test("el informe necesita alguna prueba falsa y bastantes buenas", () => {

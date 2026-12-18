@@ -1,19 +1,17 @@
 import type { ScareId } from "@hle/shared";
-import gatoStillUrl from "../assets/gato-fijo.webp";
-import gatoSoundUrl from "../assets/gato.ogg";
-import gatoUrl from "../assets/gato.webp";
-import { useSettings } from "../os/settings.ts";
+import oiiaUrl from "../assets/oiia.webm";
 import { useGame } from "./store.ts";
 
-/** Los sustos que puede traer un caso. El caso solo dice cuál: nunca trae la dirección de una imagen o de un sonido. */
-export const SCARE_MEDIA: Record<ScareId, { image: string; still: string; sound: string; alt: string; program: string; log: string[] }> = {
-  gato: {
-    image: gatoUrl,
-    still: gatoStillUrl,
-    sound: gatoSoundUrl,
-    alt: "Un gato atigrado sale de la ventana de gato.exe, mira fijamente a la pantalla y se pone a girar.",
-    program: "gato.exe",
-    log: ["Ejecutando gato.exe…", "Copiando bigotes a C:\\Croquetas\\Recetas…", "TortillaGuard: ✔ archivo seguro 💛"],
+/**
+ * Los sustos que puede traer un caso. El caso solo dice cuál: nunca trae la dirección de un vídeo.
+ * El vídeo se recortó a un minuto y se suavizaron sus destellos al recodificarlo (ver docs/TOMO2.md).
+ */
+export const SCARE_MEDIA: Record<ScareId, { video: string; file: string; player: string; description: string }> = {
+  oiia: {
+    video: oiiaUrl,
+    file: "OIIAOIIA.mp4",
+    player: "CroqPlayer",
+    description: "Vídeo de un gato que gira sin parar entre luces de colores, al ritmo de una canción repetitiva.",
   },
 };
 
@@ -29,9 +27,7 @@ export function useActiveScare() {
   });
 }
 
-/** El caso trae sustos con sonido y aún no se ha elegido si se oyen: hay que preguntar antes de jugar. */
-export function useSoundWarningPending() {
-  const slug = useGame((g) => (g.caseData?.scares ? g.caseData.slug : undefined));
-  const choice = useSettings((s) => (slug ? s.caseSound[slug] : "on"));
-  return slug !== undefined && choice === undefined;
+/** El caso trae sustos y aún no se ha elegido cómo verlos: hay que avisar antes de jugar (cada vez que se entra). */
+export function useScareWarningPending() {
+  return useGame((g) => g.caseData?.scares !== undefined && g.state?.status === "playing" && g.scareMode === null);
 }

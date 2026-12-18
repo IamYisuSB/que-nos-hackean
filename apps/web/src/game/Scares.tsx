@@ -1,105 +1,196 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "../os/hooks.ts";
 import { useSettings } from "../os/settings.ts";
-import { SCARE_MEDIA, SCARE_VOLUME, useActiveScare, useSoundWarningPending } from "./scares.ts";
+import { SCARE_MEDIA, SCARE_VOLUME, useActiveScare, useScareWarningPending } from "./scares.ts";
 import { useGame } from "./store.ts";
 
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+/** Lo que contesta el reproductor si intentas cerrarlo o pararlo. */
+const STUCK = ["CroqPlayer no responde.", "No se puede cerrar: el vídeo es «Premium» 💛", "El botón de pausa está de adorno 😼", "Sigue intentándolo… o no."];
+
 /**
- * Susto (nivel 11): una animación con sonido tapa el PC del juego unos segundos y no deja tocar nada.
- * No fuerza pantalla completa ni bloquea la pestaña, dice «Simulación» y enseña cuánto falta.
- * Con «reducir movimiento» sale una imagen fija. El sonido respeta Ajustes y el «Silenciar este caso».
+ * Susto del nivel 11: un reproductor se abre solo y no se puede cerrar ni parar durante `durationMs`.
+ * Luego se cierra de golpe y el virus sigue. No fuerza pantalla completa ni bloquea la pestaña, y dice «Simulación».
+ * Sin vídeo (elegido en el aviso o con «reducir movimiento») solo se oye; sin sonido, solo se ve.
  */
 export function ScareOverlay() {
   const scare = useActiveScare();
   const elapsed = useGame((g) => g.state?.elapsedMs ?? 0);
-  const slug = useGame((g) => g.caseData?.slug ?? "");
-  const sound = useSettings((s) => s.sound && s.caseSound[slug] !== "muted");
+  const mode = useGame((g) => g.scareMode);
+  const soundOn = useSettings((s) => s.sound) && mode !== "muted";
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const showVideo = mode !== "novideo" && !reducedMotion;
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [stuck, setStuck] = useState(0);
 
-  // Suena una vez por susto; si se recarga a mitad, sigue desde donde iba.
+  // Empieza solo; si se recarga a mitad, sigue desde donde iba. Si algo lo pausa, vuelve a sonar.
   const startedAt = scare?.afterMs;
   useEffect(() => {
-    if (startedAt === undefined || !scare || !sound) return;
-    const audio = new Audio(SCARE_MEDIA[scare.scare].sound);
-    audio.volume = SCARE_VOLUME;
-    audio.currentTime = Math.max(0, (useGame.getState().state!.elapsedMs - startedAt) / 1000);
-    audio.play().catch(() => {}); // Si el navegador no deja sonar, se ve igual.
-    return () => audio.pause();
-  }, [startedAt, sound]); // Solo al empezar cada susto (o al cambiar el sonido), no en cada segundo.
+    const video = videoRef.current;
+    if (startedAt === undefined || !video) return;
+    video.volume = SCARE_VOLUME;
+    const offset = Math.max(0, (useGame.getState().state!.elapsedMs - startedAt) / 1000);
+    if (offset > 1) video.currentTime = offset;
+    video.play().catch(() => {
+      // Si el navegador no deja sonar sin un clic antes, se ve sin sonido.
+      video.muted = true;
+      void video.play().catch(() => {});
+    });
+    const keepPlaying = () => void video.play().catch(() => {});
+    video.addEventListener("pause", keepPlaying);
+    return () => {
+      video.removeEventListener("pause", keepPlaying);
+      video.pause();
+    };
+  }, [startedAt]);
 
   if (!scare) return null;
   const media = SCARE_MEDIA[scare.scare];
-  const left = Math.max(0, Math.ceil((scare.afterMs + scare.durationMs - elapsed) / 1000));
-  const progress = Math.min(1, (elapsed - scare.afterMs) / scare.durationMs);
-  // El gato es un programa más del PC infectado: sale de su propia ventana, por encima del escritorio.
+  const played = Math.max(0, (elapsed - scare.afterMs) / 1000);
+  const total = scare.durationMs / 1000;
+  const nope = () => setStuck((n) => n + 1);
+
   return (
-    <div role="alertdialog" aria-modal="true" aria-label={`Simulación: ${media.program} ha tomado el PC`} className="scare-layer fixed inset-0 z-[9500] cursor-wait overflow-hidden">
-      <div className="absolute inset-x-0 bottom-16 flex flex-col items-center px-4">
-        <img src={reducedMotion ? media.still : media.image} alt={media.alt} className="scare-cat relative z-10 -mb-24 h-[min(52vh,440px)] max-w-[90vw] object-contain drop-shadow-[0_18px_24px_oklch(0_0_0/0.45)]" />
-        <div className="animate-pop-in w-[min(92vw,420px)] overflow-hidden rounded-xl border border-os-border bg-os-surface text-os-text shadow-2xl">
-          <div className="flex items-center gap-2 border-b border-os-border bg-os-surface-2 px-3 py-1.5 text-sm">
-            <span aria-hidden="true">🐱</span>
-            <span className="flex-1 truncate font-semibold">
-              {media.program} <span className="font-normal text-os-muted">— No responde</span>
-            </span>
-            <span aria-hidden="true" className="text-os-muted">
-              ─ ☐ ✕
-            </span>
-          </div>
-          <div className="space-y-0.5 bg-black/85 px-3 pt-24 pb-3 font-mono text-xs text-[oklch(0.82_0.17_145)]">
-            {media.log.map((line) => (
-              <p key={line}>{line}</p>
-            ))}
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-              <div className="h-full bg-[oklch(0.82_0.17_145)]" style={{ width: `${Math.round(progress * 100)}%` }} />
-            </div>
-          </div>
-        </div>
-      </div>
-      <p className="absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-xs font-semibold tracking-wider whitespace-nowrap text-white uppercase">
-        Simulación · {media.program} no te deja tocar nada · {left} s
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      aria-label={`Simulación: ${media.player} se ha abierto solo y no se puede cerrar`}
+      className="scare-layer fixed inset-0 z-[9500] grid cursor-wait place-items-center bg-black/30 p-3"
+    >
+      <p className="absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-black/75 px-3 py-1 text-xs font-semibold tracking-wider whitespace-nowrap text-white uppercase">
+        Simulación · el virus no te deja tocar nada
       </p>
+      <div className="animate-pop-in w-[min(94vw,760px)] cursor-default overflow-hidden rounded-xl border border-os-border bg-os-surface text-os-text shadow-2xl">
+        <div className="flex items-center gap-2 border-b border-os-border bg-os-surface-2 px-3 py-1.5 text-sm">
+          <span aria-hidden="true">▶</span>
+          <span className="min-w-0 flex-1 truncate">
+            <span className="font-semibold">{media.player}</span> — {media.file}
+          </span>
+          <button type="button" onClick={nope} aria-label={`Minimizar ${media.player}`} className="rounded px-2 hover:bg-os-text/10">
+            ─
+          </button>
+          <button type="button" onClick={nope} aria-label={`Cerrar ${media.player}`} className="rounded px-2 hover:bg-os-danger hover:text-white">
+            ✕
+          </button>
+        </div>
+        <div className="relative aspect-video bg-black">
+          <video
+            ref={videoRef}
+            src={media.video}
+            muted={!soundOn}
+            playsInline
+            disablePictureInPicture
+            onContextMenu={(e) => e.preventDefault()}
+            aria-label={media.description}
+            className={`pointer-events-none size-full object-contain ${showVideo ? "" : "invisible"}`}
+          />
+          {!showVideo && (
+            <div className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-white/85">
+              <p>
+                <span aria-hidden="true" className="block text-3xl">
+                  🚫
+                </span>
+                Vídeo oculto para evitar destellos.{soundOn ? " Solo se oye." : ""}
+              </p>
+            </div>
+          )}
+        </div>
+        <div className="flex items-center gap-3 px-3 py-2 text-xs">
+          <button type="button" onClick={nope} aria-label="Pausa" className="rounded px-1.5 text-base hover:bg-os-text/10">
+            ⏸
+          </button>
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-os-text/15" aria-hidden="true">
+            <div className="h-full bg-os-accent" style={{ width: `${Math.min(100, (played / total) * 100)}%` }} />
+          </div>
+          <span className="text-os-muted tabular-nums">
+            {mmss(played)} / {mmss(total)}
+          </span>
+          <span aria-hidden="true">{soundOn ? "🔊" : "🔇"}</span>
+        </div>
+        <p role="status" className="min-h-7 border-t border-os-border px-3 py-1.5 text-xs font-semibold text-os-danger">
+          {stuck > 0 && (
+            <>
+              <span aria-hidden="true">✖ </span>
+              {STUCK[(stuck - 1) % STUCK.length]}
+            </>
+          )}
+        </p>
+      </div>
     </div>
   );
 }
 
-/** Aviso al entrar en un caso con sustos: se puede silenciar solo ese caso, aunque no es lo recomendado. */
-export function SoundWarning() {
-  const pending = useSoundWarningPending();
-  const slug = useGame((g) => g.caseData?.slug ?? "");
-  const setCaseSound = useSettings((s) => s.setCaseSound);
+/**
+ * Aviso al entrar en un caso con sustos, cada vez que se entra: fotosensibilidad y sonido fuerte.
+ * Se puede jugar entero (recomendado), sin sonido o sin vídeo. Mientras se lee, el reloj del caso no corre.
+ */
+export function ScareWarning() {
+  const pending = useScareWarningPending();
+  const setScareMode = useGame((g) => g.setScareMode);
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
-  // Mientras se lee el aviso, el reloj del caso no corre. Se para después de que el escritorio lo ponga en marcha.
   useEffect(() => {
     if (!pending) return;
+    // Se para después de que el escritorio ponga el reloj en marcha.
     const t = setTimeout(() => useGame.getState().pause(), 0);
     return () => {
       clearTimeout(t);
       // Solo se reanuda si se ha elegido; si se sale del escritorio sin elegir, se queda en pausa.
-      if (useSettings.getState().caseSound[slug] !== undefined) useGame.getState().resume();
+      if (useGame.getState().scareMode !== null) useGame.getState().resume();
     };
-  }, [pending, slug]);
+  }, [pending]);
 
   if (!pending) return null;
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="sound-warning-title" className="fixed inset-0 z-[9500] grid place-items-center bg-black/70 p-4">
-      <div className="max-w-md space-y-4 rounded-2xl border border-os-border bg-os-surface p-6 text-os-text shadow-2xl">
-        <h2 id="sound-warning-title" className="text-xl font-black">
-          <span aria-hidden="true">🔊 </span>Este nivel suena
+    <div role="dialog" aria-modal="true" aria-labelledby="scare-warning-title" className="fixed inset-0 z-[9500] grid place-items-center overflow-y-auto bg-black/75 p-4">
+      <div className="w-full max-w-lg space-y-4 rounded-2xl border border-os-border bg-os-surface p-5 text-os-text shadow-2xl sm:p-6">
+        <h2 id="scare-warning-title" className="text-xl font-black">
+          Antes de empezar: este nivel trae sorpresa
         </h2>
-        <p className="text-sm">
-          Hay sonidos fuertes y una animación que tapa la pantalla unos segundos, sin dejarte tocar nada. Es parte del susto: así trabajan los antivirus falsos.
-        </p>
-        <p className="text-sm text-os-muted">
-          Si estás en un sitio donde molesta, puedes silenciar solo este caso. Pierde un poco la gracia: no es la forma recomendada de jugarlo.
-        </p>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <button type="button" autoFocus onClick={() => setCaseSound(slug, "on")} className="flex-1 rounded-lg bg-os-accent px-4 py-2 font-semibold text-os-accent-fg hover:brightness-110">
-            Jugar con sonido (recomendado)
+
+        <div role="alert" className="flex gap-3 rounded-xl border-2 border-[oklch(0.78_0.16_80)] bg-[oklch(0.78_0.16_80/0.14)] p-3">
+          <span aria-hidden="true" className="text-2xl leading-none">
+            ⚠️
+          </span>
+          <div className="text-sm">
+            <p className="font-bold">Aviso de fotosensibilidad</p>
+            <p className="mt-1">
+              Durante un minuto se reproduce un vídeo con <strong>luces que cambian rápido y colores muy vivos</strong>. Hemos suavizado los destellos, pero aun así puede
+              afectar a personas con epilepsia fotosensible. Si es tu caso, elige <strong>«Jugar sin vídeo»</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex gap-3 rounded-xl border-2 border-os-danger/70 bg-os-danger/10 p-3">
+          <span aria-hidden="true" className="text-2xl leading-none">
+            🔊
+          </span>
+          <div className="text-sm">
+            <p className="font-bold">Sonido fuerte y pantalla bloqueada</p>
+            <p className="mt-1">El vídeo suena, no se puede parar ni cerrar, y mientras dura no puedes tocar nada. Es parte del susto: así trabajan los antivirus falsos.</p>
+          </div>
+        </div>
+
+        <p className="text-xs text-os-muted">Sin sonido o sin vídeo pierde un poco la gracia y no es la forma recomendada de jugarlo, pero lo primero es que estés bien.</p>
+
+        <div className="grid gap-2">
+          <button
+            type="button"
+            autoFocus={!reducedMotion}
+            onClick={() => setScareMode("full")}
+            className="rounded-lg bg-os-accent px-4 py-2.5 font-semibold text-os-accent-fg hover:brightness-110"
+          >
+            <span aria-hidden="true">▶ </span>Jugar con sonido y vídeo (recomendado)
           </button>
-          <button type="button" onClick={() => setCaseSound(slug, "muted")} className="flex-1 rounded-lg border border-os-border px-4 py-2 hover:bg-os-text/10">
-            <span aria-hidden="true">🔇 </span>Silenciar este caso
-          </button>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <button type="button" onClick={() => setScareMode("muted")} className="rounded-lg border border-os-border px-4 py-2 hover:bg-os-text/10">
+              <span aria-hidden="true">🔇 </span>Jugar sin sonido
+            </button>
+            <button type="button" autoFocus={reducedMotion} onClick={() => setScareMode("novideo")} className="rounded-lg border border-os-border px-4 py-2 hover:bg-os-text/10">
+              <span aria-hidden="true">🚫 </span>Jugar sin vídeo
+            </button>
+          </div>
         </div>
       </div>
     </div>

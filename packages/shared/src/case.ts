@@ -50,8 +50,8 @@ export const STICKERS = ["suspicious", "trap", "under-control", "croquetonks", "
 export type StickerId = (typeof STICKERS)[number];
 /** Fotos que puede traer un caso. La imagen está en la web (apps/PhoneApp.tsx): un caso nunca trae URL de imágenes. */
 export const PHOTOS = ["cartel-cafeteria", "usb-aparcamiento", "croquetas-bar"] as const;
-/** Sustos animados con sonido que puede traer un caso (nivel 11). Imagen y sonido están en la web: el caso solo elige uno. */
-export const SCARES = ["gato"] as const;
+/** Sustos que puede traer un caso (nivel 11): un vídeo que se reproduce solo. Está en la web: el caso solo elige uno. */
+export const SCARES = ["oiia"] as const;
 export type ScareId = (typeof SCARES)[number];
 export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "antivirus"] as const;
 /** Niveles por tomo: el tomo de un nivel sale de su número (1-6, tomo 1; 7-12, tomo 2...). */
@@ -483,11 +483,11 @@ export const caseSchema = z
       })
       .optional(),
     /**
-     * Sustos (nivel 11): una animación con sonido tapa el PC del juego durante `durationMs` y no deja tocar nada.
-     * Al entrar al nivel se avisa de que hay sonidos fuertes y se puede silenciar. Nunca fuerza pantalla completa.
+     * Sustos (nivel 11): un reproductor de vídeo se abre solo durante `durationMs`, no se puede cerrar ni parar y no deja tocar nada.
+     * Al entrar al nivel siempre se avisa de los sonidos y de la fotosensibilidad, y se puede jugar sin sonido o sin vídeo.
      */
     scares: z
-      .array(z.object({ afterMs: z.number().int().min(0).max(MAX_GAME_MS), durationMs: z.number().int().min(3000).max(15_000), scare: z.enum(SCARES) }))
+      .array(z.object({ afterMs: z.number().int().min(0).max(MAX_GAME_MS), durationMs: z.number().int().min(3000).max(90_000), scare: z.enum(SCARES) }))
       .max(3)
       .optional(),
     /**

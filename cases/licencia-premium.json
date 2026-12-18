@@ -27,9 +27,9 @@
     "script": [
       { "afterMs": 12000, "from": "marta", "text": "¿A alguien más le sale TortillaGuard pidiendo «Premium» en cada esquina? 🙄" },
       { "afterMs": 18000, "from": "lucia", "text": "A mí esta mañana me ha saltado tres veces. Y el PC va como una tortuga." },
-      { "afterMs": 40000, "from": "lucia", "text": "¡¿Qué ha sido ESO?! ¿Un gato? ¿Y ahora todo en rojo? 😱" },
-      { "afterMs": 50000, "from": "marta", "text": "A mí también: «Tu PC morirá». ¡Que tengo las nóminas a medias!" },
-      { "afterMs": 172000, "from": "paco", "text": "Oye… la cuenta atrás ha llegado a cero y solo ha salido el gato otra vez. 🤨 El PC sigue igual. ¿Entonces?" }
+      { "afterMs": 87000, "from": "lucia", "text": "¡¿Qué ha sido ESO?! ¿Un gato girando un minuto entero? ¿Y ahora todo en rojo? 😱" },
+      { "afterMs": 97000, "from": "marta", "text": "A mí también: «Tu PC morirá». ¡Que tengo las nóminas a medias!" },
+      { "afterMs": 207000, "from": "paco", "text": "Oye… la cuenta atrás ha llegado a cero y no ha pasado nada. 🤨 El PC sigue igual. ¿Entonces?" }
     ]
   },
   "hackerTrace": "En «Programas instalados» consta que TortillaGuard lo instaló «dsanz», un sábado a las 03:12. Diego dice que se lo pidió alguien de «soporte» por correo. Nadie le da más vueltas… de momento.",
@@ -48,10 +48,7 @@
     "machines": [{ "id": "pc-1", "name": "CROQ-PC-07", "ip": "192.168.10.27", "status": "clean", "patched": true }],
     "backups": []
   },
-  "scares": [
-    { "afterMs": 25000, "durationMs": 12500, "scare": "gato" },
-    { "afterMs": 157500, "durationMs": 12500, "scare": "gato" }
-  ],
+  "scares": [{ "afterMs": 25000, "durationMs": 60000, "scare": "oiia" }],
   "payments": [
     {
       "id": "tg-licencia",
@@ -62,7 +59,7 @@
       "requestedBy": "TortillaGuard (alarma crítica)",
       "fraud": true,
       "cost": -300,
-      "afterMs": 37500,
+      "afterMs": 85000,
       "notice": {
         "title": "TortillaGuard 💛",
         "text": "¡1.204 amenazas! Tu PC morirá si no activas Premium. Te hemos dejado la licencia preparada en el Banco: 199 €."
@@ -124,7 +121,7 @@
       { "name": "nominas_marzo.xlsx", "reason": "Datos sensibles: aquí están más seguros 💛" }
     ],
     "alarm": {
-      "afterMs": 37500,
+      "afterMs": 85000,
       "threats": 1204,
       "countdownMs": 120000,
       "title": "¡ALERTA CRÍTICA! 1.204 amenazas",
@@ -161,7 +158,7 @@
   "chatPrompts": [
     {
       "id": "paco-premium",
-      "afterMs": 45000,
+      "afterMs": 92000,
       "lines": [
         {
           "from": "paco",
@@ -295,7 +292,7 @@
     }
   ],
   "debrief": [
-    "Esto es scareware, un antivirus falso: alarmas en rojo, miles de «amenazas» y una cuenta atrás para que pagues sin pensar. Cuando llegó a cero no pasó nada, solo salió otra vez el gato.",
+    "Esto es scareware, un antivirus falso: alarmas en rojo, miles de «amenazas» y una cuenta atrás para que pagues sin pensar. Primero un reproductor que no se dejaba cerrar te tuvo un minuto sin poder hacer nada; luego, cuando la cuenta llegó a cero, no pasó nada.",
     "Nadie de la oficina pidió la licencia de 199 €: la dejó preparada el propio TortillaGuard. Si un programa te mete prisa para pagar, desconfía.",
     "Las pruebas estaban repartidas: en «Red» mandaba gigas a tortillaguard-update.test, su cuarentena escondía la receta, el fabricante estaba mal escrito y la Seguridad de verdad se apagó cuando se instaló.",
     "Las pruebas falsas se parecían a las buenas a propósito: el correo de la empresa enviaba poco, las nóminas no estaban borradas sino escondidas, y quien lo instaló fue «dsanz», no «pgomez».",

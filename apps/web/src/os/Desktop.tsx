@@ -3,8 +3,8 @@ import { APP_REGISTRY } from "../apps/registry.tsx";
 import { CallScreen, GameCallScreen } from "../game/CallScreen.tsx";
 import { FakePopups } from "../game/FakePopups.tsx";
 import { Finale } from "../game/Finale.tsx";
-import { useActiveScare, useSoundWarningPending } from "../game/scares.ts";
-import { ScareOverlay, SoundWarning } from "../game/Scares.tsx";
+import { useActiveScare, useScareWarningPending } from "../game/scares.ts";
+import { ScareOverlay, ScareWarning } from "../game/Scares.tsx";
 import { Unmask } from "../game/Unmask.tsx";
 import { useGame, usePcInfo, usePlayerMachine } from "../game/store.ts";
 import { APP_META, type AppId, desktopApps } from "./appMeta.ts";
@@ -29,7 +29,7 @@ export function Desktop() {
   const finale = useGame((g) => g.finale);
   const unmask = useGame((g) => g.unmask);
   const scare = useActiveScare();
-  const soundWarning = useSoundWarningPending();
+  const soundWarning = useScareWarningPending();
   // Con una llamada, el vídeo, un susto o un aviso en pantalla, lo de detrás no se puede usar.
   const covered = inCall || gameCallId !== undefined || finale || unmask || scare !== undefined || soundWarning;
   useAlarmOpensAntivirus();
@@ -75,7 +75,7 @@ export function Desktop() {
       {finale && <Finale closeLabel="Ver mi informe" onClose={() => useGame.getState().endFinale()} />}
       {unmask && <Unmask />}
       <ScareOverlay />
-      <SoundWarning />
+      <ScareWarning />
       <div ref={areaRef} inert={covered} className="absolute inset-x-0 top-0 bottom-12" onPointerDown={(e) => e.target === e.currentTarget && setSelected(null)}>
         <ul
           aria-label="Escritorio"
