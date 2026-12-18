@@ -11,7 +11,6 @@ import { ApiError, api } from "./api.ts";
 import { NameDialog, RankingDialog, ResetDialog } from "./PlayerDialogs.tsx";
 import { type LevelResult, usePlayer } from "./player.ts";
 import { GameLogo, WebFrame } from "./WebFrame.tsx";
-import tortillaUrl from "../assets/tortilla.webp";
 
 interface LobbyData {
   cases: CaseSummary[];
@@ -253,17 +252,17 @@ function TomeButton({ tome, onChange }: { tome: number; onChange: (tome: number)
   );
 }
 
-/** El tomo 2 todavía no tiene niveles: solo se anuncia, sin destripar la historia. */
+/** El tomo 2 todavía no tiene niveles: solo se anuncia. Sin la tortilla ni pistas: es sorpresa al empezar el nivel 7. */
 function ComingSoonTome() {
   return (
     <article className="level-card min-h-72 flex-1 flex-col items-center justify-center gap-4 px-6 py-10 text-center lg:min-h-96">
-      <img src={tortillaUrl} alt="Una porción de tortilla sonriente que saluda con las dos manos" className="tome-mascot h-40 w-auto drop-shadow-xl lg:h-52" />
+      <span className="tome-mascot text-8xl font-black text-muted-foreground/60 lg:text-9xl" aria-hidden="true">
+        ?
+      </span>
       <div className="grid gap-2">
         <p className="text-xs font-bold tracking-[0.25em] text-primary uppercase">{TOMES[1].name}</p>
         <h3 className="text-2xl font-black tracking-tight">Próximamente</h3>
-        <p className="max-w-sm text-balance text-sm text-muted-foreground">
-          La croqueta explotó… ¿o no? Algo nuevo se está instalando en los equipos de la oficina. Y dice que viene a ayudar.
-        </p>
+        <p className="max-w-sm text-balance text-sm text-muted-foreground">La croqueta explotó… ¿o no? En la oficina se avecinan novedades.</p>
       </div>
     </article>
   );

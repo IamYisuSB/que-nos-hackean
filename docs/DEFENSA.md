@@ -367,7 +367,7 @@ Porque en el móvil los seis niveles van uno debajo de otro y la fila mediría l
 
 **2. ¿Por qué el tomo 2 no cuenta todavía de qué va?**
 
-Porque es «Próximamente» y la gracia de la historia es descubrirla jugando. El texto solo insinúa que algo nuevo «viene a ayudar».
+Porque es «Próximamente» y la gracia de la historia es descubrirla jugando. La tarjeta solo enseña un interrogante: el personaje nuevo se descubre al empezar el nivel 7.
 
 **3. ¿Cómo sabes que funciona en todas las pantallas?**
 
