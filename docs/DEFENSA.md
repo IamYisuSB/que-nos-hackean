@@ -489,3 +489,17 @@ Porque enseña lo que pasa después. Si Lucía da la contraseña, en Cuentas apa
 **3. ¿Qué tuviste que añadir al motor?**
 
 Poco, y todo es genérico, para que lo puedan usar otros niveles. Dos acciones para cualquier enlace (reportarlo y pasarlo por el antivirus), un efecto que marca una cuenta como robada a mitad de partida, `hideWhen` para quitar un objetivo que ya no se puede cumplir y `ends` para que una mala respuesta cierre la conversación. Con los tests salió un fallo: como avisar a Lucía era opcional, se podía ganar antes de que ella preguntara. Por eso ahora es obligatorio, y si Lucía da la contraseña se cambia por el otro objetivo.
+
+## Nivel 9: el USB del aparcamiento
+
+**1. ¿Qué es el *baiting* y por qué un USB?**
+
+Es dejar un cebo para que alguien pique por curiosidad. Un USB «confidencial» tirado en el aparcamiento es el ejemplo clásico: quien lo encuentra quiere saber qué hay dentro. Al abrirlo, el archivo `Nominas_2027.pdf.exe` parece un PDF, pero es un programa. Lo correcto es no enchufarlo nunca y entregarlo a quien lleve la seguridad.
+
+**2. ¿Cómo se arregla el PC de Marta desde el tuyo sin tocar el motor?**
+
+El motor ya sabía aislar, analizar y poner en cuarentena cualquier equipo de la oficina, siempre que el tuyo tenga red (lo usaba el nivel del gusano). Lo nuevo es solo de pantalla: TortillaGuard enseña una tarjeta por equipo en las pestañas «Red» y «Amenazas». Si el PC de Marta sigue conectado un minuto, el virus salta y resta 200 puntos.
+
+**3. ¿Qué pinta la cuarentena llena de archivos buenos?**
+
+Es el fallo del antivirus en este nivel, y prepara el siguiente: ha escondido la receta y las nóminas «por seguridad», y para sacarlas pide pagar el Premium. Un antivirus que te quita tus archivos y te cobra por devolverlos se comporta como un programa malicioso. Paco, como siempre, lo defiende porque se lo recomendó su cuñado.

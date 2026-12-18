@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "slug": "usb-aparcamiento",
+  "title": "El USB del aparcamiento",
+  "summary": "Marta se ha encontrado un USB en el aparcamiento. Dice «Nóminas 2027 — CONFIDENCIAL» y se muere de curiosidad.",
+  "difficulty": 9,
+  "scoring": {
+    "start": 1000,
+    "hint": -75,
+    "dangerous": -150,
+    "encrypted": 0,
+    "paidRansom": 0,
+    "reported": 100,
+    "clean": 100,
+    "spread": -200
+  },
+  "playerMachine": "pc-1",
+  "clock": { "weekday": "miércoles", "time": "09:00" },
+  "characters": [
+    { "id": "paco", "name": "Paco Gómez", "role": "Jefe" },
+    { "id": "alex", "name": "Alex Martín", "role": "Tú" },
+    { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
+    { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos" },
+    { "id": "diego", "name": "Diego Sanz", "role": "Marketing" }
+  ],
+  "groupChat": {
+    "name": "Oficina 🥐",
+    "script": [
+      {
+        "afterMs": 15000,
+        "from": "marta",
+        "text": "¡Chicos! Mirad lo que me he encontrado en el aparcamiento. 😱",
+        "photo": {
+          "image": "usb-aparcamiento",
+          "alt": "Una memoria USB negra tirada en el asfalto del aparcamiento, junto a una línea blanca. Lleva una etiqueta escrita a mano: «NÓMINAS 2027 — CONFIDENCIAL». En el cuerpo tiene un logo pequeño: «Pixel & Croissant · Agencia creativa»."
+        }
+      },
+      { "afterMs": 35000, "from": "lucia", "text": "¿Nóminas 2027? Uy, eso hay que verlo… 👀" },
+      { "afterMs": 55000, "from": "lucia", "text": "Por cierto, ¿alguien ha movido la receta_croquetas_v3? No la encuentro por ningún lado. 😨" }
+    ]
+  },
+  "hackerTrace": "El USB llevaba el logo de «Pixel & Croissant», una agencia de marketing. ¿Quién trabaja en marketing en Croquetas Digitales?",
+  "briefing": [
+    { "from": "paco", "text": "¡Buenos días, Alex! Miércoles, ecuador de la semana. 🥐" },
+    {
+      "from": "paco",
+      "text": "TortillaGuard está que se sale: esta noche ha protegido un montón de archivos él solito. ¡Mi cuñado tenía razón!",
+      "highlight": "antivirus",
+      "sticker": "croquetonks"
+    },
+    {
+      "from": "paco",
+      "text": "Hoy Marta prepara las nóminas, así que ojo con todo lo que huela a datos personales. Tú vigila el grupo de la oficina.",
+      "highlight": "chat"
+    },
+    { "from": "paco", "text": "Si te atascas, pídeme una pista. Siguen a 75 puntos. ¡A por ello!" }
+  ],
+  "initialState": {
+    "machines": [
+      { "id": "pc-1", "name": "CROQ-PC-07", "ip": "192.168.10.27", "status": "clean", "patched": true },
+      { "id": "pc-marta", "name": "CROQ-PC-03 (Marta)", "ip": "192.168.10.31", "status": "clean", "patched": true }
+    ],
+    "backups": []
+  },
+  "antivirus": {
+    "vendor": "TortillaGuard Labs",
+    "version": "2.2 «Patata Brava»",
+    "scan": { "durationMs": 2000, "found": 512 },
+    "takesOverSecurity": true,
+    "history": [
+      { "time": "Sábado 03:12", "text": "Instalación remota completada" },
+      { "time": "Martes 23:40", "text": "3 archivos sospechosos puestos en cuarentena 💛" }
+    ],
+    "quarantine": [
+      { "name": "receta_croquetas_v3.docx", "reason": "Contenido demasiado sabroso. Mejor lo guardamos nosotros 💛" },
+      { "name": "nominas_marzo.xlsx", "reason": "Datos sensibles: aquí están más seguros 💛" },
+      { "name": "logo_croquetas.png", "reason": "Formato sospechosamente redondo" }
+    ]
+  },
+  "chatPrompts": [
+    {
+      "id": "usb-marta",
+      "group": true,
+      "afterMs": 75000,
+      "lines": [{ "from": "marta", "text": "Lo enchufo en mi PC para ver de quién es, ¿vale? Si son nóminas, alguien las estará buscando. 🤔" }],
+      "replies": [
+        {
+          "id": "usb-marta-ok",
+          "text": "¡No lo enchufes, Marta! Un USB encontrado puede llevar un virus: lo dejan a propósito para que alguien pique. Dáselo a Paco sin abrirlo.",
+          "ok": true,
+          "lines": [
+            { "from": "marta", "text": "Vale, vale… ¡Qué miedo! Se lo llevo a Paco ahora mismo. 🙈" },
+            { "from": "paco", "text": "Recibido. Lo guardo en un cajón y que nadie lo toque.", "sticker": "under-control" }
+          ]
+        },
+        {
+          "id": "usb-marta-av",
+          "text": "Pásalo antes por TortillaGuard y, si sale limpio, ábrelo.",
+          "ok": false,
+          "cost": -100,
+          "reason": "Te fiaste del análisis del antivirus",
+          "ends": true,
+          "lines": [{ "from": "marta", "text": "¡TortillaGuard dice «USB limpio ✔»! Abro «Nominas_2027.pdf»… Uy, no se abre nada. 🤔" }],
+          "effects": [
+            { "effect": "AV_LOG", "text": "USB analizado: NOMINAS_2027 · limpio ✔, ya puedes abrirlo" },
+            { "effect": "INFECT", "threat": "usb-trojan", "machine": "pc-marta" }
+          ]
+        },
+        {
+          "id": "usb-marta-peek",
+          "text": "Ábrelo, pero solo para ver de quién es.",
+          "ok": false,
+          "cost": -100,
+          "reason": "Le dijiste a Marta que abriera el USB",
+          "ends": true,
+          "lines": [{ "from": "marta", "text": "Vale… Hay un «Nominas_2027.pdf». Lo abro… Uy, no se abre nada. 🤔" }],
+          "effects": [{ "effect": "INFECT", "threat": "usb-trojan", "machine": "pc-marta" }]
+        }
+      ],
+      "deadline": {
+        "afterMs": 90000,
+        "lines": [{ "from": "marta", "text": "Bueno, como nadie dice nada, lo he enchufado. Hay un «Nominas_2027.pdf»… pero no se abre nada. 🤔" }],
+        "effects": [{ "effect": "INFECT", "threat": "usb-trojan", "machine": "pc-marta" }]
+      }
+    },
+    {
+      "id": "tell-paco",
+      "afterMs": 45000,
+      "lines": [{ "from": "paco", "text": "¿Has visto todo lo que ha protegido TortillaGuard esta noche? ¡Qué eficiencia!" }],
+      "replies": [
+        {
+          "id": "tell-paco-ok",
+          "text": "Paco, ha metido en su cuarentena la receta de las croquetas y las nóminas. Son archivos buenos, y para sacarlos pide pagar el Premium.",
+          "ok": true,
+          "lines": [
+            {
+              "from": "paco",
+              "text": "Hombre… Será que esos archivos tenían algo raro. Mi cuñado dice que TortillaGuard nunca se equivoca. 😎",
+              "sticker": "under-control"
+            }
+          ]
+        },
+        {
+          "id": "tell-paco-wow",
+          "text": "¡Una eficiencia tremenda!",
+          "ok": false,
+          "lines": [{ "from": "paco", "text": "¿Verdad? ¡Mi cuñado es un sabio!" }]
+        }
+      ]
+    }
+  ],
+  "emails": [
+    {
+      "id": "mail-payroll",
+      "from": { "name": "Marta Ruiz", "address": "marta.ruiz@croquetas-digitales.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "Nóminas de este mes",
+      "receivedAt": "Martes 18:10",
+      "body": "Hola, Alex:\n\nMañana preparo las nóminas. Las tengo en la carpeta compartida de siempre, nada de USB.\n\nUn saludo,\nMarta"
+    },
+    {
+      "id": "mail-tg",
+      "from": { "name": "TortillaGuard", "address": "hola@tortillaguard.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "Hemos protegido 3 archivos por ti 💛",
+      "receivedAt": "Martes 23:41",
+      "body": "¡Hola!\n\nEsta noche hemos guardado 3 archivos en nuestra cuarentena para que nadie los toque. Estaban demasiado expuestos.\n\n¿Quieres recuperarlos? Con TortillaGuard Premium puedes hacerlo cuando quieras. ¡Muy pronto!\n\nCon cariño,\nEl equipo de TortillaGuard"
+    }
+  ],
+  "files": [],
+  "threats": [
+    {
+      "id": "usb-trojan",
+      "type": "trojan",
+      "name": "Troyano del USB",
+      "process": "Nominas_2027.pdf.exe",
+      "spread": {
+        "afterMs": 60000,
+        "title": "⚠ El virus ha saltado a la carpeta compartida",
+        "text": "El PC de Marta seguía conectado. El troyano ha copiado las nóminas de la carpeta compartida."
+      },
+      "symptoms": [
+        { "afterMs": 15000, "title": "Actividad de red sospechosa", "text": "CROQ-PC-03 (Marta) está enviando muchos datos fuera de la oficina.", "whileConnected": true },
+        { "afterMs": 35000, "from": "paco", "text": "¡Marta dice que su PC va lentísimo! Corta la red de su equipo desde TortillaGuard, ¡ya!", "whileConnected": true }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "when": { "action": "ISOLATE", "target": "pc-marta" },
+      "if": [{ "type": "machineStatus", "machine": "pc-marta", "in": ["infected"] }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Red cortada: el virus ya no puede salir del PC de Marta. Ahora analízalo." }]
+    },
+    {
+      "when": { "action": "QUARANTINE", "target": "usb-trojan" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Virus fuera! Marta, nada de USB encontrados, ¿eh? 😅" }]
+    },
+    {
+      "when": { "action": "REPORT_INCIDENT", "target": "pc-1" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Recibido. Lo dejo apuntado: USB sospechoso encontrado en el aparcamiento." }]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "clean-marta",
+      "text": "Marta ha abierto el USB: aísla su PC, analízalo y pon el virus en cuarentena",
+      "required": true,
+      "showWhen": [{ "type": "machineStatus", "machine": "pc-marta", "in": ["infected", "contained"] }],
+      "doneWhen": [{ "type": "threatRemoved", "threat": "usb-trojan", "value": true }],
+      "guide": {
+        "from": "paco",
+        "text": "¡Marta ha abierto el USB! En TortillaGuard: pestaña «Red», aísla su PC. Luego, en «Amenazas», analízalo y pon el virus en cuarentena."
+      }
+    },
+    {
+      "id": "stop-usb",
+      "text": "Que nadie enchufe el USB del aparcamiento",
+      "required": true,
+      "doneWhen": [{ "type": "promptDone", "prompt": "usb-marta", "value": true }],
+      "hideWhen": [{ "type": "machineStatus", "machine": "pc-marta", "in": ["infected", "contained"] }],
+      "guide": { "from": "paco", "text": "Vigila el grupo: Marta está muy intrigada con ese USB." }
+    },
+    {
+      "id": "tell-paco",
+      "text": "Opcional: ¿qué ha «protegido» TortillaGuard esta noche?",
+      "required": false,
+      "doneWhen": [{ "type": "promptDone", "prompt": "tell-paco", "value": true }]
+    },
+    {
+      "id": "report",
+      "text": "Notifica el incidente desde TortillaGuard",
+      "required": true,
+      "doneWhen": [{ "type": "incidentReported", "value": true }],
+      "guide": { "from": "paco", "text": "¡Bien hecho! Último paso: en TortillaGuard, pestaña «Incidente», pulsa «Notificar incidente»." }
+    }
+  ],
+  "signals": [
+    {
+      "id": "sig-bait",
+      "text": "Un USB «confidencial» tirado en el aparcamiento es un cebo: lo dejan para que alguien pique por curiosidad",
+      "foundBy": { "action": "CHAT_REPLY", "target": "usb-marta-ok" }
+    },
+    {
+      "id": "sig-mail",
+      "text": "Marta prepara las nóminas en la carpeta compartida, nunca en un USB",
+      "foundBy": { "action": "OPEN_EMAIL", "target": "mail-payroll" }
+    },
+    {
+      "id": "sig-quarantine",
+      "text": "TortillaGuard había metido en cuarentena archivos buenos y pide pagar el Premium para sacarlos",
+      "foundBy": { "action": "CHAT_REPLY", "target": "tell-paco-ok" }
+    }
+  ],
+  "hints": [
+    {
+      "text": "Marta quiere enchufar el USB. Contéstale en el grupo antes de que lo haga: un USB encontrado nunca se enchufa.",
+      "when": [
+        { "type": "promptDone", "prompt": "usb-marta", "value": false },
+        { "type": "machineStatus", "machine": "pc-marta", "in": ["clean"] }
+      ]
+    },
+    {
+      "text": "En TortillaGuard, pestaña «Red», aísla el PC de Marta. Luego, en «Amenazas», pulsa «Analizar ahora» en su equipo.",
+      "when": [{ "type": "machineStatus", "machine": "pc-marta", "in": ["infected"] }]
+    },
+    {
+      "text": "Mira la pestaña «Amenazas» de TortillaGuard, abajo del todo: ¿qué tiene en su cuarentena?",
+      "when": [{ "type": "promptDone", "prompt": "tell-paco", "value": false }]
+    },
+    {
+      "text": "Ya casi está: en TortillaGuard, pestaña «Incidente», pulsa «Notificar incidente».",
+      "when": [{ "type": "incidentReported", "value": false }]
+    }
+  ],
+  "debrief": [
+    "Un USB «confidencial» tirado en el aparcamiento es un cebo (baiting). Lo dejan a propósito: la curiosidad hace el resto.",
+    "Un USB encontrado no se enchufa nunca, ni «solo para ver de quién es». Se entrega a quien lleve la seguridad de la empresa, sin abrirlo.",
+    "El archivo se llamaba «Nominas_2027.pdf.exe»: parecía un PDF, pero era un programa. Si alguien lo abre, hay que aislar su equipo, analizarlo y poner el virus en cuarentena.",
+    "TortillaGuard dijo «USB limpio ✔». Y su cuarentena estaba llena de archivos buenos, con la receta y las nóminas, que solo se sacan pagando el Premium. Un antivirus que esconde tus archivos y te pide dinero para devolverlos… huele raro."
+  ]
+}

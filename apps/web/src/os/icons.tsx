@@ -214,6 +214,23 @@ export function QrIcon({ className }: IconProps) {
   );
 }
 
+/** Memoria USB con una etiqueta escrita a mano: el nivel del USB del aparcamiento. */
+export function UsbIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <g transform="rotate(-30 24 24)">
+        <rect x="18" y="2" width="12" height="9" rx="1" fill="oklch(0.85 0.01 250)" stroke="oklch(0.60 0.01 250)" strokeWidth="1" />
+        <rect x="21" y="5" width="2.5" height="2.5" fill="oklch(0.35 0.02 250)" />
+        <rect x="24.5" y="5" width="2.5" height="2.5" fill="oklch(0.35 0.02 250)" />
+        <rect x="14" y="10" width="20" height="34" rx="4" fill="oklch(0.22 0.01 250)" />
+        <rect x="16.5" y="14" width="15" height="18" rx="1.5" fill="oklch(0.97 0.01 90)" />
+        <path d="M18.5 19h11M18.5 23h9M18.5 27h10" stroke="oklch(0.30 0.02 250)" strokeWidth="1.6" strokeLinecap="round" />
+        <circle cx="24" cy="38" r="2.2" fill="oklch(0.75 0.14 75)" />
+      </g>
+    </svg>
+  );
+}
+
 export function ChatIcon({ className }: IconProps) {
   return (
     <svg {...base} viewBox="0 0 48 48" className={className}>

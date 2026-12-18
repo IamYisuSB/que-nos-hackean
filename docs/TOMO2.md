@@ -58,6 +58,7 @@ Después de que la croqueta explotara, la empresa estrena un antivirus «súper 
 - **Fallo que lo delata:** la app Seguridad de verdad sale **desactivada** y nadie recuerda haberla apagado.
 - **Pista de Diego:** el USB tiene un logo de una agencia de marketing.
 - **Piezas nuevas:** el evento «USB conectado» y la cuarentena de TortillaGuard, que se ve en Archivos.
+- **Cómo quedó:** Marta manda al grupo la foto del USB (`usb-aparcamiento.webp`), con el logo de «Pixel & Croissant · Agencia creativa». Si se lo enchufa (por mala respuesta o porque se acaba el tiempo), **no se pierde**: su PC se infecta con `Nominas_2027.pdf.exe` y hay que aislarlo, analizarlo y ponerlo en cuarentena desde TortillaGuard, que ahora enseña cada equipo de la oficina. Si sigue conectado un minuto, el virus salta (−200). La cuarentena de TortillaGuard está en su pestaña «Amenazas», no en Archivos, y sacar los archivos «solo es Premium». La pista de **Seguridad desactivada** pasa al nivel 10, con «Ajustes → Programas», porque desde el nivel 7 Seguridad ya no está en el escritorio. **Hecho.**
 
 ### Nivel 10: ¿Eres tú?
 

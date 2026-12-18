@@ -1,7 +1,9 @@
 import type { PhotoId } from "@hle/shared";
 import cartelCafeteriaUrl from "../assets/cartel-cafeteria.webp";
+import usbAparcamientoUrl from "../assets/usb-aparcamiento.webp";
 
 /** Las fotos que pueden traer los casos. El caso solo dice cuál: nunca trae la dirección de una imagen. */
 export const PHOTO_URLS: Record<PhotoId, string> = {
   "cartel-cafeteria": cartelCafeteriaUrl,
+  "usb-aparcamiento": usbAparcamientoUrl,
 };

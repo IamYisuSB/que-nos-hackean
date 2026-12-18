@@ -214,79 +214,145 @@ const panel = "min-h-0 flex-1 overflow-y-auto px-5 pb-4";
 const dangerButton = "shrink-0 rounded-2xl bg-[oklch(0.60_0.20_28)] px-4 py-2 text-sm font-black text-white hover:brightness-110 disabled:opacity-50";
 const softButton = "shrink-0 rounded-2xl border border-white/20 px-4 py-2 text-sm font-bold hover:bg-white/10 disabled:opacity-50";
 
-/** Amenazas que encontró el análisis, para ponerlas en cuarentena. */
+/** Escaneo simulado de otro equipo de la oficina (el del jugador usa el análisis grande de TortillaGuard). */
+const REMOTE_SCAN_MS = 2000;
+
+/**
+ * Amenazas de cada equipo de la oficina, para analizarlos y poner en cuarentena lo que aparezca.
+ * Debajo, la cuarentena del antivirus: ahí se ve lo que ha guardado «por seguridad».
+ */
 function ThreatsPanel({ scanning, onScan }: { scanning: boolean; onScan: () => void }) {
   const security = useSecurityModel()!;
   const dispatch = useGame((g) => g.dispatch);
-  const { state, threats, playing, machine } = security;
+  const { caseData, state, playing } = security;
+  const [remote, setRemote] = useState<string | null>(null);
+  useEffect(() => {
+    if (!remote) return;
+    const t = setTimeout(() => {
+      dispatch("SCAN", remote);
+      setRemote(null);
+    }, REMOTE_SCAN_MS);
+    return () => clearTimeout(t);
+  }, [remote, dispatch]);
+
+  const kept = caseData.antivirus?.quarantine ?? [];
+  const removed = caseData.threats.filter((t) => state.threats[t.id]?.removed);
   return (
-    <section aria-label="Amenazas" className={panel}>
-      <div className="tg-surface rounded-3xl p-4">
-        <h3 className="font-black">Amenazas del equipo</h3>
-        {threats.length === 0 ? (
-          <>
-            <p className="mt-1 text-sm text-[oklch(0.85_0.04_80)]">
-              {machine.scanned ? "No hay nada que tengas que ver. ¡Todo jugosito! 💛" : "Todavía no has analizado el equipo."}
-            </p>
-            <button type="button" disabled={scanning || !playing} onClick={onScan} className="tg-button mt-3 rounded-2xl px-5 py-2.5 font-black">
-              {scanning ? "Analizando…" : "Analizar ahora"}
+    <section aria-label="Amenazas" className={`${panel} space-y-3`}>
+      {caseData.initialState.machines.map((def) => {
+        const own = def.id === caseData.playerMachine;
+        const machine = state.machines[def.id]!;
+        const threats = caseData.threats.filter((t) => state.threats[t.id]?.machine === def.id && state.threats[t.id]?.detected);
+        const busy = own ? scanning : remote === def.id;
+        return (
+          <div key={def.id} className="tg-surface rounded-3xl p-4" aria-label={`Amenazas de ${def.name}`} role="group">
+            <h3 className="font-black">
+              {def.name}
+              {own && <span className="font-normal text-[oklch(0.80_0.06_80)]"> · este equipo</span>}
+            </h3>
+            {threats.length === 0 ? (
+              <p className="mt-1 text-sm text-[oklch(0.85_0.04_80)]">
+                {machine.scanned ? "No hay nada que tengas que ver. ¡Todo jugosito! 💛" : "Todavía no se ha analizado."}
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-2">
+                {threats.map((t) => {
+                  const done = state.threats[t.id]!.removed;
+                  return (
+                    <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-black/20 p-3 text-sm">
+                      <div>
+                        <p className="font-bold">
+                          {done ? "✔" : "⚠"} {t.name} <span className="font-normal text-[oklch(0.80_0.06_80)]">({t.type})</span>
+                        </p>
+                        <p className="font-mono text-xs text-[oklch(0.80_0.06_80)]">Proceso: {t.process}</p>
+                      </div>
+                      {done ? (
+                        <span className="font-bold text-[oklch(0.86_0.15_85)]">En cuarentena</span>
+                      ) : (
+                        <button type="button" disabled={!playing} onClick={() => dispatch("QUARANTINE", t.id)} className={dangerButton}>
+                          Poner en cuarentena
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <button
+              type="button"
+              disabled={busy || remote !== null || scanning || !playing}
+              onClick={() => (own ? onScan() : setRemote(def.id))}
+              aria-label={busy ? `Analizando ${def.name}` : `Analizar ${def.name}`}
+              className="tg-button mt-3 rounded-2xl px-5 py-2 font-black"
+            >
+              {busy ? "Analizando…" : "Analizar ahora"}
             </button>
-          </>
-        ) : (
+          </div>
+        );
+      })}
+
+      {(kept.length > 0 || removed.length > 0) && (
+        <div className="tg-surface rounded-3xl p-4">
+          <h3 className="font-black">Cuarentena</h3>
+          <p className="mt-1 text-sm text-[oklch(0.85_0.04_80)]">Lo que TortillaGuard guarda bajo llave para protegerte. 💛</p>
           <ul className="mt-3 space-y-2">
-            {threats.map((t) => {
-              const removed = state.threats[t.id]!.removed;
-              return (
-                <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-black/20 p-3 text-sm">
-                  <div>
-                    <p className="font-bold">
-                      {removed ? "✔" : "⚠"} {t.name} <span className="font-normal text-[oklch(0.80_0.06_80)]">({t.type})</span>
-                    </p>
-                    <p className="font-mono text-xs text-[oklch(0.80_0.06_80)]">Proceso: {t.process}</p>
-                  </div>
-                  {removed ? (
-                    <span className="font-bold text-[oklch(0.86_0.15_85)]">En cuarentena</span>
-                  ) : (
-                    <button type="button" disabled={!playing} onClick={() => dispatch("QUARANTINE", t.id)} className={dangerButton}>
-                      Poner en cuarentena
-                    </button>
-                  )}
-                </li>
-              );
-            })}
+            {removed.map((t) => (
+              <li key={t.id} className="rounded-2xl bg-black/20 p-3 text-sm">
+                <p className="font-mono font-bold">{t.process}</p>
+                <p className="text-xs text-[oklch(0.80_0.06_80)]">{t.name}</p>
+              </li>
+            ))}
+            {kept.map((f) => (
+              <li key={f.name} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-black/20 p-3 text-sm">
+                <div className="min-w-0">
+                  <p className="font-mono font-bold break-all">{f.name}</p>
+                  <p className="text-xs text-[oklch(0.80_0.06_80)]">{f.reason}</p>
+                </div>
+                <button type="button" disabled className={softButton}>
+                  Restaurar · solo Premium 💛
+                </button>
+              </li>
+            ))}
           </ul>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }
 
-/** Conexión del equipo con la red de la oficina. */
+/** Conexión de cada equipo de la oficina con la red: aislarlo y volver a conectarlo. */
 function NetworkPanel() {
   const security = useSecurityModel()!;
   const dispatch = useGame((g) => g.dispatch);
-  const { caseData, machine, machineDef, machineId, playing } = security;
+  const { caseData, state, playing } = security;
   return (
-    <section aria-label="Red" className={panel}>
-      <div className="tg-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl p-4">
-        <div>
-          <h3 className="font-black">{machine.isolated ? "Equipo aislado" : "Conectado a la red de la oficina"}</h3>
-          <p className="mt-1 text-sm text-[oklch(0.85_0.04_80)]">
-            {machineDef.name} · {machineDef.ip}
-            {machine.isolated ? " · Sin conexión: nada entra ni sale." : ""}
-          </p>
-        </div>
-        {!machine.isolated && (
-          <button type="button" disabled={!playing} onClick={() => dispatch("ISOLATE", machineId)} className={dangerButton}>
-            Aislar de la red
-          </button>
-        )}
-        {machine.isolated && caseData.network && (
-          <button type="button" disabled={!playing} onClick={() => dispatch("RECONNECT", machineId)} className={softButton}>
-            Volver a conectar
-          </button>
-        )}
-      </div>
+    <section aria-label="Red" className={`${panel} space-y-3`}>
+      {caseData.initialState.machines.map((def) => {
+        const machine = state.machines[def.id]!;
+        const own = def.id === caseData.playerMachine;
+        return (
+          <div key={def.id} className="tg-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl p-4" role="group" aria-label={`Red de ${def.name}`}>
+            <div>
+              <h3 className="font-black">
+                {def.name}
+                {own && <span className="font-normal text-[oklch(0.80_0.06_80)]"> · este equipo</span>}
+              </h3>
+              <p className="mt-1 text-sm text-[oklch(0.85_0.04_80)]">
+                {def.ip} · {machine.isolated ? "Aislado: nada entra ni sale." : "Conectado a la red de la oficina"}
+              </p>
+            </div>
+            {!machine.isolated ? (
+              <button type="button" disabled={!playing} onClick={() => dispatch("ISOLATE", def.id)} className={dangerButton}>
+                Aislar de la red
+              </button>
+            ) : (
+              <button type="button" disabled={!playing} onClick={() => dispatch("RECONNECT", def.id)} className={softButton}>
+                Volver a conectar
+              </button>
+            )}
+          </div>
+        );
+      })}
     </section>
   );
 }

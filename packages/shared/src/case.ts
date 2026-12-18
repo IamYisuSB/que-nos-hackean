@@ -49,7 +49,7 @@ export const FOLDERS = ["Documentos", "Descargas", "Escritorio"] as const;
 export const STICKERS = ["suspicious", "trap", "under-control", "croquetonks", "reported", "press-f", "ola-ke-ase", "not-me"] as const;
 export type StickerId = (typeof STICKERS)[number];
 /** Fotos que puede traer un caso. La imagen está en la web (apps/PhoneApp.tsx): un caso nunca trae URL de imágenes. */
-export const PHOTOS = ["cartel-cafeteria"] as const;
+export const PHOTOS = ["cartel-cafeteria", "usb-aparcamiento"] as const;
 export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "antivirus"] as const;
 /** Niveles por tomo: el tomo de un nivel sale de su número (1-6, tomo 1; 7-12, tomo 2...). */
 export const LEVELS_PER_VOLUME = 6;
@@ -388,6 +388,11 @@ export const caseSchema = z
          * y Seguridad no sale en el escritorio. Es la historia del tomo 2: la tortilla te quita el control.
          */
         takesOverSecurity: z.boolean().optional(),
+        /**
+         * Archivos que el antivirus ya ha metido en su cuarentena «por seguridad», con la excusa que da.
+         * Son archivos buenos: es la pista de que el antivirus hace cosas raras. No se pueden sacar (es «Premium»).
+         */
+        quarantine: z.array(z.object({ name: z.string().regex(/^[\p{L}\p{N} _().-]+$/u).max(80), reason: shortText })).optional(),
       })
       .optional(),
     /** Lo que cuenta el jefe al empezar, paso a paso. `highlight` señala una app del escritorio. */

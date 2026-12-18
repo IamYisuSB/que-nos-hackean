@@ -44,6 +44,7 @@ Los niveles se juegan en orden: cada uno se abre al superar el anterior, y los s
 
 7. **Antivirus nuevo, vida nueva:** Paco estrena un antivirus que le recomendó su cuñado, y al móvil de la empresa llega un SMS de «PaqueXpress» que pide 1,99 €. Compáralo con el aviso auténtico, mira a dónde lleva el enlace sin abrirlo, repórtalo y contesta a Lucía en el grupo antes de que pague. Si nadie la avisa a tiempo, o le dices que pague, se pierde el nivel.
 8. **El QR de la cafetería:** Lucía trabaja desde la cafetería de abajo y manda al grupo de la oficina una foto del cartel de la wifi. Alguien ha pegado un QR encima del auténtico. Toca cada QR de la foto, en el mismo chat, para ver a dónde lleva; reporta el falso y contesta a Lucía antes de que meta la contraseña del trabajo. Si llega a meterla, no se pierde: bloquea su cuenta en Cuentas y devuélvesela protegida. TortillaGuard dirá que el QR es seguro… no te fíes.
+9. **El USB del aparcamiento:** Marta se encuentra un USB con la etiqueta «Nóminas 2027 — CONFIDENCIAL» y quiere enchufarlo. Contéstale en el grupo antes de que lo haga. Si lo enchufa, en TortillaGuard aísla su PC (pestaña Red), analízalo y pon el virus en cuarentena (pestaña Amenazas). Y mira qué guarda TortillaGuard en su cuarentena…
 
 ## Para instalarlo en local
 
