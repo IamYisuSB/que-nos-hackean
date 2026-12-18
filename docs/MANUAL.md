@@ -36,6 +36,12 @@
 
 Al ganar el nivel 6 salta el vídeo final. Se puede saltar, y volver a ver desde la portada o desde el informe.
 
+#### Tomo 2
+
+En la portada, el botón «Tomo 2 ›» desliza las tarjetas. El tomo 2 se abre al superar el nivel 6.
+
+7. **Antivirus nuevo, vida nueva:** Paco estrena un antivirus que le recomendó su cuñado, y al móvil de la empresa llega un SMS de «PaqueXpress» que pide 1,99 €. Compáralo con el aviso auténtico, mira a dónde lleva el enlace sin abrirlo, repórtalo y contesta a Lucía en el grupo antes de que pague. Si nadie la avisa a tiempo, o le dices que pague, se pierde el nivel.
+
 ## Para instalarlo en local
 
 Hace falta [Bun](https://bun.sh) y Docker.

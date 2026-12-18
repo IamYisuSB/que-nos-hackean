@@ -116,6 +116,7 @@ function BossChat({ caseData, state }: { caseData: CaseData; state: GameState })
         {callHere && <li className="text-center text-xs text-os-muted">📞 Llamada transcrita</li>}
         {!briefingHere && <li className="text-center text-xs text-os-muted">{boss.name} te ha añadido al grupo «{caseData.groupChat?.name}»</li>}
       </MessageList>
+      <QuickReplies caseData={caseData} state={state} group={false} />
       <footer className="border-t border-os-border p-3">
         {!briefingHere ? (
           // El caso transcurre en el grupo: allí están los objetivos y las pistas.
@@ -150,6 +151,7 @@ function GroupChat({ caseData, state }: { caseData: CaseData; state: GameState }
           {caseData.briefingStyle === "group" ? `${caseData.characters[0]!.name} te ha añadido al grupo` : "Grupo de la oficina"}
         </li>
       </MessageList>
+      <QuickReplies caseData={caseData} state={state} group />
       <footer className="border-t border-os-border p-3">
         {leadsHere && !briefingDone && state.status === "playing" ? (
           <BriefingControls />
@@ -162,6 +164,33 @@ function GroupChat({ caseData, state }: { caseData: CaseData; state: GameState }
         )}
       </footer>
     </>
+  );
+}
+
+/** Preguntas abiertas en esta conversación: el jugador contesta eligiendo una respuesta. */
+function QuickReplies({ caseData, state, group }: { caseData: CaseData; state: GameState; group: boolean }) {
+  const dispatch = useGame((g) => g.dispatch);
+  if (state.status !== "playing") return null;
+  const open = (caseData.chatPrompts ?? []).filter((p) => (p.group ?? false) === group && state.prompts[p.id] && !state.prompts[p.id]!.done && !state.prompts[p.id]!.expired);
+  if (open.length === 0) return null;
+  return (
+    <section aria-label="Contestar" className="space-y-1.5 border-t border-os-border bg-os-surface-2/60 px-3 py-2.5">
+      <p className="text-xs font-semibold text-os-muted">💬 Contesta:</p>
+      {open.flatMap((p) =>
+        p.replies
+          .filter((r) => !state.prompts[p.id]!.replies.includes(r.id))
+          .map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              onClick={() => dispatch("CHAT_REPLY", r.id)}
+              className="block w-full rounded-xl border border-os-accent/50 bg-os-surface px-3 py-2 text-left text-sm hover:border-os-accent hover:bg-os-accent/10"
+            >
+              {r.text}
+            </button>
+          )),
+      )}
+    </section>
   );
 }
 

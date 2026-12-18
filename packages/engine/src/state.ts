@@ -48,6 +48,17 @@ export interface CallState {
   replies: string[];
 }
 
+/** Pregunta del chat que ya ha aparecido. */
+export interface PromptState {
+  openedAt: number;
+  /** Respuestas elegidas, en orden. */
+  replies: string[];
+  /** Se ha contestado bien. */
+  done: boolean;
+  /** Se acabó el tiempo sin contestar bien. */
+  expired: boolean;
+}
+
 export type GameStatus = "playing" | "won" | "lost";
 
 export interface GameState {
@@ -57,6 +68,15 @@ export interface GameState {
   threats: Record<string, ThreatState>;
   backups: Record<string, { valid: boolean; corrupted: boolean }>;
   emails: Record<string, { read: boolean; reported: boolean; deleted: boolean }>;
+  sms: Record<string, { read: boolean; reported: boolean; deleted: boolean }>;
+  /** SMS que ya han llegado. */
+  smsArrived: string[];
+  prompts: Record<string, PromptState>;
+  /** Análisis hechos con el antivirus del caso, y lo que ha ido apuntando en su historial. */
+  avScans: number;
+  avLog: { at: number; text: string }[];
+  /** Por qué se ha perdido, si ha sido por un efecto LOSE. */
+  failReason: string | null;
   objectivesDone: string[];
   /** Objetivos cuya indicación ya ha llegado al chat. */
   objectivesGuided: string[];
@@ -112,6 +132,12 @@ export function createInitialState(caseData: CaseData): GameState {
     ),
     backups: Object.fromEntries(caseData.initialState.backups.map((b) => [b.id, { valid: b.valid, corrupted: false }])),
     emails: Object.fromEntries(caseData.emails.map((e) => [e.id, { read: false, reported: false, deleted: false }])),
+    sms: Object.fromEntries((caseData.sms ?? []).map((m) => [m.id, { read: false, reported: false, deleted: false }])),
+    smsArrived: (caseData.sms ?? []).filter((m) => m.afterMs === undefined).map((m) => m.id),
+    prompts: {},
+    avScans: 0,
+    avLog: [],
+    failReason: null,
     objectivesDone: [],
     objectivesGuided: [],
     objectivesShown: [],

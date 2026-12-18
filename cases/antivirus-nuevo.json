@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "slug": "antivirus-nuevo",
+  "title": "Antivirus nuevo, vida nueva",
+  "summary": "Paco llega contentísimo con una novedad que le ha recomendado su cuñado. Y al móvil de la empresa llega un SMS con muchas prisas.",
+  "difficulty": 7,
+  "scoring": {
+    "start": 1000,
+    "hint": -75,
+    "dangerous": -150,
+    "encrypted": 0,
+    "paidRansom": 0,
+    "reported": 100,
+    "clean": 100
+  },
+  "playerMachine": "pc-1",
+  "clock": { "weekday": "lunes", "time": "09:00" },
+  "characters": [
+    { "id": "paco", "name": "Paco Gómez", "role": "Jefe" },
+    { "id": "alex", "name": "Alex Martín", "role": "Tú" },
+    { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
+    { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos" },
+    { "id": "diego", "name": "Diego Sanz", "role": "Marketing" }
+  ],
+  "groupChat": {
+    "name": "Oficina 🥐",
+    "script": [
+      { "afterMs": 15000, "from": "marta", "text": "¿Habéis visto el icono nuevo del escritorio? Qué amarillito más mono. 😍" },
+      { "afterMs": 27000, "from": "diego", "text": "¡TortillaGuard! Ese antivirus ya lo tengo yo en casa. Es buenísimo. 👌" }
+    ]
+  },
+  "hackerTrace": "En el historial de TortillaGuard pone «Instalación remota completada · sábado 03:12». ¿Quién instala un antivirus un sábado de madrugada?",
+  "briefing": [
+    { "from": "paco", "text": "¡Buenos días, Alex! Lunes de estreno en Croquetas Digitales. 🎉" },
+    {
+      "from": "paco",
+      "text": "Este finde una empresa de seguridad nueva nos ha instalado un antivirus en todos los equipos: TortillaGuard. ¡Dicen que protege mejor que ninguno!",
+      "highlight": "antivirus"
+    },
+    { "from": "paco", "text": "Me la recomendó mi cuñado. Y mi cuñado es un sabio, ¿eh? Sabe de todo.", "sticker": "croquetonks" },
+    {
+      "from": "paco",
+      "text": "Tú vigila el móvil de la empresa, que esta semana esperamos paquetes. Si llega algo raro, mira bien antes de tocar.",
+      "highlight": "phone"
+    },
+    { "from": "paco", "text": "Si te atascas, pídeme una pista. Ahora cuestan 75 puntos: ¡ya no eres el nuevo! 😉" }
+  ],
+  "initialState": {
+    "machines": [{ "id": "pc-1", "name": "CROQ-PC-07", "ip": "192.168.10.27", "status": "clean", "patched": true }],
+    "backups": []
+  },
+  "sms": [
+    {
+      "id": "sms-real",
+      "from": "PAQUEXPRESS",
+      "receivedAt": "Jueves 11:02",
+      "body": "PaqueXpress: tu envío 4471-CRQ se ha entregado en Croquetas Digitales. Puedes ver el detalle en tu área de cliente.",
+      "link": {
+        "id": "link-real",
+        "text": "paquexpress.example/envios/4471-CRQ",
+        "href": "https://paquexpress.example/envios/4471-CRQ",
+        "page": "PaqueXpress · Seguimiento del envío 4471-CRQ\n\n✔ Entregado el jueves a las 10:58 en Croquetas Digitales S.L.\nRecibió: Lucía P.\n\nNo tienes nada pendiente de pago."
+      }
+    },
+    {
+      "id": "sms-fake",
+      "from": "555 8821",
+      "receivedAt": "Hoy 08:57",
+      "body": "PaqueXpress: tu paquete está RETENIDO por 1,99 € de tasas sin pagar. Si no pagas en 24 h, se devolverá al remitente. Paga aquí:",
+      "link": {
+        "id": "link-fake",
+        "text": "paquexpress.entregas-pago.example/tasas",
+        "href": "https://paquexpress.entregas-pago.example/tasas",
+        "blocked": true
+      }
+    }
+  ],
+  "antivirus": {
+    "vendor": "TortillaGuard Labs",
+    "version": "2.0 «Patata Brava»",
+    "scan": { "durationMs": 2000, "found": 347 },
+    "history": [
+      { "time": "Sábado 03:12", "text": "Instalación remota completada" },
+      { "time": "Sábado 03:13", "text": "Protección Total+ activada 💛" }
+    ]
+  },
+  "chatPrompts": [
+    {
+      "id": "warn-lucia",
+      "group": true,
+      "afterMs": 40000,
+      "lines": [
+        {
+          "from": "lucia",
+          "text": "¡Chicos! Me ha llegado un SMS de PaqueXpress: tenemos un paquete retenido por 1,99 €. Lo pago yo con mi tarjeta y listo, ¿no? 💳"
+        }
+      ],
+      "replies": [
+        {
+          "id": "warn-lucia-ok",
+          "text": "¡Quieta, Lucía! Es falso: el enlace no es de paquexpress.example. No pagues ni metas datos. Bórralo.",
+          "ok": true,
+          "lines": [
+            { "from": "lucia", "text": "¡Uf! Menos mal que lo has dicho. Borrado. 🙌" },
+            { "from": "marta", "text": "A mí también me había llegado. Borrado también." }
+          ]
+        },
+        {
+          "id": "warn-lucia-pay",
+          "text": "Si es solo 1,99 €, págalo y no te compliques.",
+          "ok": false,
+          "lines": [{ "from": "lucia", "text": "¡Hecho, pagado! Oye… ¿por qué me piden ahora el PIN de la tarjeta? 😰" }],
+          "effects": [{ "effect": "LOSE", "reason": "le dijiste a Lucía que pagara en la página falsa" }]
+        },
+        {
+          "id": "warn-lucia-av",
+          "text": "Tranquila, el antivirus nuevo seguro que lo bloquea solo.",
+          "ok": false,
+          "cost": -100,
+          "reason": "Lo dejaste todo en manos del antivirus",
+          "lines": [{ "from": "lucia", "text": "Ah, vale… ¿Entonces pago o no pago? Dímelo claro, que tengo prisa." }]
+        }
+      ],
+      "deadline": {
+        "afterMs": 70000,
+        "lines": [{ "from": "lucia", "text": "Bueno, como nadie dice nada, ya lo he pagado. Oye… ¿por qué me piden ahora el PIN de la tarjeta? 😰" }],
+        "effects": [{ "effect": "LOSE", "reason": "nadie avisó a Lucía a tiempo y pagó en la página falsa" }]
+      }
+    },
+    {
+      "id": "tell-paco",
+      "when": [{ "type": "avScanned", "value": true }],
+      "lines": [{ "from": "paco", "text": "¿Qué tal el antivirus nuevo? ¿A que es una maravilla?" }],
+      "replies": [
+        {
+          "id": "tell-paco-ok",
+          "text": "Paco, ha encontrado 347 amenazas en 2 segundos, no dice cuáles y han desaparecido solas. Es muy raro.",
+          "ok": true,
+          "lines": [
+            {
+              "from": "paco",
+              "text": "¡Qué va! Es que es así de rápido. Mi cuñado dice que es lo mejor del mercado, y mi cuñado es un sabio. 😎",
+              "sticker": "under-control"
+            }
+          ]
+        },
+        {
+          "id": "tell-paco-wow",
+          "text": "¡Una maravilla! Ha limpiado 347 amenazas en un momento.",
+          "ok": false,
+          "lines": [{ "from": "paco", "text": "¿Verdad? ¡Ya te dije que mi cuñado es un sabio!" }]
+        }
+      ]
+    }
+  ],
+  "emails": [
+    {
+      "id": "mail-welcome",
+      "from": { "name": "TortillaGuard", "address": "hola@tortillaguard.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "¡Bienvenido a la Protección Total+! 💛",
+      "receivedAt": "Sábado 03:14",
+      "body": "¡Hola!\n\nTortillaGuard ya protege este equipo. Desde ahora no tienes que preocuparte de nada: nosotros lo vigilamos todo, todo el rato.\n\nRelájate y disfruta.\n\nCon cariño,\nEl equipo de TortillaGuard"
+    },
+    {
+      "id": "mail-flour",
+      "from": { "name": "Harinas La Espiga", "address": "pedidos@harinas-laespiga.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "Pedido 2207 en preparación",
+      "receivedAt": "Viernes 17:40",
+      "body": "Buenas tardes:\n\nTu pedido de harina (25 sacos) ya está en preparación. Lo enviaremos esta semana con PaqueXpress.\n\nUn saludo,\nHarinas La Espiga"
+    }
+  ],
+  "files": [],
+  "threats": [],
+  "rules": [
+    {
+      "when": { "action": "INSPECT_LINK", "target": "link-fake" },
+      "then": [{ "effect": "COMPLETE_OBJECTIVE", "objective": "check-link" }]
+    },
+    {
+      "when": { "action": "CLICK_LINK", "target": "link-fake" },
+      "dangerous": true,
+      "reason": "Abriste el enlace del SMS falso",
+      "then": [
+        { "effect": "AV_LOG", "text": "Página peligrosa bloqueada: paquexpress.entregas-pago.example" },
+        { "effect": "NOTIFY", "title": "TortillaGuard 💛", "text": "¡Amenaza bloqueada! Tranquilidad: TortillaGuard te protege." },
+        {
+          "effect": "MESSAGE",
+          "from": "paco",
+          "text": "¿Has abierto el enlace? ¡Menos mal que el antivirus nuevo lo ha parado! ¿Ves? Mi cuñado es un sabio.",
+          "sticker": "croquetonks"
+        }
+      ]
+    },
+    {
+      "when": { "action": "REPORT_SMS", "target": "sms-fake" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Reportado! Así la compañía puede bloquear ese número.", "sticker": "reported" }]
+    },
+    {
+      "when": { "action": "REPORT_SMS", "target": "sms-real" },
+      "dangerous": true,
+      "reason": "Reportaste un SMS auténtico",
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Ese es de verdad! Es el aviso de la entrega del jueves." }]
+    },
+    {
+      "when": { "action": "REPORT_INCIDENT", "target": "pc-1" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Recibido. Lo dejo apuntado: SMS falso de «PaqueXpress» desde el 555 8821." }]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "check-link",
+      "text": "Mira a dónde lleva el enlace del SMS nuevo, sin abrirlo",
+      "required": true
+    },
+    {
+      "id": "report-sms",
+      "text": "Reporta el SMS falso desde el móvil",
+      "required": true,
+      "doneWhen": [{ "type": "smsReported", "sms": "sms-fake", "value": true }],
+      "guide": { "from": "paco", "text": "¿Lo ves? No termina en «paquexpress.example». Repórtalo como fraude desde el móvil." }
+    },
+    {
+      "id": "warn-lucia",
+      "text": "Que nadie de la oficina pague el SMS falso",
+      "required": true,
+      "doneWhen": [{ "type": "promptDone", "prompt": "warn-lucia", "value": true }],
+      "guide": { "from": "paco", "text": "Ojo, que ese SMS habrá llegado a más gente. Vigila el grupo de la oficina." }
+    },
+    {
+      "id": "tell-paco",
+      "text": "Opcional: ¿hay algo raro en el antivirus nuevo?",
+      "required": false,
+      "showWhen": [{ "type": "avScanned", "value": true }],
+      "doneWhen": [{ "type": "promptDone", "prompt": "tell-paco", "value": true }]
+    },
+    {
+      "id": "report",
+      "text": "Notifica el incidente en «Seguridad»",
+      "required": true,
+      "doneWhen": [{ "type": "incidentReported", "value": true }],
+      "guide": { "from": "paco", "text": "¡Bien hecho! Último paso: en «Seguridad», pulsa «Notificar incidente»." }
+    }
+  ],
+  "signals": [
+    {
+      "id": "sig-domain",
+      "text": "El enlace terminaba en «entregas-pago.example», no en «paquexpress.example»",
+      "foundBy": { "action": "INSPECT_LINK", "target": "link-fake" }
+    },
+    {
+      "id": "sig-compare",
+      "text": "El aviso auténtico de PaqueXpress llegaba como «PAQUEXPRESS»; el falso, desde un número cualquiera",
+      "foundBy": { "action": "OPEN_SMS", "target": "sms-real" }
+    },
+    {
+      "id": "sig-urgency",
+      "text": "Metía prisa («24 h») y pedía poco dinero para que no te lo pensaras",
+      "foundBy": { "action": "OPEN_SMS", "target": "sms-fake" }
+    },
+    {
+      "id": "sig-av",
+      "text": "El antivirus «encontró» 347 amenazas en 2 segundos y no dijo cuáles",
+      "foundBy": { "action": "CHAT_REPLY", "target": "tell-paco-ok" }
+    }
+  ],
+  "hints": [
+    {
+      "text": "Abre el móvil y compara el SMS nuevo con el aviso auténtico de PaqueXpress del jueves. ¿Llegan desde el mismo sitio?",
+      "when": [{ "type": "smsReported", "sms": "sms-fake", "value": false }]
+    },
+    {
+      "text": "Pulsa «¿A dónde lleva?» en el enlace del SMS nuevo. Fíjate en cómo TERMINA la dirección.",
+      "when": [{ "type": "smsReported", "sms": "sms-fake", "value": false }]
+    },
+    {
+      "text": "Lucía va a pagar ese SMS. Contéstale en el grupo antes de que lo haga.",
+      "when": [{ "type": "promptDone", "prompt": "warn-lucia", "value": false }]
+    },
+    {
+      "text": "Ya casi está: en «Seguridad», pulsa «Notificar incidente».",
+      "when": [{ "type": "incidentReported", "value": false }]
+    }
+  ],
+  "debrief": [
+    "El SMS decía ser de PaqueXpress, pero el enlace terminaba en «entregas-pago.example». La web de verdad es «paquexpress.example»: lo que manda es cómo TERMINA la dirección.",
+    "Llegaba desde un número cualquiera, y el aviso auténtico del jueves venía como «PAQUEXPRESS». Aun así, ojo: el nombre del remitente también se puede falsificar.",
+    "Metía prisa (24 horas) y pedía poco dinero (1,99 €) para que no te lo pensaras. Lo que buscan de verdad son los datos de la tarjeta.",
+    "Esto se llama smishing: phishing por SMS. Lo correcto es no abrir el enlace, reportarlo como fraude, borrarlo y avisar a los compañeros.",
+    "Si alguien ya ha metido la tarjeta, tiene que llamar al banco cuanto antes para bloquearla.",
+    "El antivirus bloqueó la página, pero no lo dejes todo en sus manos: ninguna herramienta acierta siempre, y la decisión final es tuya."
+  ]
+}

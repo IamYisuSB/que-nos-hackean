@@ -4,6 +4,7 @@
  */
 import { describe, expect, test } from "bun:test";
 import { type ActionType, type CaseData, caseSchema, type GameAction } from "@hle/shared";
+import antivirus from "../../../cases/antivirus-nuevo.json" with { type: "json" };
 import alguien from "../../../cases/alguien-ha-entrado.json" with { type: "json" };
 import correo from "../../../cases/correo-sospechoso.json" with { type: "json" };
 import gusano from "../../../cases/el-gusano.json" with { type: "json" };
@@ -12,7 +13,7 @@ import voz from "../../../cases/la-voz-del-jefe.json" with { type: "json" };
 import lunes from "../../../cases/lunes-negro.json" with { type: "json" };
 import { createInitialState, type GameState, reduce, safetyIssues, visibleObjectives } from "./index.ts";
 
-const CASES = [correo, lunes, impresora, alguien, gusano, voz].map((raw) => caseSchema.parse(raw));
+const CASES = [correo, lunes, impresora, alguien, gusano, voz, antivirus].map((raw) => caseSchema.parse(raw));
 
 /** Números al azar repetibles (mulberry32): si falla, falla siempre igual. */
 function random(seed: number) {
@@ -46,6 +47,12 @@ function possibleActions(c: CaseData): { type: ActionType; target?: string; valu
     out.push({ type: "HANG_UP", target: call.id });
     for (const step of call.steps) for (const reply of step.replies ?? []) out.push({ type: "REPLY", target: reply.id });
   }
+  for (const m of c.sms ?? []) {
+    for (const type of ["OPEN_SMS", "REPORT_SMS", "DELETE_SMS"] as const) out.push({ type, target: m.id });
+    if (m.link) out.push({ type: "INSPECT_LINK", target: m.link.id }, { type: "CLICK_LINK", target: m.link.id });
+  }
+  for (const p of c.chatPrompts ?? []) for (const r of p.replies) out.push({ type: "CHAT_REPLY", target: r.id });
+  if (c.antivirus) out.push({ type: "AV_SCAN", target: c.playerMachine });
   return out;
 }
 

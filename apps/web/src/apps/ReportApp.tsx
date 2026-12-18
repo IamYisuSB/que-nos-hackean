@@ -28,7 +28,9 @@ export function ReportApp() {
   const machine = state.machines[caseData.playerMachine]!;
   const won = state.status === "won";
   const headline = !won
-    ? machine.status === "lost"
+    ? state.failReason
+      ? `Caso perdido: ${state.failReason}`
+      : machine.status === "lost"
       ? "Caso perdido: los archivos no se pudieron recuperar"
       : "Caso sin resolver"
     : caseData.payments

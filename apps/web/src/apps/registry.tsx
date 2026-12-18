@@ -1,7 +1,8 @@
 import type { ComponentType } from "react";
 import { useGame } from "../game/store.ts";
 import type { AppId } from "../os/appMeta.ts";
-import { AccountsIcon, BankIcon, ChatIcon, FolderIcon, LockIcon, MailIcon, NetworkMapIcon, NotesIcon, PhoneIcon, ReportIcon, SettingsIcon, ShieldIcon, TerminalIcon, TrashIcon } from "../os/icons.tsx";
+import { AccountsIcon, BankIcon, ChatIcon, FolderIcon, LockIcon, MailIcon, NetworkMapIcon, NotesIcon, PhoneIcon, ReportIcon, SettingsIcon, ShieldIcon, TerminalIcon, TortillaGuardIcon, TrashIcon } from "../os/icons.tsx";
+import { AntivirusApp } from "./AntivirusApp.tsx";
 import { useOs } from "../os/store.ts";
 import { AccountsApp } from "./AccountsApp.tsx";
 import { BankApp } from "./BankApp.tsx";
@@ -47,6 +48,7 @@ export const APP_REGISTRY: Record<AppId, { Icon: IconComponent; Component: Compo
   mail: { Icon: MailIcon, Component: MailApp },
   files: { Icon: FolderIcon, Component: FilesApp },
   security: { Icon: ShieldIcon, Component: SecurityApp },
+  antivirus: { Icon: TortillaGuardIcon, Component: AntivirusApp },
   chat: { Icon: ChatAppIcon, Component: ChatApp },
   terminal: { Icon: TerminalIcon, Component: TerminalApp },
   network: { Icon: NetworkMapIcon, Component: NetworkApp },

@@ -48,7 +48,10 @@ export const FOLDERS = ["Documentos", "Descargas", "Escritorio"] as const;
 /** Stickers que pueden mandar los personajes en el chat. El dibujo de cada uno está en la web (game/Sticker.tsx). */
 export const STICKERS = ["suspicious", "trap", "under-control", "croquetonks", "reported", "press-f", "ola-ke-ase", "not-me"] as const;
 export type StickerId = (typeof STICKERS)[number];
-export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone"] as const;
+export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "antivirus"] as const;
+/** Niveles por tomo: el tomo de un nivel sale de su número (1-6, tomo 1; 7-12, tomo 2...). */
+export const LEVELS_PER_VOLUME = 6;
+export const volumeOf = (level: number) => Math.ceil(level / LEVELS_PER_VOLUME);
 /** Pago pendiente, enviado, rechazado o parado a tiempo por el banco. */
 export const PAYMENT_STATUSES = ["pending", "approved", "rejected", "stopped"] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
@@ -93,6 +96,11 @@ export const ACTION_TYPES = [
   "CALL",
   "REPLY",
   "HANG_UP",
+  "OPEN_SMS",
+  "REPORT_SMS",
+  "DELETE_SMS",
+  "CHAT_REPLY",
+  "AV_SCAN",
   "USE_HINT",
   "FINISH",
 ] as const;
@@ -129,6 +137,11 @@ export const conditionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("paymentStatus"), payment: id, in: z.array(z.enum(PAYMENT_STATUSES)).min(1) }),
   z.object({ type: z.literal("callDone"), call: id, value: z.boolean() }),
   z.object({ type: z.literal("deviceIp"), device: id, in: z.array(z.enum(IP_STATUSES)).min(1) }),
+  z.object({ type: z.literal("smsReported"), sms: id, value: z.boolean() }),
+  /** Una pregunta del chat se ha contestado bien. */
+  z.object({ type: z.literal("promptDone"), prompt: id, value: z.boolean() }),
+  /** Se ha pasado el análisis del antivirus del caso. */
+  z.object({ type: z.literal("avScanned"), value: z.boolean() }),
 ]);
 export type Condition = z.infer<typeof conditionSchema>;
 
@@ -141,6 +154,10 @@ export const effectSchema = z.discriminatedUnion("effect", [
   z.object({ effect: z.literal("NOTIFY"), title: shortText, text }),
   /** Mensaje de un personaje: por privado o, con `group`, en el chat de la oficina. */
   z.object({ effect: z.literal("MESSAGE"), from: id, text, sticker: z.enum(STICKERS).optional(), group: z.boolean().optional() }),
+  /** La partida se pierde. `reason` sale en el informe: «Caso perdido: …». */
+  z.object({ effect: z.literal("LOSE"), reason: shortText }),
+  /** Apunte en el historial del antivirus del caso. */
+  z.object({ effect: z.literal("AV_LOG"), text: shortText }),
 ]);
 export type Effect = z.infer<typeof effectSchema>;
 
@@ -184,13 +201,47 @@ const callSchema = z.object({
 });
 export type CaseCall = z.infer<typeof callSchema>;
 
+const chatLineSchema = z.object({ from: id, text, sticker: z.enum(STICKERS).optional() });
+
+/**
+ * Pregunta en el chat que el jugador contesta eligiendo una respuesta (como en las llamadas).
+ * Aparece cuando se cumplen `when` y ha pasado `afterMs`. Se cierra al elegir la buena; las malas restan y se puede volver a elegir.
+ * Con `deadline`, si no se contesta bien a tiempo, pasa lo que diga (por ejemplo, perder).
+ */
+const chatPromptSchema = z.object({
+  id,
+  /** En el grupo de la oficina; si no, en el chat del jefe. */
+  group: z.boolean().optional(),
+  afterMs: z.number().int().min(0).max(MAX_GAME_MS).optional(),
+  when: z.array(conditionSchema).optional(),
+  /** Lo que se dice al aparecer la pregunta. */
+  lines: z.array(chatLineSchema),
+  replies: z
+    .array(
+      z.object({
+        id,
+        text,
+        ok: z.boolean(),
+        cost: z.number().int().max(0).optional(),
+        reason: shortText.optional(),
+        /** Lo que contestan después. */
+        lines: z.array(chatLineSchema),
+        effects: z.array(effectSchema).optional(),
+      }),
+    )
+    .min(2),
+  deadline: z.object({ afterMs: z.number().int().min(1000).max(MAX_GAME_MS), lines: z.array(chatLineSchema), effects: z.array(effectSchema) }).optional(),
+});
+export type CaseChatPrompt = z.infer<typeof chatPromptSchema>;
+
 export const caseSchema = z
   .object({
     schemaVersion: z.literal(1),
     slug: id,
     title: shortText,
     summary: text,
-    difficulty: z.number().int().min(1).max(6),
+    /** Número de nivel. También dice de qué tomo es (`volumeOf`). */
+    difficulty: z.number().int().min(1).max(60),
     scoring: z.object({
       start: z.number().int().min(0).max(10_000),
       hint: z.number().int().max(0),
@@ -269,6 +320,34 @@ export const caseSchema = z
       )
       .optional(),
     calls: z.array(callSchema).optional(),
+    /** SMS del móvil de la empresa. Si el caso los trae, el móvil los enseña. Con `afterMs`, llegan durante la partida. */
+    sms: z
+      .array(
+        z.object({
+          id,
+          /** Quién lo envía tal como sale en el móvil: un nombre o un número 555. */
+          from: shortText,
+          receivedAt: shortText,
+          afterMs: z.number().int().min(0).max(MAX_GAME_MS).optional(),
+          body: text,
+          /** `page`: lo que se ve al abrirlo (simulado). `blocked`: el antivirus del caso no deja abrirlo. */
+          link: z.object({ id, text: shortText, href: fictionalUrl, page: text.optional(), blocked: z.boolean().optional() }).optional(),
+        }),
+      )
+      .optional(),
+    /** Preguntas en el chat con respuestas para elegir. */
+    chatPrompts: z.array(chatPromptSchema).optional(),
+    /** Antivirus instalado en el PC (tomo 2). Si el caso lo trae, sale su app. Todo es simulado. */
+    antivirus: z
+      .object({
+        vendor: shortText,
+        version: shortText,
+        /** Lo que dura el análisis y cuántas «amenazas» dice encontrar. */
+        scan: z.object({ durationMs: z.number().int().min(500).max(60_000), found: z.number().int().min(0).max(99_999) }),
+        /** Apuntes que ya están en el historial al empezar. */
+        history: z.array(z.object({ time: shortText, text: shortText })),
+      })
+      .optional(),
     /** Lo que cuenta el jefe al empezar, paso a paso. `highlight` señala una app del escritorio. */
     briefing: z.array(z.object({ from: id, text, highlight: z.enum(GUIDE_APPS).optional(), sticker: z.enum(STICKERS).optional() })).min(1),
     initialState: z.object({
@@ -426,7 +505,10 @@ export const caseSchema = z
       threat: new Set(c.threats.map((t) => t.id)),
       file: new Set(c.files.map((f) => f.id)),
       email: new Set(c.emails.map((e) => e.id)),
-      link: new Set(c.emails.flatMap((e) => e.links ?? []).map((l) => l.id)),
+      link: new Set([...c.emails.flatMap((e) => e.links ?? []), ...(c.sms ?? []).flatMap((m) => (m.link ? [m.link] : []))].map((l) => l.id)),
+      sms: new Set(c.sms?.map((m) => m.id)),
+      prompt: new Set(c.chatPrompts?.map((p) => p.id)),
+      chatReply: new Set(c.chatPrompts?.flatMap((p) => p.replies.map((r) => r.id))),
       backup: new Set(c.initialState.backups.map((b) => b.id)),
       objective: new Set(c.objectives.map((o) => o.id)),
       character: new Set(c.characters.map((ch) => ch.id)),
@@ -468,6 +550,11 @@ export const caseSchema = z
       CALL: "contact",
       REPLY: "reply",
       HANG_UP: "call",
+      OPEN_SMS: "sms",
+      REPORT_SMS: "sms",
+      DELETE_SMS: "sms",
+      CHAT_REPLY: "chatReply",
+      AV_SCAN: "machine",
     };
     const checkTarget = (action: ActionType, target: string, path: (string | number)[]) => {
       const kind = ACTION_TARGET[action];
@@ -481,6 +568,8 @@ export const caseSchema = z
       if ("account" in cond) check("account", cond.account, path);
       if ("payment" in cond) check("payment", cond.payment, path);
       if ("call" in cond) check("call", cond.call, path);
+      if ("sms" in cond) check("sms", cond.sms, path);
+      if ("prompt" in cond) check("prompt", cond.prompt, path);
     };
     const checkEffect = (e: Effect, path: (string | number)[]) => {
       if (e.effect === "INFECT") {
@@ -515,6 +604,16 @@ export const caseSchema = z
         if (!step.replies && j < call.steps.length - 1) ctx.addIssue({ code: "custom", message: "Solo el último paso puede no tener respuestas", path: ["calls", i, "steps", j] });
       });
     });
+    c.chatPrompts?.forEach((p, i) => {
+      check("character", "alex", ["characters"]);
+      p.when?.forEach((cond) => checkCondition(cond, ["chatPrompts", i, "when"]));
+      const lines = [...p.lines, ...p.replies.flatMap((r) => r.lines), ...(p.deadline?.lines ?? [])];
+      for (const line of lines) check("character", line.from, ["chatPrompts", i]);
+      [...p.replies.flatMap((r) => r.effects ?? []), ...(p.deadline?.effects ?? [])].forEach((e) => checkEffect(e, ["chatPrompts", i]));
+      if (p.replies.filter((r) => r.ok).length !== 1) ctx.addIssue({ code: "custom", message: "Cada pregunta necesita una sola respuesta buena", path: ["chatPrompts", i] });
+      if (p.group && (c.groupChat === undefined || c.groupChat.locked !== undefined)) ctx.addIssue({ code: "custom", message: "Una pregunta en el grupo necesita el grupo abierto", path: ["chatPrompts", i] });
+    });
+    if (c.rules.some((r) => r.when.action === "AV_SCAN") && !c.antivirus) ctx.addIssue({ code: "custom", message: "AV_SCAN necesita antivirus", path: ["rules"] });
     c.worm?.targets.forEach((t, i) => {
       check("machine", t.machine, ["worm", "targets", i]);
       check("character", t.from, ["worm", "targets", i]);
@@ -561,3 +660,5 @@ export type AccessEntry = NonNullable<CaseData["access"]>["log"][number];
 export type CasePayment = NonNullable<CaseData["payments"]>[number];
 export type CaseContact = NonNullable<CaseData["contacts"]>[number];
 export type CaseThreat = CaseData["threats"][number];
+export type CaseSms = NonNullable<CaseData["sms"]>[number];
+export type CaseAntivirus = NonNullable<CaseData["antivirus"]>;

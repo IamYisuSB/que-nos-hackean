@@ -1,3 +1,4 @@
+import { useId } from "react";
 import croquetaUrl from "../assets/croqueta.webp";
 
 /** Iconos propios en SVG. Decorativos: el texto que los acompaña es el que se anuncia. */
@@ -153,6 +154,39 @@ export function ShieldIcon({ className }: IconProps) {
     <svg {...base} viewBox="0 0 48 48" className={className}>
       <path d="M24 5l16 6v11c0 10-7 18-16 21C15 40 8 32 8 22V11z" fill="oklch(0.55 0.15 150)" />
       <path d="M16 24l6 6 11-12" fill="none" stroke="oklch(0.97 0.02 150)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Escudo de TortillaGuard: dorado, con brillo y un pelín triangular. Muy de marca… y algo raro. */
+export function TortillaGuardIcon({ className }: IconProps) {
+  // El icono sale varias veces a la vez (escritorio, barra, menú): cada copia necesita su propio degradado.
+  const gold = useId();
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <defs>
+        <linearGradient id={gold} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="oklch(0.92 0.14 95)" />
+          <stop offset="0.55" stopColor="oklch(0.80 0.16 75)" />
+          <stop offset="1" stopColor="oklch(0.60 0.15 55)" />
+        </linearGradient>
+      </defs>
+      <path d="M24 4c7 3 13 4 17 4 0 14-5 27-17 36C12 35 7 22 7 8c4 0 10-1 17-4z" fill={`url(#${gold})`} />
+      <path d="M24 9c5 2 9 3 12 3-1 10-5 20-12 26-7-6-11-16-12-26 3 0 7-1 12-3z" fill="oklch(0.98 0.05 95 / 0.35)" />
+      <path d="M17 23l5 5 9-10" fill="none" stroke="oklch(0.30 0.06 55)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Móvil con un bocadillo: un SMS que acaba de llegar. */
+export function SmsIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <rect x="12" y="4" width="22" height="40" rx="5" fill="oklch(0.30 0.03 250)" stroke="oklch(0.75 0.05 250)" strokeWidth="2" />
+      <path d="M22 14h20a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-9l-6 5v-5h-5a3 3 0 0 1-3-3V17a3 3 0 0 1 3-3z" fill="oklch(0.75 0.16 75)" />
+      <circle cx="27" cy="22" r="1.8" fill="white" />
+      <circle cx="32" cy="22" r="1.8" fill="white" />
+      <circle cx="37" cy="22" r="1.8" fill="white" />
     </svg>
   );
 }

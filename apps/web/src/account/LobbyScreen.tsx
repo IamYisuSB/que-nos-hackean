@@ -1,10 +1,10 @@
-import type { CaseSummary, RankingLevel, RankingOverview, Run } from "@hle/shared";
+import { type CaseSummary, type RankingLevel, type RankingOverview, type Run, volumeOf } from "@hle/shared";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { clearSavedRun, readSavedRun } from "../game/savedRun.ts";
 import { flushSync, useGame } from "../game/store.ts";
 import { Finale } from "../game/Finale.tsx";
-import { AccountsIcon, CroquetaLogo, LockIcon, MailIcon, PhoneIcon, PrinterIcon, WormIcon } from "../os/icons.tsx";
+import { AccountsIcon, CroquetaLogo, LockIcon, MailIcon, PhoneIcon, PrinterIcon, SmsIcon, WormIcon } from "../os/icons.tsx";
 import { useSettings } from "../os/settings.ts";
 import { useOs } from "../os/store.ts";
 import { ApiError, api } from "./api.ts";
@@ -85,7 +85,11 @@ export function LobbyScreen() {
 
   const active = data?.active ?? null;
   // El botón grande lleva al primer nivel sin superar.
-  const next = data?.cases.find((c) => !progress[c.slug]?.won) ?? data?.cases[0];
+  // Cada tomo tiene sus niveles. Un tomo se abre al superar el último nivel del anterior.
+  const byVolume = (v: number) => (data?.cases ?? []).filter((c) => volumeOf(c.difficulty) === v);
+  const unlocked = (v: number) => v === 1 || byVolume(v - 1).at(-1)?.slug === undefined || progress[byVolume(v - 1).at(-1)!.slug]?.won === true;
+  const playable = (data?.cases ?? []).filter((c) => unlocked(volumeOf(c.difficulty)));
+  const next = playable.find((c) => !progress[c.slug]?.won) ?? playable[0];
   const anyProgress = Object.keys(progress).length > 0;
   const nextLabel = !anyProgress ? "▶ Empezar a jugar" : next && !progress[next.slug]?.won ? `▶ Seguir: nivel ${next.difficulty}` : "▶ Volver a jugar";
   const levels = new Map((data?.overview?.levels ?? []).map((l) => [l.caseSlug, l]));
@@ -173,25 +177,40 @@ export function LobbyScreen() {
             // Margen interior: al pasar el ratón la tarjeta sube un poco y no debe cortarse.
             <div className="-m-2 overflow-hidden p-2">
               <div className="flex items-start gap-6 transition-transform duration-500 ease-out motion-reduce:transition-none" style={{ transform: `translateX(calc(${tome} * (-100% - 1.5rem)))` }}>
-                <div className={tomePanel(tome === 0)} inert={tome !== 0}>
-            <div className="grid gap-4 lg:grid-cols-2 lg:gap-3">
-              {data.cases.map((c) => (
-                <LevelCard
-                  key={c.slug}
-                  level={c}
-                  ranking={levels.get(c.slug) ?? null}
-                  result={progress[c.slug] ?? null}
-                  inProgress={active?.case.slug === c.slug}
-                  busy={busy}
-                  onPlay={() => requestPlay(c.slug)}
-                  onResume={() => void resume()}
-                />
-              ))}
-            </div>
-                </div>
-                <div className={`flex ${tomePanel(tome === 1)}`} inert={tome !== 1}>
-                  <ComingSoonTome />
-                </div>
+                {TOMES.map((_, i) => {
+                  const volume = i + 1;
+                  const cases = byVolume(volume);
+                  const locked = !unlocked(volume);
+                  return (
+                    <div key={volume} className={`flex flex-col gap-4 ${tomePanel(tome === i)}`} inert={tome !== i}>
+                      {locked && cases.length > 0 && (
+                        <p className="rounded-lg border border-border bg-card/60 px-4 py-2.5 text-sm text-muted-foreground">
+                          🔒 Supera el {TOMES[i - 1]!.name.toLowerCase()} (nivel {byVolume(volume - 1).at(-1)?.difficulty}) para desbloquear este tomo.
+                        </p>
+                      )}
+                      {cases.length > 0 && (
+                        <div className="grid gap-4 lg:grid-cols-2 lg:gap-3">
+                          {cases.map((c) => (
+                            <LevelCard
+                              key={c.slug}
+                              level={c}
+                              ranking={levels.get(c.slug) ?? null}
+                              result={progress[c.slug] ?? null}
+                              inProgress={active?.case.slug === c.slug}
+                              locked={locked}
+                              busy={busy}
+                              onPlay={() => requestPlay(c.slug)}
+                              onResume={() => void resume()}
+                            />
+                          ))}
+                          {/* Un tomo a medio hacer avisa de que vienen más niveles. */}
+                          {volume > 1 && cases.length < 6 && <ComingSoonTome more />}
+                        </div>
+                      )}
+                      {cases.length === 0 && <ComingSoonTome />}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -253,7 +272,17 @@ function TomeButton({ tome, onChange }: { tome: number; onChange: (tome: number)
 }
 
 /** El tomo 2 todavía no tiene niveles: solo se anuncia. Sin la tortilla ni pistas: es sorpresa al empezar el nivel 7. */
-function ComingSoonTome() {
+function ComingSoonTome({ more = false }: { more?: boolean }) {
+  if (more)
+    return (
+      <article className="level-card flex-col items-center justify-center gap-1 border-dashed px-6 py-6 text-center">
+        <span className="text-4xl font-black text-muted-foreground/60" aria-hidden="true">
+          ?
+        </span>
+        <h3 className="font-black tracking-tight">Más niveles próximamente</h3>
+        <p className="text-xs text-muted-foreground">La historia sigue…</p>
+      </article>
+    );
   return (
     <article className="level-card min-h-72 flex-1 flex-col items-center justify-center gap-4 px-6 py-10 text-center lg:min-h-96">
       <span className="tome-mascot text-8xl font-black text-muted-foreground/60 lg:text-9xl" aria-hidden="true">
@@ -276,6 +305,7 @@ const LEVEL_ART: Record<string, { background: string; Icon: (props: { className?
   "alguien-ha-entrado": { background: "radial-gradient(circle at 50% 40%, oklch(0.42 0.13 300), oklch(0.22 0.07 290))", Icon: AccountsIcon },
   "el-gusano": { background: "radial-gradient(circle at 50% 40%, oklch(0.38 0.10 150), oklch(0.20 0.05 160))", Icon: WormIcon },
   "la-voz-del-jefe": { background: "linear-gradient(120deg, oklch(0.20 0.02 60), oklch(0.40 0.14 45) 50%, oklch(0.20 0.02 60))", Icon: PhoneIcon },
+  "antivirus-nuevo": { background: "radial-gradient(circle at 50% 40%, oklch(0.55 0.13 80), oklch(0.26 0.05 55))", Icon: SmsIcon },
 };
 const DEFAULT_ART = { background: "radial-gradient(circle, oklch(0.50 0.10 70), oklch(0.28 0.06 60))", Icon: CroquetaLogo };
 
@@ -284,6 +314,7 @@ function LevelCard({
   ranking,
   result,
   inProgress,
+  locked,
   busy,
   onPlay,
   onResume,
@@ -292,6 +323,7 @@ function LevelCard({
   ranking: RankingLevel | null;
   result: LevelResult | null;
   inProgress: boolean;
+  locked: boolean;
   busy: boolean;
   onPlay: () => void;
   onResume: () => void;
@@ -315,7 +347,11 @@ function LevelCard({
         </div>
         <p className="text-sm text-muted-foreground lg:text-xs lg:leading-snug">{level.summary}</p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
-          {inProgress ? (
+          {locked ? (
+            <Button variant="outline" className="h-9 px-4 lg:h-8" aria-label={`${name}: bloqueado`} disabled>
+              🔒 Bloqueado
+            </Button>
+          ) : inProgress ? (
             <div className="flex flex-wrap gap-2">
               <Button className="h-9 px-5 font-bold lg:h-8" aria-label={`Continuar ${name}`} onClick={onResume} disabled={busy}>
                 ▶ Continuar

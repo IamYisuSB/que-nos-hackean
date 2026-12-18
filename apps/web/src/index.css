@@ -350,3 +350,31 @@ body {
     cursor: not-allowed;
   }
 }
+
+/* TortillaGuard (tomo 2): un antivirus «de marca». Dorado cálido, cristal y brillo; bonito… y un poco raro. */
+.tg-app {
+  color: oklch(0.96 0.03 90);
+  background:
+    radial-gradient(120% 70% at 85% -10%, oklch(0.55 0.13 70 / 0.55), transparent 60%),
+    radial-gradient(90% 60% at -10% 110%, oklch(0.45 0.12 40 / 0.45), transparent 60%),
+    linear-gradient(160deg, oklch(0.26 0.04 60), oklch(0.18 0.03 45));
+}
+.tg-surface {
+  color: oklch(0.96 0.03 90);
+  background: linear-gradient(160deg, oklch(1 0 0 / 0.10), oklch(1 0 0 / 0.04));
+  border: 1px solid oklch(0.90 0.10 85 / 0.22);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.12), 0 12px 30px oklch(0 0 0 / 0.25);
+}
+.tg-button {
+  color: oklch(0.25 0.06 55);
+  background: linear-gradient(oklch(0.93 0.14 95), oklch(0.78 0.16 70));
+  box-shadow: 0 4px 0 oklch(0.55 0.13 55), 0 10px 26px oklch(0.80 0.16 75 / 0.35);
+  transition: transform 100ms, box-shadow 100ms, filter 100ms;
+}
+.tg-button:hover { filter: brightness(1.06); }
+.tg-button:active { transform: translateY(3px); box-shadow: 0 1px 0 oklch(0.55 0.13 55), 0 4px 12px oklch(0.80 0.16 75 / 0.35); }
+.tg-button:disabled { opacity: 0.6; pointer-events: none; }
+.tg-ring { transition: stroke-dashoffset 60ms linear; }
+@media (prefers-reduced-motion: reduce) {
+  .tg-ring { transition: none; }
+}

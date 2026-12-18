@@ -85,6 +85,14 @@ Solo aparece en los casos con `access`. No tiene que ver con las cuentas reales 
 - `clock` en el caso: día de la semana y hora a la que empieza. El reloj del PC arranca ahí y avanza con el tiempo real (como mucho 2 horas), para que cuadre con las horas de correos, archivos y copias.
 - `finale` en el caso: al ganar se abre `apps/web/src/game/Finale.tsx` con el vídeo. Se puede saltar con el botón o con Escape. Si el sistema pide menos movimiento, pregunta antes de reproducirlo.
 
+## Tomo 2: SMS, preguntas en el chat y antivirus
+
+- **Tomos:** el tomo de un nivel sale de su número (`volumeOf` en `packages/shared/src/case.ts`: del 1 al 6, tomo 1; del 7 al 12, tomo 2). No hace falta ningún campo nuevo ni tocar la base de datos. La portada pone cada nivel en su tomo y abre un tomo al superar el último nivel del anterior.
+- **`sms` en el caso:** SMS del móvil de la empresa (app Móvil, `PhoneApp.tsx`). Acciones `OPEN_SMS`, `REPORT_SMS` y `DELETE_SMS`; su enlace usa `INSPECT_LINK` y `CLICK_LINK`, como los de los correos. Con `afterMs`, el SMS llega durante la partida con un aviso. El enlace nunca sale del juego: enseña una página simulada (`page`) o el bloqueo del antivirus (`blocked`).
+- **`chatPrompts` en el caso:** preguntas en el chat (del jefe o del grupo) que el jugador contesta eligiendo una respuesta, como en las llamadas. Acción `CHAT_REPLY`. Aparecen con el tiempo o con condiciones, cada respuesta puede tener efectos y, con `deadline`, pasa algo si no se contesta bien a tiempo. La condición `promptDone` dice si se contestó bien.
+- **Efecto `LOSE`:** la partida se pierde y su `reason` sale en el informe («Caso perdido: …»). En el nivel 7, si Lucía paga.
+- **`antivirus` en el caso:** TortillaGuard (`apps/web/src/apps/AntivirusApp.tsx`). Acción `AV_SCAN` y efecto `AV_LOG` (apunte en su historial). Es todo de mentira: el análisis «encuentra» siempre las mismas amenazas en el mismo tiempo, que es justo la pista de que algo no cuadra.
+
 ## Partidas y ranking
 
 No hay cuentas. Cada partida tiene un código secreto que solo conoce el navegador que la empezó.

@@ -27,15 +27,16 @@ Después de que la croqueta explotara, la empresa estrena un antivirus «súper 
 
 ### Nivel 7: Antivirus nuevo, vida nueva
 
-- **Historia:** lunes. Durante el fin de semana «alguien de informática» ha instalado TortillaGuard en todos los equipos. Paco está encantado. A media mañana llega al móvil de la empresa un SMS de «Correos»: «Tu paquete está retenido, paga 1,99 € aquí».
+- **Historia:** lunes. Paco anuncia que una empresa de seguridad nueva, **recomendada por su cuñado** («que es un sabio»), ha instalado durante el fin de semana TortillaGuard en todos los equipos, «porque protege mejor». Paco está encantado. Cada vez que alguien sospeche del antivirus en el tomo, Paco tirará del cuñado: «¡Qué va! Mi cuñado sabe mucho de esto». En el móvil de la empresa hay un SMS de «PaqueXpress», una mensajería inventada (las reglas piden nombres inventados): «Tu paquete está retenido, paga 1,99 € aquí». Más tarde, Lucía dice en el grupo que va a pagarlo.
 - **Amenaza:** *smishing* (SMS falso con enlace).
-- **Qué hace el jugador:** mira el enlace del SMS sin abrirlo, ve que el dominio no es el de Correos, lo reporta y avisa al grupo antes de que alguien pague.
+- **Qué hace el jugador:** compara el SMS con el aviso auténtico de PaqueXpress del jueves, mira a dónde lleva el enlace sin abrirlo (termina en «entregas-pago.example», no en «paquexpress.example»), lo reporta, contesta a Lucía en el grupo antes de que pague y notifica el incidente. **Hecho.**
 - **El antivirus:** bloquea el enlace y presume: «¡Amenaza bloqueada! TortillaGuard te protege 🛡️». Esta vez acierta.
 - **Fallo que lo delata (pequeño):** el primer análisis encuentra «347 amenazas» en dos segundos y todas desaparecen sin hacer nada.
 - **Pista de Diego (muy escondida):** Diego dice en el grupo «yo ese antivirus ya lo tengo en casa, es buenísimo».
 - **Piezas nuevas:**
   - App **Móvil** con SMS. Ahora mismo el teléfono solo hace llamadas.
   - App **TortillaGuard**, por ahora en modo «bueno»: análisis, avisos y un historial.
+- **Cómo debe verse TortillaGuard:** muy estética y profesional, como un antivirus de marca, pero con un toque raro que no encaja del todo: colores cálidos dorados, un escudo con forma un pelín triangular y textos demasiado alegres («¡Todo jugosito! 🛡️»). Y fácil de usar: un estado grande, un botón de analizar y un historial.
 
 ### Nivel 8: El QR de la cafetería
 

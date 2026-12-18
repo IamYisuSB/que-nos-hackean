@@ -36,6 +36,9 @@ interface Ctx {
   at: number;
 }
 
+/** El jugador en los chats y las llamadas. */
+const PLAYER = "alex";
+
 class Rejection extends Error {}
 const reject = (reason: string): never => {
   throw new Rejection(reason);
@@ -112,7 +115,29 @@ function advanceWorm(ctx: Ctx) {
   }
 }
 
+/** Llegan los SMS que tocan, con su aviso. */
+function advanceSms(ctx: Ctx) {
+  for (const m of ctx.c.sms ?? []) {
+    if (m.afterMs === undefined || m.afterMs > ctx.at || ctx.s.smsArrived.includes(m.id)) continue;
+    ctx.s.smsArrived.push(m.id);
+    ctx.effects.push({ type: "NOTIFY", title: `📱 SMS de ${m.from}`, text: m.body.length > 90 ? `${m.body.slice(0, 90)}…` : m.body });
+  }
+}
+
+/** Preguntas del chat a las que se les acaba el tiempo. */
+function advancePrompts(ctx: Ctx) {
+  for (const p of ctx.c.chatPrompts ?? []) {
+    const state = ctx.s.prompts[p.id];
+    if (!p.deadline || !state || state.done || state.expired || ctx.at - state.openedAt < p.deadline.afterMs) continue;
+    state.expired = true;
+    for (const line of p.deadline.lines) say(ctx, line.from, line.text, line.sticker, p.group);
+    for (const effect of p.deadline.effects) applyEffect(ctx, effect);
+  }
+}
+
 function advanceTime(ctx: Ctx) {
+  advanceSms(ctx);
+  advancePrompts(ctx);
   advanceGroupChat(ctx);
   advanceWorm(ctx);
   advanceIntruder(ctx);
@@ -188,12 +213,53 @@ function applyAction(ctx: Ctx, action: GameAction) {
     }
 
     case "INSPECT_LINK":
-    case "CLICK_LINK":
+    case "CLICK_LINK": {
+      const inSms = c.sms?.find((m) => m.link?.id === target);
+      if (inSms && !s.smsArrived.includes(inSms.id)) reject("El enlace no existe.");
       need(
-        c.emails.flatMap((e) => e.links ?? []).find((l) => l.id === target),
+        [...c.emails.flatMap((e) => e.links ?? []), ...(inSms?.link ? [inSms.link] : [])].find((l) => l.id === target),
         "El enlace",
       );
       return;
+    }
+
+    case "OPEN_SMS":
+    case "REPORT_SMS":
+    case "DELETE_SMS": {
+      const sms = s.smsArrived.includes(target ?? "") ? s.sms[target ?? ""] : undefined;
+      const message = need(sms, "El SMS");
+      if (message.deleted) reject("El SMS está borrado.");
+      if (action.type === "OPEN_SMS") message.read = true;
+      if (action.type === "REPORT_SMS") {
+        if (message.reported) reject("Ya lo has reportado.");
+        message.reported = true;
+      }
+      if (action.type === "DELETE_SMS") message.deleted = true;
+      return;
+    }
+
+    case "CHAT_REPLY": {
+      const prompt = c.chatPrompts?.find((p) => p.replies.some((r) => r.id === target));
+      const state = prompt ? s.prompts[prompt.id] : undefined;
+      if (!prompt || !state || state.done || state.expired) reject("Esa respuesta no toca ahora.");
+      const reply = prompt!.replies.find((r) => r.id === target)!;
+      if (state!.replies.includes(reply.id)) reject("Eso ya lo has dicho.");
+      state!.replies.push(reply.id);
+      say(ctx, PLAYER, reply.text, undefined, prompt!.group);
+      for (const line of reply.lines) say(ctx, line.from, line.text, line.sticker, prompt!.group);
+      if (reply.ok) state!.done = true;
+      else addScore(ctx, reply.reason ?? "Respuesta equivocada", reply.cost ?? 0);
+      for (const effect of reply.effects ?? []) applyEffect(ctx, effect);
+      return;
+    }
+
+    case "AV_SCAN": {
+      const av = need(c.antivirus, "El antivirus");
+      if (target !== c.playerMachine) reject("El antivirus solo analiza este equipo.");
+      s.avScans++;
+      s.avLog.push({ at: ctx.at, text: `Análisis completo: ${av.scan.found} amenazas eliminadas` });
+      return;
+    }
 
     case "OPEN_FILE":
     case "VIEW_FILE_PROPERTIES": {
@@ -457,6 +523,12 @@ function conditionsHold(ctx: Ctx, conditions: Condition[]): boolean {
         return s.callsDone.includes(cond.call) === cond.value;
       case "deviceIp":
         return cond.in.includes(ipStatus(ctx.c, s, cond.device));
+      case "smsReported":
+        return s.sms[cond.sms]!.reported === cond.value;
+      case "promptDone":
+        return (s.prompts[cond.prompt]?.done ?? false) === cond.value;
+      case "avScanned":
+        return s.avScans > 0 === cond.value;
     }
   });
 }
@@ -488,6 +560,12 @@ function applyEffect(ctx: Ctx, effect: Effect) {
       return;
     case "MESSAGE":
       say(ctx, effect.from, effect.text, effect.sticker, effect.group);
+      return;
+    case "LOSE":
+      s.failReason ??= effect.reason;
+      return;
+    case "AV_LOG":
+      s.avLog.push({ at: ctx.at, text: effect.text });
       return;
   }
 }
@@ -524,7 +602,7 @@ function checkEnd(ctx: Ctx, finishRequested: boolean) {
     if (o.showWhen && !s.objectivesShown.includes(o.id) && conditionsHold(ctx, o.showWhen)) s.objectivesShown.push(o.id);
   }
 
-  const anyLost = Object.values(s.machines).some((m) => m.status === "lost");
+  const anyLost = s.failReason !== null || Object.values(s.machines).some((m) => m.status === "lost");
   const objectivesDone = visibleObjectives(c, s)
     .filter((o) => o.required)
     .every((o) => s.objectivesDone.includes(o.id));
@@ -539,6 +617,7 @@ function checkEnd(ctx: Ctx, finishRequested: boolean) {
     if (objectivesDone) explainSafety(ctx, issues);
     // Mientras se juega, el chat explica el primer paso que falta: si alguien se salta uno, se lo recuerda.
     guideNext(ctx);
+    openPrompts(ctx);
     ringIncoming(ctx);
     return;
   }
@@ -546,6 +625,16 @@ function checkEnd(ctx: Ctx, finishRequested: boolean) {
   if (outcome === "won" && !s.everInfected) addScore(ctx, "Caso resuelto sin infección", c.scoring.clean);
   s.status = outcome;
   ctx.effects.push({ type: "CASE_ENDED", outcome });
+}
+
+/** Abre las preguntas del chat a las que ya les toca. */
+function openPrompts(ctx: Ctx) {
+  const { c, s, at } = ctx;
+  for (const p of c.chatPrompts ?? []) {
+    if (s.prompts[p.id] || at < (p.afterMs ?? 0) || !conditionsHold(ctx, p.when ?? [])) continue;
+    s.prompts[p.id] = { openedAt: at, replies: [], done: false, expired: false };
+    for (const line of p.lines) say(ctx, line.from, line.text, line.sticker, p.group);
+  }
 }
 
 /** Hace sonar el teléfono si a alguien le toca llamar. */

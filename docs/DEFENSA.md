@@ -372,3 +372,26 @@ Porque es «Próximamente» y la gracia de la historia es descubrirla jugando. L
 **3. ¿Cómo sabes que funciona en todas las pantallas?**
 
 Con una prueba automática en el navegador, en ordenador, en móvil y con «reducir movimiento». Comprueba que el tomo 2 entra en la pantalla al pulsar el botón, que se vuelve al tomo 1 y que la página no se desborda hacia los lados.
+
+## Nivel 7: Antivirus nuevo, vida nueva
+
+### Decisiones importantes, explicadas
+
+- **Un SMS, no un correo.** El tomo 2 empieza con *smishing* (phishing por SMS) porque mucha gente desconfía del correo, pero no del móvil. El truco para descubrirlo es el mismo del nivel 1: mirar cómo TERMINA la dirección del enlace. Además, hay un SMS auténtico de la misma empresa para compararlo.
+- **Nombres inventados.** El SMS es de «PaqueXpress», una mensajería que no existe, aunque en la vida real suelen hacerse pasar por empresas de paquetería conocidas. Así se cumplen las reglas del proyecto y la lección es la misma.
+- **Contestar en el chat.** Lucía pregunta en el grupo si paga, y el jugador elige qué decirle. Una respuesta mala resta; decirle que pague, o no contestar a tiempo, hace perder. Así se practica avisar a los compañeros, que es parte de la respuesta a un incidente.
+- **El antivirus acierta… pero algo no cuadra.** TortillaGuard bloquea la página falsa, pero su análisis «encuentra» 347 amenazas en 2 segundos y no dice cuáles. Paco no hace caso («mi cuñado es un sabio»). Es la primera pista de la historia del tomo.
+
+### Preguntas
+
+**1. ¿Por qué el nivel enseña a no fiarse del antivirus si en este nivel funciona bien?**
+
+Porque ninguna herramienta acierta siempre. Si una respuesta del chat es «tranquila, el antivirus lo bloquea», resta puntos: la decisión es de la persona. Y la rareza del análisis prepara la historia: en los siguientes niveles el antivirus empieza a fallar.
+
+**2. ¿Cómo se pierde por tiempo sin que el servidor y el navegador den resultados distintos?**
+
+La pregunta de Lucía guarda cuándo apareció. Cada acción lleva su momento (`at`), y el motor comprueba si ya pasó el plazo. Como el motor es una función pura, el servidor repite las mismas acciones y llega al mismo final.
+
+**3. ¿Qué tomo es cada nivel y dónde se guarda?**
+
+No se guarda: sale del número de nivel (del 7 al 12, tomo 2). Así no hace falta cambiar la base de datos ni los casos que ya existen, y la portada solo agrupa.

@@ -2,7 +2,7 @@ import type { CaseData } from "@hle/shared";
 import type { Size } from "./windowManager.ts";
 
 /** Identificadores de las apps del PC simulado. */
-export type AppId = "mail" | "files" | "security" | "chat" | "terminal" | "network" | "accounts" | "bank" | "phone" | "notes" | "trash" | "settings" | "ransom" | "report";
+export type AppId = "mail" | "files" | "security" | "antivirus" | "chat" | "terminal" | "network" | "accounts" | "bank" | "phone" | "notes" | "trash" | "settings" | "ransom" | "report";
 
 export interface AppMeta {
   title: string;
@@ -16,12 +16,13 @@ export const APP_META: Record<AppId, AppMeta> = {
   mail: { title: "Correo", description: "Tu bandeja de entrada", size: { width: 790, height: 560 } },
   files: { title: "Archivos", description: "Documentos y descargas", size: { width: 760, height: 480 } },
   security: { title: "Seguridad", description: "Análisis, red y copias", size: { width: 640, height: 600 } },
+  antivirus: { title: "TortillaGuard", description: "Protección Total+", size: { width: 600, height: 620 } },
   chat: { title: "Mensajes", description: "Tu jefe y la oficina", size: { width: 420, height: 620 } },
   terminal: { title: "Terminal", description: "Órdenes escritas", size: { width: 680, height: 440 } },
   network: { title: "Red", description: "Mapa de la oficina", size: { width: 690, height: 520 } },
   accounts: { title: "Cuentas", description: "Quién entra y desde dónde", size: { width: 680, height: 540 } },
   bank: { title: "Banco", description: "Pagos pendientes", size: { width: 520, height: 600 } },
-  phone: { title: "Teléfono", description: "Llamar a tus contactos", size: { width: 420, height: 600 } },
+  phone: { title: "Móvil", description: "Llamadas y SMS de la empresa", size: { width: 420, height: 640 } },
   notes: { title: "Notas", description: "Apuntes rápidos", size: { width: 520, height: 420 } },
   trash: { title: "Papelera", description: "Archivos eliminados", size: { width: 680, height: 380 } },
   settings: { title: "Ajustes", description: "Fondo, tema y equipo", size: { width: 520, height: 520 } },
@@ -30,13 +31,14 @@ export const APP_META: Record<AppId, AppMeta> = {
 };
 
 /** Orden de los iconos en el escritorio y en el menú de inicio. */
-const DESKTOP_APPS: AppId[] = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "notes", "trash", "settings"];
+const DESKTOP_APPS: AppId[] = ["mail", "files", "security", "antivirus", "chat", "terminal", "network", "accounts", "bank", "phone", "notes", "trash", "settings"];
 /** Algunas apps solo están instaladas en los casos que las necesitan. */
 export const desktopApps = (caseData: CaseData | null) =>
   DESKTOP_APPS.filter((app) => {
     if (app === "terminal" || app === "network") return caseData?.network !== undefined;
     if (app === "accounts") return caseData?.access !== undefined;
     if (app === "bank") return caseData?.payments !== undefined;
-    if (app === "phone") return caseData?.contacts !== undefined;
+    if (app === "phone") return caseData?.contacts !== undefined || caseData?.sms !== undefined;
+    if (app === "antivirus") return caseData?.antivirus !== undefined;
     return true;
   });
