@@ -109,6 +109,16 @@ portada ─► GET /api/ranking/overview   ranking general, media y mejores de c
 
 Al arrancar, la API aplica las migraciones pendientes y carga los casos de `cases/`. Cada 6 horas borra las partidas sin terminar, o terminadas sin nombre, que llevan una semana sin tocarse.
 
+## Aplicación instalable (PWA)
+
+El juego se puede instalar en el móvil o el ordenador (icono propio y ventana sin barra del navegador). Lo hace `vite-plugin-pwa` en `apps/web/vite.config.ts`:
+
+- Genera el `manifest.webmanifest` (nombre, colores e iconos de `apps/web/public/icons`, hechos a partir del logo) y un service worker con Workbox.
+- El service worker guarda en caché el código, los estilos y las imágenes, así la web carga al momento. El vídeo final no: pesa casi 4 MB y se pide al verlo.
+- La API nunca pasa por la caché (`navigateFallbackDenylist`). Sin conexión no se puede jugar: las partidas las valida el servidor, y la portada avisa de que no hay conexión.
+- Se registra con un archivo (`/registerSW.js`) y no con un script en línea, así la CSP sigue igual de estricta.
+- `apps/api/src/app.ts`: lo de `/assets` lleva un hash en el nombre y se guarda un año; `index.html`, `sw.js` y el manifest van con `no-cache`, para que cada despliegue llegue enseguida (`registerType: "autoUpdate"`).
+
 ## Pendiente para el despliegue
 
 - Solo hace falta `DATABASE_URL`.

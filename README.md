@@ -82,6 +82,7 @@ Al acabar el último nivel, la historia tiene un final en vídeo. 🎬
 - **Una historia que une los niveles.** Croqueta Quemada deja su firma en cada caso hasta el enfrentamiento final.
 - **Un informe que enseña.** Al terminar ves tu puntuación paso a paso, qué señales viste, cuáles se te escaparon y qué hacer en un caso real.
 - **Ranking sin registro.** Juegas sin cuenta, con un nombre opcional. La portada marca los niveles superados y un ranking general suma tu mejor puntuación de cada nivel, con la media de cada uno.
+- **Se instala como una app.** Es una PWA: en el móvil o el ordenador se puede añadir a la pantalla de inicio, con su icono y a pantalla completa.
 - **Accesible.** Se juega con teclado, respeta la opción de «reducir movimiento» y nunca usa el color como única señal de peligro.
 
 ## 🛠️ Cómo está hecho

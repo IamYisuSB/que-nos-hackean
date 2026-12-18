@@ -65,6 +65,13 @@ export function createApp({ pingDatabase, webDist, game, now }: AppDeps) {
   app.all("/api/*", (c) => c.json({ error: "No encontrado" }, 404));
 
   if (webDist) {
+    // Los archivos de /assets llevan un hash en el nombre: si cambian, cambia el nombre, así que se guardan para siempre.
+    // El resto (index.html, el service worker de la PWA, el manifest) se comprueba en cada visita para ver si hay versión nueva.
+    app.use("/*", async (c, next) => {
+      await next();
+      if (c.res.headers.has("cache-control")) return;
+      c.header("Cache-Control", c.req.path.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache");
+    });
     app.use("/*", serveStatic({ root: webDist }));
     // SPA: cualquier ruta que no sea un archivo devuelve index.html.
     app.get("/*", serveStatic({ path: `${webDist}/index.html` }));

@@ -282,3 +282,26 @@ Son 16 bytes aleatorios que crea el navegador la primera vez. No sale de ningún
 **3. ¿Cómo se calcula el ranking general sin repetir partidas?**
 
 Con `DISTINCT ON` de PostgreSQL se queda la mejor partida de cada jugador en cada nivel. Después se suman por jugador y se ordena por el total. Así jugar diez veces el mismo nivel no suma diez veces.
+
+## Aplicación instalable (PWA)
+
+### Decisiones importantes, explicadas
+
+- **PWA con `vite-plugin-pwa`.** Genera el manifest y el service worker al compilar, con Workbox. Es una dependencia de desarrollo: no va en la imagen del servidor.
+- **Instalable, pero no sin conexión.** Se guarda la web en caché para que cargue rápido, pero la API siempre va al servidor, porque las puntuaciones se validan allí.
+- **Iconos a partir del logo.** Uno normal y otro «maskable», con margen, para que Android lo pueda recortar en círculo sin cortar el dibujo. El de iPhone lleva fondo, porque iOS no admite transparencia.
+- **Caché bien puesta.** Los archivos con hash se guardan un año; el HTML, el service worker y el manifest se comprueban en cada visita.
+
+### Preguntas
+
+**1. ¿Qué es una PWA y qué gana el juego con ella?**
+
+Una web que el navegador deja instalar como si fuera una app: icono en la pantalla de inicio, ventana propia y carga rápida porque guarda sus archivos. Para un juego que se enseña en clase, se abre en un toque y parece una app de verdad.
+
+**2. ¿Por qué no funciona sin conexión?**
+
+Porque el servidor calcula y valida los puntos repitiendo las acciones de la partida. Si se pudiera jugar sin conexión, habría que fiarse del navegador, y cualquiera podría inventarse la puntuación. Por eso la API nunca sale de la caché.
+
+**3. Si publico una versión nueva, ¿cómo le llega a quien ya la tiene instalada?**
+
+El service worker y el HTML se sirven con `no-cache`, así que el navegador los comprueba en cada visita. Si hay versión nueva, el service worker se actualiza solo (`autoUpdate`) y borra la caché antigua. Los demás archivos cambian de nombre con cada compilación, así que nunca se mezcla lo viejo con lo nuevo.
