@@ -318,3 +318,16 @@ body {
   .code-rain { animation: none; }
   .level-card, .level-card:hover .level-icon { transform: none !important; }
 }
+
+/* Tailwind 4 deja los botones con la flecha normal: en la web se espera la manita. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
