@@ -1,24 +1,8 @@
 import { useEffect } from "react";
 import { useMediaQuery } from "../os/hooks.ts";
 import { useSettings } from "../os/settings.ts";
-import { SCARE_MEDIA, SCARE_VOLUME } from "./scares.ts";
+import { SCARE_MEDIA, SCARE_VOLUME, useActiveScare, useSoundWarningPending } from "./scares.ts";
 import { useGame } from "./store.ts";
-
-/** El susto que está en pantalla ahora mismo, si lo hay. Depende solo del tiempo de la partida. */
-export function useActiveScare() {
-  return useGame((g) => {
-    if (g.state?.status !== "playing") return undefined;
-    const at = g.state.elapsedMs;
-    return g.caseData?.scares?.find((s) => at >= s.afterMs && at < s.afterMs + s.durationMs);
-  });
-}
-
-/** El caso trae sustos con sonido y aún no se ha elegido si se oyen: hay que preguntar antes de jugar. */
-export function useSoundWarningPending() {
-  const slug = useGame((g) => (g.caseData?.scares ? g.caseData.slug : undefined));
-  const choice = useSettings((s) => (slug ? s.caseSound[slug] : "on"));
-  return slug !== undefined && choice === undefined;
-}
 
 /**
  * Susto (nivel 11): una animación con sonido tapa el PC del juego unos segundos y no deja tocar nada.
