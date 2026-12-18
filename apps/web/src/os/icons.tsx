@@ -1,5 +1,6 @@
 import { useId } from "react";
 import croquetaUrl from "../assets/croqueta.webp";
+import tortillaUrl from "../assets/tortilla.webp";
 
 /** Iconos propios en SVG. Decorativos: el texto que los acompaña es el que se anuncia. */
 interface IconProps {
@@ -162,8 +163,8 @@ export function ShieldIcon({ className }: IconProps) {
 export function TortillaGuardIcon({ className }: IconProps) {
   // El icono sale varias veces a la vez (escritorio, barra, menú): cada copia necesita su propio degradado.
   const gold = useId();
-  return (
-    <svg {...base} viewBox="0 0 48 48" className={className}>
+  const shield = (
+    <svg {...base} viewBox="0 0 48 48" className="absolute inset-0 size-full">
       <defs>
         <linearGradient id={gold} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="oklch(0.92 0.14 95)" />
@@ -172,9 +173,15 @@ export function TortillaGuardIcon({ className }: IconProps) {
         </linearGradient>
       </defs>
       <path d="M24 4c7 3 13 4 17 4 0 14-5 27-17 36C12 35 7 22 7 8c4 0 10-1 17-4z" fill={`url(#${gold})`} />
-      <path d="M24 9c5 2 9 3 12 3-1 10-5 20-12 26-7-6-11-16-12-26 3 0 7-1 12-3z" fill="oklch(0.98 0.05 95 / 0.35)" />
-      <path d="M17 23l5 5 9-10" fill="none" stroke="oklch(0.30 0.06 55)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M24 9c5 2 9 3 12 3-1 10-5 20-12 26-7-6-11-16-12-26 3 0 7-1 12-3z" fill="oklch(0.30 0.07 55 / 0.55)" />
     </svg>
+  );
+  // La mascota va encima del escudo. Es un <span> con la imagen dentro, para que el tamaño lo marque className igual que en los demás iconos.
+  return (
+    <span aria-hidden="true" className={`relative inline-block shrink-0 ${className ?? ""}`}>
+      {shield}
+      <img src={tortillaUrl} alt="" draggable={false} className="absolute top-[14%] left-[17%] w-[66%] object-contain drop-shadow-[0_1px_1px_rgb(0_0_0/0.5)]" />
+    </span>
   );
 }
 

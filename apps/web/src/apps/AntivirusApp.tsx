@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { toGameTime } from "../game/gameClock.ts";
 import { useGame } from "../game/store.ts";
+import tortillaUrl from "../assets/tortilla.webp";
 import { TortillaGuardIcon } from "../os/icons.tsx";
 
 const RING = 2 * Math.PI * 54;
@@ -51,7 +52,7 @@ export function AntivirusApp() {
   return (
     <div className="tg-app flex h-full flex-col">
       <header className="flex items-center gap-3 px-5 pt-4 pb-3">
-        <TortillaGuardIcon className="size-10 drop-shadow-[0_4px_12px_oklch(0.8_0.16_80/0.45)]" />
+        <TortillaGuardIcon className="size-12 drop-shadow-[0_4px_12px_oklch(0.8_0.16_80/0.45)]" />
         <div className="min-w-0 flex-1">
           <p className="text-lg leading-tight font-black tracking-tight">
             Tortilla<span className="text-[oklch(0.86_0.15_85)]">Guard</span>
@@ -82,7 +83,8 @@ export function AntivirusApp() {
       {tab === "summary" ? (
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-4">
           <section className="tg-surface flex flex-col items-center gap-3 rounded-3xl px-4 py-5 text-center sm:flex-row sm:text-left">
-            <svg viewBox="0 0 128 128" className="size-36 shrink-0" aria-hidden="true">
+            <div className="relative size-36 shrink-0">
+            <svg viewBox="0 0 128 128" className="size-full" aria-hidden="true">
               <defs>
                 <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0" stopColor="oklch(0.94 0.13 95)" />
@@ -103,13 +105,20 @@ export function AntivirusApp() {
                 transform="rotate(-90 64 64)"
                 className="tg-ring"
               />
-              <text x="64" y="60" textAnchor="middle" className="fill-[oklch(0.95_0.05_90)] text-[26px] font-black tabular-nums">
-                {scanning ? counted : "✓"}
-              </text>
-              <text x="64" y="82" textAnchor="middle" className="fill-[oklch(0.80_0.06_80)] text-[11px] font-semibold">
-                {scanning ? "amenazas" : "protegido"}
-              </text>
+              {scanning && (
+                <>
+                  <text x="64" y="60" textAnchor="middle" className="fill-[oklch(0.95_0.05_90)] text-[26px] font-black tabular-nums">
+                    {counted}
+                  </text>
+                  <text x="64" y="82" textAnchor="middle" className="fill-[oklch(0.80_0.06_80)] text-[11px] font-semibold">
+                    amenazas
+                  </text>
+                </>
+              )}
             </svg>
+            {/* En reposo, la mascota saluda desde el centro del anillo. */}
+            {!scanning && <img src={tortillaUrl} alt="" draggable={false} className="absolute inset-[22%] size-[56%] object-contain drop-shadow-lg" />}
+            </div>
             <div className="min-w-0 flex-1" role="status" aria-live="polite">
               {scanning ? (
                 <>
