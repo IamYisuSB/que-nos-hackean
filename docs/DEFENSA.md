@@ -233,3 +233,28 @@ La voz se puede imitar con inteligencia artificial y el número que aparece se p
 **3. ¿Qué se hace si ya se ha enviado el dinero?**
 
 Llamar al banco cuanto antes, porque las primeras horas son las que cuentan para intentar pararlo. Después se avisa al equipo de seguridad, se guardan las pruebas y se denuncia. No hay que callarse por vergüenza.
+
+## Sin cuentas: ranking con un nombre
+
+### Decisiones importantes, explicadas
+
+- **Se quitaron las cuentas.** En un juego así casi nadie se registra. Ahora se juega sin registro y al acabar cada nivel se puede poner un nombre. La versión con cuentas está guardada en git con la etiqueta `con-cuentas`.
+- **La base de datos se queda.** Guarda los niveles, las partidas y el ranking. No hacía falta Redis: PostgreSQL ya estaba y no pierde datos si se reinicia.
+- **Cada partida tiene un código secreto.** Sustituye a la sesión. El navegador lo envía al guardar y al terminar. El servidor solo guarda su hash.
+- **El servidor sigue sin fiarse.** Calcula los puntos repitiendo las acciones y comprueba que la partida no dure más que el tiempo real.
+- **Menos datos, menos riesgo.** Ya no se guardan correos ni contraseñas, solo un nombre que el jugador elige. Las partidas abandonadas se borran a la semana.
+- **El nombre se filtra.** Hay una lista de insultos que también detecta trucos como «p0ll4». Las palabras cortas solo se rechazan sueltas, para no bloquear nombres como «Penélope».
+
+### Preguntas
+
+**1. Sin cuentas, ¿qué impide que alguien guarde partidas en nombre de otro?**
+
+El código secreto de cada partida. Solo lo tiene el navegador que la empezó y es aleatorio (32 bytes), así que no se puede adivinar. Sin él, el servidor responde como si la partida no existiera.
+
+**2. ¿Por qué se guarda el hash del código y no el código?**
+
+Por si alguien consiguiera leer la base de datos: con el hash no puede rehacer el código ni tocar las partidas. Es lo mismo que se hace con las contraseñas.
+
+**3. ¿Qué pasa si alguien pone un nombre ofensivo?**
+
+El servidor lo rechaza si contiene palabras de una lista, aunque estén disfrazadas con números o símbolos. Ningún filtro es perfecto, así que si se cuela alguno se puede borrar en la base de datos. Además, el límite de peticiones impide llenar el ranking de golpe.

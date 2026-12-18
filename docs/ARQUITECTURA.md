@@ -13,7 +13,7 @@ cases/*.json  ──►  packages/shared (esquema Zod)  ──►  packages/engi
 - **`packages/shared`**: esquemas Zod y tipos comunes. `case.ts` define qué es un caso válido.
 - **`packages/engine`**: el motor. TypeScript puro, sin React, red, reloj ni base de datos.
 - **`apps/web`**: el PC simulado. Pinta el estado del motor y traduce sus efectos en ventanas, avisos y mensajes.
-- **`apps/api`**: servidor Hono. Cuentas, partidas, ranking y validación de puntuaciones. También sirve la web compilada.
+- **`apps/api`**: servidor Hono. Partidas, ranking y validación de puntuaciones. También sirve la web compilada.
 
 ## El motor
 
@@ -80,27 +80,34 @@ Solo aparece en los casos con `access`. No tiene que ver con las cuentas reales 
 - `guide` en un objetivo: mensaje que llega al chat cuando ese objetivo pasa a ser el siguiente. Así el nivel se explica paso a paso.
 - `finale` en el caso: al ganar se abre `apps/web/src/game/Finale.tsx` con el vídeo. Se puede saltar con el botón o con Escape. Si el sistema pide menos movimiento, pregunta antes de reproducirlo.
 
-## Cuentas y partidas
+## Partidas y ranking
+
+No hay cuentas. Cada partida tiene un código secreto que solo conoce el navegador que la empezó.
 
 ```text
-Sin cuenta: elegir caso ─► PC simulado (la partida se guarda en el navegador, game/guest.ts)
-
-Cuenta (Better Auth) ─► elegir caso ─► POST /api/runs ─► PC simulado
-                                                         │  PUT  /api/runs/:id         guardar acciones
-                                                         └► POST /api/runs/:id/finish  validar y puntuar
+elegir caso ─► POST /api/runs ─► { partida, código } ─► PC simulado
+                                    │  PUT  /api/runs/:id          guardar acciones   (cabecera X-Run-Token)
+                                    ├► POST /api/runs/:id/finish   validar y puntuar
+                                    └► PUT  /api/runs/:id/alias    nombre para el ranking
 ```
+
+- El servidor solo guarda el hash SHA-256 del código. Si alguien copia la base de datos, no puede tocar las partidas.
+- Sin el código correcto, la API responde 404, como si la partida no existiera.
+- `apps/web/src/game/savedRun.ts`: guarda la partida a medias en el navegador, con su código, para seguirla al volver.
+- `packages/shared/src/api.ts`: `aliasSchema` comprueba el nombre del ranking (longitud, caracteres y palabras ofensivas, aunque vayan disfrazadas con números). Lo usan la web y la API.
+- El ranking agrupa por nombre sin distinguir mayúsculas: cada nombre sale una vez, con su mejor puntuación.
 
 - `apps/api/src/routes.ts`: rutas del juego. Solo conocen la interfaz `GameStore`, así que se prueban sin base de datos.
 - `apps/api/src/store.ts`: esa interfaz con PostgreSQL y Drizzle. `schema.ts` define las tablas y `drizzle/` tiene las migraciones.
 - `packages/engine/src/verify.ts`: repite la partida y decide si es creíble.
 - `apps/web/src/game/sync.ts`: cola de guardado automático.
 
-Al arrancar, la API aplica las migraciones pendientes y carga los casos de `cases/`. Cada jugador tiene como mucho una partida a medias: empezar otra abandona la anterior.
+Al arrancar, la API aplica las migraciones pendientes y carga los casos de `cases/`. Cada 6 horas borra las partidas sin terminar, o terminadas sin nombre, que llevan una semana sin tocarse.
 
 ## Pendiente para el despliegue
 
-- Definir `BETTER_AUTH_SECRET` (nuevo, no el de desarrollo) y `BETTER_AUTH_URL` (la URL pública).
-- La IP del jugador se lee de `X-Forwarded-For`, que es lo que Better Auth usa por defecto. Solo se fía si trae una única IP. Probado en local con la imagen de producción: cada IP tiene su propio límite de intentos. Si se pone otro proxy delante (por ejemplo, Cloudflare), hay que revisarlo.
+- Solo hace falta `DATABASE_URL`.
+- La IP del jugador se lee de `X-Forwarded-For` y solo se usa si trae una única IP, que es lo que pone el proxy de Coolify. Si se pone otro proxy delante (por ejemplo, Cloudflare), hay que revisarlo.
 
 ## Seguridad
 
@@ -108,7 +115,7 @@ Al arrancar, la API aplica las migraciones pendientes y carga los casos de `case
 - El contenido de los casos se pinta siempre como texto.
 - El esquema solo acepta dominios `.example`/`.test` e IP privadas o de documentación.
 - Cabeceras de seguridad (CSP) y límite de 100 KB en las peticiones a la API.
-- Límite de peticiones (`apps/api/src/rateLimit.ts`): 300 por minuto e IP en toda la API y 90 guardados por minuto y jugador, porque cada guardado repite la partida entera. El login y el registro los limita Better Auth. Si se pasa, la API responde 429 y la web lo vuelve a intentar a los 5 segundos.
+- Límite de peticiones (`apps/api/src/rateLimit.ts`): 300 por minuto e IP en toda la API, 15 partidas nuevas por minuto e IP y 90 guardados por minuto y partida, porque cada guardado repite la partida entera. Si se pasa, la API responde 429 y la web lo vuelve a intentar a los 5 segundos.
 
 ## Limitaciones asumidas
 

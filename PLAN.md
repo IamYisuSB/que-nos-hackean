@@ -62,7 +62,7 @@ Criterio de elección: librerías maduras y muy usadas, con versión fija, para 
 | Interfaz | shadcn/ui y Tailwind CSS v4 | Login, panel, formularios y modales |
 | Estado del juego | Zustand | Ventanas y partida sin complicaciones |
 | Base de datos | PostgreSQL y Drizzle ORM | Esquema tipado y migraciones |
-| Login | Better Auth, email y contraseña | No programar la autenticación a mano |
+| Partidas sin cuenta | Código secreto por partida y nombre al acabar | Sin registro: nadie se registra en un juego así. Se quitaron las cuentas (Better Auth); la versión anterior está en la etiqueta `con-cuentas` |
 | Validación | Zod | Mismos esquemas en cliente y servidor |
 | PWA [PORTFOLIO] | vite-plugin-pwa | Instalable y con modo sin conexión |
 | Tests | `bun test` y Playwright | Motor del juego y recorrido completo |
@@ -70,7 +70,7 @@ Criterio de elección: librerías maduras y muy usadas, con versión fija, para 
 
 **shadcn/ui (en lugar de HeroUI v3, se añade en la Fase 3):** los componentes se copian dentro del repo (`apps/web/src/components/ui`), así que no se rompen por actualizaciones de terceros y se pueden leer y explicar. Se añaden solo los que se usan.
 
-**Reparto de la interfaz:** shadcn/ui para login, menús, panel y controles. El gestor de ventanas, la barra de tareas y la terminal son propios.
+**Reparto de la interfaz:** shadcn/ui para menús, panel y controles. El gestor de ventanas, la barra de tareas y la terminal son propios.
 
 **PWA:** comprueba que la versión de `vite-plugin-pwa` sea compatible con la de Vite instalada.
 
@@ -78,7 +78,7 @@ Criterio de elección: librerías maduras y muy usadas, con versión fija, para 
 
 ```text
 apps/
-  web/          React: escritorio, apps del juego, login y panel
+  web/          React: escritorio, apps del juego y portada
   api/          Hono: API, autenticación y archivos estáticos de la web
 packages/
   engine/       Motor del juego: TypeScript puro, sin React ni base de datos
@@ -230,31 +230,30 @@ Las reglas usan una lista cerrada de acciones, condiciones y efectos validada co
 
 ## 6. Datos y API
 
-**Tablas propias**, además de las que crea Better Auth:
+**No hay cuentas.** Al empezar una partida, el servidor le da un código secreto que solo guarda ese navegador. Al acabar, el jugador puede poner un nombre para el ranking.
+
+**Tablas:**
 
 - `cases`: slug, título, dificultad, estado (borrador o publicado) y versión actual.
 - `case_versions`: caso, número de versión y contenido JSONB. Publicar crea una versión nueva y no cambia las anteriores.
-- `runs`: usuario, versión del caso, estado, acciones JSONB, puntuación, duración y fechas.
-
-El rol (`player` o `admin`) va en el usuario, solo lo cambia el servidor y nunca se acepta desde el registro.
+- `runs`: versión del caso, hash del código secreto, nombre para el ranking, estado, acciones JSONB, puntuación, duración y fechas.
 
 | Método y ruta | Uso | Acceso |
 |---|---|---|
-| `/api/auth/*` | Better Auth | Público |
 | `GET /api/health` | Estado de la app y la base de datos | Público |
 | `GET /api/cases` | Casos publicados | Público |
 | `GET /api/cases/:slug` | Contenido del caso | Público |
-| `POST /api/runs` | Iniciar partida | Jugador |
-| `GET /api/runs/active` | Partida a medias, para retomarla | Jugador |
-| `GET /api/runs/:id` | Ver una partida | Dueño |
-| `PUT /api/runs/:id` | Guardar progreso | Dueño |
-| `POST /api/runs/:id/finish` | Validar y puntuar | Dueño |
+| `POST /api/runs` | Iniciar partida: devuelve el código secreto | Público, 15 por minuto e IP |
+| `GET /api/runs/:id` | Ver una partida | Con el código |
+| `PUT /api/runs/:id` | Guardar progreso | Con el código |
+| `POST /api/runs/:id/finish` | Validar y puntuar | Con el código |
+| `PUT /api/runs/:id/alias` | Poner el nombre para el ranking | Con el código, partida terminada |
 | `GET /api/ranking` | Mejores puntuaciones por caso | Público |
 | `/api/admin/cases/*` [PORTFOLIO] | Crear, editar, probar y publicar | Admin |
 
 En la entrega, los casos se cargan en la base de datos desde `cases/` con un script (`seed`).
 
-Seguridad mínima: validar todas las entradas, limitar intentos de login y tamaño de las peticiones, comprobar permisos en el servidor, cookies seguras y cabeceras de seguridad con CSP. El ranking muestra un alias, nunca el email.
+Seguridad mínima: validar todas las entradas, limitar peticiones y su tamaño, comprobar el código de la partida en el servidor y cabeceras de seguridad con CSP. El ranking solo guarda el nombre que pone el jugador, con un filtro de palabras ofensivas. No se guardan correos ni contraseñas.
 
 ## 7. Diseño y accesibilidad
 
@@ -266,7 +265,7 @@ Seguridad mínima: validar todas las entradas, limitar intentos de login y tama�
 - **Ventanas:** barra de título, minimizar, maximizar y cerrar, foco, orden de capas, redimensionar y ajustar a los lados.
 - **Apps:** cada una tiene icono, ventana y aspecto propios. Varias pueden estar abiertas a la vez.
 - **Sistema:** papelera, ajustes con fondo y tema, bloquear, reiniciar y apagar.
-- **Todo pasa dentro del PC:** encargos, pistas, avisos y puntuación llegan por correo, chat o notificaciones. Solo el login real, la elección de caso y el panel de admin quedan fuera.
+- **Todo pasa dentro del PC:** encargos, pistas, avisos y puntuación llegan por correo, chat o notificaciones. Solo la elección de caso y el panel de admin quedan fuera.
 - **La infección se nota en el propio PC:** cursor de espera, ventanas emergentes, iconos alterados, fondo cambiado y nota de rescate.
 - Escritorio con personalidad propia, sin copiar Windows ni macOS. Verde como color principal y modo oscuro.
 - Los estados peligrosos usan rojo, icono y texto, nunca solo color.
@@ -288,7 +287,7 @@ Qué se hace en cada meta:
 ## 8. PWA [PORTFOLIO]
 
 - Manifest, iconos normales y maskable, e instalación en móvil y ordenador.
-- Se guardan en caché la interfaz y los casos abiertos. Las rutas de login, partidas y admin **no se guardan en caché**.
+- Se guardan en caché la interfaz y los casos abiertos. Las rutas de partidas y admin **no se guardan en caché**.
 - Sin conexión se puede jugar a un caso ya descargado, con la partida en IndexedDB.
 - Al volver la conexión se envía la partida pendiente, una sola vez aunque se reintente.
 - Si hay versión nueva, aparece un aviso. Nunca se recarga en mitad de una partida.
@@ -311,9 +310,9 @@ Motor con tests, esquema de casos (con `initialState`, condiciones y `scoring`),
 **Hecho cuando:** el caso 1 se puede ganar, perder y recuperar. **Pruébalo con 3 personas antes de seguir.**
 
 ### Fase 3: Usuarios y partidas [ENTREGA]
-Registro, login, guardado, puntuación validada en el servidor y ranking. **Se juega sin cuenta**; la cuenta es opcional, para el ranking y para seguir en otro dispositivo.
+Guardado, puntuación validada en el servidor y ranking. **Se juega sin cuenta.** Al principio había cuentas opcionales (Better Auth), pero se quitaron: en un juego así casi nadie se registra. Ahora basta un nombre al acabar cada nivel. La versión con cuentas está en la etiqueta `con-cuentas`.
 
-**Hecho cuando:** una partida se retoma desde otro dispositivo y una puntuación inventada por el cliente no cuenta.
+**Hecho cuando:** una partida se retoma al volver a la web y una puntuación inventada por el cliente no cuenta.
 
 ### Fase 3.5: Caso 4 y acabado de entrega [ENTREGA]
 Caso "Lunes negro" (empieza con el equipo infectado), acabado visual, `DEFENSA.md`, `MANUAL.md`, `ARQUITECTURA.md` y guion de la demo.
@@ -360,8 +359,6 @@ Variables de entorno:
 NODE_ENV=production
 PORT=3000
 DATABASE_URL=
-BETTER_AUTH_SECRET=
-BETTER_AUTH_URL=https://tu-dominio.example
 ```
 
 ## 11. Primer mensaje para Claude Code

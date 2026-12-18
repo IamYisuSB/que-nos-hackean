@@ -2,11 +2,11 @@
 
 ## Para jugar
 
-1. Abre la web y elige un nivel. No hace falta cuenta: la partida se guarda en tu navegador.
+1. Abre la web y elige un nivel. No hace falta registrarse.
 2. El PC arranca. Entra con el PIN **1234** (está en el pósit).
 3. Paco, tu jefe, te explica el problema por chat o por teléfono.
 4. Investiga con las apps del escritorio y cumple los objetivos, que están en **Mensajes**.
-5. Al terminar sale un informe con tus puntos y lo que había que ver. Si ganas, un botón te lleva al siguiente nivel.
+5. Al terminar sale un informe con tus puntos y lo que había que ver. Ahí puedes poner un nombre para salir en el ranking. Si ganas, un botón te lleva al siguiente nivel.
 
 | App | Para qué sirve |
 |---|---|
@@ -21,7 +21,7 @@
 | Teléfono (nivel 6) | Llamar a los contactos o devolver la última llamada |
 | Ajustes | Fondo, tema y sonidos del juego |
 
-**La cuenta es opcional.** Sirve para salir en el ranking y para seguir la partida en otro dispositivo.
+**Sin cuentas.** La partida a medias se guarda en tu navegador: si cierras la pestaña, puedes seguir al volver. Para el ranking solo se guarda el nombre que pongas.
 
 **Todo es una simulación.** No hay virus reales, no se cifra nada y el juego no toca tus archivos.
 
