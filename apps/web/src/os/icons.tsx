@@ -1,4 +1,3 @@
-import { useId } from "react";
 import croquetaUrl from "../assets/croqueta.webp";
 import tortillaUrl from "../assets/tortilla.webp";
 
@@ -159,30 +158,9 @@ export function ShieldIcon({ className }: IconProps) {
   );
 }
 
-/** Escudo de TortillaGuard: dorado, con brillo y un pelín triangular. Muy de marca… y algo raro. */
-export function TortillaGuardIcon({ className }: IconProps) {
-  // El icono sale varias veces a la vez (escritorio, barra, menú): cada copia necesita su propio degradado.
-  const gold = useId();
-  const shield = (
-    <svg {...base} viewBox="0 0 48 48" className="absolute inset-0 size-full">
-      <defs>
-        <linearGradient id={gold} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="oklch(0.92 0.14 95)" />
-          <stop offset="0.55" stopColor="oklch(0.80 0.16 75)" />
-          <stop offset="1" stopColor="oklch(0.60 0.15 55)" />
-        </linearGradient>
-      </defs>
-      <path d="M24 4c7 3 13 4 17 4 0 14-5 27-17 36C12 35 7 22 7 8c4 0 10-1 17-4z" fill={`url(#${gold})`} />
-      <path d="M24 9c5 2 9 3 12 3-1 10-5 20-12 26-7-6-11-16-12-26 3 0 7-1 12-3z" fill="oklch(0.30 0.07 55 / 0.55)" />
-    </svg>
-  );
-  // La mascota va encima del escudo. Es un <span> con la imagen dentro, para que el tamaño lo marque className igual que en los demás iconos.
-  return (
-    <span aria-hidden="true" className={`relative inline-block shrink-0 ${className ?? ""}`}>
-      {shield}
-      <img src={tortillaUrl} alt="" draggable={false} className="absolute top-[14%] left-[17%] w-[66%] object-contain drop-shadow-[0_1px_1px_rgb(0_0_0/0.5)]" />
-    </span>
-  );
+/** Icono de TortillaGuard: la mascota tortilla, sin marco (como las demás fotos de la app, CroquetaLogo incluida). */
+export function TortillaGuardIcon({ className = "" }: IconProps) {
+  return <img src={tortillaUrl} alt="" aria-hidden="true" draggable={false} className={`object-contain ${className}`} />;
 }
 
 /** Móvil con un bocadillo: un SMS que acaba de llegar. */

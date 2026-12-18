@@ -6,7 +6,7 @@ import { Finale } from "../game/Finale.tsx";
 import { useSettings } from "../os/settings.ts";
 import { useOs } from "../os/store.ts";
 import { ApiError, api } from "./api.ts";
-import { NameDialog, RankingDialog, ResetDialog } from "./PlayerDialogs.tsx";
+import { NameDialog, RankingDialog, ResetDialog, RestartLevelDialog } from "./PlayerDialogs.tsx";
 import { usePlayer } from "./player.ts";
 
 /**
@@ -43,6 +43,8 @@ export function useLobby() {
   /** Ventana abierta. En «name», `pendingSlug` es el nivel que se empieza al cerrarla (si se pidió al jugar). */
   const [dialog, setDialog] = useState<"name" | "ranking" | "reset" | null>(null);
   const [pendingSlug, setPendingSlug] = useState<string | null>(null);
+  /** Nivel a medias que el jugador quiere empezar de cero: antes se le pregunta. */
+  const [restartSlug, setRestartSlug] = useState<string | null>(null);
   /** Tomo que se ve en la portada (0 = tomo 1). */
   const [tome, setTome] = useState(0);
   const [devUnlock, setDevUnlock] = useState(readDevUnlock);
@@ -106,7 +108,16 @@ export function useLobby() {
     const lastBefore = byVolume(v - 1).at(-1);
     return v === 1 || devUnlock || !lastBefore || progress[lastBefore.slug]?.won === true;
   };
-  const playable = (data?.cases ?? []).filter((c) => unlocked(volumeOf(c.difficulty)));
+  // Los niveles van en orden: cada uno se abre al superar el anterior. Uno ya superado sigue abierto siempre.
+  const ordered = [...(data?.cases ?? [])].sort((a, b) => a.difficulty - b.difficulty);
+  const levelOpen = (c: CaseSummary) => {
+    const i = ordered.findIndex((o) => o.slug === c.slug);
+    const before = ordered[i - 1];
+    return devUnlock || !before || progress[c.slug]?.won === true || progress[before.slug]?.won === true;
+  };
+  /** Nivel que hay que superar para abrir este (para explicarlo en la tarjeta). */
+  const levelBefore = (c: CaseSummary) => ordered[ordered.findIndex((o) => o.slug === c.slug) - 1] ?? null;
+  const playable = ordered.filter((c) => unlocked(volumeOf(c.difficulty)) && levelOpen(c));
   // El botón grande lleva al primer nivel sin superar.
   const next = playable.find((c) => !progress[c.slug]?.won) ?? playable[0];
   const anyProgress = Object.keys(progress).length > 0;
@@ -143,6 +154,15 @@ export function useLobby() {
       />
       <RankingDialog open={dialog === "ranking"} onClose={() => setDialog(null)} overview={data?.overview ?? null} cases={data?.cases ?? []} />
       <ResetDialog open={dialog === "reset"} onClose={() => setDialog(null)} onConfirm={resetAll} />
+      <RestartLevelDialog
+        title={data?.cases.find((c) => c.slug === restartSlug)?.title ?? null}
+        onClose={() => setRestartSlug(null)}
+        onConfirm={() => {
+          const slug = restartSlug;
+          setRestartSlug(null);
+          if (slug) requestPlay(slug);
+        }}
+      />
     </>
   );
 
@@ -161,6 +181,9 @@ export function useLobby() {
     wonCount,
     byVolume,
     unlocked,
+    levelOpen,
+    levelBefore,
+    requestRestart: setRestartSlug,
     tome,
     setTome,
     devUnlock,

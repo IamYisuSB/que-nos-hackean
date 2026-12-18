@@ -318,6 +318,11 @@ body {
   box-shadow: 0 10px 24px oklch(0 0 0 / 0.35);
 }
 /* El siguiente nivel por jugar se distingue sin gritar. */
+/* Nivel superado: la tarjeta entera se tiñe de verde. */
+.level-card-won {
+  border-color: oklch(0.74 0.17 153 / 0.8);
+  background: linear-gradient(160deg, oklch(0.36 0.09 155 / 0.9), oklch(0.24 0.05 158 / 0.92) 75%);
+}
 .level-card-next { border-color: oklch(0.75 0.17 155 / 0.6); }
 /*
  * Barra de opciones de la portada, como la de una app: abajo en el móvil;

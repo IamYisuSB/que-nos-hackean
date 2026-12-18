@@ -23,6 +23,9 @@ export function LobbyScreen() {
     wonCount,
     byVolume,
     unlocked,
+    levelOpen,
+    levelBefore,
+    requestRestart,
     tome,
     setTome,
     devUnlock,
@@ -139,10 +142,12 @@ export function LobbyScreen() {
                                 result={progress[c.slug] ?? null}
                                 inProgress={active?.case.slug === c.slug}
                                 recommended={!active && next?.slug === c.slug}
-                                locked={locked}
+                                locked={(locked || !levelOpen(c)) && active?.case.slug !== c.slug}
+                                unlockAfter={locked ? null : (levelBefore(c)?.difficulty ?? null)}
                                 busy={busy}
                                 onPlay={() => requestPlay(c.slug)}
                                 onResume={resume}
+                                onRestart={() => requestRestart(c.slug)}
                               />
                             ))}
                             {/* Un tomo a medio hacer avisa de que vienen más niveles. */}
@@ -289,9 +294,11 @@ function LevelCard({
   inProgress,
   recommended,
   locked,
+  unlockAfter,
   busy,
   onPlay,
   onResume,
+  onRestart,
 }: {
   level: CaseSummary;
   ranking: RankingLevel | null;
@@ -300,9 +307,13 @@ function LevelCard({
   /** Es el siguiente nivel por jugar: su botón destaca. */
   recommended: boolean;
   locked: boolean;
+  /** Si está cerrado por ir en orden: el nivel que hay que superar antes. */
+  unlockAfter: number | null;
   busy: boolean;
   onPlay: () => void;
   onResume: () => void;
+  /** Empezar de cero un nivel a medias: pregunta antes. */
+  onRestart: () => void;
 }) {
   const { background, Icon } = LEVEL_ART[level.slug] ?? DEFAULT_ART;
   const name = `el nivel ${level.difficulty}: ${level.title}`;
@@ -316,7 +327,7 @@ function LevelCard({
           ? { text: "Siguiente", icon: null, className: "bg-sky-300 text-neutral-900" }
           : { text: "Sin jugar", icon: null, className: "bg-neutral-900/75 text-white/90" };
   return (
-    <article className={`level-card lg:flex-col lg:last:odd:col-span-2 ${recommended ? "level-card-next" : ""}`}>
+    <article className={`level-card lg:flex-col lg:last:odd:col-span-2 ${recommended ? "level-card-next" : ""} ${result?.won && !inProgress ? "level-card-won" : ""}`}>
       <div className="relative grid w-24 shrink-0 place-items-center overflow-hidden sm:w-36 lg:h-13 lg:w-full" style={{ background }}>
         <Icon className="level-icon size-14 drop-shadow-lg sm:size-18 lg:size-10" aria-hidden="true" />
         <span className="absolute top-1.5 left-2.5 text-2xl font-black text-white/90 italic [text-shadow:0_2px_4px_rgb(0_0_0/0.6)]" aria-hidden="true">{level.difficulty}</span>
@@ -336,15 +347,23 @@ function LevelCard({
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
           {locked ? (
             <Button variant="outline" className="h-9 flex-1 px-4 lg:h-8" aria-label={`${name}: bloqueado`} disabled>
-              <LockSmallIcon /> Bloqueado
+              <LockSmallIcon /> {unlockAfter ? `Supera el nivel ${unlockAfter}` : "Bloqueado"}
             </Button>
           ) : inProgress ? (
             <div className="flex flex-1 flex-wrap gap-2">
               <Button className="h-9 flex-1 px-5 font-bold lg:h-8" aria-label={`Continuar ${name}`} onClick={onResume} disabled={busy}>
                 <PlayIcon /> Continuar
               </Button>
-              <Button variant="ghost" className="h-9 px-3 text-muted-foreground lg:h-8" aria-label={`Empezar de cero ${name}`} onClick={onPlay} disabled={busy}>
-                Empezar de cero
+              <Button
+                variant="destructive"
+                size="icon"
+                className="size-9 lg:size-8"
+                aria-label={`Empezar de cero ${name}`}
+                title="Empezar de cero"
+                onClick={onRestart}
+                disabled={busy}
+              >
+                <RepeatIcon />
               </Button>
             </div>
           ) : result?.won ? (

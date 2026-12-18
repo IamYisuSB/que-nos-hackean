@@ -433,3 +433,17 @@ En el hook `useLobby`: carga los niveles, decide qué tomos están abiertos y cu
 **Extra. ¿Qué es unslop-ui y qué cogiste de ahí?**
 
 Es una guía con licencia MIT para quitar a las interfaces el «aspecto de hecho con IA». De ella saqué cinco cambios: iconos SVG propios en lugar de emojis en botones y etiquetas; botón grande de color sólido y sin resplandor; sombras neutras en las tarjetas; las cápsulas de arriba sin efecto cristal, y nada de animaciones dobles al pasar el ratón. No apliqué la regla de «nada de iconos dentro de cuadros de color»: los banners de cada nivel son la personalidad del juego.
+
+## Niveles en orden y reiniciar con aviso
+
+**1. ¿Por qué los niveles van en orden?**
+
+Cada nivel se apoya en lo que enseñó el anterior, y la historia sigue un orden. Un nivel se abre al superar el anterior; uno ya superado sigue abierto siempre, para poder repetirlo. La tarjeta cerrada dice qué nivel falta («Supera el nivel 3»).
+
+**2. ¿Por qué empezar de cero pregunta antes y repetir no?**
+
+Empezar de cero un nivel a medias borra lo que llevabas: es una acción que no se deshace, así que el botón es rojo y abre un aviso. Repetir un nivel superado no pierde nada (la mejor puntuación se guarda), así que entra directo.
+
+**3. ¿Dónde está la regla del orden y se puede saltar?**
+
+En `useLobby`, que decide qué niveles se pueden jugar. Es una ayuda de la portada, no una barrera de seguridad: el servidor valida cada partida igual, juegue el nivel que juegue.

@@ -236,3 +236,22 @@ export function ResetDialog({ open, onClose, onConfirm }: { open: boolean; onClo
     </Modal>
   );
 }
+
+/** Antes de empezar de cero un nivel a medias: lo que llevabas se pierde. */
+export function RestartLevelDialog({ title, onClose, onConfirm }: { title: string | null; onClose: () => void; onConfirm: () => void }) {
+  return (
+    <Modal open={title !== null} onClose={onClose} title="¿Empezar este nivel de cero?">
+      <p className="text-sm">
+        Vas a reiniciar <strong>{title}</strong>. Se pierde lo que llevabas en esta partida: pistas, puntos y pasos hechos. Tus niveles superados no cambian.
+      </p>
+      <div className="mt-4 flex flex-wrap justify-end gap-2">
+        <Button variant="ghost" onClick={onClose}>
+          Cancelar
+        </Button>
+        <Button variant="destructive" className="font-bold" onClick={onConfirm}>
+          Reiniciar el nivel
+        </Button>
+      </div>
+    </Modal>
+  );
+}
