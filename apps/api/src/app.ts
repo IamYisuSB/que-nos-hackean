@@ -4,7 +4,11 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
 import pkg from "../package.json" with { type: "json" };
+import { clientIp, type RateLimit, rateLimit } from "./rateLimit.ts";
 import { type GameRoutesDeps, gameRoutes } from "./routes.ts";
+
+/** Peticiones a la API por IP y minuto. Una partida normal hace muchas menos. */
+export const IP_LIMIT: RateLimit = { max: 300, windowMs: 60_000 };
 
 export interface AppDeps {
   /** Comprueba la base de datos. Se inyecta para poder probar la app sin PostgreSQL. */
@@ -15,9 +19,11 @@ export interface AppDeps {
   auth?: { handler: (request: Request) => Promise<Response> };
   /** Datos del juego (casos, partidas y ranking). */
   game?: GameRoutesDeps;
+  /** Reloj para los límites de peticiones. Se inyecta para poder probarlos. */
+  now?: () => number;
 }
 
-export function createApp({ pingDatabase, webDist, auth, game }: AppDeps) {
+export function createApp({ pingDatabase, webDist, auth, game, now }: AppDeps) {
   const app = new Hono();
 
   app.use(
@@ -37,6 +43,9 @@ export function createApp({ pingDatabase, webDist, auth, game }: AppDeps) {
   );
 
   app.use("/api/*", bodyLimit({ maxSize: 100 * 1024 }));
+  // La comprobación de salud la hace Coolify cada pocos segundos: no cuenta.
+  const perIp = rateLimit(IP_LIMIT, (c) => clientIp(c.req.raw.headers), now);
+  app.use("/api/*", (c, next) => (c.req.path === "/api/health" ? next() : perIp(c, next)));
   // Las respuestas de la API son personales o cambian a menudo: que nadie las guarde en caché.
   app.use("/api/*", async (c, next) => {
     await next();

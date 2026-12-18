@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { type CaseData, caseSchema, type GameAction } from "@hle/shared";
 import rawCase from "../../../cases/correo-sospechoso.json" with { type: "json" };
-import { createApp } from "./app.ts";
+import { createApp, IP_LIMIT } from "./app.ts";
+import { WRITE_LIMIT } from "./routes.ts";
 import type { GameStore, RunRecord } from "./store.ts";
 
 const caseData: CaseData = caseSchema.parse(rawCase);
@@ -44,23 +45,52 @@ function memoryStore(): GameStore & { runs: Map<string, RunRecord & { durationMs
 }
 
 const clock = { now: 1_000_000 };
+let ipSeq = 0;
 
 function setup() {
   const store = memoryStore();
   const app = createApp({
     pingDatabase: async () => true,
     game: { store, getUserId: async (h) => h.get("x-test-user"), now: () => clock.now },
+    now: () => clock.now,
   });
-  const call = (method: string, path: string, user: string | null, body?: unknown) =>
+  // Cada llamada de prueba usa una IP distinta salvo que se indique: así el límite por IP no interfiere en los demás tests.
+  const call = (method: string, path: string, user: string | null, body?: unknown, ip = `198.51.100.${++ipSeq % 250}`) =>
     app.request(`/api${path}`, {
       method,
-      headers: { "content-type": "application/json", ...(user ? { "x-test-user": user } : {}) },
+      headers: { "content-type": "application/json", "x-forwarded-for": ip, ...(user ? { "x-test-user": user } : {}) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   return { store, call };
 }
 
 const a = (type: GameAction["type"], target: string | undefined, at: number): GameAction => (target ? { type, target, at } : { type, at });
+describe("límite de peticiones", () => {
+  test("cada jugador tiene su propio límite de guardados y se recupera al minuto", async () => {
+    const { call } = setup();
+    const id = await startRun(call);
+    const save = (user = "ana", runId = id) => call("PUT", `/runs/${runId}`, user, { actions: [] });
+    for (let i = 1; i < WRITE_LIMIT.max; i++) expect((await save()).status).toBe(204);
+    const blocked = await save();
+    expect(blocked.status).toBe(429);
+    expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThan(0);
+    // Otra persona no se ve afectada.
+    expect((await save("berta", await startRun(call, "berta"))).status).toBe(204);
+    clock.now += WRITE_LIMIT.windowMs;
+    expect((await save()).status).toBe(204);
+  });
+
+  test("por IP, sin contar la comprobación de salud", async () => {
+    const { call } = setup();
+    const from = (ip: string) => call("GET", "/cases", null, undefined, ip);
+    for (let i = 0; i < IP_LIMIT.max; i++) expect((await from("203.0.113.7")).status).toBe(200);
+    expect((await from("203.0.113.7")).status).toBe(429);
+    expect((await from("203.0.113.8")).status).toBe(200);
+    expect((await call("GET", "/health", null, undefined, "203.0.113.7")).status).toBe(200);
+    clock.now += IP_LIMIT.windowMs;
+  });
+});
+
 const winning = [a("OPEN_EMAIL", "mail-phish", 1000), a("REPORT_EMAIL", "mail-phish", 3000)];
 
 async function startRun(call: ReturnType<typeof setup>["call"], user = "ana") {

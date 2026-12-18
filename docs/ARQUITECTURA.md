@@ -108,6 +108,7 @@ Al arrancar, la API aplica las migraciones pendientes y carga los casos de `case
 - El contenido de los casos se pinta siempre como texto.
 - El esquema solo acepta dominios `.example`/`.test` e IP privadas o de documentación.
 - Cabeceras de seguridad (CSP) y límite de 100 KB en las peticiones a la API.
+- Límite de peticiones (`apps/api/src/rateLimit.ts`): 300 por minuto e IP en toda la API y 90 guardados por minuto y jugador, porque cada guardado repite la partida entera. El login y el registro los limita Better Auth. Si se pasa, la API responde 429 y la web lo vuelve a intentar a los 5 segundos.
 
 ## Limitaciones asumidas
 

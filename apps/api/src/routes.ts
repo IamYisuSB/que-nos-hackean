@@ -8,7 +8,11 @@ import { ENGINE_VERSION, verifyRun } from "@hle/engine";
 import { type FinishRunResult, type GameAction, type Ranking, type Run, saveRunSchema, startRunSchema } from "@hle/shared";
 import { type Context, Hono } from "hono";
 import type { z } from "zod";
+import { type RateLimit, rateLimit } from "./rateLimit.ts";
 import type { GameStore, RunRecord } from "./store.ts";
+
+/** Guardados por jugador y minuto. El juego guarda como mucho uno por segundo; cada uno repite la partida entera. */
+export const WRITE_LIMIT: RateLimit = { max: 90, windowMs: 60_000 };
 
 export interface GameRoutesDeps {
   store: GameStore;
@@ -54,6 +58,12 @@ export function gameRoutes({ store, getUserId, now = Date.now }: GameRoutesDeps)
     c.set("userId", await getUserId(c.req.raw.headers));
     await next();
   });
+
+  // Solo en lo que escribe, que es lo que cuesta: repetir la partida con el motor.
+  const perUser = rateLimit(WRITE_LIMIT, (c) => c.get("userId") ?? "sin-sesion", now);
+  app.post("/runs", perUser);
+  app.put("/runs/:id", perUser);
+  app.post("/runs/:id/finish", perUser);
 
   /** Partida del usuario: 401 sin sesión, 404 si no existe o es de otro (no revelamos que existe). */
   async function ownRun(c: Context<Env>): Promise<RunRecord | Response> {
