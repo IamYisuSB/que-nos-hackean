@@ -160,6 +160,12 @@
     },
     {
       "when": { "action": "REPORT_EMAIL", "target": "mail-phish" },
+      "if": [{ "type": "machineStatus", "machine": "pc-1", "in": ["clean", "recovered"] }],
+      "else": [
+        { "effect": "COMPLETE_OBJECTIVE", "objective": "report" },
+        { "effect": "MARK_REPORTED" },
+        { "effect": "MESSAGE", "from": "paco", "text": "¡Bien visto, era una trampa! Pero ya habías abierto su adjunto y tu PC tiene un virus. 😬 Para acabar, ve a Seguridad: aísla el equipo, analízalo y pon el virus en cuarentena.", "sticker": "trap" }
+      ],
       "then": [
         { "effect": "COMPLETE_OBJECTIVE", "objective": "report" },
         { "effect": "MARK_REPORTED" },

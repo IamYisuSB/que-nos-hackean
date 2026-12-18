@@ -73,6 +73,15 @@ describe("caso 1: el correo sospechoso", () => {
     expect(computeScore(caseData, state)).toBe(1000 - 150 + 100);
   });
 
+  test("reportar con el equipo ya infectado: Paco explica que falta limpiar, y limpiando se gana", () => {
+    const reported = replay(caseData, [openAttachment(1000), a("REPORT_EMAIL", "mail-phish", 3000)]);
+    expect(reported.state.objectivesDone).toContain("report");
+    expect(reported.state.status).toBe("playing");
+    expect(reported.state.messages.at(-1)!.text).toContain("ve a Seguridad");
+    const cleaned = replay(caseData, [openAttachment(1000), a("REPORT_EMAIL", "mail-phish", 3000), ...contain(5000)]);
+    expect(cleaned.state.status).toBe("won");
+  });
+
   test("no se puede poner en cuarentena sin analizar antes", () => {
     const { state, effects } = replay(caseData, [openAttachment(1000), a("QUARANTINE", "ransomware-1", 2000)]);
     expect(state.threats["ransomware-1"]!.removed).toBe(false);
