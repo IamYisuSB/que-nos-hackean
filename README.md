@@ -14,6 +14,9 @@ Abres el correo, llega una factura «urgente», alguien llama con prisa para un 
 ![Hono](https://img.shields.io/badge/Hono-E36002?style=for-the-badge&logo=hono&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL_18-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Hecho con IA](https://img.shields.io/badge/Hecho_con_IA-Claude_Code-D97757?style=for-the-badge&logo=anthropic&logoColor=white)
+
+### [🎮 Jugar ahora · que-nos-hackean.jesusgs.es](https://que-nos-hackean.jesusgs.es)
 
 </div>
 
@@ -127,6 +130,10 @@ Más detalles en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 ## 🎓 Sobre el proyecto
 
 Nació como proyecto final de un certificado de profesionalidad. La idea es que entender un ataque no debería dar miedo: es mejor caer en una trampa aquí que en el correo del trabajo.
+
+### 🤖 Hecho con IA
+
+El proyecto está desarrollado con ayuda de inteligencia artificial, usando [Claude Code](https://claude.com/claude-code). La idea, la dirección y las decisiones son mías: qué se cuenta, cómo debe sentirse y qué se cambia tras probarlo. La IA escribió el código y propuso detalles de los niveles bajo mi supervisión, con un plan por fases, revisión de cada paso y pruebas automáticas en cada cambio. Las normas que seguía están en [CLAUDE.md](CLAUDE.md) y el plan completo, en [PLAN.md](PLAN.md).
 
 Los nombres, empresas, dominios (`.example`) y direcciones IP son inventados o de documentación.
 
