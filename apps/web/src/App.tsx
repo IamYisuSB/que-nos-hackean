@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { LobbyScreen } from "./account/LobbyScreen.tsx";
+import { Lobby } from "./account/lobbyVariant.tsx";
 import { useGame, usePcInfo } from "./game/store.ts";
 import { OS } from "./os/OS.tsx";
 import { useSettings, useWallpaper, WALLPAPERS } from "./os/settings.ts";
@@ -8,7 +8,7 @@ import { useSettings, useWallpaper, WALLPAPERS } from "./os/settings.ts";
 export function App() {
   useTheme();
   const hasRun = useGame((g) => g.runId !== null);
-  return hasRun ? <OS /> : <LobbyScreen />;
+  return hasRun ? <OS /> : <Lobby />;
 }
 
 /** Aplica el tema y el fondo elegidos en Ajustes. */

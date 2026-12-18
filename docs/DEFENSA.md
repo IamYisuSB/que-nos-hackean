@@ -415,3 +415,17 @@ No. Solo cambia lo que enseña la portada. El servidor vuelve a jugar cada parti
 **Extra. ¿Por qué el PIN del tomo 2 es 4321?**
 
 Es un chiste con lección: en la oficina «por fin» cambiaron el PIN, pero solo le dieron la vuelta y lo volvieron a pegar en el pósit. Cambiar una contraseña no sirve de nada si la nueva es igual de fácil y sigue a la vista.
+
+## Dos portadas con la misma lógica
+
+**1. ¿Cómo pruebas un diseño nuevo de la portada sin perder el anterior?**
+
+La lógica (cargar niveles, tomos abiertos, siguiente nivel, empezar o continuar) está en un hook, `useLobby`. Hay dos componentes que solo pintan: `LobbyScreen` (la clásica) y `LobbyClean` (la limpia). `lobbyVariant.tsx` decide cuál se ve.
+
+**2. ¿Por qué el CSS de la portada limpia va en un archivo aparte con clases «lc-»?**
+
+Para que no choque con nada y se pueda quitar entero: borrar `LobbyClean.tsx` y `lobby-clean.css`, y dejar solo la clásica en `lobbyVariant.tsx`.
+
+**3. ¿Qué ve el jugador en la web publicada?**
+
+La portada que diga `LOBBY_VARIANT`. El botón «🎨 Portada» para cambiar de una a otra solo existe en modo desarrollo.

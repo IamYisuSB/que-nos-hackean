@@ -1,0 +1,176 @@
+import { type CaseSummary, type RankingOverview, type Run, volumeOf } from "@hle/shared";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { clearSavedRun, readSavedRun } from "../game/savedRun.ts";
+import { flushSync, useGame } from "../game/store.ts";
+import { Finale } from "../game/Finale.tsx";
+import { useSettings } from "../os/settings.ts";
+import { useOs } from "../os/store.ts";
+import { ApiError, api } from "./api.ts";
+import { NameDialog, RankingDialog, ResetDialog } from "./PlayerDialogs.tsx";
+import { usePlayer } from "./player.ts";
+
+/**
+ * Lógica de la portada, sin aspecto: carga los niveles, decide qué tomos están abiertos y cuál es el siguiente nivel,
+ * y empieza o continúa partidas. La usan las dos portadas (la clásica y la limpia), así solo cambia cómo se ve.
+ */
+
+export interface LobbyData {
+  cases: CaseSummary[];
+  active: Run | null;
+  /** Si el ranking no carga, los niveles se pueden jugar igual. */
+  overview: RankingOverview | null;
+}
+
+/** Tomos de la portada. */
+export const TOMES = [
+  { name: "Tomo 1", title: "La croqueta hacker" },
+  { name: "Tomo 2", title: "Próximamente" },
+] as const;
+
+const message = (err: unknown) => (err instanceof ApiError ? err.message : "Algo ha fallado. Inténtalo de nuevo.");
+
+/** Solo en desarrollo: abre todos los tomos para probar sin superar los anteriores. Se guarda en el navegador. */
+const DEV_UNLOCK_KEY = "hle-dev-unlock-all";
+const readDevUnlock = () => import.meta.env.DEV && localStorage.getItem(DEV_UNLOCK_KEY) === "1";
+
+export function useLobby() {
+  const [data, setData] = useState<LobbyData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const finaleSeen = useSettings((s) => s.finaleSeen);
+  const [finale, setFinale] = useState(false);
+  const { name, asked, progress, resetProgress } = usePlayer();
+  /** Ventana abierta. En «name», `pendingSlug` es el nivel que se empieza al cerrarla (si se pidió al jugar). */
+  const [dialog, setDialog] = useState<"name" | "ranking" | "reset" | null>(null);
+  const [pendingSlug, setPendingSlug] = useState<string | null>(null);
+  /** Tomo que se ve en la portada (0 = tomo 1). */
+  const [tome, setTome] = useState(0);
+  const [devUnlock, setDevUnlock] = useState(readDevUnlock);
+
+  const refresh = useCallback(async () => {
+    setError(null);
+    try {
+      // Si venimos de una partida, primero termina de guardarse.
+      await flushSync();
+      const [cases, overview] = await Promise.all([api.cases(), api.rankingOverview().catch(() => null)]);
+      setData({ cases, active: readSavedRun(), overview });
+    } catch (err) {
+      setError(message(err));
+    }
+  }, []);
+  useEffect(() => void refresh(), [refresh]);
+
+  const play = (run: Run) => {
+    useGame.getState().load(run);
+    useOs.getState().boot();
+  };
+  const run = async (task: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await task();
+    } catch (err) {
+      setError(message(err));
+      setBusy(false);
+    }
+  };
+  const startNew = (slug: string) => run(async () => play(await api.startRun(slug)));
+  /** La primera vez se pregunta el nombre (opcional) antes de empezar. */
+  const requestPlay = (slug: string) => {
+    if (asked) return void startNew(slug);
+    setPendingSlug(slug);
+    setDialog("name");
+  };
+  const resume = () =>
+    void run(async () => {
+      const active = readSavedRun();
+      if (active) return play(active);
+      await refresh();
+      setBusy(false);
+    });
+  const resetAll = () => {
+    resetProgress();
+    clearSavedRun();
+    setDialog(null);
+    void refresh();
+  };
+  const toggleDevUnlock = () => {
+    localStorage.setItem(DEV_UNLOCK_KEY, devUnlock ? "0" : "1");
+    setDevUnlock(!devUnlock);
+  };
+
+  const active = data?.active ?? null;
+  // Cada tomo tiene sus niveles. Un tomo se abre al superar el último nivel del anterior.
+  const byVolume = (v: number) => (data?.cases ?? []).filter((c) => volumeOf(c.difficulty) === v);
+  const unlocked = (v: number) => {
+    const lastBefore = byVolume(v - 1).at(-1);
+    return v === 1 || devUnlock || !lastBefore || progress[lastBefore.slug]?.won === true;
+  };
+  const playable = (data?.cases ?? []).filter((c) => unlocked(volumeOf(c.difficulty)));
+  // El botón grande lleva al primer nivel sin superar.
+  const next = playable.find((c) => !progress[c.slug]?.won) ?? playable[0];
+  const anyProgress = Object.keys(progress).length > 0;
+  /** El nivel del botón grande: el que está a medias o, si no hay, el siguiente. */
+  const focus = active?.case ?? next ?? null;
+  const allWon = !!next && progress[next.slug]?.won === true;
+  const levels = new Map((data?.overview?.levels ?? []).map((l) => [l.caseSlug, l]));
+  const wonCount = (data?.cases ?? []).filter((c) => progress[c.slug]?.won).length;
+
+  // Al entrar, la portada enseña el tomo del nivel que toca.
+  const placed = useRef(false);
+  useEffect(() => {
+    if (placed.current || !data) return;
+    placed.current = true;
+    if (focus) setTome(Math.min(TOMES.length, volumeOf(focus.difficulty)) - 1);
+  }, [data, focus]);
+
+  /** Final y ventanas de la portada (nombre, ranking, empezar de cero). Cada portada los pinta tal cual. */
+  const overlays = (
+    <>
+      {finale && <Finale closeLabel="Volver a la portada" onClose={() => setFinale(false)} />}
+      <NameDialog
+        open={dialog === "name"}
+        starting={pendingSlug !== null}
+        onClose={() => {
+          setDialog(null);
+          setPendingSlug(null);
+        }}
+        onDone={() => {
+          setDialog(null);
+          if (pendingSlug) void startNew(pendingSlug);
+          setPendingSlug(null);
+        }}
+      />
+      <RankingDialog open={dialog === "ranking"} onClose={() => setDialog(null)} overview={data?.overview ?? null} cases={data?.cases ?? []} />
+      <ResetDialog open={dialog === "reset"} onClose={() => setDialog(null)} onConfirm={resetAll} />
+    </>
+  );
+
+  return {
+    data,
+    error,
+    busy,
+    name,
+    progress,
+    active,
+    next,
+    focus,
+    allWon,
+    anyProgress,
+    levels,
+    wonCount,
+    byVolume,
+    unlocked,
+    tome,
+    setTome,
+    devUnlock,
+    toggleDevUnlock,
+    finaleSeen,
+    showFinale: () => setFinale(true),
+    openDialog: setDialog,
+    requestPlay,
+    resume,
+    refresh: () => void refresh(),
+    overlays,
+  };
+}

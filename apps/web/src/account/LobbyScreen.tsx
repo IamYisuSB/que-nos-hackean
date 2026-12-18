@@ -1,135 +1,44 @@
-import { type CaseSummary, type RankingLevel, type RankingOverview, type Run, volumeOf } from "@hle/shared";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import type { CaseSummary, RankingLevel } from "@hle/shared";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { clearSavedRun, readSavedRun } from "../game/savedRun.ts";
-import { flushSync, useGame } from "../game/store.ts";
-import { Finale } from "../game/Finale.tsx";
 import { AccountsIcon, CroquetaLogo, LockIcon, MailIcon, PhoneIcon, PrinterIcon, SmsIcon, WormIcon } from "../os/icons.tsx";
-import { useSettings } from "../os/settings.ts";
-import { useOs } from "../os/store.ts";
-import { ApiError, api } from "./api.ts";
-import { NameDialog, RankingDialog, ResetDialog } from "./PlayerDialogs.tsx";
-import { type LevelResult, usePlayer } from "./player.ts";
+import type { LevelResult } from "./player.ts";
+import { TOMES, useLobby } from "./useLobby.tsx";
 import { GameLogo, WebFrame } from "./WebFrame.tsx";
 
-interface LobbyData {
-  cases: CaseSummary[];
-  active: Run | null;
-  /** Si el ranking no carga, los niveles se pueden jugar igual. */
-  overview: RankingOverview | null;
-}
-
-const message = (err: unknown) => (err instanceof ApiError ? err.message : "Algo ha fallado. Inténtalo de nuevo.");
-
-/** Solo en desarrollo: abre todos los tomos para probar sin superar los anteriores. Se guarda en el navegador. */
-const DEV_UNLOCK_KEY = "hle-dev-unlock-all";
-const readDevUnlock = () => import.meta.env.DEV && localStorage.getItem(DEV_UNLOCK_KEY) === "1";
-
-/** Portada de la web: cabecera con el jugador, logo y botón principal, niveles por tomo y pie. */
-export function LobbyScreen() {
-  const [data, setData] = useState<LobbyData | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const finaleSeen = useSettings((s) => s.finaleSeen);
-  const [finale, setFinale] = useState(false);
-  const { name, asked, progress, resetProgress } = usePlayer();
-  /** Ventana abierta. En «name», `pendingSlug` es el nivel que se empieza al cerrarla (si se pidió al jugar). */
-  const [dialog, setDialog] = useState<"name" | "ranking" | "reset" | null>(null);
-  const [pendingSlug, setPendingSlug] = useState<string | null>(null);
-  /** Tomo que se ve en la portada (0 = tomo 1). */
-  const [tome, setTome] = useState(0);
-  const [devUnlock, setDevUnlock] = useState(readDevUnlock);
-
-  const refresh = useCallback(async () => {
-    setError(null);
-    try {
-      // Si venimos de una partida, primero termina de guardarse.
-      await flushSync();
-      const [cases, overview] = await Promise.all([api.cases(), api.rankingOverview().catch(() => null)]);
-      setData({ cases, active: readSavedRun(), overview });
-    } catch (err) {
-      setError(message(err));
-    }
-  }, []);
-  useEffect(() => void refresh(), [refresh]);
-
-  const play = (run: Run) => {
-    useGame.getState().load(run);
-    useOs.getState().boot();
-  };
-  const run = async (task: () => Promise<void>) => {
-    setBusy(true);
-    setError(null);
-    try {
-      await task();
-    } catch (err) {
-      setError(message(err));
-      setBusy(false);
-    }
-  };
-  const startNew = (slug: string) => run(async () => play(await api.startRun(slug)));
-  /** La primera vez se pregunta el nombre (opcional) antes de empezar. */
-  const requestPlay = (slug: string) => {
-    if (asked) return void startNew(slug);
-    setPendingSlug(slug);
-    setDialog("name");
-  };
-  const resume = () =>
-    run(async () => {
-      const active = readSavedRun();
-      if (active) return play(active);
-      await refresh();
-      setBusy(false);
-    });
-  const resetAll = () => {
-    resetProgress();
-    clearSavedRun();
-    setDialog(null);
-    void refresh();
-  };
-
-  const active = data?.active ?? null;
-  // Cada tomo tiene sus niveles. Un tomo se abre al superar el último nivel del anterior.
-  const byVolume = (v: number) => (data?.cases ?? []).filter((c) => volumeOf(c.difficulty) === v);
-  const unlocked = (v: number) => {
-    const lastBefore = byVolume(v - 1).at(-1);
-    return v === 1 || devUnlock || !lastBefore || progress[lastBefore.slug]?.won === true;
-  };
-  const playable = (data?.cases ?? []).filter((c) => unlocked(volumeOf(c.difficulty)));
-  // El botón grande lleva al primer nivel sin superar.
-  const next = playable.find((c) => !progress[c.slug]?.won) ?? playable[0];
-  const anyProgress = Object.keys(progress).length > 0;
-  const nextLabel = !anyProgress ? "▶ Empezar a jugar" : next && !progress[next.slug]?.won ? `▶ Seguir: nivel ${next.difficulty}` : "▶ Volver a jugar";
-  const levels = new Map((data?.overview?.levels ?? []).map((l) => [l.caseSlug, l]));
-  const wonCount = (data?.cases ?? []).filter((c) => progress[c.slug]?.won).length;
-
-  // Al entrar, la portada enseña el tomo del nivel que toca.
-  const placed = useRef(false);
-  useEffect(() => {
-    if (placed.current || !data) return;
-    placed.current = true;
-    const focus = active?.case ?? next;
-    if (focus) setTome(Math.min(TOMES.length, volumeOf(focus.difficulty)) - 1);
-  }, [data, active, next]);
+/** Portada clásica: cabecera con el jugador, logo y botón principal, niveles por tomo y pie. */
+export function LobbyScreen({ onSwitchVariant }: { onSwitchVariant?: () => void }) {
+  const {
+    data,
+    error,
+    busy,
+    name,
+    progress,
+    active,
+    next,
+    allWon,
+    anyProgress,
+    levels,
+    wonCount,
+    byVolume,
+    unlocked,
+    tome,
+    setTome,
+    devUnlock,
+    toggleDevUnlock,
+    finaleSeen,
+    showFinale,
+    openDialog: setDialog,
+    requestPlay,
+    resume,
+    refresh,
+    overlays,
+  } = useLobby();
+  const nextLabel = !anyProgress ? "▶ Empezar a jugar" : next && !allWon ? `▶ Seguir: nivel ${next.difficulty}` : "▶ Volver a jugar";
 
   return (
     <WebFrame>
-      {finale && <Finale closeLabel="Volver a la portada" onClose={() => setFinale(false)} />}
-      <NameDialog
-        open={dialog === "name"}
-        starting={pendingSlug !== null}
-        onClose={() => {
-          setDialog(null);
-          setPendingSlug(null);
-        }}
-        onDone={() => {
-          setDialog(null);
-          if (pendingSlug) void startNew(pendingSlug);
-          setPendingSlug(null);
-        }}
-      />
-      <RankingDialog open={dialog === "ranking"} onClose={() => setDialog(null)} overview={data?.overview ?? null} cases={data?.cases ?? []} />
-      <ResetDialog open={dialog === "reset"} onClose={() => setDialog(null)} onConfirm={resetAll} />
+      {overlays}
 
       <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 p-4 sm:p-5 lg:px-8">
         {/* Cabecera: quién juega, cuánto lleva y el ranking. */}
@@ -152,7 +61,7 @@ export function LobbyScreen() {
             🏆 Ranking
           </button>
           {finaleSeen && (
-            <button type="button" className="lobby-chip lobby-chip-button" onClick={() => setFinale(true)}>
+            <button type="button" className="lobby-chip lobby-chip-button" onClick={showFinale}>
               🎬 Ver el final
             </button>
           )}
@@ -161,12 +70,14 @@ export function LobbyScreen() {
               type="button"
               className="lobby-chip lobby-chip-button border-dashed"
               title="Solo en desarrollo: no sale en la web publicada"
-              onClick={() => {
-                localStorage.setItem(DEV_UNLOCK_KEY, devUnlock ? "0" : "1");
-                setDevUnlock(!devUnlock);
-              }}
+              onClick={toggleDevUnlock}
             >
               🔧 Tomos: {devUnlock ? "todos abiertos" : "normal"}
+            </button>
+          )}
+          {import.meta.env.DEV && onSwitchVariant && (
+            <button type="button" className="lobby-chip lobby-chip-button border-dashed" title="Solo en desarrollo: cambia a la otra portada" onClick={onSwitchVariant}>
+              🎨 Portada: clásica
             </button>
           )}
         </nav>
@@ -179,7 +90,7 @@ export function LobbyScreen() {
             <p className="max-w-sm text-balance text-foreground/80">Hay un virus suelto en la oficina. Descubre la trampa antes de que cifre la receta secreta.</p>
             <div className="flex w-full max-w-xs flex-col gap-2">
               {active ? (
-                <button type="button" className="play-button" onClick={() => void resume()} disabled={busy}>
+                <button type="button" className="play-button" onClick={resume} disabled={busy}>
                   ▶ Continuar partida
                 </button>
               ) : (
@@ -206,7 +117,7 @@ export function LobbyScreen() {
             {error && (
               <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/60 bg-destructive/15 px-4 py-3 text-sm">
                 <span>✖ {error}</span>
-                <Button variant="outline" onClick={() => void refresh()}>
+                <Button variant="outline" onClick={refresh}>
                   Reintentar
                 </Button>
               </div>
@@ -242,7 +153,7 @@ export function LobbyScreen() {
                                 locked={locked}
                                 busy={busy}
                                 onPlay={() => requestPlay(c.slug)}
-                                onResume={() => void resume()}
+                                onResume={resume}
                               />
                             ))}
                             {/* Un tomo a medio hacer avisa de que vienen más niveles. */}
@@ -275,12 +186,6 @@ export function LobbyScreen() {
     </WebFrame>
   );
 }
-
-/** Tomos de la portada. */
-const TOMES = [
-  { name: "Tomo 1", title: "La croqueta hacker" },
-  { name: "Tomo 2", title: "Próximamente" },
-] as const;
 
 /**
  * Panel de un tomo en el carril. El que no se ve no ocupa alto (su contenido se sale y el carril lo recorta),
