@@ -287,11 +287,10 @@ Qué se hace en cada meta:
 
 ## 8. PWA [PORTFOLIO]
 
-- Manifest, iconos normales y maskable, e instalación en móvil y ordenador.
-- Se guardan en caché la interfaz y los casos abiertos. Las rutas de partidas y admin **no se guardan en caché**.
-- Sin conexión se puede jugar a un caso ya descargado, con la partida en IndexedDB.
-- Al volver la conexión se envía la partida pendiente, una sola vez aunque se reintente.
-- Si hay versión nueva, aparece un aviso. Nunca se recarga en mitad de una partida.
+- Manifest, iconos normales y maskable, e instalación en móvil y ordenador (`vite-plugin-pwa`).
+- Se guarda en caché la interfaz (código, estilos e imágenes). La API **nunca** sale de la caché.
+- **Sin conexión no se juega**: las puntuaciones las valida el servidor repitiendo la partida. Jugar sin conexión obligaría a fiarse del navegador. Se decidió así al hacerla.
+- Las versiones nuevas llegan solas (`autoUpdate`): el HTML y el service worker se comprueban en cada visita.
 
 ## 9. Fases
 
@@ -339,6 +338,31 @@ Instalación, modo sin conexión, sonidos, accesibilidad, rendimiento y el acaba
 Test completo con Playwright, copias de seguridad, manual, arquitectura y guion de la demo actualizados.
 
 **Hecho cuando:** hay usuario de demostración, copia restaurada con éxito y una demo de 5 minutos ensayada.
+
+### Fase 8: Tomos [FUTURO, idea del autor]
+El juego se organiza en **tomos**. El tomo 1 son los 6 niveles actuales: acaba con la croqueta hacker perdiendo el control y explotando.
+
+- **Tomo 2:** la croqueta vuelve, **¡ahora es de boletus!** 🍄, y trae una amiga: **la porción de tortilla**. Niveles nuevos y más difíciles.
+- **Más tomos** según dé de sí la idea: cada uno sube la dificultad.
+- **El misterio de fondo:** ¿quién está detrás del hacker? **Es Diego** (el de «YO NO HE SIDO»). En algunos niveles de cada tomo se dejan pistas sueltas. Al principio pasan desapercibidas, se van notando más, y en el **último tomo** se descubre. El final del juego completo, no el de cada tomo, revela a Diego.
+- La portada agrupa los niveles por tomo y se abre un tomo al acabar el anterior.
+
+Ideas de casos para los próximos tomos (todo simulado, como siempre):
+
+| Idea | Qué se aprende |
+|---|---|
+| SMS del «banco» o de «Correos» con un enlace (smishing) | Los SMS también engañan; mirar el enlace antes de tocar |
+| Código QR pegado encima de otro en un cartel (quishing) | Un QR es un enlace escondido |
+| USB «perdido» en el aparcamiento | No conectar dispositivos de origen desconocido |
+| Avalancha de avisos de «¿eres tú?» en el móvil (fatiga MFA) | No aprobar un inicio de sesión que no has pedido |
+| Videollamada falsa del jefe (deepfake), como el nivel 6 pero con vídeo | Verificar por otro canal |
+| Actualización falsa de un programa de confianza (cadena de suministro) | Instalar solo desde el sitio oficial |
+| Wifi gratis de la cafetería con el mismo nombre que la buena | Redes falsas y por qué usar VPN o datos |
+| Enlace de una carpeta compartida «para cualquiera con el enlace» | Permisos al compartir archivos |
+| Extensión del navegador que pide leerlo todo | Revisar permisos antes de instalar |
+| Oferta de trabajo falsa que pide el DNI | Robo de identidad |
+| Ransomware que además amenaza con publicar los datos (doble extorsión) | Por qué copias y avisar no bastan solos |
+| Alguien entra detrás de ti por la puerta de la oficina (tailgating) | La seguridad también es física |
 
 ### Fuera del producto
 IA, multijugador, pagos, varias empresas, login social y editor visual de mapas. No los programes ni prepares código "por si acaso".
