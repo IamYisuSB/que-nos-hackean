@@ -7,7 +7,8 @@ import { createInitialState, type GameState } from "./state.ts";
 
 export const ENGINE_VERSION = 1;
 
-export { type GameEffect, reduce, type ReduceResult } from "./reduce.ts";
+export { type GameEffect, reduce, type ReduceResult, visibleObjectives } from "./reduce.ts";
+export * from "./safety.ts";
 export * from "./access.ts";
 export * from "./calls.ts";
 export * from "./network.ts";

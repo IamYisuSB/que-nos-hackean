@@ -212,7 +212,7 @@
         { "type": "machineIsolated", "machine": "pc-paco", "value": false }
       ]
     },
-    { "id": "report", "text": "Notifica el incidente en Seguridad", "guide": { "from": "paco", "text": "¡Todo limpio y actualizado! Último paso: en «Seguridad», pulsa «Notificar incidente»." }, "required": true }
+    { "id": "report", "text": "Notifica el incidente en «Seguridad»", "doneWhen": [{ "type": "incidentReported", "value": true }], "guide": { "from": "paco", "text": "¡Todo limpio y actualizado! Último paso: en «Seguridad», pulsa «Notificar incidente»." }, "required": true }
   ],
   "signals": [
     { "id": "sig-exe", "text": "Las «fotos» de la cena eran un programa (.exe)", "foundBy": { "action": "VIEW_FILE_PROPERTIES", "target": "file-fotos" } },

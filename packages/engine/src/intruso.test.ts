@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { type ActionType, type CaseData, caseSchema, type GameAction } from "@hle/shared";
 import rawCase from "../../../cases/alguien-ha-entrado.json" with { type: "json" };
-import { computeScore, isIntruderInside, replay, verifyRun, visibleAccessLog } from "./index.ts";
+import { computeScore, isIntruderInside, replay, verifyRun, visibleAccessLog, visibleObjectives } from "./index.ts";
 
 const caseData: CaseData = caseSchema.parse(rawCase);
 const a = (type: ActionType, target: string | undefined, at: number): GameAction => (target ? { type, target, at } : { type, at });
@@ -14,6 +14,28 @@ const score = (...actions: GameAction[]) => computeScore(caseData, play(...actio
 const lastMessage = (...actions: GameAction[]) => play(...actions).state.messages.at(-1)!.text;
 
 describe("caso 3: alguien ha entrado", () => {
+  test("proteger la cuenta falsa desmarca su objetivo, y volver a bloquearla gana", () => {
+    const base = [block("diego", 60_000), block("soporte2", 70_000), secure("diego", 80_000), report(90_000)];
+    // Así se ganaba directamente; con «proteger» la cuenta falsa en medio, no.
+    const trap = play(block("diego", 60_000), block("soporte2", 70_000), secure("soporte2", 75_000), secure("diego", 80_000), report(90_000)).state;
+    expect(trap.status).toBe("playing");
+    expect(trap.objectivesDone).not.toContain("backdoor");
+    expect(play(...base).state.status).toBe("won");
+    const fixed = play(block("diego", 60_000), block("soporte2", 70_000), secure("soporte2", 75_000), secure("diego", 80_000), report(90_000), block("soporte2", 95_000));
+    expect(fixed.state.status).toBe("won");
+  });
+
+  test("bloquear a un compañero añade el objetivo de devolverle la cuenta", () => {
+    const blocked = play(block("lucia", 30_000), block("diego", 60_000), block("soporte2", 70_000), secure("diego", 80_000), report(90_000)).state;
+    expect(visibleObjectives(caseData, blocked).map((o) => o.id)).toContain("unblock-lucia");
+    expect(blocked.objectivesDone).not.toContain("unblock-lucia");
+    expect(blocked.status).toBe("playing");
+    const back = play(block("lucia", 30_000), block("diego", 60_000), block("soporte2", 70_000), secure("diego", 80_000), report(90_000), secure("lucia", 95_000));
+    expect(back.state.status).toBe("won");
+    // Sin bloquear a nadie, ese objetivo ni se ve.
+    expect(visibleObjectives(caseData, play(block("diego", 60_000)).state).map((o) => o.id)).not.toContain("unblock-lucia");
+  });
+
   test("ruta correcta: bloquear las dos cuentas, proteger la robada y avisar", () => {
     const run = [block("diego", 60_000), block("soporte2", 90_000), secure("diego", 100_000), report(110_000)];
     const { state } = play(...run);

@@ -305,3 +305,26 @@ Porque el servidor calcula y valida los puntos repitiendo las acciones de la par
 **3. Si publico una versión nueva, ¿cómo le llega a quien ya la tiene instalada?**
 
 El service worker y el HTML se sirven con `no-cache`, así que el navegador los comprueba en cada visita. Si hay versión nueva, el service worker se actualiza solo (`autoUpdate`) y borra la caché antigua. Los demás archivos cambian de nombre con cada compilación, así que nunca se mezcla lo viejo con lo nuevo.
+
+## Objetivos que no engañan
+
+### Decisiones importantes, explicadas
+
+- **Si está todo marcado, se acaba.** Antes había una «regla de la casa» escondida (todo a salvo, cuentas bien) que no salía en la lista. Una persona podía marcarlo todo y quedarse sin terminar. Ahora esa regla está repartida en objetivos visibles.
+- **Los objetivos miran el estado, no lo que pasó.** Casi todos se marcan con condiciones (`doneWhen`). Si deshaces algo, se desmarca. Antes se marcaban una vez con una regla y se quedaban marcados aunque ya no fuera verdad.
+- **Objetivos que aparecen cuando hacen falta** (`showWhen`): «limpia tu PC» solo si abriste el virus, «devuélvele la cuenta a Lucía» solo si la bloqueaste. Así no se destripa el nivel al empezar.
+- **Pasos separados y detallados** donde liaban: en el nivel 2, eliminar el virus y recuperar la copia son pasos distintos; en el nivel 3, la impresora y «que ningún aparato se quede con una dirección repetida».
+
+### Preguntas
+
+**1. ¿Cómo sabes que ningún nivel se queda «todo marcado» sin terminar?**
+
+Con un test que juega cientos de partidas al azar en cada nivel, con números aleatorios repetibles, y en cada paso comprueba esa regla. Antes de cambiar los objetivos, el mismo test encontraba miles de casos atascados en los niveles 1, 3 y 4. Ahora, ninguno.
+
+**2. ¿Qué diferencia hay entre marcar un objetivo con una regla y con `doneWhen`?**
+
+La regla se dispara una vez, al hacer algo, y deja el objetivo marcado para siempre. `doneWhen` se vuelve a calcular después de cada acción con el estado real, así que si deshaces algo, se desmarca. Es más honesto con el jugador.
+
+**3. ¿Por qué hay objetivos que no se ven al principio?**
+
+Porque enseñarlos desde el principio daría pistas («tu PC tiene un virus» antes de abrir nada) o confundiría («devuelve la cuenta a Lucía» cuando nadie la ha tocado). Aparecen cuando la situación lo pide y ya no se van, para que el jugador vea qué ha provocado.

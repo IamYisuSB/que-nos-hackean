@@ -218,8 +218,32 @@
   ],
   "objectives": [
     { "id": "scan", "text": "Encuentra la impresora en la red", "required": true },
-    { "id": "fix", "text": "Devuélvele su dirección, sin repetir ninguna", "required": true, "guide": { "from": "paco", "text": "Ahora mira en «inventario_red» qué dirección le toca a cada aparato y arregla en «Red» la que esté mal. ¡Sin repetir ninguna!" } },
-    { "id": "verify", "text": "Comprueba con un ping que responde", "required": true, "guide": { "from": "paco", "text": "Último paso: comprueba que la impresora responde. En «Terminal», escribe ping y su dirección." } }
+    {
+      "id": "fix",
+      "text": "Pon a la impresora la dirección que le toca según «inventario_red»",
+      "required": true,
+      "doneWhen": [{ "type": "deviceIp", "device": "printer", "in": ["ok"] }],
+      "guide": { "from": "paco", "text": "Ahora mira en «inventario_red» qué dirección le toca a cada aparato y arregla en «Red» la que esté mal. ¡Sin repetir ninguna!" }
+    },
+    {
+      "id": "no-conflicts",
+      "text": "Que ningún otro aparato se quede con una dirección repetida o que no le toca",
+      "required": true,
+      "doneWhen": [{ "type": "deviceIp", "device": "coffee", "in": ["ok"] }]
+    },
+    {
+      "id": "adware",
+      "text": "Tu PC tiene publicidad maliciosa: en «Seguridad», analízalo y ponla en cuarentena",
+      "required": true,
+      "showWhen": [{ "type": "machineStatus", "machine": "pc-1", "in": ["infected", "contained"] }],
+      "doneWhen": [{ "type": "threatRemoved", "threat": "adware-1", "value": true }]
+    },
+    {
+      "id": "verify",
+      "text": "Comprueba con un ping que la impresora responde",
+      "required": true,
+      "guide": { "from": "paco", "text": "Último paso: comprueba que la impresora responde. En «Terminal», escribe ping y su dirección." }
+    }
   ],
   "signals": [
     { "id": "sig-ping", "text": "En la dirección de la impresora contestaba otro aparato", "foundBy": { "action": "PING", "target": "coffee" } },

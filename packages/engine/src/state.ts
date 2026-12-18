@@ -60,6 +60,10 @@ export interface GameState {
   objectivesDone: string[];
   /** Objetivos cuya indicación ya ha llegado al chat. */
   objectivesGuided: string[];
+  /** Objetivos con `showWhen` que ya han aparecido. */
+  objectivesShown: string[];
+  /** Último aviso de «falta dejarlo todo a salvo», para no repetirlo. */
+  safetyNotice: string | null;
   accounts: Record<string, { status: AccountStatus; firstBlockedAt: number | null }>;
   payments: Record<string, PaymentStatus>;
   /** Se ha enviado dinero a un estafador en algún momento. */
@@ -110,6 +114,8 @@ export function createInitialState(caseData: CaseData): GameState {
     emails: Object.fromEntries(caseData.emails.map((e) => [e.id, { read: false, reported: false, deleted: false }])),
     objectivesDone: [],
     objectivesGuided: [],
+    objectivesShown: [],
+    safetyNotice: null,
     deviceIps: Object.fromEntries((caseData.network?.devices ?? []).map((d) => [d.id, d.ip])),
     networkScanned: false,
     accounts: Object.fromEntries((caseData.access?.accounts ?? []).map((a) => [a.id, { status: "active", firstBlockedAt: null }])),

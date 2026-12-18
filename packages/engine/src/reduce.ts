@@ -5,7 +5,8 @@
  * Con los mismos datos devuelve siempre lo mismo; por eso el servidor puede repetir la partida y comprobar la puntuación.
  */
 import type { CaseData, Condition, Effect, GameAction, StickerId } from "@hle/shared";
-import { allAccountsOk, isIntruderInside } from "./access.ts";
+import { isIntruderInside } from "./access.ts";
+import { joinIssues, safetyIssues } from "./safety.ts";
 import { pendingReplies } from "./calls.ts";
 import { ipStatus, isPlayerOnline } from "./network.ts";
 import { type GameState, SAFE_STATUSES } from "./state.ts";
@@ -519,16 +520,23 @@ function checkEnd(ctx: Ctx, finishRequested: boolean) {
     if (!usable) machine.status = "lost";
   }
 
+  for (const o of c.objectives) {
+    if (o.showWhen && !s.objectivesShown.includes(o.id) && conditionsHold(ctx, o.showWhen)) s.objectivesShown.push(o.id);
+  }
+
   const anyLost = Object.values(s.machines).some((m) => m.status === "lost");
-  const allSafe = Object.values(s.machines).every((m) => SAFE_STATUSES.includes(m.status));
-  const networkOk = (c.network?.devices ?? []).every((d) => !d.ipRange || ipStatus(c, s, d.id) === "ok");
-  const objectivesDone = c.objectives.filter((o) => o.required).every((o) => s.objectivesDone.includes(o.id));
+  const objectivesDone = visibleObjectives(c, s)
+    .filter((o) => o.required)
+    .every((o) => s.objectivesDone.includes(o.id));
+  // Los objetivos están pensados para cubrirlo todo; esto es una red de seguridad por si alguno se queda corto.
+  const issues = safetyIssues(c, s);
 
   let outcome: "won" | "lost" | null = null;
   if (anyLost) outcome = "lost";
-  else if (allSafe && networkOk && allAccountsOk(c, s) && objectivesDone) outcome = "won";
+  else if (issues.length === 0 && objectivesDone) outcome = "won";
   else if (finishRequested) outcome = "lost";
   if (!outcome) {
+    if (objectivesDone) explainSafety(ctx, issues);
     // Mientras se juega, el chat explica el primer paso que falta: si alguien se salta uno, se lo recuerda.
     guideNext(ctx);
     ringIncoming(ctx);
@@ -563,10 +571,24 @@ function addScore(ctx: Ctx, reason: string, delta: number) {
 function guideNext(ctx: Ctx) {
   const { c, s } = ctx;
   const done = (id: string) => s.objectivesDone.includes(id);
-  const next = c.objectives.find((o, i) => !done(o.id) && (o.required || !c.objectives.slice(i + 1).some((later) => done(later.id))));
+  const objectives = visibleObjectives(c, s);
+  const next = objectives.find((o, i) => !done(o.id) && (o.required || !objectives.slice(i + 1).some((later) => done(later.id))));
   if (!next?.guide || s.objectivesGuided.includes(next.id)) return;
   s.objectivesGuided.push(next.id);
   say(ctx, next.guide.from, next.guide.text);
+}
+
+/** Todo marcado pero algo no está a salvo: el jefe dice qué, una vez por cada situación distinta. */
+function explainSafety(ctx: Ctx, issues: string[]) {
+  const key = issues.join("|");
+  if (issues.length === 0 || ctx.s.safetyNotice === key) return;
+  ctx.s.safetyNotice = key;
+  say(ctx, ctx.c.characters[0]!.id, `¡Casi lo tienes! Pero aún falta algo: ${joinIssues(issues)}.`);
+}
+
+/** Objetivos que se ven: los normales y los de `showWhen` que ya han aparecido. */
+export function visibleObjectives(c: CaseData, s: GameState) {
+  return c.objectives.filter((o) => !o.showWhen || s.objectivesShown.includes(o.id));
 }
 
 function say(ctx: Ctx, from: string, text: string, sticker?: StickerId, group = false) {

@@ -1,4 +1,4 @@
-import { computeScore, type GameState } from "@hle/engine";
+import { computeScore, type GameState, joinIssues, safetyIssues, visibleObjectives } from "@hle/engine";
 import type { CaseData, StickerId } from "@hle/shared";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Avatar } from "../game/Avatar.tsx";
@@ -230,11 +230,11 @@ function Objectives({ caseData, state }: { caseData: CaseData; state: GameState 
       <section aria-label="Objetivos">
         <p className="mb-1 text-xs font-semibold tracking-wider text-os-muted uppercase">Objetivos</p>
         <ul className="space-y-1 text-sm">
-          {caseData.objectives.map((o) => (
+          {visibleObjectives(caseData, state).map((o) => (
             <Objective key={o.id} done={state.objectivesDone.includes(o.id)} text={o.text} />
           ))}
         </ul>
-        <p className="mt-1 text-xs text-os-muted">🛡 Regla de la casa: el equipo tiene que acabar a salvo.</p>
+        <SafetyNote caseData={caseData} state={state} />
       </section>
 
       {state.status === "playing" &&
@@ -306,6 +306,21 @@ function Bubble({
         {sticker && <Sticker id={sticker} className="sticker-in mt-2 w-44" />}
       </div>
     </li>
+  );
+}
+
+/** Si todo está marcado pero algo no está a salvo (no debería pasar), se dice qué falta. */
+function SafetyNote({ caseData, state }: { caseData: CaseData; state: GameState }) {
+  if (state.status !== "playing") return null;
+  const ticked = visibleObjectives(caseData, state)
+    .filter((o) => o.required)
+    .every((o) => state.objectivesDone.includes(o.id));
+  const issues = safetyIssues(caseData, state);
+  if (!ticked || issues.length === 0) return null;
+  return (
+    <p role="status" className="mt-1 text-xs font-medium text-os-danger">
+      ⚠ Aún falta: {joinIssues(issues)}.
+    </p>
   );
 }
 

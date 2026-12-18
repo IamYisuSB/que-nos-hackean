@@ -404,6 +404,11 @@ export const caseSchema = z
           required: z.boolean(),
           /** Se marca y se desmarca solo, según se cumplan estas condiciones. */
           doneWhen: z.array(conditionSchema).min(1).optional(),
+          /**
+           * Solo aparece cuando se cumplen estas condiciones, y ya no se va (por ejemplo, «limpia tu PC» si se abrió el virus).
+           * Mientras no aparece, no hace falta para ganar.
+           */
+          showWhen: z.array(conditionSchema).min(1).optional(),
           /** Mensaje que llega al chat cuando este pasa a ser el siguiente objetivo por hacer. */
           guide: z.object({ from: id, text }).optional(),
         }),
@@ -519,6 +524,7 @@ export const caseSchema = z
     if (!groupOpen && (c.briefingStyle === "group" || c.worm)) ctx.addIssue({ code: "custom", message: "Este caso necesita el chat de grupo abierto", path: ["groupChat"] });
     c.objectives.forEach((o, i) => {
       o.doneWhen?.forEach((cond, j) => checkCondition(cond, ["objectives", i, "doneWhen", j]));
+      o.showWhen?.forEach((cond, j) => checkCondition(cond, ["objectives", i, "showWhen", j]));
       if (o.guide) check("character", o.guide.from, ["objectives", i, "guide", "from"]);
     });
     if (c.network) check("device", c.playerMachine, ["network", "devices"]);

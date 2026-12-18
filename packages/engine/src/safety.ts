@@ -1,0 +1,34 @@
+/**
+ * Qué falta para que todo acabe a salvo: equipos sin virus, red bien y cuentas como deben.
+ * Lo usa el final de la partida y, si algo falla, el jefe lo explica con nombres concretos.
+ */
+import type { CaseData } from "@hle/shared";
+import { isAccountOk } from "./access.ts";
+import { ipStatus } from "./network.ts";
+import { type GameState, SAFE_STATUSES } from "./state.ts";
+
+export function safetyIssues(c: CaseData, s: GameState): string[] {
+  const issues: string[] = [];
+  const machineName = (id: string) =>
+    id === c.playerMachine ? "este equipo" : (c.network?.devices.find((d) => d.id === id)?.name ?? c.initialState.machines.find((m) => m.id === id)?.name ?? id);
+
+  for (const [id, machine] of Object.entries(s.machines)) {
+    if (SAFE_STATUSES.includes(machine.status)) continue;
+    issues.push(machine.status === "encrypted" ? `${machineName(id)} sigue con los archivos cifrados` : `${machineName(id)} todavía tiene un virus`);
+  }
+  for (const device of c.network?.devices ?? []) {
+    if (device.ipRange && ipStatus(c, s, device.id) !== "ok") issues.push(`${device.name} no tiene una dirección IP correcta`);
+  }
+  for (const account of c.access?.accounts ?? []) {
+    if (isAccountOk(s, account)) continue;
+    if (account.kind === "stolen") issues.push(`la cuenta de ${account.name} está sin proteger`);
+    else if (account.kind === "fake") issues.push(`la cuenta «${account.name}» es del intruso y no está bloqueada`);
+    else issues.push(`${account.name} sigue con la cuenta bloqueada`);
+  }
+  return issues;
+}
+
+/** Une frases en español: «a», «a y b», «a, b y c». */
+export function joinIssues(issues: string[]): string {
+  return issues.length <= 1 ? (issues[0] ?? "") : `${issues.slice(0, -1).join(", ")} y ${issues.at(-1)}`;
+}

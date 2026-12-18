@@ -190,8 +190,8 @@
       "guide": { "from": "paco", "text": "Paso 3: en «Seguridad», analiza el equipo y pon el virus en cuarentena." },
       "doneWhen": [{ "type": "threatRemoved", "threat": "ransomware-2", "value": true }]
     },
-    { "id": "recover", "text": "Recupera los archivos con la copia correcta", "required": true, "guide": { "from": "paco", "text": "Paso 4: ahora restaura el equipo con una copia de seguridad. Tiene que ser de ANTES de que Lucía abriera el archivo. Ojo: la más nueva no siempre es la buena." } },
-    { "id": "report", "text": "Notifica el incidente", "required": true, "guide": { "from": "paco", "text": "¡Archivos a salvo! Último paso: en «Seguridad», pulsa «Notificar incidente»." } }
+    { "id": "recover", "text": "Recupera los archivos con la copia correcta", "required": true, "doneWhen": [{ "type": "machineStatus", "machine": "pc-lucia", "in": ["recovered"] }], "guide": { "from": "paco", "text": "Paso 4: ahora restaura el equipo con una copia de seguridad. Tiene que ser de ANTES de que Lucía abriera el archivo. Ojo: la más nueva no siempre es la buena." } },
+    { "id": "report", "text": "Notifica el incidente en «Seguridad»", "required": true, "doneWhen": [{ "type": "incidentReported", "value": true }], "guide": { "from": "paco", "text": "¡Archivos a salvo! Último paso: en «Seguridad», pulsa «Notificar incidente»." } }
   ],
   "signals": [
     {

@@ -6,7 +6,7 @@
   "difficulty": 4,
   "scoring": { "start": 1000, "hint": -50, "dangerous": -150, "encrypted": 0, "paidRansom": 0, "reported": 100, "clean": 0, "theft": -250 },
   "playerMachine": "pc-1",
-  "clock": { "weekday": "miércoles", "time": "09:05" },
+  "clock": { "weekday": "miércoles", "time": "09:15" },
   "characters": [
     { "id": "paco", "name": "Paco Gómez", "role": "Jefe" },
     { "id": "alex", "name": "Alex Martín", "role": "Tú" },
@@ -237,10 +237,49 @@
     }
   ],
   "objectives": [
-    { "id": "stolen", "text": "Encuentra la cuenta robada y bloquéala", "required": true },
-    { "id": "backdoor", "text": "Asegúrate de que el intruso no puede volver", "required": true },
-    { "id": "secure", "text": "Devuelve la cuenta a su dueño, ya protegida", "required": true },
-    { "id": "report", "text": "Notifica el incidente en Seguridad", "guide": { "from": "paco", "text": "¡Cuentas en orden! Último paso: en «Seguridad», pulsa «Notificar incidente»." }, "required": true }
+    { "id": "stolen", "text": "Encuentra la cuenta robada y bloquéala", "required": true, "doneWhen": [{ "type": "accountStatus", "account": "diego", "in": ["blocked", "secured"] }] },
+    {
+      "id": "backdoor",
+      "text": "Cierra la puerta trasera: bloquea la cuenta que no es de nadie (y no la devuelvas)",
+      "required": true,
+      "doneWhen": [{ "type": "accountStatus", "account": "soporte2", "in": ["blocked"] }]
+    },
+    { "id": "secure", "text": "Protege la cuenta robada y devuélvesela a su dueño", "required": true, "doneWhen": [{ "type": "accountStatus", "account": "diego", "in": ["secured"] }] },
+    {
+      "id": "unblock-paco",
+      "text": "Devuélvele la cuenta a Paco: la bloqueaste sin motivo",
+      "required": true,
+      "showWhen": [{ "type": "accountStatus", "account": "paco", "in": ["blocked"] }],
+      "doneWhen": [{ "type": "accountStatus", "account": "paco", "in": ["active", "secured"] }]
+    },
+    {
+      "id": "unblock-lucia",
+      "text": "Devuélvele la cuenta a Lucía: la bloqueaste sin motivo",
+      "required": true,
+      "showWhen": [{ "type": "accountStatus", "account": "lucia", "in": ["blocked"] }],
+      "doneWhen": [{ "type": "accountStatus", "account": "lucia", "in": ["active", "secured"] }]
+    },
+    {
+      "id": "unblock-marta",
+      "text": "Devuélvele la cuenta a Marta: la bloqueaste sin motivo",
+      "required": true,
+      "showWhen": [{ "type": "accountStatus", "account": "marta", "in": ["blocked"] }],
+      "doneWhen": [{ "type": "accountStatus", "account": "marta", "in": ["active", "secured"] }]
+    },
+    {
+      "id": "unblock-copias",
+      "text": "Vuelve a activar la cuenta de las copias de seguridad",
+      "required": true,
+      "showWhen": [{ "type": "accountStatus", "account": "copias", "in": ["blocked"] }],
+      "doneWhen": [{ "type": "accountStatus", "account": "copias", "in": ["active", "secured"] }]
+    },
+    {
+      "id": "report",
+      "text": "Notifica el incidente en «Seguridad»",
+      "required": true,
+      "doneWhen": [{ "type": "incidentReported", "value": true }],
+      "guide": { "from": "paco", "text": "Último paso: en «Seguridad», pulsa «Notificar incidente»." }
+    }
   ],
   "signals": [
     { "id": "sig-ip", "text": "La receta se copió desde 203.0.113.66", "foundBy": { "action": "OPEN_FILE", "target": "file-folders" } },

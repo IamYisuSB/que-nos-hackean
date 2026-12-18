@@ -268,7 +268,23 @@
       ]
     }
   ],
-  "objectives": [{ "id": "report", "text": "Encuentra el correo trampa y repórtalo", "required": true }],
+  "objectives": [
+    { "id": "report", "text": "Encuentra el correo trampa y repórtalo", "required": true },
+    {
+      "id": "clean",
+      "text": "Tu PC tiene un virus: en «Seguridad», analízalo y ponlo en cuarentena",
+      "required": true,
+      "showWhen": [{ "type": "machineStatus", "machine": "pc-1", "in": ["infected", "encrypted", "contained", "recovered"] }],
+      "doneWhen": [{ "type": "threatRemoved", "threat": "ransomware-1", "value": true }]
+    },
+    {
+      "id": "restore",
+      "text": "Recupera los archivos con una copia de seguridad de antes del virus",
+      "required": true,
+      "showWhen": [{ "type": "machineStatus", "machine": "pc-1", "in": ["encrypted", "recovered"] }],
+      "doneWhen": [{ "type": "machineStatus", "machine": "pc-1", "in": ["recovered"] }]
+    }
+  ],
   "signals": [
     {
       "id": "sig-domain",
