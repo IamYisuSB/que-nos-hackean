@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Avatar } from "../game/Avatar.tsx";
 import { Sticker } from "../game/Sticker.tsx";
 import { useGame } from "../game/store.ts";
+import { useSettings } from "../os/settings.ts";
 import { TypedText } from "../game/TypedText.tsx";
 import { QrPhoto } from "./QrPhoto.tsx";
 
@@ -366,17 +367,42 @@ function BriefingControls() {
 function Objectives({ caseData, state }: { caseData: CaseData; state: GameState }) {
   const dispatch = useGame((g) => g.dispatch);
   const [confirmFinish, setConfirmFinish] = useState(false);
+  // Plegados, dejan sitio a la conversación. La preferencia se guarda y vale para todos los niveles.
+  const folded = useSettings((s) => s.objectivesFolded);
+  const setFolded = useSettings((s) => s.setObjectivesFolded);
+  const objectives = visibleObjectives(caseData, state);
+  const done = objectives.filter((o) => state.objectivesDone.includes(o.id)).length;
 
   return (
-    <div className="space-y-3">
+    <div className={folded ? "space-y-2" : "space-y-3"}>
       <section aria-label="Objetivos">
-        <p className="mb-1 text-xs font-semibold tracking-wider text-os-muted uppercase">Objetivos</p>
-        <ul className="space-y-1 text-sm">
-          {visibleObjectives(caseData, state).map((o) => (
-            <Objective key={o.id} done={state.objectivesDone.includes(o.id)} text={o.text} />
-          ))}
-        </ul>
-        <SafetyNote caseData={caseData} state={state} />
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <p className="text-xs font-semibold tracking-wider text-os-muted uppercase">
+            Objetivos{" "}
+            <span className="tabular-nums normal-case">
+              ({done}/{objectives.length})
+            </span>
+          </p>
+          <button
+            type="button"
+            aria-expanded={!folded}
+            aria-controls="objectives-list"
+            onClick={() => setFolded(!folded)}
+            className="rounded-md px-2 py-0.5 text-xs text-os-muted hover:bg-os-text/10 hover:text-os-text"
+          >
+            {folded ? "▴ Mostrar" : "▾ Ocultar"}
+          </button>
+        </div>
+        {!folded && (
+          <div id="objectives-list">
+            <ul className="space-y-1 text-sm">
+              {objectives.map((o) => (
+                <Objective key={o.id} done={state.objectivesDone.includes(o.id)} text={o.text} />
+              ))}
+            </ul>
+            <SafetyNote caseData={caseData} state={state} />
+          </div>
+        )}
       </section>
 
       {state.status === "playing" &&
