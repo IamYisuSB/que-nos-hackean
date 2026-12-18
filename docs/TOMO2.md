@@ -90,6 +90,8 @@ Después de que la croqueta explotara, la empresa estrena un antivirus «súper 
 - **No pagar es obligatorio:** si se paga, se pierde el nivel y se explica por qué.
 - **Piezas nuevas:** un informe de pruebas (marcar qué has encontrado) y el cambio de aspecto de la app y del icono.
 
+- **Cómo quedó:** viernes por la mañana. A los 25 segundos un gato animado (`gato.webp`, con `gato.ogg` al 40 % de volumen) tapa el PC del juego 12,5 segundos sin dejar tocar nada. Al irse, TortillaGuard se abre solo con la alarma y una cuenta atrás de 2 minutos; cuando llega a cero, vuelve el gato y la cuenta empieza otra vez («¡ÚLTIMO AVISO!»): no pasa nada más. Paco pide pagar los 199 €; si nadie le convence en minuto y medio, paga y se pierde. Las pruebas están en la pestaña «Red» (gigas a `tortillaguard-update.test`), en la cuarentena (la receta nueva), en Ajustes → Programas (fabricante mal escrito, Seguridad apagada a la misma hora e instalado por «dsanz») y se presentan en un informe con 5 pruebas buenas y 4 falsas muy parecidas. Hacen falta 3 buenas; cada falsa resta 50 y una denuncia floja también. Al entrar, un aviso deja silenciar solo este caso, y con «reducir movimiento» el gato sale quieto. La instalación queda en sábado, como en el nivel 10. **Hecho.**
+
 ### Nivel 12: La tortilla al descubierto (final del tomo)
 
 - **Historia:** la tortilla hacker ha tomado el PC. Ha escondido la app Seguridad de verdad: le ha cambiado el nombre y el icono. Además ha copiado la receta secreta y amenaza con **publicarla** si no le pagan.

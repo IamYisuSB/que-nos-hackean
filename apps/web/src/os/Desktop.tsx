@@ -3,6 +3,8 @@ import { APP_REGISTRY } from "../apps/registry.tsx";
 import { CallScreen, GameCallScreen } from "../game/CallScreen.tsx";
 import { FakePopups } from "../game/FakePopups.tsx";
 import { Finale } from "../game/Finale.tsx";
+import { ScareOverlay, SoundWarning, useActiveScare, useSoundWarningPending } from "../game/Scares.tsx";
+import { Unmask } from "../game/Unmask.tsx";
 import { useGame, usePcInfo, usePlayerMachine } from "../game/store.ts";
 import { APP_META, type AppId, desktopApps } from "./appMeta.ts";
 import { useIsMobile } from "./hooks.ts";
@@ -24,8 +26,12 @@ export function Desktop() {
   const inCall = useGame((g) => g.inCall);
   const gameCallId = useGame((g) => (g.state?.status === "playing" ? g.state.call?.id : undefined));
   const finale = useGame((g) => g.finale);
-  // Con una llamada o el vídeo en pantalla, lo de detrás no se puede usar.
-  const covered = inCall || gameCallId !== undefined || finale;
+  const unmask = useGame((g) => g.unmask);
+  const scare = useActiveScare();
+  const soundWarning = useSoundWarningPending();
+  // Con una llamada, el vídeo, un susto o un aviso en pantalla, lo de detrás no se puede usar.
+  const covered = inCall || gameCallId !== undefined || finale || unmask || scare !== undefined || soundWarning;
+  useAlarmOpensAntivirus();
   const infected = machineStatus === "infected";
   const encrypted = machineStatus === "encrypted" || machineStatus === "lost";
 
@@ -66,6 +72,9 @@ export function Desktop() {
       {inCall && <CallScreen />}
       {gameCallId && <GameCallScreen key={gameCallId} />}
       {finale && <Finale closeLabel="Ver mi informe" onClose={() => useGame.getState().endFinale()} />}
+      {unmask && <Unmask />}
+      <ScareOverlay />
+      <SoundWarning />
       <div ref={areaRef} inert={covered} className="absolute inset-x-0 top-0 bottom-12" onPointerDown={(e) => e.target === e.currentTarget && setSelected(null)}>
         <ul
           aria-label="Escritorio"
@@ -145,4 +154,15 @@ function DesktopIcon({ appId, selected, onSelect }: { appId: AppId; selected: bo
       <span className={`leading-tight ${busyWallpaper ? "rounded bg-black/70 px-1.5 py-0.5" : ""}`}>{title}</span>
     </button>
   );
+}
+
+/** Cuando salta la alarma de TortillaGuard, su ventana se abre sola, como hace el scareware de verdad. */
+function useAlarmOpensAntivirus() {
+  const alarmOn = useGame((g) => {
+    const alarm = g.caseData?.antivirus?.alarm;
+    return alarm !== undefined && g.state?.status === "playing" && !g.state.programDenounced && g.state.elapsedMs >= alarm.afterMs;
+  });
+  useEffect(() => {
+    if (alarmOn) useOs.getState().openApp("antivirus");
+  }, [alarmOn]);
 }

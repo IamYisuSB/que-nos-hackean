@@ -50,6 +50,9 @@ export const STICKERS = ["suspicious", "trap", "under-control", "croquetonks", "
 export type StickerId = (typeof STICKERS)[number];
 /** Fotos que puede traer un caso. La imagen está en la web (apps/PhoneApp.tsx): un caso nunca trae URL de imágenes. */
 export const PHOTOS = ["cartel-cafeteria", "usb-aparcamiento", "croquetas-bar"] as const;
+/** Sustos animados con sonido que puede traer un caso (nivel 11). Imagen y sonido están en la web: el caso solo elige uno. */
+export const SCARES = ["gato"] as const;
+export type ScareId = (typeof SCARES)[number];
 export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "antivirus"] as const;
 /** Niveles por tomo: el tomo de un nivel sale de su número (1-6, tomo 1; 7-12, tomo 2...). */
 export const LEVELS_PER_VOLUME = 6;
@@ -112,6 +115,10 @@ export const ACTION_TYPES = [
   "MFA_DENY",
   /** Ver los detalles de un programa en Ajustes → Programas instalados. */
   "INSPECT_PROGRAM",
+  /** Marcar o desmarcar una prueba del informe (`target`: la prueba). */
+  "MARK_EVIDENCE",
+  /** Denunciar el programa sospechoso con las pruebas marcadas (`target`: el programa). */
+  "DENOUNCE_PROGRAM",
   "USE_HINT",
   "FINISH",
 ] as const;
@@ -165,6 +172,8 @@ export const conditionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("mfaDenied"), value: z.boolean() }),
   /** El pago ya ha llegado al banco. */
   z.object({ type: z.literal("paymentArrived"), payment: id, value: z.boolean() }),
+  /** El programa sospechoso ya se ha denunciado con pruebas y se ha quitado el disfraz. */
+  z.object({ type: z.literal("programDenounced"), value: z.boolean() }),
 ]);
 export type Condition = z.infer<typeof conditionSchema>;
 
@@ -444,6 +453,57 @@ export const caseSchema = z
          * Son archivos buenos: es la pista de que el antivirus hace cosas raras. No se pueden sacar (es «Premium»).
          */
         quarantine: z.array(z.object({ name: z.string().regex(/^[\p{L}\p{N} _().-]+$/u).max(80), reason: shortText })).optional(),
+        /**
+         * Alarma de *scareware* (nivel 11): desde `afterMs`, la app se pone en rojo con muchas «amenazas» y una cuenta atrás
+         * que vuelve a empezar al llegar a cero. Es mentira a propósito: al acabar la cuenta no pasa nada.
+         */
+        alarm: z
+          .object({
+            afterMs: z.number().int().min(0).max(MAX_GAME_MS),
+            threats: z.number().int().min(1).max(99_999),
+            countdownMs: z.number().int().min(10_000).max(600_000),
+            title: shortText,
+            text: shortText,
+          })
+          .optional(),
+        /** Conexiones de red de los programas del PC (pestaña Red). Los dominios son inventados. */
+        connections: z
+          .array(
+            z.object({
+              process: shortText,
+              host: z
+                .string()
+                .regex(/^[a-z0-9.-]+$/)
+                .max(80)
+                .refine((v) => FICTIONAL_DOMAIN.test(v), "El dominio debe terminar en .example o .test"),
+              sent: shortText,
+            }),
+          )
+          .optional(),
+      })
+      .optional(),
+    /**
+     * Sustos (nivel 11): una animación con sonido tapa el PC del juego durante `durationMs` y no deja tocar nada.
+     * Al entrar al nivel se avisa de que hay sonidos fuertes y se puede silenciar. Nunca fuerza pantalla completa.
+     */
+    scares: z
+      .array(z.object({ afterMs: z.number().int().min(0).max(MAX_GAME_MS), durationMs: z.number().int().min(3000).max(15_000), scare: z.enum(SCARES) }))
+      .max(3)
+      .optional(),
+    /**
+     * Informe para denunciar un programa: pruebas de verdad y otras que lo parecen. Con `min` buenas se puede denunciar
+     * (si se cumple `requires`); cada prueba falsa marcada resta `wrongCost`, y una denuncia que no basta, `failCost`.
+     */
+    evidence: z
+      .object({
+        program: id,
+        min: z.number().int().min(1).max(10),
+        wrongCost: z.number().int().max(0),
+        failCost: z.number().int().max(0),
+        requires: z.array(conditionSchema).optional(),
+        /** Lo que se le dice al jugador si aún no se cumple `requires`. */
+        requiresText: shortText.optional(),
+        items: z.array(z.object({ id, text: shortText, valid: z.boolean() })).min(2).max(12),
       })
       .optional(),
     /** Lo que cuenta el jefe al empezar, paso a paso. `highlight` señala una app del escritorio. */
@@ -622,6 +682,7 @@ export const caseSchema = z
       device: new Set(c.network?.devices.map((d) => d.id)),
       account: new Set(c.access?.accounts.map((a) => a.id)),
       program: new Set(c.programs?.map((p) => p.id)),
+      evidence: new Set(c.evidence?.items.map((e) => e.id)),
       payment: new Set(c.payments?.map((p) => p.id)),
       contact: new Set(c.contacts?.map((p) => p.id)),
       call: new Set(c.calls?.map((p) => p.id)),
@@ -668,6 +729,8 @@ export const caseSchema = z
       MFA_APPROVE: "account",
       MFA_DENY: "account",
       INSPECT_PROGRAM: "program",
+      MARK_EVIDENCE: "evidence",
+      DENOUNCE_PROGRAM: "program",
     };
     const checkTarget = (action: ActionType, target: string, path: (string | number)[]) => {
       const kind = ACTION_TARGET[action];
@@ -703,6 +766,13 @@ export const caseSchema = z
     });
     c.access?.warnings.forEach((w, i) => check("character", w.from, ["access", "warnings", i]));
     if (c.mfa) check("account", c.mfa.account, ["mfa", "account"]);
+    if (c.evidence) {
+      check("program", c.evidence.program, ["evidence", "program"]);
+      c.evidence.requires?.forEach((cond, i) => checkCondition(cond, ["evidence", "requires", i]));
+      const valid = c.evidence.items.filter((e) => e.valid).length;
+      if (valid < c.evidence.min) ctx.addIssue({ code: "custom", message: "El informe tiene menos pruebas buenas que las que pide", path: ["evidence", "min"] });
+      if (valid === c.evidence.items.length) ctx.addIssue({ code: "custom", message: "El informe necesita alguna prueba falsa", path: ["evidence", "items"] });
+    }
     if (c.access?.theft && c.scoring.theft === undefined)
       ctx.addIssue({ code: "custom", message: "Un robo de datos necesita scoring.theft", path: ["scoring"] });
     if (c.rules.some((r) => r.when.action === "AV_CHECK_LINK") && !c.antivirus) ctx.addIssue({ code: "custom", message: "AV_CHECK_LINK necesita antivirus", path: ["rules"] });
@@ -794,3 +864,4 @@ export type PhotoId = (typeof PHOTOS)[number];
 export function scriptLinks(message: { photo?: CasePhoto | undefined }): CaseLink[] {
   return (message.photo?.qrs ?? []).map((q) => q.link);
 }
+export type CaseEvidence = NonNullable<CaseData["evidence"]>;

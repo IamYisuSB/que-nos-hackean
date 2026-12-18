@@ -27,6 +27,12 @@ function TrashAppIcon(props: { className?: string }) {
   return <TrashIcon {...props} full={full} />;
 }
 
+/** TortillaGuard cambia de cara al quitarse el disfraz (nivel 11). */
+function TortillaAppIcon(props: { className?: string }) {
+  const hacker = useGame((g) => g.state?.programDenounced === true);
+  return <TortillaGuardIcon {...props} hacker={hacker} />;
+}
+
 /** El icono de Mensajes muestra cuántos mensajes hay sin leer. */
 function ChatAppIcon({ className }: { className?: string }) {
   const unread = useGame((g) => g.unread.boss + g.unread.group);
@@ -48,7 +54,7 @@ export const APP_REGISTRY: Record<AppId, { Icon: IconComponent; Component: Compo
   mail: { Icon: MailIcon, Component: MailApp },
   files: { Icon: FolderIcon, Component: FilesApp },
   security: { Icon: ShieldIcon, Component: SecurityApp },
-  antivirus: { Icon: TortillaGuardIcon, Component: AntivirusApp },
+  antivirus: { Icon: TortillaAppIcon, Component: AntivirusApp },
   chat: { Icon: ChatAppIcon, Component: ChatApp },
   terminal: { Icon: TerminalIcon, Component: TerminalApp },
   network: { Icon: NetworkMapIcon, Component: NetworkApp },

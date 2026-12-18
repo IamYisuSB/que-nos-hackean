@@ -99,6 +99,10 @@ export interface GameState {
   paymentsArrived: string[];
   /** Peticiones de «¿Eres tú?»: cuántas han llegado, cuántas se han contestado y cuántas veces se ha dicho «No». */
   mfa: { shown: number; answered: number; denied: number };
+  /** Pruebas marcadas en el informe para denunciar el programa sospechoso. */
+  evidenceMarked: string[];
+  /** El programa sospechoso ya se ha denunciado: se ha quitado el disfraz. */
+  programDenounced: boolean;
   /** Se ha enviado dinero a un estafador en algún momento. */
   everScammed: boolean;
   call: CallState | null;
@@ -164,6 +168,8 @@ export function createInitialState(caseData: CaseData): GameState {
     payments: Object.fromEntries((caseData.payments ?? []).map((p) => [p.id, "pending"])),
     paymentsArrived: (caseData.payments ?? []).filter((p) => p.afterMs === undefined).map((p) => p.id),
     mfa: { shown: 0, answered: 0, denied: 0 },
+    evidenceMarked: [],
+    programDenounced: false,
     everScammed: false,
     call: null,
     callsDone: [],

@@ -1,5 +1,6 @@
 import type { CaseProgram } from "@hle/shared";
 import { useState } from "react";
+import { shuffled } from "../game/shuffle.ts";
 import { useGame, usePcInfo } from "../game/store.ts";
 import { type Theme, useSettings, useWallpaper, WALLPAPERS, type WallpaperId } from "../os/settings.ts";
 
@@ -55,6 +56,7 @@ export function SettingsApp() {
           <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} className="size-4 accent-[var(--os-accent)]" />
           Sonidos del juego
         </label>
+        <CaseSoundToggle />
       </fieldset>
 
       <InstalledPrograms />
@@ -138,6 +140,69 @@ function ProgramRow({ program }: { program: CaseProgram }) {
           )}
         </dl>
       )}
+      <EvidenceReport program={program.id} />
     </li>
+  );
+}
+
+/** En los casos con sustos: oírlos o no (se eligió al entrar; aquí se puede cambiar). */
+function CaseSoundToggle() {
+  const slug = useGame((g) => (g.caseData?.scares ? g.caseData.slug : undefined));
+  const muted = useSettings((s) => (slug ? s.caseSound[slug] === "muted" : false));
+  const setCaseSound = useSettings((s) => s.setCaseSound);
+  if (!slug) return null;
+  return (
+    <label className="mt-2 flex w-fit cursor-pointer items-center gap-2 text-sm">
+      <input type="checkbox" checked={muted} onChange={(e) => setCaseSound(slug, e.target.checked ? "muted" : "on")} className="size-4 accent-[var(--os-accent)]" />
+      Silenciar los sustos de este caso (no recomendado)
+    </label>
+  );
+}
+
+/**
+ * Informe para denunciar un programa sospechoso (nivel 11). Mezcla pruebas de verdad con otras que lo parecen:
+ * no dice cuáles son cuáles. Las pruebas salen en un orden fijo que no delata nada.
+ */
+function EvidenceReport({ program }: { program: string }) {
+  const evidence = useGame((g) => (g.caseData?.evidence?.program === program ? g.caseData.evidence : undefined));
+  const marked = useGame((g) => g.state?.evidenceMarked ?? []);
+  const denounced = useGame((g) => g.state?.programDenounced === true);
+  const playing = useGame((g) => g.state?.status === "playing");
+  const dispatch = useGame((g) => g.dispatch);
+  const [open, setOpen] = useState(false);
+  if (!evidence) return null;
+  if (denounced) return <p className="mt-2 text-xs font-semibold text-os-danger">⚑ Denunciado como programa sospechoso</p>;
+  if (!open)
+    return (
+      <button type="button" disabled={!playing} onClick={() => setOpen(true)} className="mt-2 rounded-md border border-os-danger/60 px-3 py-1 text-xs font-semibold text-os-danger hover:bg-os-danger/10">
+        ⚑ Denunciar programa sospechoso
+      </button>
+    );
+  return (
+    <fieldset className="mt-2 space-y-2 rounded-md border border-os-border p-3">
+      <legend className="px-1 text-sm font-semibold">Informe de pruebas</legend>
+      <p className="text-xs text-os-muted">Marca solo lo que hayas comprobado. Las pruebas que no sean ciertas restan puntos.</p>
+      <ul className="space-y-1">
+        {shuffled(evidence.items).map((item) => (
+          <li key={item.id}>
+            <label className="flex cursor-pointer items-start gap-2 text-sm">
+              <input type="checkbox" checked={marked.includes(item.id)} disabled={!playing} onChange={() => dispatch("MARK_EVIDENCE", item.id)} className="mt-0.5 size-4 shrink-0 accent-[var(--os-accent)]" />
+              {item.text}
+            </label>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <span className="text-xs text-os-muted">Pruebas marcadas: {marked.length}</span>
+        <span className="flex gap-2">
+          <button type="button" onClick={() => setOpen(false)} className="rounded-md px-3 py-1 text-xs hover:bg-os-text/10">
+            Cerrar
+          </button>
+          <button type="button" disabled={!playing || marked.length === 0} onClick={() => dispatch("DENOUNCE_PROGRAM", program)} className="rounded-md bg-os-danger px-3 py-1 text-xs font-semibold text-white disabled:opacity-50">
+            Enviar denuncia
+          </button>
+        </span>
+      </div>
+    </fieldset>
   );
 }

@@ -13,6 +13,8 @@ import { clearSavedRun, writeSavedRun } from "./savedRun.ts";
 import { createSync, type SyncStatus } from "./sync.ts";
 
 const REPORT_DELAY_MS = 2500;
+/** Un momento para leer a Paco antes de que la tortilla se quite el disfraz. */
+const UNMASK_DELAY_MS = 1500;
 const CHAT_OPEN_DELAY_MS = 700;
 
 /** Las dos conversaciones de Mensajes: el jefe y el grupo de la oficina. */
@@ -53,6 +55,10 @@ interface GameStore {
   finale: boolean;
   /** Cierra el vídeo final y abre el informe. */
   endFinale: () => void;
+  /** La tortilla se quita el disfraz (nivel 11): se ve antes del informe. */
+  unmask: boolean;
+  /** Cierra la escena de la tortilla y abre el informe. */
+  endUnmask: () => void;
 
   /** Prepara una partida nueva o a medias: repite sus acciones para volver al mismo punto. */
   load: (run: Run) => void;
@@ -105,6 +111,7 @@ const emptyGame = {
   unread: { boss: 0, group: 0 },
   inCall: false,
   finale: false,
+  unmask: false,
 };
 
 const sync = createSync({
@@ -208,6 +215,11 @@ export const useGame = create<GameStore>()((set, get) => ({
 
   endFinale: () => {
     set({ finale: false });
+    useOs.getState().openApp("report");
+  },
+
+  endUnmask: () => {
+    set({ unmask: false });
     useOs.getState().openApp("report");
   },
 
@@ -357,6 +369,9 @@ function handleEffects(caseData: CaseData, effects: GameEffect[]) {
         break;
       case "CASE_ENDED":
         if (effect.outcome === "won" && caseData.finale) useGame.setState({ finale: true });
+        else if (effect.outcome === "won" && caseData.evidence)
+          // Se ganó denunciando: antes del informe, la tortilla se quita el disfraz.
+          later(() => useGame.setState({ unmask: true }), UNMASK_DELAY_MS);
         else later(() => useOs.getState().openApp("report"), REPORT_DELAY_MS);
         break;
       case "CALL_IN":

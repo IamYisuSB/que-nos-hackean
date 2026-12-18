@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { toGameTime } from "../game/gameClock.ts";
 import { useGame } from "../game/store.ts";
+import { useOs } from "../os/store.ts";
 import tortillaUrl from "../assets/tortilla.webp";
 import { TortillaGuardIcon } from "../os/icons.tsx";
 import { RescuePlan, type RescueStep, useSecurityModel } from "./SecurityApp.tsx";
@@ -67,14 +68,17 @@ export function AntivirusApp() {
   return (
     <div className="tg-app flex h-full flex-col">
       <header className="flex items-center gap-3 px-5 pt-4 pb-3">
-        <TortillaGuardIcon className="size-12 drop-shadow-[0_4px_12px_oklch(0.8_0.16_80/0.45)]" />
+        <TortillaGuardIcon hacker={state.programDenounced} className="size-12 drop-shadow-[0_4px_12px_oklch(0.8_0.16_80/0.45)]" />
         <div className="min-w-0 flex-1">
           <p className="text-lg leading-tight font-black tracking-tight">
-            Tortilla<span className="text-[oklch(0.86_0.15_85)]">Guard</span>
+            Tortilla<span className={state.programDenounced ? "text-[oklch(0.80_0.17_145)]" : "text-[oklch(0.86_0.15_85)]"}>{state.programDenounced ? "Hacker" : "Guard"}</span>
           </p>
-          <p className="text-[11px] font-semibold tracking-[0.2em] text-[oklch(0.80_0.08_80)] uppercase">Protección Total+</p>
+          <p className="text-[11px] font-semibold tracking-[0.2em] text-[oklch(0.80_0.08_80)] uppercase">
+            {state.programDenounced ? "Ya no hace falta disimular 😈" : "Protección Total+"}
+          </p>
         </div>
       </header>
+      <AlarmBanner />
       <div role="tablist" aria-label="Secciones" className="mx-5 mb-3 flex gap-1 overflow-x-auto rounded-full bg-black/25 p-1 text-sm">
         {tabs.map((id) => (
           <button
@@ -353,6 +357,7 @@ function NetworkPanel() {
           </div>
         );
       })}
+      <Connections />
     </section>
   );
 }
@@ -411,5 +416,64 @@ function IncidentPanel() {
         )}
       </div>
     </section>
+  );
+}
+
+/** Cuenta atrás en minutos y segundos. */
+const mmss = (ms: number) => {
+  const s = Math.ceil(ms / 1000);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+};
+
+/**
+ * Alarma de *scareware* (nivel 11): todo en rojo, miles de «amenazas» y una cuenta atrás que, al llegar a cero,
+ * vuelve a empezar sin que pase nada. Es mentira a propósito. El botón solo abre el Banco: pagar es cosa del jugador.
+ */
+function AlarmBanner() {
+  const alarm = useGame((g) => g.caseData?.antivirus?.alarm);
+  const elapsed = useGame((g) => g.state?.elapsedMs ?? 0);
+  const on = useGame((g) => g.state?.status === "playing" && !g.state.programDenounced);
+  if (!alarm || !on || elapsed < alarm.afterMs) return null;
+  const since = elapsed - alarm.afterMs;
+  const round = Math.floor(since / alarm.countdownMs);
+  const left = alarm.countdownMs - (since % alarm.countdownMs);
+  return (
+    <section aria-label="Alarma de TortillaGuard" className="mx-5 mb-3 rounded-3xl border-2 border-[oklch(0.65_0.22_27)] bg-[oklch(0.35_0.14_27)] p-4 text-white">
+      <p className="font-black">
+        <span aria-hidden="true">⚠ </span>
+        {round > 0 ? "¡ÚLTIMO AVISO! " : ""}
+        {alarm.title}
+      </p>
+      <p className="mt-1 text-sm text-white/90">{alarm.text}</p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm">
+          Tu PC morirá en <span className="font-mono text-2xl font-black tabular-nums">{mmss(left)}</span>
+        </p>
+        <button type="button" onClick={() => useOs.getState().openApp("bank")} className="rounded-full bg-[oklch(0.86_0.15_85)] px-4 py-2 text-sm font-black text-[oklch(0.25_0.05_60)] hover:brightness-110">
+          💛 Activar Premium ahora
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** Conexiones de los programas de este equipo: a dónde mandan datos y cuántos. */
+function Connections() {
+  const connections = useGame((g) => g.caseData?.antivirus?.connections);
+  if (!connections) return null;
+  return (
+    <div className="tg-surface rounded-3xl p-4" role="group" aria-label="Conexiones de este equipo">
+      <h3 className="font-black">Conexiones de este equipo</h3>
+      <ul className="mt-2 divide-y divide-white/10 text-sm">
+        {connections.map((c) => (
+          <li key={`${c.process}-${c.host}`} className="flex flex-wrap justify-between gap-x-4 py-1.5">
+            <span>
+              <span className="font-semibold">{c.process}</span> → <span className="font-mono break-all">{c.host}</span>
+            </span>
+            <span className="text-[oklch(0.85_0.04_80)]">{c.sent}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

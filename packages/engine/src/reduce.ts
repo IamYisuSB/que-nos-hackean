@@ -330,6 +330,33 @@ function applyAction(ctx: Ctx, action: GameAction) {
       );
       return;
 
+    case "MARK_EVIDENCE": {
+      const evidence = need(c.evidence, "El informe");
+      const item = need(
+        evidence.items.find((e) => e.id === target),
+        "La prueba",
+      );
+      if (s.programDenounced) reject("La denuncia ya está enviada.");
+      s.evidenceMarked = s.evidenceMarked.includes(item.id) ? s.evidenceMarked.filter((e) => e !== item.id) : [...s.evidenceMarked, item.id];
+      return;
+    }
+
+    case "DENOUNCE_PROGRAM": {
+      const evidence = need(c.evidence, "El informe");
+      if (target !== evidence.program) reject("Ese programa no está en el informe.");
+      if (s.programDenounced) reject("La denuncia ya está enviada.");
+      if (evidence.requires && !conditionsHold(ctx, evidence.requires)) reject(evidence.requiresText ?? "Aún no puedes denunciarlo.");
+      const marked = evidence.items.filter((e) => s.evidenceMarked.includes(e.id));
+      // Una denuncia floja no dice qué pruebas fallan: solo que no basta, y cuesta.
+      if (marked.filter((e) => e.valid).length < evidence.min) {
+        addScore(ctx, "Denuncia sin pruebas suficientes", evidence.failCost);
+        return;
+      }
+      for (const wrong of marked.filter((e) => !e.valid)) addScore(ctx, `Prueba falsa en la denuncia: «${wrong.text}»`, evidence.wrongCost);
+      s.programDenounced = true;
+      return;
+    }
+
     case "AV_SCAN": {
       const av = need(c.antivirus, "El antivirus");
       if (target !== c.playerMachine) reject("El antivirus solo analiza este equipo.");
@@ -619,6 +646,8 @@ function conditionsHold(ctx: Ctx, conditions: Condition[]): boolean {
         return s.mfa.denied > 0 === cond.value;
       case "paymentArrived":
         return s.paymentsArrived.includes(cond.payment) === cond.value;
+      case "programDenounced":
+        return s.programDenounced === cond.value;
     }
   });
 }

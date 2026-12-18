@@ -531,3 +531,17 @@ Porque en un caso, los objetivos que aún no han aparecido no cuentan. Al princi
 **3. ¿La foto de las croquetas es real?**
 
 Es una imagen hecha con IA de un bar inventado, El Rincón de Manoli. Como las demás fotos, está en la web, y el caso solo elige su nombre de una lista cerrada. No lleva ningún QR ni enlace: está para que las croquetas sigan siendo protagonistas.
+
+## Nivel 11: La licencia Premium
+
+**1. ¿El gato que bloquea la pantalla no rompe la regla de no bloquear al jugador?**
+
+No bloquea el navegador: solo tapa el PC del juego durante 12,5 segundos, como hace el *scareware* de verdad. No fuerza pantalla completa, dice «Simulación» y cuánto falta, y la pestaña se puede cerrar siempre. Al entrar en el nivel se avisa de que hay sonidos fuertes y se puede silenciar solo ese caso (también desde Ajustes). El sonido va al 40 % del volumen y, con «reducir movimiento», el gato sale quieto.
+
+**2. ¿Qué enseña la cuenta atrás si al llegar a cero no pasa nada?**
+
+Justo eso: que es mentira. Los antivirus falsos meten prisa con alarmas y relojes para que pagues sin pensar. En el nivel, la cuenta llega a cero, vuelve a salir el gato y empieza otra cuenta con «¡ÚLTIMO AVISO!». El reloj de verdad es otro: la paciencia de Paco. Si nadie le convence a tiempo, paga y se pierde.
+
+**3. ¿Cómo evitas que el informe de pruebas se gane adivinando?**
+
+Las pruebas falsas se parecen mucho a las buenas: cambian el dominio, el usuario que lo instaló o si las nóminas están borradas o solo escondidas. Para distinguirlas hay que haber mirado la pestaña Red, la cuarentena y Ajustes. Cada prueba falsa resta 50 puntos y una denuncia con menos de 3 buenas también resta, sin decir cuáles fallan. Además, no se puede denunciar hasta que Paco esté frenado y el cobro rechazado.

@@ -1,5 +1,6 @@
 import croquetaUrl from "../assets/croqueta.webp";
 import tortillaUrl from "../assets/tortilla.webp";
+import tortillaHackerUrl from "../assets/tortilla-hacker.webp";
 
 /** Iconos propios en SVG. Decorativos: el texto que los acompaña es el que se anuncia. */
 interface IconProps {
@@ -169,8 +170,8 @@ export function ShieldIcon({ className }: IconProps) {
 }
 
 /** Icono de TortillaGuard: la mascota tortilla, sin marco (como las demás fotos de la app, CroquetaLogo incluida). */
-export function TortillaGuardIcon({ className = "" }: IconProps) {
-  return <img src={tortillaUrl} alt="" aria-hidden="true" draggable={false} className={`object-contain ${className}`} />;
+export function TortillaGuardIcon({ className = "", hacker = false }: IconProps & { hacker?: boolean }) {
+  return <img src={hacker ? tortillaHackerUrl : tortillaUrl} alt="" aria-hidden="true" draggable={false} className={`object-contain ${className}`} />;
 }
 
 /** Móvil con un bocadillo: un SMS que acaba de llegar. */

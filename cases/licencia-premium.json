@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "slug": "licencia-premium",
+  "title": "La licencia Premium",
+  "summary": "Viernes. TortillaGuard se pone en rojo: «¡Tu PC morirá si no activas Premium!». Paco quiere pagar ya. ¿Y si el problema es el propio antivirus?",
+  "difficulty": 11,
+  "scoring": {
+    "start": 1000,
+    "hint": -75,
+    "dangerous": -150,
+    "encrypted": 0,
+    "paidRansom": 0,
+    "reported": 100,
+    "clean": 100
+  },
+  "playerMachine": "pc-1",
+  "clock": { "weekday": "viernes", "time": "09:30" },
+  "characters": [
+    { "id": "paco", "name": "Paco Gómez", "role": "Jefe" },
+    { "id": "alex", "name": "Alex Martín", "role": "Tú" },
+    { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
+    { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos" },
+    { "id": "diego", "name": "Diego Sanz", "role": "Marketing" }
+  ],
+  "groupChat": {
+    "name": "Oficina 🥐",
+    "script": [
+      { "afterMs": 12000, "from": "marta", "text": "¿A alguien más le sale TortillaGuard pidiendo «Premium» en cada esquina? 🙄" },
+      { "afterMs": 18000, "from": "lucia", "text": "A mí esta mañana me ha saltado tres veces. Y el PC va como una tortuga." },
+      { "afterMs": 40000, "from": "lucia", "text": "¡¿Qué ha sido ESO?! ¿Un gato? ¿Y ahora todo en rojo? 😱" },
+      { "afterMs": 50000, "from": "marta", "text": "A mí también: «Tu PC morirá». ¡Que tengo las nóminas a medias!" },
+      { "afterMs": 172000, "from": "paco", "text": "Oye… la cuenta atrás ha llegado a cero y solo ha salido el gato otra vez. 🤨 El PC sigue igual. ¿Entonces?" }
+    ]
+  },
+  "hackerTrace": "En «Programas instalados» consta que TortillaGuard lo instaló «dsanz», un sábado a las 03:12. Diego dice que se lo pidió alguien de «soporte» por correo. Nadie le da más vueltas… de momento.",
+  "briefing": [
+    { "from": "paco", "text": "¡Viernes, Alex! Hoy cerramos la receta nueva de croquetas: está en el PC y el lunes la probamos. 🥐" },
+    {
+      "from": "paco",
+      "text": "TortillaGuard lleva toda la semana protegiéndonos. Mi cuñado dice que con la versión Premium ya seríamos invencibles.",
+      "highlight": "antivirus",
+      "sticker": "croquetonks"
+    },
+    { "from": "paco", "text": "Este nivel suena, ¿eh? Si te pilla con los cascos, avisado estás. 😅" },
+    { "from": "paco", "text": "Si te atascas, pídeme una pista. Siguen a 75 puntos. ¡A por el viernes!" }
+  ],
+  "initialState": {
+    "machines": [{ "id": "pc-1", "name": "CROQ-PC-07", "ip": "192.168.10.27", "status": "clean", "patched": true }],
+    "backups": []
+  },
+  "scares": [
+    { "afterMs": 25000, "durationMs": 12500, "scare": "gato" },
+    { "afterMs": 157500, "durationMs": 12500, "scare": "gato" }
+  ],
+  "payments": [
+    {
+      "id": "tg-licencia",
+      "to": "TortillaGuard Labs",
+      "concept": "Licencia TortillaGuard Premium · Salvar el PC (pago urgente)",
+      "amount": "199,00 €",
+      "account": "7781",
+      "requestedBy": "TortillaGuard (alarma crítica)",
+      "fraud": true,
+      "cost": -300,
+      "afterMs": 37500,
+      "notice": {
+        "title": "TortillaGuard 💛",
+        "text": "¡1.204 amenazas! Tu PC morirá si no activas Premium. Te hemos dejado la licencia preparada en el Banco: 199 €."
+      }
+    }
+  ],
+  "programs": [
+    {
+      "id": "tortillaguard",
+      "name": "TortillaGuard",
+      "vendor": "CroquetOS Securty",
+      "version": "2.4 «Patata Brava»",
+      "installedAt": "Sábado 03:12",
+      "installedBy": "dsanz (instalación remota)",
+      "active": true
+    },
+    {
+      "id": "seguridad",
+      "name": "Seguridad de CroquetOS",
+      "vendor": "CroquetOS Security",
+      "version": "5.1",
+      "installedAt": "Con el sistema",
+      "installedBy": "Sistema",
+      "active": false,
+      "note": "Desactivado el sábado a las 03:12"
+    },
+    {
+      "id": "correo",
+      "name": "Correo",
+      "vendor": "CroquetOS",
+      "version": "3.0",
+      "installedAt": "Con el sistema",
+      "installedBy": "Sistema",
+      "active": true
+    },
+    {
+      "id": "notas",
+      "name": "Notas",
+      "vendor": "CroquetOS",
+      "version": "1.2",
+      "installedAt": "Con el sistema",
+      "installedBy": "pgomez",
+      "active": true
+    }
+  ],
+  "antivirus": {
+    "vendor": "TortillaGuard Labs",
+    "version": "2.4 «Patata Brava»",
+    "scan": { "durationMs": 2000, "found": 1204 },
+    "takesOverSecurity": true,
+    "history": [
+      { "time": "Sábado 03:12", "text": "Instalación remota completada" },
+      { "time": "Martes 23:40", "text": "3 archivos sospechosos puestos en cuarentena 💛" },
+      { "time": "Jueves 12:20", "text": "Cuenta de Paco «protegida». Te recomendamos Premium 💛" }
+    ],
+    "quarantine": [
+      { "name": "receta_croquetas_v4.docx", "reason": "Receta nueva detectada. Mejor la guardamos nosotros 💛" },
+      { "name": "receta_croquetas_v3.docx", "reason": "Contenido demasiado sabroso" },
+      { "name": "nominas_marzo.xlsx", "reason": "Datos sensibles: aquí están más seguros 💛" }
+    ],
+    "alarm": {
+      "afterMs": 37500,
+      "threats": 1204,
+      "countdownMs": 120000,
+      "title": "¡ALERTA CRÍTICA! 1.204 amenazas",
+      "text": "Tu PC morirá y perderás la receta de las croquetas si no activas TortillaGuard Premium ahora."
+    },
+    "connections": [
+      { "process": "TortillaGuard", "host": "tortillaguard-update.test", "sent": "2,3 GB enviados hoy" },
+      { "process": "Correo", "host": "mail.croquetas-digitales.example", "sent": "1,2 MB enviados hoy" },
+      { "process": "CroquetOS Update", "host": "update.croquetos.example", "sent": "0 B (en espera)" }
+    ]
+  },
+  "evidence": {
+    "program": "tortillaguard",
+    "min": 3,
+    "wrongCost": -50,
+    "failCost": -50,
+    "requires": [
+      { "type": "promptDone", "prompt": "paco-premium", "value": true },
+      { "type": "paymentStatus", "payment": "tg-licencia", "in": ["rejected"] }
+    ],
+    "requiresText": "Primero, que nadie pague: con la alarma sonando, Paco no está para informes.",
+    "items": [
+      { "id": "ev-host", "text": "Manda gigas de datos a tortillaguard-update.test", "valid": true },
+      { "id": "ev-host-mail", "text": "Manda gigas de datos a mail.croquetas-digitales.example", "valid": false },
+      { "id": "ev-recipe", "text": "Tiene escondida en su cuarentena la receta nueva de croquetas", "valid": true },
+      { "id": "ev-deleted", "text": "Ha borrado para siempre las nóminas de marzo", "valid": false },
+      { "id": "ev-vendor", "text": "Su fabricante es «CroquetOS Securty», con una letra de menos", "valid": true },
+      { "id": "ev-security", "text": "La Seguridad de CroquetOS se apagó a la hora a la que se instaló él", "valid": true },
+      { "id": "ev-dsanz", "text": "Lo instaló el usuario «dsanz», un sábado a las 03:12", "valid": true },
+      { "id": "ev-pgomez", "text": "Lo instaló el usuario «pgomez», un sábado a las 03:12", "valid": false },
+      { "id": "ev-slow", "text": "Su análisis tarda más de diez minutos en acabar", "valid": false }
+    ]
+  },
+  "chatPrompts": [
+    {
+      "id": "paco-premium",
+      "afterMs": 45000,
+      "lines": [
+        {
+          "from": "paco",
+          "text": "¡ALEX! ¿Has visto TortillaGuard? ¡Dice que perdemos la receta en dos minutos! Pago los 199 € del Premium y listo, ¿no? 😰"
+        }
+      ],
+      "replies": [
+        {
+          "id": "paco-premium-ok",
+          "text": "¡No pagues, Paco! Las alarmas con cuenta atrás son para meter miedo. Deja que demuestre que el problema es TortillaGuard.",
+          "ok": true,
+          "lines": [
+            { "from": "paco", "text": "¿El problema… es TortillaGuard? ¿El de mi cuñado? 😳 Vale. Pero demuéstramelo, que si no, pago." }
+          ]
+        },
+        {
+          "id": "paco-premium-pay",
+          "text": "Paga ya, que la receta vale mucho más que 199 €; si luego resulta que era mentira, pedimos que nos lo devuelvan.",
+          "ok": false,
+          "ends": true,
+          "lines": [{ "from": "paco", "text": "¡Hecho, pagado! Uy… sigue en rojo. Y ahora me pide la versión «Ultra». 😟" }],
+          "effects": [{ "effect": "LOSE", "reason": "le dijiste a Paco que pagara la licencia falsa de TortillaGuard" }]
+        },
+        {
+          "id": "paco-premium-wait",
+          "text": "Espera a que la cuenta llegue a cero y, si de verdad se borra algo, entonces pagamos lo que haga falta.",
+          "ok": false,
+          "cost": -50,
+          "reason": "No le explicaste a Paco que la alarma era para meter miedo",
+          "lines": [{ "from": "paco", "text": "¿Y arriesgar la receta? ¡No puedo esperar a cero! ¿Pago o no pago? Dímelo claro." }]
+        }
+      ],
+      "deadline": {
+        "afterMs": 90000,
+        "lines": [{ "from": "paco", "text": "Nadie me dice nada… ¡Pues pago yo! Listo, 199 €. Uy, sigue en rojo. 😟" }],
+        "effects": [{ "effect": "LOSE", "reason": "nadie paró a Paco y pagó la licencia falsa de TortillaGuard" }]
+      }
+    }
+  ],
+  "emails": [],
+  "files": [],
+  "threats": [],
+  "rules": [
+    {
+      "when": { "action": "APPROVE_PAYMENT", "target": "tg-licencia" },
+      "then": [{ "effect": "LOSE", "reason": "pagaste la licencia falsa de TortillaGuard" }]
+    },
+    {
+      "when": { "action": "REJECT_PAYMENT", "target": "tg-licencia" },
+      "then": [{ "effect": "AV_LOG", "text": "Has rechazado Premium. Tu PC sigue en peligro mortal 💔" }]
+    },
+    {
+      "when": { "action": "INSPECT_PROGRAM", "target": "tortillaguard" },
+      "then": [
+        {
+          "effect": "MESSAGE",
+          "from": "diego",
+          "group": true,
+          "text": "Por cierto, ¿TortillaGuard no lo instalé yo? Me lo pidió uno de «soporte» por correo, un sábado. Yo solo le di a instalar. 😅"
+        }
+      ]
+    },
+    {
+      "when": { "action": "DENOUNCE_PROGRAM", "target": "tortillaguard" },
+      "repeat": true,
+      "if": [{ "type": "programDenounced", "value": true }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Con esas pruebas… no hay duda. Mi cuñado me va a oír. Alex, ¿qué le pasa ahora a la tortilla? 😨" }],
+      "else": [{ "effect": "MESSAGE", "from": "paco", "text": "Mmm… con eso no me convences, Alex. Busca pruebas de verdad, que mi cuñado es muy cabezota." }]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "investigate",
+      "text": "Averigua qué le pasa a TortillaGuard",
+      "required": true,
+      "doneWhen": [{ "type": "programDenounced", "value": true }]
+    },
+    {
+      "id": "stop-paco",
+      "text": "Que Paco no pague el Premium",
+      "required": true,
+      "showWhen": [{ "type": "paymentArrived", "payment": "tg-licencia", "value": true }],
+      "doneWhen": [{ "type": "promptDone", "prompt": "paco-premium", "value": true }]
+    },
+    {
+      "id": "no-payment",
+      "text": "Que el cobro de TortillaGuard no salga del banco",
+      "required": true,
+      "showWhen": [{ "type": "paymentArrived", "payment": "tg-licencia", "value": true }],
+      "doneWhen": [{ "type": "paymentStatus", "payment": "tg-licencia", "in": ["rejected"] }],
+      "guide": { "from": "paco", "text": "¿Y ese cobro de 199 € que me ha dejado en el Banco? ¿Se paga solo si no hacemos nada?" }
+    }
+  ],
+  "signals": [
+    {
+      "id": "sig-scare",
+      "text": "Una alarma con cuenta atrás que te mete prisa para pagar es la marca del scareware: al llegar a cero no pasó nada",
+      "foundBy": { "action": "CHAT_REPLY", "target": "paco-premium-ok" }
+    },
+    {
+      "id": "sig-payment",
+      "text": "El «Premium» de 199 € lo pidió el propio antivirus, no nadie de la oficina",
+      "foundBy": { "action": "REJECT_PAYMENT", "target": "tg-licencia" }
+    },
+    {
+      "id": "sig-installer",
+      "text": "TortillaGuard lo instaló «dsanz» un sábado a las 03:12, la misma hora a la que se apagó la Seguridad de verdad",
+      "foundBy": { "action": "INSPECT_PROGRAM", "target": "tortillaguard" }
+    },
+    {
+      "id": "sig-denounce",
+      "text": "Con pruebas de varias apps (red, cuarentena, fabricante e instalación) se demuestra que el antivirus es el problema",
+      "foundBy": { "action": "DENOUNCE_PROGRAM", "target": "tortillaguard" }
+    }
+  ],
+  "hints": [
+    {
+      "text": "Paco va a pagar los 199 €. Contéstale en el chat: las alarmas con cuenta atrás son para meter miedo.",
+      "when": [
+        { "type": "paymentArrived", "payment": "tg-licencia", "value": true },
+        { "type": "promptDone", "prompt": "paco-premium", "value": false }
+      ]
+    },
+    {
+      "text": "Abre el Banco y rechaza el cobro de TortillaGuard Labs: nadie de la oficina lo ha pedido.",
+      "when": [{ "type": "paymentStatus", "payment": "tg-licencia", "in": ["pending"] }]
+    },
+    {
+      "text": "Busca pruebas: la pestaña «Red» y la cuarentena de TortillaGuard, y en Ajustes, «Programas instalados». Luego denúncialo desde allí, junto a TortillaGuard.",
+      "when": [{ "type": "programDenounced", "value": false }]
+    }
+  ],
+  "debrief": [
+    "Esto es scareware, un antivirus falso: alarmas en rojo, miles de «amenazas» y una cuenta atrás para que pagues sin pensar. Cuando llegó a cero no pasó nada, solo salió otra vez el gato.",
+    "Nadie de la oficina pidió la licencia de 199 €: la dejó preparada el propio TortillaGuard. Si un programa te mete prisa para pagar, desconfía.",
+    "Las pruebas estaban repartidas: en «Red» mandaba gigas a tortillaguard-update.test, su cuarentena escondía la receta, el fabricante estaba mal escrito y la Seguridad de verdad se apagó cuando se instaló.",
+    "Las pruebas falsas se parecían a las buenas a propósito: el correo de la empresa enviaba poco, las nóminas no estaban borradas sino escondidas, y quien lo instaló fue «dsanz», no «pgomez».",
+    "Y al denunciarlo, la tortilla se quitó el disfraz. Lo que viene ahora ya no es un antivirus…"
+  ]
+}
