@@ -1,0 +1,64 @@
+import type { ReactNode } from "react";
+
+/**
+ * Iconos de línea de la portada: todos con el mismo trazo y heredan el color del texto.
+ * Sustituyen a los emojis en botones y etiquetas (los emojis cambian de aspecto en cada sistema).
+ */
+function Line({ children, className = "size-4" }: { children: ReactNode; className?: string | undefined }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      {children}
+    </svg>
+  );
+}
+
+type P = { className?: string | undefined };
+
+export const PlayIcon = ({ className }: P) => (
+  <Line className={className}>
+    <path d="M7 4.5v15l12-7.5-12-7.5Z" fill="currentColor" />
+  </Line>
+);
+export const TrophyIcon = ({ className }: P) => (
+  <Line className={className}>
+    <path d="M8 3h8v7a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 3v6m-4 0h8" />
+  </Line>
+);
+export const UserIcon = ({ className }: P) => (
+  <Line className={className}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1" />
+  </Line>
+);
+export const LockSmallIcon = ({ className }: P) => (
+  <Line className={className}>
+    <rect x="5" y="11" width="14" height="10" rx="2" />
+    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+  </Line>
+);
+export const CheckIcon = ({ className }: P) => (
+  <Line className={className}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Line>
+);
+export const RepeatIcon = ({ className }: P) => (
+  <Line className={className}>
+    <path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" />
+  </Line>
+);
+export const FilmIcon = ({ className }: P) => (
+  <Line className={className}>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="m10 9 5 3-5 3V9Z" />
+  </Line>
+);
+export const WrenchIcon = ({ className }: P) => (
+  <Line className={className}>
+    <path d="M14.5 6.5a4 4 0 0 0 5 5l-8 8a2.1 2.1 0 0 1-3-3l8-8a4 4 0 0 0-2-2Z" />
+  </Line>
+);
+export const SwapIcon = ({ className }: P) => (
+  <Line className={className}>
+    <path d="M4 8h14m-4-4 4 4-4 4M20 16H6m4-4-4 4 4 4" />
+  </Line>
+);

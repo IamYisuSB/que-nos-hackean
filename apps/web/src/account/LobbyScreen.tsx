@@ -2,6 +2,7 @@ import type { CaseSummary, RankingLevel } from "@hle/shared";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { AccountsIcon, CroquetaLogo, LockIcon, MailIcon, PhoneIcon, PrinterIcon, SmsIcon, WormIcon } from "../os/icons.tsx";
+import { CheckIcon, FilmIcon, LockSmallIcon, PlayIcon, RepeatIcon, SwapIcon, TrophyIcon, UserIcon, WrenchIcon } from "./lobbyIcons.tsx";
 import type { LevelResult } from "./player.ts";
 import { TOMES, useLobby } from "./useLobby.tsx";
 import { GameLogo, WebFrame } from "./WebFrame.tsx";
@@ -34,7 +35,7 @@ export function LobbyScreen({ onSwitchVariant }: { onSwitchVariant?: () => void 
     refresh,
     overlays,
   } = useLobby();
-  const nextLabel = !anyProgress ? "▶ Empezar a jugar" : next && !allWon ? `▶ Seguir: nivel ${next.difficulty}` : "▶ Volver a jugar";
+  const nextLabel = !anyProgress ? "Empezar a jugar" : next && !allWon ? `Seguir: nivel ${next.difficulty}` : "Volver a jugar";
 
   return (
     <WebFrame>
@@ -44,17 +45,17 @@ export function LobbyScreen({ onSwitchVariant }: { onSwitchVariant?: () => void 
         {/* Cabecera: quién juega, cuánto lleva y el ranking. */}
         <nav aria-label="Tu partida" className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
           <span className="lobby-chip">
-            👤 {name ? <strong className="text-foreground">{name}</strong> : "Sin nombre"}
+            <UserIcon className="size-4 text-foreground/60" /> {name ? <strong className="text-foreground">{name}</strong> : "Sin nombre"}
             <button type="button" onClick={() => setDialog("name")} className="font-semibold text-primary underline-offset-4 hover:underline">
               {name ? "Cambiar" : "Ponerte uno"}
             </button>
           </span>
           <button type="button" className="lobby-chip lobby-chip-button" onClick={() => setDialog("ranking")} disabled={!data}>
-            🏆 Ranking
+            <TrophyIcon className="size-4 text-foreground/60" /> Ranking
           </button>
           {finaleSeen && (
             <button type="button" className="lobby-chip lobby-chip-button" onClick={showFinale}>
-              🎬 Ver el final
+              <FilmIcon className="size-4 text-foreground/60" /> Ver el final
             </button>
           )}
           {import.meta.env.DEV && (
@@ -64,30 +65,28 @@ export function LobbyScreen({ onSwitchVariant }: { onSwitchVariant?: () => void 
               title="Solo en desarrollo: no sale en la web publicada"
               onClick={toggleDevUnlock}
             >
-              🔧 Tomos: {devUnlock ? "todos abiertos" : "normal"}
+              <WrenchIcon className="size-4 text-foreground/60" /> Tomos: {devUnlock ? "todos abiertos" : "normal"}
             </button>
           )}
           {import.meta.env.DEV && onSwitchVariant && (
             <button type="button" className="lobby-chip lobby-chip-button border-dashed" title="Solo en desarrollo: cambia a la otra portada" onClick={onSwitchVariant}>
-              🎨 Portada: clásica
+              <SwapIcon className="size-4 text-foreground/60" /> Portada: clásica
             </button>
           )}
         </nav>
 
         <div className="grid flex-1 content-center items-center gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-10">
           <header className="flex flex-col items-center gap-5 text-center">
-            <div className="logo-halo">
-              <GameLogo className="w-56 sm:w-72 lg:w-[min(24rem,48vh)]" />
-            </div>
+            <GameLogo className="w-56 sm:w-72 lg:w-[min(24rem,48vh)]" />
             <p className="max-w-sm text-balance text-foreground/80">Hay un virus suelto en la oficina. Descubre la trampa antes de que cifre la receta secreta.</p>
             <div className="flex w-full max-w-xs flex-col gap-2">
               {active ? (
                 <button type="button" className="play-button" onClick={resume} disabled={busy}>
-                  ▶ Continuar partida
+                  <PlayIcon className="size-5" /> Continuar partida
                 </button>
               ) : (
                 <button type="button" className="play-button" onClick={() => next && requestPlay(next.slug)} disabled={busy || !next}>
-                  {nextLabel}
+                  <PlayIcon className="size-5" /> {nextLabel}
                 </button>
               )}
               {(active?.case ?? next) && (
@@ -130,7 +129,7 @@ export function LobbyScreen({ onSwitchVariant }: { onSwitchVariant?: () => void 
                       <div key={volume} className={`flex flex-col gap-4 ${tomePanel(tome === i)}`} inert={tome !== i}>
                         {locked && cases.length > 0 && (
                           <p className="rounded-lg border border-border bg-card/60 px-4 py-2.5 text-sm text-foreground/75">
-                            🔒 Supera el {TOMES[i - 1]!.name.toLowerCase()} (nivel {byVolume(volume - 1).at(-1)?.difficulty}) para desbloquear este tomo.
+                            <LockSmallIcon className="mr-1.5 inline size-4 align-[-3px]" />Supera el {TOMES[i - 1]!.name.toLowerCase()} (nivel {byVolume(volume - 1).at(-1)?.difficulty}) para desbloquear este tomo.
                           </p>
                         )}
                         {cases.length > 0 && (
@@ -192,7 +191,7 @@ function TomeTabs({ tome, onChange, isLocked }: { tome: number; onChange: (tome:
     <div className="tome-tabs" role="group" aria-label="Elige tomo">
       {TOMES.map((t, i) => (
         <button key={t.name} type="button" aria-pressed={tome === i} aria-label={`Ir al ${t.name}: ${t.title}`} onClick={() => onChange(i)}>
-          {isLocked(i) && <span aria-hidden="true">🔒</span>}
+          {isLocked(i) && <LockSmallIcon className="size-3.5" />}
           {t.name}
           {/* Desde el tomo 1, una flechita invita a mirar el siguiente. */}
           {i > tome && (
@@ -215,7 +214,7 @@ function ProgressBar({ won, total }: { won: number; total: number }) {
         <span style={{ width: `${percent}%` }} />
       </div>
       <p className="text-xs text-foreground/65">
-        🏁 <strong className="text-foreground tabular-nums">{won}/{total}</strong> niveles superados · <span className="tabular-nums">{percent}%</span>
+        <strong className="text-foreground tabular-nums">{won}/{total}</strong> niveles superados · <span className="tabular-nums">{percent}%</span>
       </p>
     </div>
   );
@@ -284,20 +283,23 @@ function LevelCard({
   const { background, Icon } = LEVEL_ART[level.slug] ?? DEFAULT_ART;
   const name = `el nivel ${level.difficulty}: ${level.title}`;
   const status = locked
-    ? { text: "🔒 Bloqueado", className: "bg-neutral-900/80 text-white/80" }
+    ? { text: "Bloqueado", icon: <LockSmallIcon className="size-3" />, className: "bg-neutral-900/80 text-white/80" }
     : inProgress
-      ? { text: "A medias", className: "bg-yellow-300 text-neutral-900" }
+      ? { text: "A medias", icon: null, className: "bg-yellow-300 text-neutral-900" }
       : result?.won
-        ? { text: "✔ Superado", className: "bg-primary text-primary-foreground" }
+        ? { text: "Superado", icon: <CheckIcon className="size-3" />, className: "bg-primary text-primary-foreground" }
         : recommended
-          ? { text: "Siguiente", className: "bg-sky-300 text-neutral-900" }
-          : { text: "Sin jugar", className: "bg-neutral-900/75 text-white/90" };
+          ? { text: "Siguiente", icon: null, className: "bg-sky-300 text-neutral-900" }
+          : { text: "Sin jugar", icon: null, className: "bg-neutral-900/75 text-white/90" };
   return (
     <article className={`level-card lg:flex-col lg:last:odd:col-span-2 ${recommended ? "level-card-next" : ""}`}>
       <div className="relative grid w-24 shrink-0 place-items-center overflow-hidden sm:w-36 lg:h-13 lg:w-full" style={{ background }}>
         <Icon className="level-icon size-14 drop-shadow-lg sm:size-18 lg:size-10" aria-hidden="true" />
         <span className="absolute top-1.5 left-2.5 text-2xl font-black text-white/90 italic [text-shadow:0_2px_4px_rgb(0_0_0/0.6)]" aria-hidden="true">{level.difficulty}</span>
-        <span className={`absolute right-2 bottom-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap shadow-md lg:top-2 lg:bottom-auto ${status.className}`}>{status.text}</span>
+        <span className={`absolute right-2 bottom-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap lg:top-2 lg:bottom-auto ${status.className}`}>
+          {status.icon}
+          {status.text}
+        </span>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2 px-5 py-3.5 lg:py-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -310,12 +312,12 @@ function LevelCard({
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
           {locked ? (
             <Button variant="outline" className="h-9 flex-1 px-4 lg:h-8" aria-label={`${name}: bloqueado`} disabled>
-              🔒 Bloqueado
+              <LockSmallIcon /> Bloqueado
             </Button>
           ) : inProgress ? (
             <div className="flex flex-1 flex-wrap gap-2">
               <Button className="h-9 flex-1 px-5 font-bold lg:h-8" aria-label={`Continuar ${name}`} onClick={onResume} disabled={busy}>
-                ▶ Continuar
+                <PlayIcon /> Continuar
               </Button>
               <Button variant="ghost" className="h-9 px-3 text-muted-foreground lg:h-8" aria-label={`Empezar de cero ${name}`} onClick={onPlay} disabled={busy}>
                 Empezar de cero
@@ -323,11 +325,11 @@ function LevelCard({
             </div>
           ) : result?.won ? (
             <Button variant="outline" className="h-9 flex-1 px-4 font-bold lg:h-8" aria-label={`Repetir ${name}`} onClick={onPlay} disabled={busy}>
-              ↻ Repetir
+              <RepeatIcon /> Repetir
             </Button>
           ) : (
             <Button variant={recommended ? "default" : "outline"} className="h-9 flex-1 px-5 font-bold lg:h-8" aria-label={`Jugar ${name}`} onClick={onPlay} disabled={busy}>
-              {recommended ? "▶ Jugar" : "Jugar"}
+              {recommended && <PlayIcon />} Jugar
             </Button>
           )}
           {result && <span className="text-xs text-muted-foreground">Tu mejor: <strong className="text-foreground tabular-nums">{result.best}</strong></span>}
@@ -341,10 +343,10 @@ function LevelCard({
 /** Récord y media del nivel. El ranking completo está en la ventana «Ranking». */
 function RankingLine({ ranking }: { ranking: RankingLevel | null }) {
   const best = ranking?.entries[0];
-  if (!ranking || !best) return <p className="text-xs text-muted-foreground">🏆 Nadie en el ranking todavía</p>;
+  if (!ranking || !best) return <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><TrophyIcon className="size-3.5" /> Nadie en el ranking todavía</p>;
   return (
-    <p className="text-xs text-muted-foreground">
-      🏆 Récord: <strong className="text-foreground tabular-nums">{best.score}</strong> de {best.alias} · media <span className="tabular-nums">{ranking.average}</span>
+    <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+      <TrophyIcon className="size-3.5" /> Récord: <strong className="text-foreground tabular-nums">{best.score}</strong> de {best.alias} · media <span className="tabular-nums">{ranking.average}</span>
     </p>
   );
 }

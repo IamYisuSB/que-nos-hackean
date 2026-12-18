@@ -289,13 +289,17 @@ body {
   font-size: 1.15rem;
   font-weight: 900;
   color: oklch(0.17 0.04 155);
-  background: linear-gradient(oklch(0.87 0.19 152), oklch(0.70 0.17 155));
-  box-shadow: 0 5px 0 oklch(0.45 0.12 158), 0 10px 30px oklch(0.75 0.17 155 / 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background: oklch(0.80 0.18 153);
+  box-shadow: 0 5px 0 oklch(0.45 0.12 158);
   transition: transform 100ms, box-shadow 100ms, filter 100ms;
 }
 .play-button:hover { filter: brightness(1.08); }
 /* Se hunde al pulsarlo, como una tecla. */
-.play-button:active { transform: translateY(4px); box-shadow: 0 1px 0 oklch(0.45 0.12 158), 0 4px 14px oklch(0.75 0.17 155 / 0.35); }
+.play-button:active { transform: translateY(4px); box-shadow: 0 1px 0 oklch(0.45 0.12 158); }
 .play-button:disabled { opacity: 0.55; pointer-events: none; }
 .level-card {
   display: flex;
@@ -309,7 +313,7 @@ body {
 .level-card:focus-within {
   border-color: var(--os-accent);
   transform: translateY(-3px);
-  box-shadow: 0 10px 34px oklch(0.75 0.17 155 / 0.22);
+  box-shadow: 0 10px 24px oklch(0 0 0 / 0.35);
 }
 /* El siguiente nivel por jugar se distingue sin gritar. */
 .level-card-next { border-color: oklch(0.75 0.17 155 / 0.6); }
@@ -323,24 +327,11 @@ body {
   padding: 0.35rem 0.85rem;
   font-size: 0.85rem;
   color: oklch(0.88 0.02 160);
-  background: oklch(0.20 0.02 165 / 0.75);
-  backdrop-filter: blur(6px);
+  background: oklch(0.19 0.015 165);
 }
 .lobby-chip-button { font-weight: 700; transition: border-color 160ms, background 160ms; }
 .lobby-chip-button:hover { border-color: var(--os-accent); background: oklch(0.28 0.04 160 / 0.85); }
 .lobby-chip-button:disabled { opacity: 0.55; }
-/* Resplandor suave detrás del emblema: lo separa del fondo. */
-.logo-halo { position: relative; }
-.logo-halo::before {
-  content: "";
-  position: absolute;
-  inset: 8%;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(circle, oklch(0.75 0.17 155 / 0.28), transparent 68%);
-  filter: blur(24px);
-}
-.level-icon { transition: transform 200ms; }
 /* Botón para cambiar de tomo. El de ir al siguiente llama la atención con una flecha que empuja. */
 .tome-button {
   flex-shrink: 0;
@@ -391,18 +382,16 @@ body {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, oklch(0.72 0.17 155), oklch(0.82 0.17 150));
-  box-shadow: 0 0 10px oklch(0.75 0.17 155 / 0.6);
+  background: oklch(0.78 0.17 153);
   transition: width 600ms ease-out;
 }
 @keyframes tome-nudge {
   50% { transform: translateX(4px); }
 }
-.level-card:hover .level-icon { transform: scale(1.12) rotate(-6deg); }
 @media (prefers-reduced-motion: reduce) {
   /* Sin caída: el código se queda quieto y visible. */
   .code-rain { animation: none; }
-  .level-card, .level-card:hover .level-icon { transform: none !important; }
+  .level-card { transform: none !important; }
   .tome-button-next span, .tome-nudge, .tome-mascot { animation: none; }
   .lobby-progress span { transition: none; }
 }

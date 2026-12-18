@@ -429,3 +429,7 @@ Para que no choque con nada y se pueda quitar entero: borrar `LobbyClean.tsx` y 
 **3. ¿Qué ve el jugador en la web publicada?**
 
 La portada que diga `LOBBY_VARIANT`. El botón «🎨 Portada» para cambiar de una a otra solo existe en modo desarrollo.
+
+**Extra. ¿Qué es unslop-ui y qué cogiste de ahí?**
+
+Es una guía con licencia MIT para quitar a las interfaces el «aspecto de hecho con IA». De ella saqué cinco cambios: iconos SVG propios en lugar de emojis en botones y etiquetas; botón grande de color sólido y sin resplandor; sombras neutras en las tarjetas; las cápsulas de arriba sin efecto cristal, y nada de animaciones dobles al pasar el ratón. No apliqué la regla de «nada de iconos dentro de cuadros de color»: los banners de cada nivel son la personalidad del juego.
