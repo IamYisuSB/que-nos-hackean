@@ -7,16 +7,41 @@ import { caseSchema, gameActionSchema } from "./case.ts";
 /** Máximo de acciones por partida. Una persona no llega ni de lejos, y 1000 acciones caben en el límite de 100 KB por petición. */
 export const MAX_RUN_ACTIONS = 1000;
 
+/** Palabras que no se aceptan en el ranking si aparecen dentro del nombre, aunque vayan pegadas a otras. */
+const BANNED_INSIDE = ["gilipollas", "hijoputa", "hijodeputa", "maricon", "subnormal", "retrasad", "mierda", "cabron", "follar", "nigger", "faggot", "hitler", "nazi"];
+/** Palabras cortas que solo se rechazan sueltas (así «Penélope» o «Computadora» no dan problemas). */
+const BANNED_WORDS = ["puta", "puto", "putas", "polla", "pene", "coño", "zorra", "joder", "culo", "fuck", "shit", "bitch", "sexo", "porno"];
+
+/** Pasa a minúsculas, quita tildes y deshace los trucos típicos (p0ll4, $exo...). */
+const normalize = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/ñ/g, "\u0000")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\u0000/g, "ñ")
+    .replace(/[0134578@$]/g, (c) => ({ "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", "@": "a", $: "s" })[c] ?? c);
+
+/** true si el nombre lleva una palabra ofensiva. No es perfecto: es una primera barrera. */
+export function isOffensiveAlias(alias: string): boolean {
+  const text = normalize(alias);
+  const joined = text.replace(/[^a-zñ]/g, "");
+  if (BANNED_INSIDE.some((w) => joined.includes(w))) return true;
+  const words = text.split(/[^a-zñ]+/).filter(Boolean);
+  return words.some((w) => BANNED_WORDS.includes(w)) || BANNED_WORDS.includes(joined);
+}
+
 /**
- * Alias público del jugador: es lo que sale en el ranking (nunca el email).
+ * Nombre que el jugador pone al acabar un nivel para salir en el ranking. No hay cuentas: es lo único que se guarda de él.
  * Letras, números, espacios, puntos, guiones y guiones bajos.
  */
 export const aliasSchema = z
   .string()
   .trim()
-  .min(3, "El alias necesita al menos 3 caracteres.")
-  .max(20, "El alias puede tener como mucho 20 caracteres.")
-  .regex(/^[\p{L}\p{N} ._-]+$/u, "El alias solo puede tener letras, números, espacios, puntos y guiones.");
+  .min(3, "El nombre necesita al menos 3 caracteres.")
+  .max(20, "El nombre puede tener como mucho 20 caracteres.")
+  .regex(/^[\p{L}\p{N} ._-]+$/u, "El nombre solo puede tener letras, números, espacios, puntos y guiones.")
+  .refine((alias) => !isOffensiveAlias(alias), "Ese nombre no está permitido. Prueba con otro.");
 
 export const RUN_STATUSES = ["playing", "won", "lost", "abandoned"] as const;
 export const runStatusSchema = z.enum(RUN_STATUSES);
@@ -43,6 +68,8 @@ export const saveRunSchema = z.object({ actions: actionListSchema });
 /** Una partida, con el caso exacto (la versión) con el que se juega. */
 export const runSchema = z.object({
   id: z.string(),
+  /** Código secreto de la partida: solo lo tiene el navegador que la empezó. Sin él no se puede guardar ni terminar. */
+  token: z.string(),
   status: runStatusSchema,
   actions: actionListSchema,
   /** Puntuación oficial: solo existe cuando el servidor ha validado el final. */
@@ -53,8 +80,8 @@ export const runSchema = z.object({
 });
 export type Run = z.infer<typeof runSchema>;
 
-/** GET /api/runs/active */
-export const activeRunSchema = z.object({ run: runSchema.nullable() });
+/** PUT /api/runs/:id/alias */
+export const setAliasSchema = z.object({ alias: aliasSchema });
 /** Forma de todos los errores de las rutas del juego. */
 export const apiErrorSchema = z.object({ error: z.string() });
 
