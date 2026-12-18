@@ -1,4 +1,4 @@
-import type { StickerId } from "@hle/shared";
+import type { PhotoId, StickerId } from "@hle/shared";
 import { create } from "zustand";
 import { APP_META, type AppId } from "./appMeta.ts";
 import * as wm from "./windowManager.ts";
@@ -16,6 +16,8 @@ export interface OsNotification {
   sticker?: StickerId;
   /** Quién manda el mensaje: su foto sale en redondo en el aviso. */
   from?: { id: string; name: string };
+  /** Foto que manda en el mensaje: sale en miniatura en el aviso. */
+  photo?: PhotoId;
 }
 
 export interface TrashItem {
@@ -63,7 +65,7 @@ interface OsState {
 
   setStartMenuOpen: (open: boolean) => void;
   setNotificationPanelOpen: (open: boolean) => void;
-  notify: (title: string, body: string, extra?: { sticker?: StickerId | undefined; from?: { id: string; name: string } }) => void;
+  notify: (title: string, body: string, extra?: { sticker?: StickerId | undefined; from?: { id: string; name: string }; photo?: PhotoId | undefined }) => void;
   dismissToast: (id: number) => void;
   clearNotifications: () => void;
 
@@ -135,8 +137,12 @@ export const useOs = create<OsState>()((set, get) => ({
     const id = notificationSeq++;
     const sticker = extra?.sticker;
     const from = extra?.from;
+    const photo = extra?.photo;
     set((s) => ({
-      notifications: [{ id, title, body, createdAt: Date.now(), read: false, ...(sticker ? { sticker } : {}), ...(from ? { from } : {}) }, ...s.notifications],
+      notifications: [
+        { id, title, body, createdAt: Date.now(), read: false, ...(sticker ? { sticker } : {}), ...(from ? { from } : {}), ...(photo ? { photo } : {}) },
+        ...s.notifications,
+      ],
       toasts: [...s.toasts, id],
     }));
   },

@@ -1,13 +1,8 @@
-import type { CaseLink, CasePhoto, CaseQr, PhotoId } from "@hle/shared";
+import type { CaseLink, CasePhoto, CaseQr } from "@hle/shared";
 import { useState } from "react";
-import cartelCafeteriaUrl from "../assets/cartel-cafeteria.webp";
+import { PHOTO_URLS } from "../game/photos.ts";
 import { useGame } from "../game/store.ts";
 import { UrlPreview } from "./PhoneApp.tsx";
-
-/** Las fotos que pueden traer los casos. El caso solo dice cuál: nunca trae la dirección de una imagen. */
-const PHOTO_URLS: Record<PhotoId, string> = {
-  "cartel-cafeteria": cartelCafeteriaUrl,
-};
 
 /**
  * Foto que alguien manda al chat. Cada QR es un botón encima de la foto: al tocarlo se «escanea» y se ve a dónde lleva,
