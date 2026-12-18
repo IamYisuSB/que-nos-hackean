@@ -170,7 +170,16 @@ function EvidenceReport({ program }: { program: string }) {
   const playing = useGame((g) => g.state?.status === "playing");
   const dispatch = useGame((g) => g.dispatch);
   const [open, setOpen] = useState(false);
+  /** Qué pasó con el último envío, si no se aceptó: así queda claro que se envió y por qué no vale. */
+  const [feedback, setFeedback] = useState<string | null>(null);
   if (!evidence) return null;
+  const send = () => {
+    const effects = dispatch("DENOUNCE_PROGRAM", program);
+    const rejected = effects.find((e) => e.type === "REJECTED");
+    if (rejected && rejected.type === "REJECTED") setFeedback(rejected.reason);
+    else if (!useGame.getState().state?.programDenounced)
+      setFeedback(`Denuncia rechazada: con esas pruebas no basta (${evidence.failCost} puntos). Revisa cuáles has comprobado de verdad.`);
+  };
   if (denounced) return <p className="mt-2 text-xs font-semibold text-os-danger">⚑ Denunciado como programa sospechoso</p>;
   if (!open)
     return (
@@ -181,24 +190,39 @@ function EvidenceReport({ program }: { program: string }) {
   return (
     <fieldset className="mt-2 space-y-2 rounded-md border border-os-border p-3">
       <legend className="px-1 text-sm font-semibold">Informe de pruebas</legend>
-      <p className="text-xs text-os-muted">Marca solo lo que hayas comprobado. Las pruebas que no sean ciertas restan puntos.</p>
+      <p className="text-xs text-os-muted">
+        No hace falta marcarlas todas: bastan {evidence.min} que sean ciertas. Marca solo lo que hayas comprobado, porque cada prueba falsa resta puntos.
+      </p>
       <ul className="space-y-1">
         {shuffled(evidence.items).map((item) => (
           <li key={item.id}>
             <label className="flex cursor-pointer items-start gap-2 text-sm">
-              <input type="checkbox" checked={marked.includes(item.id)} disabled={!playing} onChange={() => dispatch("MARK_EVIDENCE", item.id)} className="mt-0.5 size-4 shrink-0 accent-[var(--os-accent)]" />
+              <input
+                type="checkbox"
+                checked={marked.includes(item.id)}
+                disabled={!playing}
+                onChange={() => {
+                  setFeedback(null);
+                  dispatch("MARK_EVIDENCE", item.id);
+                }} className="mt-0.5 size-4 shrink-0 accent-[var(--os-accent)]" />
               {item.text}
             </label>
           </li>
         ))}
       </ul>
+      {feedback && (
+        <p role="alert" className="rounded-md border border-os-danger/60 bg-os-danger/10 p-2 text-xs">
+          <span aria-hidden="true">✖ </span>
+          {feedback}
+        </p>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <span className="text-xs text-os-muted">Pruebas marcadas: {marked.length}</span>
         <span className="flex gap-2">
           <button type="button" onClick={() => setOpen(false)} className="rounded-md px-3 py-1 text-xs hover:bg-os-text/10">
             Cerrar
           </button>
-          <button type="button" disabled={!playing || marked.length === 0} onClick={() => dispatch("DENOUNCE_PROGRAM", program)} className="rounded-md bg-os-danger px-3 py-1 text-xs font-semibold text-white disabled:opacity-50">
+          <button type="button" disabled={!playing || marked.length === 0} onClick={send} className="rounded-md bg-os-danger px-3 py-1 text-xs font-semibold text-white disabled:opacity-50">
             Enviar denuncia
           </button>
         </span>

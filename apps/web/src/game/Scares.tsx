@@ -46,12 +46,35 @@ export function ScareOverlay() {
   if (!scare) return null;
   const media = SCARE_MEDIA[scare.scare];
   const left = Math.max(0, Math.ceil((scare.afterMs + scare.durationMs - elapsed) / 1000));
+  const progress = Math.min(1, (elapsed - scare.afterMs) / scare.durationMs);
+  // El gato es un programa más del PC infectado: sale de su propia ventana, por encima del escritorio.
   return (
-    <div role="alertdialog" aria-modal="true" aria-label="Simulación: un gato ha tomado la pantalla" className="fixed inset-0 z-[9500] grid place-items-center bg-black/80 p-4 text-white">
-      <p className="absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-xs font-semibold tracking-wider uppercase">
-        Simulación · no puedes tocar nada durante {left} s
+    <div role="alertdialog" aria-modal="true" aria-label={`Simulación: ${media.program} ha tomado el PC`} className="scare-layer fixed inset-0 z-[9500] cursor-wait overflow-hidden">
+      <div className="absolute inset-x-0 bottom-16 flex flex-col items-center px-4">
+        <img src={reducedMotion ? media.still : media.image} alt={media.alt} className="scare-cat relative z-10 -mb-24 h-[min(52vh,440px)] max-w-[90vw] object-contain drop-shadow-[0_18px_24px_oklch(0_0_0/0.45)]" />
+        <div className="animate-pop-in w-[min(92vw,420px)] overflow-hidden rounded-xl border border-os-border bg-os-surface text-os-text shadow-2xl">
+          <div className="flex items-center gap-2 border-b border-os-border bg-os-surface-2 px-3 py-1.5 text-sm">
+            <span aria-hidden="true">🐱</span>
+            <span className="flex-1 truncate font-semibold">
+              {media.program} <span className="font-normal text-os-muted">— No responde</span>
+            </span>
+            <span aria-hidden="true" className="text-os-muted">
+              ─ ☐ ✕
+            </span>
+          </div>
+          <div className="space-y-0.5 bg-black/85 px-3 pt-24 pb-3 font-mono text-xs text-[oklch(0.82_0.17_145)]">
+            {media.log.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+              <div className="h-full bg-[oklch(0.82_0.17_145)]" style={{ width: `${Math.round(progress * 100)}%` }} />
+            </div>
+          </div>
+        </div>
+      </div>
+      <p className="absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-xs font-semibold tracking-wider whitespace-nowrap text-white uppercase">
+        Simulación · {media.program} no te deja tocar nada · {left} s
       </p>
-      <img src={reducedMotion ? media.still : media.image} alt={media.alt} className="h-[min(65vh,560px)] max-w-[90vw] object-contain drop-shadow-[0_10px_40px_black]" />
     </div>
   );
 }
