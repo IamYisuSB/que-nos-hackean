@@ -6,12 +6,16 @@ import { UrlPreview } from "./PhoneApp.tsx";
 
 /**
  * Foto que alguien manda al chat. Cada QR es un botón encima de la foto: al tocarlo se «escanea» y se ve a dónde lleva,
- * sin abrirlo. Los QR son parte de la foto: no llevan a ninguna web de verdad, y lo que se abre es una página simulada.
+ * sin abrirlo. Debajo hay un botón con el nombre de cada QR: un QR medio tapado es difícil de acertar con el dedo. Los QR son parte de la foto: no llevan a ninguna web de verdad, y lo que se abre es una página simulada.
  */
 export function QrPhoto({ photo }: { photo: CasePhoto }) {
   const [selected, setSelected] = useState<string | null>(null);
   const dispatch = useGame((g) => g.dispatch);
   const qr = photo.qrs?.find((q) => q.link.id === selected);
+  const scan = (id: string) => {
+    setSelected(id);
+    if (selected !== id) dispatch("INSPECT_LINK", id);
+  };
   return (
     <figure className="mt-2 w-72 max-w-full space-y-2">
       <div className="relative overflow-hidden rounded-xl">
@@ -22,17 +26,29 @@ export function QrPhoto({ photo }: { photo: CasePhoto }) {
             type="button"
             aria-label={`Escanear: ${q.label}`}
             aria-pressed={selected === q.link.id}
-            onClick={() => {
-              setSelected(q.link.id);
-              if (selected !== q.link.id) dispatch("INSPECT_LINK", q.link.id);
-            }}
+            onClick={() => scan(q.link.id)}
             style={{ left: `${q.box.x}%`, top: `${q.box.y}%`, width: `${q.box.w}%`, height: `${q.box.h}%` }}
             className="qr-spot absolute rounded-md"
           />
         ))}
       </div>
       {photo.qrs && (
-        <figcaption className="text-center text-xs text-os-muted">{qr ? `Escaneado: ${qr.label}` : "📷 Toca un QR de la foto para escanearlo"}</figcaption>
+        <>
+          <figcaption className="text-center text-xs text-os-muted">{qr ? `Escaneado: ${qr.label}` : "📷 Toca un QR de la foto, o elige uno aquí, para escanearlo"}</figcaption>
+          <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label="QR de la foto">
+            {photo.qrs.map((q) => (
+              <button
+                key={q.link.id}
+                type="button"
+                aria-pressed={selected === q.link.id}
+                onClick={() => scan(q.link.id)}
+                className="rounded-full border border-os-border px-2.5 py-1 text-xs hover:bg-os-text/10 aria-pressed:border-[oklch(0.80_0.18_153)] aria-pressed:bg-[oklch(0.80_0.18_153)]/15 aria-pressed:font-semibold"
+              >
+                {q.label}
+              </button>
+            ))}
+          </div>
+        </>
       )}
       {qr && <QrResult key={qr.link.id} qr={qr} />}
     </figure>
