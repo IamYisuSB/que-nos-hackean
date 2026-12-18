@@ -4,7 +4,7 @@
  * Es una función pura: no conoce React, la red ni el reloj. El tiempo llega dentro de cada acción (`at`).
  * Con los mismos datos devuelve siempre lo mismo; por eso el servidor puede repetir la partida y comprobar la puntuación.
  */
-import type { CaseData, Condition, Effect, GameAction, StickerId } from "@hle/shared";
+import { type CaseData, type Condition, type Effect, type GameAction, type StickerId, smsLinks } from "@hle/shared";
 import { isIntruderInside } from "./access.ts";
 import { joinIssues, safetyIssues } from "./safety.ts";
 import { pendingReplies } from "./calls.ts";
@@ -83,7 +83,7 @@ function advanceIntruder(ctx: Ctx) {
     say(ctx, w.from, w.text, w.sticker);
     s.intruderWarnings++;
   }
-  if (!s.dataStolen && at >= theft.afterMs) {
+  if (theft && !s.dataStolen && at >= theft.afterMs) {
     s.dataStolen = true;
     ctx.effects.push({ type: "NOTIFY", title: theft.title, text: theft.text });
     addScore(ctx, "El intruso se llevó datos", c.scoring.theft ?? 0);
@@ -213,13 +213,24 @@ function applyAction(ctx: Ctx, action: GameAction) {
     }
 
     case "INSPECT_LINK":
-    case "CLICK_LINK": {
-      const inSms = c.sms?.find((m) => m.link?.id === target);
+    case "CLICK_LINK":
+    case "REPORT_LINK":
+    case "AV_CHECK_LINK": {
+      const inSms = c.sms?.find((m) => smsLinks(m).some((l) => l.id === target));
       if (inSms && !s.smsArrived.includes(inSms.id)) reject("El enlace no existe.");
-      need(
-        [...c.emails.flatMap((e) => e.links ?? []), ...(inSms?.link ? [inSms.link] : [])].find((l) => l.id === target),
+      const link = need(
+        [...c.emails.flatMap((e) => e.links ?? []), ...(inSms ? smsLinks(inSms) : [])].find((l) => l.id === target),
         "El enlace",
       );
+      if (action.type === "REPORT_LINK") {
+        if (s.linksReported.includes(link.id)) reject("Ya lo has reportado.");
+        s.linksReported.push(link.id);
+      }
+      if (action.type === "AV_CHECK_LINK") {
+        const av = need(c.antivirus, "El antivirus");
+        if (!s.linksAvChecked.includes(link.id)) s.linksAvChecked.push(link.id);
+        s.avLog.push({ at: ctx.at, text: `Analizado ${new URL(link.href).hostname}: ${("av" in link && link.av) || `sin amenazas (${av.vendor})`}` });
+      }
       return;
     }
 
@@ -249,6 +260,7 @@ function applyAction(ctx: Ctx, action: GameAction) {
       for (const line of reply.lines) say(ctx, line.from, line.text, line.sticker, prompt!.group);
       if (reply.ok) state!.done = true;
       else addScore(ctx, reply.reason ?? "Respuesta equivocada", reply.cost ?? 0);
+      if (!reply.ok && reply.ends) state!.expired = true;
       for (const effect of reply.effects ?? []) applyEffect(ctx, effect);
       return;
     }
@@ -529,6 +541,12 @@ function conditionsHold(ctx: Ctx, conditions: Condition[]): boolean {
         return (s.prompts[cond.prompt]?.done ?? false) === cond.value;
       case "avScanned":
         return s.avScans > 0 === cond.value;
+      case "linkReported":
+        return s.linksReported.includes(cond.link) === cond.value;
+      case "linkAvChecked":
+        return s.linksAvChecked.includes(cond.link) === cond.value;
+      case "accountCompromised":
+        return (s.accounts[cond.account]!.compromisedAt !== null) === cond.value;
     }
   });
 }
@@ -567,6 +585,16 @@ function applyEffect(ctx: Ctx, effect: Effect) {
     case "AV_LOG":
       s.avLog.push({ at: ctx.at, text: effect.text });
       return;
+    case "COMPROMISE_ACCOUNT": {
+      const account = s.accounts[effect.account]!;
+      if (account.compromisedAt !== null) return;
+      account.compromisedAt = ctx.at;
+      // Si ya estaba protegida, la contraseña nueva vuelve a estar en peligro.
+      if (account.status === "secured") account.status = "active";
+      const name = ctx.c.access?.accounts.find((a) => a.id === effect.account)?.name ?? effect.account;
+      addScore(ctx, `Dieron la contraseña de ${name}`, effect.cost);
+      return;
+    }
   }
 }
 
@@ -600,6 +628,7 @@ function checkEnd(ctx: Ctx, finishRequested: boolean) {
 
   for (const o of c.objectives) {
     if (o.showWhen && !s.objectivesShown.includes(o.id) && conditionsHold(ctx, o.showWhen)) s.objectivesShown.push(o.id);
+    if (o.hideWhen && !s.objectivesHidden.includes(o.id) && conditionsHold(ctx, o.hideWhen)) s.objectivesHidden.push(o.id);
   }
 
   const anyLost = s.failReason !== null || Object.values(s.machines).some((m) => m.status === "lost");
@@ -675,9 +704,11 @@ function explainSafety(ctx: Ctx, issues: string[]) {
   say(ctx, ctx.c.characters[0]!.id, `¡Casi lo tienes! Pero aún falta algo: ${joinIssues(issues)}.`, undefined, inGroup(ctx.c));
 }
 
-/** Objetivos que se ven: los normales y los de `showWhen` que ya han aparecido. */
+/** Objetivos que se ven: los normales y los de `showWhen` que ya han aparecido, salvo los que ya han desaparecido. */
 export function visibleObjectives(c: CaseData, s: GameState) {
-  return c.objectives.filter((o) => !o.showWhen || s.objectivesShown.includes(o.id));
+  // `?? []`: una partida guardada antes de que existiera `hideWhen` no trae la lista.
+  const hidden = s.objectivesHidden ?? [];
+  return c.objectives.filter((o) => (!o.showWhen || s.objectivesShown.includes(o.id)) && !hidden.includes(o.id));
 }
 
 /** En los casos que transcurren en el grupo, las guías, pistas y avisos del jefe también van al grupo. */

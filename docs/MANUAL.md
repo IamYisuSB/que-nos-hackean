@@ -43,6 +43,7 @@ Al ganar el nivel 6 salta el vídeo final. Se puede saltar, y volver a ver desde
 Los niveles se juegan en orden: cada uno se abre al superar el anterior, y los superados se marcan en verde. Un nivel a medias se puede empezar de cero con el botón rojo (pide confirmación). En la portada, las pestañas «Tomo 1 | Tomo 2» deslizan las tarjetas. El tomo 2 se abre al superar el nivel 6. Tu nombre y el ranking están en la barra de opciones: a la derecha en PC y abajo en el móvil. (Para probar en local, `bun run dev` añade a esa barra el botón «Abrir tomos»; en la web publicada no aparece).
 
 7. **Antivirus nuevo, vida nueva:** Paco estrena un antivirus que le recomendó su cuñado, y al móvil de la empresa llega un SMS de «PaqueXpress» que pide 1,99 €. Compáralo con el aviso auténtico, mira a dónde lleva el enlace sin abrirlo, repórtalo y contesta a Lucía en el grupo antes de que pague. Si nadie la avisa a tiempo, o le dices que pague, se pierde el nivel.
+8. **El QR de la cafetería:** Lucía trabaja desde la cafetería de abajo y manda al móvil una foto del cartel de la wifi. Alguien ha pegado un QR encima del auténtico. Toca cada QR de la foto para ver a dónde lleva, reporta el falso y contesta a Lucía antes de que meta la contraseña del trabajo. Si llega a meterla, no se pierde: bloquea su cuenta en Cuentas y devuélvesela protegida. TortillaGuard dirá que el QR es seguro… no te fíes.
 
 ## Para instalarlo en local
 

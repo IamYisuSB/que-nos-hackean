@@ -1,6 +1,12 @@
-import type { CaseContact, CaseSms } from "@hle/shared";
+import type { CaseContact, CaseLink, CaseSms, PHOTOS } from "@hle/shared";
 import { useState } from "react";
+import cartelCafeteriaUrl from "../assets/cartel-cafeteria.webp";
 import { useGame } from "../game/store.ts";
+
+/** Las fotos que pueden traer los casos. El caso solo dice cuál: nunca trae la dirección de una imagen. */
+const PHOTO_URLS: Record<(typeof PHOTOS)[number], string> = {
+  "cartel-cafeteria": cartelCafeteriaUrl,
+};
 
 /**
  * Móvil de la empresa simulado: SMS y llamadas a los contactos del caso.
@@ -74,13 +80,13 @@ function SmsView({ sms, onBack }: { sms: CaseSms; onBack: () => void }) {
   const state = useGame((g) => g.state);
   const dispatch = useGame((g) => g.dispatch);
   const [shownUrl, setShownUrl] = useState(false);
-  const [page, setPage] = useState(false);
+  const [page, setPage] = useState<CaseLink | null>(null);
   const status = state?.sms[sms.id];
   if (!state || !status) return null;
   const playing = state.status === "playing";
   const link = sms.link;
 
-  if (page && link) return <LinkPage link={link} onBack={() => setPage(false)} />;
+  if (page) return <LinkPage link={page} onBack={() => setPage(null)} />;
   return (
     <article className="flex h-full flex-col" aria-label={`SMS de ${sms.from}`}>
       <header className="flex items-center gap-2 border-b border-os-border px-3 py-2">
@@ -104,7 +110,7 @@ function SmsView({ sms, onBack }: { sms: CaseSms; onBack: () => void }) {
                 type="button"
                 disabled={!playing}
                 onClick={() => {
-                  setPage(true);
+                  setPage(link);
                   dispatch("CLICK_LINK", link.id);
                 }}
                 className="font-semibold break-all text-[oklch(0.70_0.14_245)] underline underline-offset-2"
@@ -130,17 +136,21 @@ function SmsView({ sms, onBack }: { sms: CaseSms; onBack: () => void }) {
             {shownUrl && <UrlPreview href={link.href} />}
           </div>
         )}
+        {sms.photo && <Photo photo={sms.photo} onOpen={setPage} />}
       </div>
 
       <footer className="flex flex-wrap gap-2 border-t border-os-border p-3">
-        <button
-          type="button"
-          disabled={!playing || status.reported}
-          onClick={() => dispatch("REPORT_SMS", sms.id)}
-          className="flex-1 rounded-lg bg-os-danger px-3 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-50"
-        >
-          {status.reported ? "⚑ Reportado" : "⚑ Reportar como fraude"}
-        </button>
+        {/* Una foto de un compañero no es un fraude: lo que se reporta es el QR. */}
+        {!sms.photo && (
+          <button
+            type="button"
+            disabled={!playing || status.reported}
+            onClick={() => dispatch("REPORT_SMS", sms.id)}
+            className="flex-1 rounded-lg bg-os-danger px-3 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-50"
+          >
+            {status.reported ? "⚑ Reportado" : "⚑ Reportar como fraude"}
+          </button>
+        )}
         <button
           type="button"
           disabled={!playing}
@@ -154,6 +164,101 @@ function SmsView({ sms, onBack }: { sms: CaseSms; onBack: () => void }) {
         </button>
       </footer>
     </article>
+  );
+}
+
+type CasePhoto = NonNullable<CaseSms["photo"]>;
+type CaseQr = NonNullable<CasePhoto["qrs"]>[number];
+
+/**
+ * Foto adjunta a un SMS. Cada QR es un botón encima de la foto: al tocarlo se «escanea» y se ve a dónde lleva,
+ * sin abrirlo. Los QR de la foto son un dibujo: no llevan a ninguna web de verdad.
+ */
+function Photo({ photo, onOpen }: { photo: CasePhoto; onOpen: (link: CaseLink) => void }) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const dispatch = useGame((g) => g.dispatch);
+  const qr = photo.qrs?.find((q) => q.link.id === selected);
+  return (
+    <figure className="space-y-2">
+      <div className="relative mx-auto w-full max-w-xs overflow-hidden rounded-2xl rounded-tl-sm border border-os-border">
+        <img src={PHOTO_URLS[photo.image]} alt={photo.alt} className="block w-full" draggable={false} />
+        {photo.qrs?.map((q) => (
+          <button
+            key={q.link.id}
+            type="button"
+            aria-label={`Escanear: ${q.label}`}
+            aria-pressed={selected === q.link.id}
+            onClick={() => {
+              setSelected(q.link.id);
+              if (selected !== q.link.id) dispatch("INSPECT_LINK", q.link.id);
+            }}
+            style={{ left: `${q.box.x}%`, top: `${q.box.y}%`, width: `${q.box.w}%`, height: `${q.box.h}%` }}
+            className="qr-spot absolute rounded-md"
+          />
+        ))}
+      </div>
+      {photo.qrs && (
+        <figcaption className="text-center text-xs text-os-muted">
+          {qr ? `Escaneado: ${qr.label}` : "📷 Toca un QR de la foto para escanearlo"}
+        </figcaption>
+      )}
+      {qr && <QrResult key={qr.link.id} qr={qr} onOpen={onOpen} />}
+    </figure>
+  );
+}
+
+/** Lo que enseña el móvil al escanear un QR: a dónde lleva y qué hacer con él. */
+function QrResult({ qr, onOpen }: { qr: CaseQr; onOpen: (link: CaseLink) => void }) {
+  const state = useGame((g) => g.state);
+  const dispatch = useGame((g) => g.dispatch);
+  const [checked, setChecked] = useState(false);
+  if (!state) return null;
+  const playing = state.status === "playing";
+  const reported = state.linksReported.includes(qr.link.id);
+  const hasAv = useGame.getState().caseData?.antivirus !== undefined;
+  return (
+    <section aria-label={`QR escaneado: ${qr.label}`} className="space-y-2 rounded-xl border border-os-border bg-os-surface-2/60 p-3">
+      <UrlPreview href={qr.link.href} />
+      {checked && (
+        <p role="status" className="tg-surface rounded-lg px-3 py-2 text-sm font-semibold text-[oklch(0.92_0.12_90)]">
+          TortillaGuard 💛: {qr.link.av ?? "sin amenazas"}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {hasAv && (
+          <button
+            type="button"
+            disabled={!playing}
+            onClick={() => {
+              setChecked(true);
+              dispatch("AV_CHECK_LINK", qr.link.id);
+            }}
+            className="rounded-lg border border-[oklch(0.75_0.14_85)] px-3 py-2 text-sm font-semibold hover:bg-[oklch(0.75_0.14_85)]/15 disabled:opacity-50"
+          >
+            💛 Analizar con TortillaGuard
+          </button>
+        )}
+        <button
+          type="button"
+          disabled={!playing}
+          onClick={() => {
+            onOpen(qr.link);
+            dispatch("CLICK_LINK", qr.link.id);
+          }}
+          className="rounded-lg border border-os-border px-3 py-2 text-sm hover:bg-os-text/10 disabled:opacity-50"
+        >
+          Abrir
+        </button>
+        <button
+          type="button"
+          disabled={!playing || reported}
+          onClick={() => dispatch("REPORT_LINK", qr.link.id)}
+          className="flex-1 rounded-lg bg-os-danger px-3 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-50"
+        >
+          {reported ? "⚑ Reportado" : "⚑ Reportar como QR trampa"}
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -175,7 +280,7 @@ function UrlPreview({ href }: { href: string }) {
 }
 
 /** Página simulada que abre el enlace. Si el antivirus la bloquea, sale su aviso. Nunca se sale del juego. */
-function LinkPage({ link, onBack }: { link: NonNullable<CaseSms["link"]>; onBack: () => void }) {
+function LinkPage({ link, onBack }: { link: CaseLink; onBack: () => void }) {
   const host = new URL(link.href).hostname;
   return (
     <div className="flex h-full flex-col">

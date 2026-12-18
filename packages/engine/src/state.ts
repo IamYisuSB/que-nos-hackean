@@ -69,6 +69,9 @@ export interface GameState {
   backups: Record<string, { valid: boolean; corrupted: boolean }>;
   emails: Record<string, { read: boolean; reported: boolean; deleted: boolean }>;
   sms: Record<string, { read: boolean; reported: boolean; deleted: boolean }>;
+  /** Enlaces y QR reportados como trampa, y los que se han pasado por el antivirus. */
+  linksReported: string[];
+  linksAvChecked: string[];
   /** SMS que ya han llegado. */
   smsArrived: string[];
   prompts: Record<string, PromptState>;
@@ -82,9 +85,12 @@ export interface GameState {
   objectivesGuided: string[];
   /** Objetivos con `showWhen` que ya han aparecido. */
   objectivesShown: string[];
+  /** Objetivos con `hideWhen` que ya han desaparecido. */
+  objectivesHidden: string[];
   /** Último aviso de «falta dejarlo todo a salvo», para no repetirlo. */
   safetyNotice: string | null;
-  accounts: Record<string, { status: AccountStatus; firstBlockedAt: number | null }>;
+  /** `compromisedAt`: cuándo alguien dio la contraseña (null si nadie la ha dado). */
+  accounts: Record<string, { status: AccountStatus; firstBlockedAt: number | null; compromisedAt: number | null }>;
   payments: Record<string, PaymentStatus>;
   /** Se ha enviado dinero a un estafador en algún momento. */
   everScammed: boolean;
@@ -133,6 +139,8 @@ export function createInitialState(caseData: CaseData): GameState {
     backups: Object.fromEntries(caseData.initialState.backups.map((b) => [b.id, { valid: b.valid, corrupted: false }])),
     emails: Object.fromEntries(caseData.emails.map((e) => [e.id, { read: false, reported: false, deleted: false }])),
     sms: Object.fromEntries((caseData.sms ?? []).map((m) => [m.id, { read: false, reported: false, deleted: false }])),
+    linksReported: [],
+    linksAvChecked: [],
     smsArrived: (caseData.sms ?? []).filter((m) => m.afterMs === undefined).map((m) => m.id),
     prompts: {},
     avScans: 0,
@@ -141,10 +149,11 @@ export function createInitialState(caseData: CaseData): GameState {
     objectivesDone: [],
     objectivesGuided: [],
     objectivesShown: [],
+    objectivesHidden: [],
     safetyNotice: null,
     deviceIps: Object.fromEntries((caseData.network?.devices ?? []).map((d) => [d.id, d.ip])),
     networkScanned: false,
-    accounts: Object.fromEntries((caseData.access?.accounts ?? []).map((a) => [a.id, { status: "active", firstBlockedAt: null }])),
+    accounts: Object.fromEntries((caseData.access?.accounts ?? []).map((a) => [a.id, { status: "active", firstBlockedAt: null, compromisedAt: null }])),
     payments: Object.fromEntries((caseData.payments ?? []).map((p) => [p.id, "pending"])),
     everScammed: false,
     call: null,

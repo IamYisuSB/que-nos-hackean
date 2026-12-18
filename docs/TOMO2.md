@@ -47,6 +47,7 @@ Después de que la croqueta explotara, la empresa estrena un antivirus «súper 
 - **El antivirus:** analiza el QR falso y dice «✔ QR seguro». **Primer fallo de verdad:** da por bueno algo malo.
 - **Lección extra:** una marca verde no sustituye a mirar el enlace.
 - **Piezas nuevas:** ver un QR en el móvil (imagen y dirección a la que lleva) y la página falsa en el navegador simulado. Se reutiliza la app Cuentas.
+- **Cómo quedó:** Lucía manda al móvil una foto del cartel (`cartel-cafeteria.webp`). Cada QR de la foto se toca para «escanearlo». Si Lucía da la contraseña (por mala respuesta o porque se acaba el tiempo), **no se pierde**: cuesta 200 puntos, aparece un acceso desde otro país en Cuentas y el objetivo cambia a «protege su cuenta». **Hecho.**
 
 ### Nivel 9: El USB del aparcamiento
 

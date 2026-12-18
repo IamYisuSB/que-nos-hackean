@@ -1,7 +1,7 @@
 import { type CaseSummary, type RankingLevel, volumeOf } from "@hle/shared";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { AccountsIcon, CroquetaLogo, LockIcon, MailIcon, PhoneIcon, PrinterIcon, SmsIcon, WormIcon } from "../os/icons.tsx";
+import { AccountsIcon, CroquetaLogo, LockIcon, MailIcon, PhoneIcon, PrinterIcon, QrIcon, SmsIcon, WormIcon } from "../os/icons.tsx";
 import { CheckIcon, FilmIcon, LockSmallIcon, PlayIcon, RepeatIcon, TrophyIcon, UserIcon, WrenchIcon } from "./lobbyIcons.tsx";
 import type { LevelResult } from "./player.ts";
 import { TOMES, useLobby } from "./useLobby.tsx";
@@ -284,6 +284,7 @@ const LEVEL_ART: Record<string, { background: string; Icon: (props: { className?
   "el-gusano": { background: "radial-gradient(circle at 50% 40%, oklch(0.38 0.10 150), oklch(0.20 0.05 160))", Icon: WormIcon },
   "la-voz-del-jefe": { background: "linear-gradient(120deg, oklch(0.20 0.02 60), oklch(0.40 0.14 45) 50%, oklch(0.20 0.02 60))", Icon: PhoneIcon },
   "antivirus-nuevo": { background: "radial-gradient(circle at 50% 40%, oklch(0.55 0.13 80), oklch(0.26 0.05 55))", Icon: SmsIcon },
+  "qr-cafeteria": { background: "radial-gradient(circle at 50% 40%, oklch(0.50 0.08 55), oklch(0.25 0.04 40))", Icon: QrIcon },
 };
 const DEFAULT_ART = { background: "radial-gradient(circle, oklch(0.50 0.10 70), oklch(0.28 0.06 60))", Icon: CroquetaLogo };
 

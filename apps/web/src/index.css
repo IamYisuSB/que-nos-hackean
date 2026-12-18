@@ -484,3 +484,8 @@ body {
 .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
 @keyframes typing-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-4px); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .typing-dots span { animation: none; } }
+
+/* QR de una foto del móvil: zona que se toca para escanearlo. Se marca al pasar por encima o al elegirla. */
+.qr-spot { cursor: pointer; outline: 2px dashed transparent; outline-offset: 2px; transition: outline-color 150ms, background-color 150ms; }
+.qr-spot:hover, .qr-spot:focus-visible { outline-color: oklch(0.85 0.17 90); background: oklch(0.85 0.17 90 / 0.12); }
+.qr-spot[aria-pressed="true"] { outline: 3px solid oklch(0.80 0.18 153); background: oklch(0.80 0.18 153 / 0.12); }

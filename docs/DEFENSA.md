@@ -475,3 +475,17 @@ Se genera en el navegador con Web Audio: dos notas cortas, sin archivos de audio
 **3. ¿Por qué el nivel 7 va más despacio y los demás no?**
 
 El ritmo es un dato de cada caso (`afterMs`, plazo de Lucía), no del código. En el nivel 7 Lucía pregunta a los 2 minutos y da minuto y medio, para que dé tiempo a leer el SMS en el móvil antes. La burbuja de «escribiendo», las fotos y el sonido sí valen para todos los niveles, porque son parte de la interfaz.
+
+## Nivel 8: el QR de la cafetería
+
+**1. ¿Los QR de la foto se pueden escanear con un móvil de verdad?**
+
+No deberían: la foto está hecha con IA y sus QR son parte del dibujo. Antes de publicarla hay que escanearlos con un móvil para comprobar que no abren nada. En el juego, cada QR es un botón encima de la foto: al tocarlo, el móvil simulado enseña a dónde lleva, que es siempre un dominio inventado `.example`. Además, el caso no puede traer la dirección de una imagen: solo elige una foto de una lista cerrada que está en la web.
+
+**2. ¿Por qué aquí equivocarse con Lucía no hace perder, y en el nivel 7 sí?**
+
+Porque enseña lo que pasa después. Si Lucía da la contraseña, en Cuentas aparece alguien entrando desde otro país y hay que bloquear su cuenta y protegerla. Es lo que se hace en una empresa de verdad: el daño no se deshace, pero se corta a tiempo. Cuesta 200 puntos, y el objetivo «que Lucía no dé su contraseña» se cambia por «protege su cuenta».
+
+**3. ¿Qué tuviste que añadir al motor?**
+
+Poco, y todo es genérico, para que lo puedan usar otros niveles. Dos acciones para cualquier enlace (reportarlo y pasarlo por el antivirus), un efecto que marca una cuenta como robada a mitad de partida, `hideWhen` para quitar un objetivo que ya no se puede cumplir y `ends` para que una mala respuesta cierre la conversación. Con los tests salió un fallo: como avisar a Lucía era opcional, se podía ganar antes de que ella preguntara. Por eso ahora es obligatorio, y si Lucía da la contraseña se cambia por el otro objetivo.

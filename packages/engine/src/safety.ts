@@ -3,7 +3,7 @@
  * Lo usa el final de la partida y, si algo falla, el jefe lo explica con nombres concretos.
  */
 import type { CaseData } from "@hle/shared";
-import { isAccountOk } from "./access.ts";
+import { isAccountOk, isAccountStolen } from "./access.ts";
 import { ipStatus } from "./network.ts";
 import { type GameState, SAFE_STATUSES } from "./state.ts";
 
@@ -21,7 +21,7 @@ export function safetyIssues(c: CaseData, s: GameState): string[] {
   }
   for (const account of c.access?.accounts ?? []) {
     if (isAccountOk(s, account)) continue;
-    if (account.kind === "stolen") issues.push(`la cuenta de ${account.name} está sin proteger`);
+    if (isAccountStolen(s, account)) issues.push(`la cuenta de ${account.name} está sin proteger`);
     else if (account.kind === "fake") issues.push(`la cuenta «${account.name}» es del intruso y no está bloqueada`);
     else issues.push(`${account.name} sigue con la cuenta bloqueada`);
   }

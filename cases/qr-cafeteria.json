@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 1,
+  "slug": "qr-cafeteria",
+  "title": "El QR de la cafetería",
+  "summary": "Lucía se baja a trabajar a la cafetería de abajo. El cartel de la wifi tiene un QR… y alguien le ha pegado otro encima.",
+  "difficulty": 8,
+  "scoring": {
+    "start": 1000,
+    "hint": -75,
+    "dangerous": -150,
+    "encrypted": 0,
+    "paidRansom": 0,
+    "reported": 100,
+    "clean": 100
+  },
+  "playerMachine": "pc-1",
+  "clock": { "weekday": "martes", "time": "09:00" },
+  "characters": [
+    { "id": "paco", "name": "Paco Gómez", "role": "Jefe" },
+    { "id": "alex", "name": "Alex Martín", "role": "Tú" },
+    { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
+    { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos" },
+    { "id": "diego", "name": "Diego Sanz", "role": "Marketing" }
+  ],
+  "groupChat": {
+    "name": "Oficina 🥐",
+    "script": [
+      { "afterMs": 15000, "from": "lucia", "text": "Me bajo a La Baguette con el portátil, que aquí con las obras no hay quien se concentre. ☕" },
+      { "afterMs": 60000, "from": "marta", "text": "¡Qué envidia! Tráeme un cruasán, porfa. 🥐" }
+    ]
+  },
+  "briefing": [
+    { "from": "paco", "text": "¡Buenos días, Alex! Martes de croquetas. 🥐" },
+    {
+      "from": "paco",
+      "text": "¡Novedad! TortillaGuard ahora también analiza códigos QR: se lo pasas y te dice si es seguro. Mi cuñado dice que es lo más.",
+      "highlight": "antivirus",
+      "sticker": "croquetonks"
+    },
+    {
+      "from": "paco",
+      "text": "Hoy Lucía trabaja desde la cafetería de abajo, por las obras. Tú vigila el móvil de la empresa y el grupo, por si necesita algo.",
+      "highlight": "phone"
+    },
+    { "from": "paco", "text": "Si te atascas, pídeme una pista. Siguen a 75 puntos. ¡A por ello!" }
+  ],
+  "initialState": {
+    "machines": [{ "id": "pc-1", "name": "CROQ-PC-07", "ip": "192.168.10.27", "status": "clean", "patched": true }],
+    "backups": []
+  },
+  "access": {
+    "accounts": [
+      { "id": "paco", "name": "Paco Gómez", "role": "Jefe", "kind": "staff" },
+      { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad", "kind": "staff" },
+      { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos", "kind": "staff" },
+      { "id": "diego", "name": "Diego Sanz", "role": "Marketing", "kind": "staff" },
+      { "id": "alex", "name": "Alex Martín", "role": "Soporte", "kind": "staff" }
+    ],
+    "log": [
+      { "time": "08:41", "account": "paco", "ip": "192.168.10.11", "place": "Oficina", "ok": true },
+      { "time": "08:47", "account": "lucia", "ip": "192.168.10.23", "place": "Oficina", "ok": true },
+      { "time": "08:52", "account": "marta", "ip": "192.168.10.31", "place": "Oficina", "ok": true },
+      { "time": "08:55", "account": "alex", "ip": "192.168.10.27", "place": "Oficina", "ok": true },
+      { "time": "08:58", "account": "diego", "ip": "192.168.10.35", "place": "Oficina", "ok": true },
+      {
+        "time": "Hace un momento",
+        "account": "lucia",
+        "ip": "203.0.113.58",
+        "place": "Desconocido (otro país)",
+        "ok": true,
+        "afterCompromised": "lucia",
+        "afterMs": 15000
+      }
+    ],
+    "warnings": []
+  },
+  "sms": [
+    {
+      "id": "sms-lucia",
+      "from": "Lucía Pérez",
+      "receivedAt": "Hoy 09:01",
+      "afterMs": 30000,
+      "body": "Os mando foto del cartel de la wifi de La Baguette, por si bajáis luego. 📸",
+      "photo": {
+        "image": "cartel-cafeteria",
+        "alt": "Cartel en la pared de la cafetería: «WIFI GRATIS · Cafetería La Baguette» con un código QR impreso. Encima hay una pegatina torcida con otro QR y el texto «WiFi rápida → inicia sesión». Por debajo asoma el QR impreso.",
+        "qrs": [
+          {
+            "label": "QR impreso del cartel (asoma por debajo)",
+            "box": { "x": 33, "y": 42, "w": 33, "h": 28 },
+            "link": {
+              "id": "qr-real",
+              "text": "labaguette.example/wifi",
+              "href": "https://labaguette.example/wifi",
+              "page": "Cafetería La Baguette · Wifi para clientes ☕\n\nRed: LaBaguette-Clientes\nContraseña: pídesela al camarero con tu consumición.\n\nNunca te pediremos el correo ni la contraseña de tu trabajo.",
+              "av": "✔ QR seguro"
+            }
+          },
+          {
+            "label": "QR de la pegatina",
+            "box": { "x": 37, "y": 44, "w": 28, "h": 23 },
+            "link": {
+              "id": "qr-fake",
+              "text": "wifi-labaguette.cafeteria-login.example/acceso",
+              "href": "https://wifi-labaguette.cafeteria-login.example/acceso",
+              "page": "Wifi gratis · Inicia sesión para conectarte\n\nPara usar la wifi, entra con la cuenta de tu trabajo.\n\nCorreo del trabajo: ____________________\nContraseña: ____________________\n\n[ Conectar ]\n\n(Página simulada: aquí no se puede escribir nada.)",
+              "av": "✔ QR seguro"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "antivirus": {
+    "vendor": "TortillaGuard Labs",
+    "version": "2.1 «Patata Brava»",
+    "scan": { "durationMs": 2000, "found": 89 },
+    "takesOverSecurity": true,
+    "history": [
+      { "time": "Sábado 03:12", "text": "Instalación remota completada" },
+      { "time": "Lunes 18:30", "text": "Nueva función: análisis de QR 💛" }
+    ]
+  },
+  "chatPrompts": [
+    {
+      "id": "warn-lucia",
+      "group": true,
+      "afterMs": 100000,
+      "lines": [
+        {
+          "from": "lucia",
+          "text": "He escaneado el QR del cartel y me sale una página para la wifi. Me pide el correo y la contraseña del trabajo. ¿La pongo? 🤔"
+        }
+      ],
+      "replies": [
+        {
+          "id": "warn-lucia-ok",
+          "text": "¡No la pongas, Lucía! Ese QR es una pegatina pegada encima del de la cafetería. Ninguna wifi te pide la contraseña del trabajo.",
+          "ok": true,
+          "lines": [
+            { "from": "lucia", "text": "¡Anda, es verdad! Tiene una esquina despegada. 😳 Cierro esa página y se lo digo al camarero." },
+            { "from": "marta", "text": "¡Qué miedo! Y yo que pensaba bajar luego…" }
+          ]
+        },
+        {
+          "id": "warn-lucia-av",
+          "text": "Ponla, que TortillaGuard dice que el QR es seguro.",
+          "ok": false,
+          "lines": [{ "from": "lucia", "text": "¡Hecho! Mmm… pues sigo sin internet. 🤔" }],
+          "ends": true,
+          "effects": [{ "effect": "COMPROMISE_ACCOUNT", "account": "lucia", "cost": -200 }]
+        },
+        {
+          "id": "warn-lucia-waiter",
+          "text": "Pregúntale al camarero, que él sabrá.",
+          "ok": false,
+          "cost": -50,
+          "reason": "No le dijiste a Lucía que no pusiera la contraseña",
+          "lines": [{ "from": "lucia", "text": "El camarero está liadísimo… ¿La pongo o no? Dímelo claro." }]
+        }
+      ],
+      "deadline": {
+        "afterMs": 90000,
+        "lines": [{ "from": "lucia", "text": "Bueno, como nadie dice nada, la he puesto. Pues sigo sin internet… 🤔" }],
+        "effects": [{ "effect": "COMPROMISE_ACCOUNT", "account": "lucia", "cost": -200 }]
+      }
+    },
+    {
+      "id": "tell-paco",
+      "when": [{ "type": "linkAvChecked", "link": "qr-fake", "value": true }],
+      "lines": [{ "from": "paco", "text": "¿Has probado lo de analizar QR con TortillaGuard? ¿A que es una maravilla?" }],
+      "replies": [
+        {
+          "id": "tell-paco-ok",
+          "text": "Paco, ha dicho «QR seguro» de una pegatina que lleva a una página falsa que pide contraseñas. No podemos fiarnos de su ✔.",
+          "ok": true,
+          "lines": [
+            {
+              "from": "paco",
+              "text": "¡Bah! Algún fallito tendrá, como todos. Mi cuñado dice que es de lo mejor que hay. 😎",
+              "sticker": "under-control"
+            }
+          ]
+        },
+        {
+          "id": "tell-paco-wow",
+          "text": "¡Una maravilla! Dice que todo es seguro.",
+          "ok": false,
+          "lines": [{ "from": "paco", "text": "¿Verdad? ¡Mi cuñado es un sabio!" }]
+        }
+      ]
+    }
+  ],
+  "emails": [
+    {
+      "id": "mail-qr",
+      "from": { "name": "TortillaGuard", "address": "hola@tortillaguard.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "¡Novedad! Ahora analizamos tus QR 💛",
+      "receivedAt": "Lunes 18:31",
+      "body": "¡Hola!\n\nDesde hoy, TortillaGuard también analiza códigos QR. Si te decimos que es seguro, ¡adelante sin miedo!\n\nNo tienes que pensar en nada: para eso estamos nosotros.\n\nCon cariño,\nEl equipo de TortillaGuard"
+    },
+    {
+      "id": "mail-works",
+      "from": { "name": "Paco Gómez", "address": "paco.gomez@croquetas-digitales.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "Obras en la oficina",
+      "receivedAt": "Lunes 17:05",
+      "body": "Hola a todos:\n\nEsta semana pintan la oficina y habrá ruido. Quien quiera puede trabajar desde la cafetería de abajo.\n\nPaco"
+    }
+  ],
+  "files": [],
+  "threats": [],
+  "rules": [
+    {
+      "when": { "action": "INSPECT_LINK", "target": "qr-fake" },
+      "then": [{ "effect": "COMPLETE_OBJECTIVE", "objective": "check-qr" }]
+    },
+    {
+      "when": { "action": "CLICK_LINK", "target": "qr-fake" },
+      "dangerous": true,
+      "reason": "Abriste la página del QR trampa",
+      "then": [
+        { "effect": "AV_LOG", "text": "Página verificada: wifi-labaguette.cafeteria-login.example ✔ segura" },
+        { "effect": "NOTIFY", "title": "TortillaGuard 💛", "text": "✔ Página segura. ¡Navega tranquilo, que aquí estamos nosotros!" }
+      ]
+    },
+    {
+      "when": { "action": "REPORT_LINK", "target": "qr-fake" },
+      "then": [
+        { "effect": "MESSAGE", "from": "paco", "text": "¡Reportado! Llamo a La Baguette para que quiten esa pegatina.", "sticker": "reported" }
+      ]
+    },
+    {
+      "when": { "action": "REPORT_LINK", "target": "qr-real" },
+      "dangerous": true,
+      "reason": "Reportaste el QR auténtico de la cafetería",
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Ese es el de la cafetería! El falso es el de la pegatina de encima." }]
+    },
+    {
+      "when": { "action": "REPORT_INCIDENT", "target": "pc-1" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Recibido. Lo dejo apuntado: QR trampa pegado en el cartel de la wifi de La Baguette." }]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "protect-lucia",
+      "text": "Lucía ha dado su contraseña: protege su cuenta desde Cuentas",
+      "required": true,
+      "showWhen": [{ "type": "accountCompromised", "account": "lucia", "value": true }],
+      "doneWhen": [{ "type": "accountStatus", "account": "lucia", "in": ["secured"] }],
+      "guide": {
+        "from": "paco",
+        "text": "¡Lucía ha puesto su contraseña en esa página! Corre a Cuentas: bloquea su cuenta y devuélvesela protegida, antes de que entre nadie."
+      }
+    },
+    {
+      "id": "check-qr",
+      "text": "Mira a dónde lleva cada QR del cartel, sin abrirlo",
+      "required": true
+    },
+    {
+      "id": "report-qr",
+      "text": "Reporta el QR trampa desde el móvil",
+      "required": true,
+      "doneWhen": [{ "type": "linkReported", "link": "qr-fake", "value": true }],
+      "guide": { "from": "paco", "text": "¿Lo ves? El de la pegatina no lleva a «labaguette.example». Repórtalo como QR trampa desde el móvil." }
+    },
+    {
+      "id": "warn-lucia",
+      "text": "Que Lucía no dé su contraseña en la página falsa",
+      "required": true,
+      "doneWhen": [{ "type": "promptDone", "prompt": "warn-lucia", "value": true }],
+      "hideWhen": [{ "type": "accountCompromised", "account": "lucia", "value": true }],
+      "guide": { "from": "paco", "text": "Lucía está usando ese cartel. Vigila el grupo de la oficina." }
+    },
+    {
+      "id": "tell-paco",
+      "text": "Opcional: ¿qué ha dicho TortillaGuard del QR?",
+      "required": false,
+      "showWhen": [{ "type": "linkAvChecked", "link": "qr-fake", "value": true }],
+      "doneWhen": [{ "type": "promptDone", "prompt": "tell-paco", "value": true }]
+    },
+    {
+      "id": "report",
+      "text": "Notifica el incidente desde TortillaGuard",
+      "required": true,
+      "doneWhen": [{ "type": "incidentReported", "value": true }],
+      "guide": { "from": "paco", "text": "¡Bien hecho! Último paso: en TortillaGuard, pestaña «Incidente», pulsa «Notificar incidente»." }
+    }
+  ],
+  "signals": [
+    {
+      "id": "sig-sticker",
+      "text": "El QR de la pegatina llevaba a «cafeteria-login.example», no a la web de la cafetería",
+      "foundBy": { "action": "INSPECT_LINK", "target": "qr-fake" }
+    },
+    {
+      "id": "sig-real",
+      "text": "El QR impreso, el que asomaba por debajo, llevaba a «labaguette.example»",
+      "foundBy": { "action": "INSPECT_LINK", "target": "qr-real" }
+    },
+    {
+      "id": "sig-password",
+      "text": "Una wifi de cafetería nunca necesita la contraseña de tu trabajo",
+      "foundBy": { "action": "CHAT_REPLY", "target": "warn-lucia-ok" }
+    },
+    {
+      "id": "sig-av",
+      "text": "TortillaGuard dijo «✔ QR seguro» de un QR trampa",
+      "foundBy": { "action": "AV_CHECK_LINK", "target": "qr-fake" }
+    }
+  ],
+  "hints": [
+    {
+      "text": "Abre en el móvil el SMS de Lucía y toca cada QR de la foto. ¿A dónde lleva cada uno?",
+      "when": [{ "type": "objectiveDone", "objective": "check-qr", "value": false }]
+    },
+    {
+      "text": "Fíjate en cómo TERMINA la dirección del QR de la pegatina. ¿Es la de la cafetería? Repórtalo desde el móvil.",
+      "when": [{ "type": "linkReported", "link": "qr-fake", "value": false }]
+    },
+    {
+      "text": "Lucía va a poner la contraseña del trabajo. Contéstale en el grupo antes de que lo haga.",
+      "when": [
+        { "type": "promptDone", "prompt": "warn-lucia", "value": false },
+        { "type": "accountCompromised", "account": "lucia", "value": false }
+      ]
+    },
+    {
+      "text": "En Cuentas, bloquea la cuenta de Lucía y luego pulsa «Proteger» para devolvérsela con contraseña nueva.",
+      "when": [
+        { "type": "accountCompromised", "account": "lucia", "value": true },
+        { "type": "accountStatus", "account": "lucia", "in": ["active", "blocked"] }
+      ]
+    },
+    {
+      "text": "Ya casi está: en TortillaGuard, pestaña «Incidente», pulsa «Notificar incidente».",
+      "when": [{ "type": "incidentReported", "value": false }]
+    }
+  ],
+  "debrief": [
+    "Alguien pegó un QR encima del de la cafetería. Por debajo asomaba el auténtico, que llevaba a «labaguette.example». El de la pegatina llevaba a «cafeteria-login.example».",
+    "Esto se llama quishing: phishing con un código QR. Un QR no se puede leer a simple vista, así que antes de abrirlo mira a dónde lleva. Tu móvil te lo enseña al escanearlo.",
+    "La página pedía el correo y la contraseña del trabajo para «conectarse a la wifi». Ninguna wifi de cafetería necesita eso: así roban cuentas.",
+    "Si alguien ya ha dado la contraseña, hay que bloquear su cuenta y cambiar la contraseña cuanto antes. En el registro de accesos se veía entrar a alguien desde otro país.",
+    "TortillaGuard dijo «✔ QR seguro». Un ✔ verde no sustituye a mirar el enlace: ninguna herramienta acierta siempre."
+  ]
+}

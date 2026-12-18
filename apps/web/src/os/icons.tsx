@@ -186,6 +186,34 @@ export function SmsIcon({ className }: IconProps) {
   );
 }
 
+/** Un QR impreso con otro pegado encima, torcido: el nivel del QR trampa. Es un dibujo, no se puede escanear. */
+export function QrIcon({ className }: IconProps) {
+  const finder = (x: number, y: number, fill: string) => (
+    <g>
+      <rect x={x} y={y} width="9" height="9" rx="1" fill={fill} />
+      <rect x={x + 2} y={y + 2} width="5" height="5" fill="white" />
+      <rect x={x + 3.2} y={y + 3.2} width="2.6" height="2.6" fill={fill} />
+    </g>
+  );
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <rect x="4" y="4" width="34" height="34" rx="3" fill="white" />
+      {finder(7, 7, "oklch(0.25 0.02 250)")}
+      {finder(26, 7, "oklch(0.25 0.02 250)")}
+      {finder(7, 26, "oklch(0.25 0.02 250)")}
+      <path d="M19 8h3v3h-3zM19 14h3v3h-3zM8 19h3v3H8zM14 19h3v3h-3z" fill="oklch(0.25 0.02 250)" />
+      <g transform="rotate(-9 30 30)">
+        <rect x="17" y="17" width="26" height="26" rx="2.5" fill="oklch(0.97 0.01 90)" stroke="oklch(0.70 0.15 30)" strokeWidth="1.5" />
+        {finder(20, 20, "oklch(0.55 0.20 28)")}
+        {finder(31, 20, "oklch(0.55 0.20 28)")}
+        {finder(20, 31, "oklch(0.55 0.20 28)")}
+        <path d="M32 32h3v3h-3zM37 36h3v3h-3zM32 38h3v2h-3z" fill="oklch(0.55 0.20 28)" />
+        <path d="M43 37v6h-6z" fill="oklch(0.85 0.02 90)" />
+      </g>
+    </svg>
+  );
+}
+
 export function ChatIcon({ className }: IconProps) {
   return (
     <svg {...base} viewBox="0 0 48 48" className={className}>

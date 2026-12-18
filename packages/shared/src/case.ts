@@ -48,6 +48,8 @@ export const FOLDERS = ["Documentos", "Descargas", "Escritorio"] as const;
 /** Stickers que pueden mandar los personajes en el chat. El dibujo de cada uno está en la web (game/Sticker.tsx). */
 export const STICKERS = ["suspicious", "trap", "under-control", "croquetonks", "reported", "press-f", "ola-ke-ase", "not-me"] as const;
 export type StickerId = (typeof STICKERS)[number];
+/** Fotos que puede traer un caso. La imagen está en la web (apps/PhoneApp.tsx): un caso nunca trae URL de imágenes. */
+export const PHOTOS = ["cartel-cafeteria"] as const;
 export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "antivirus"] as const;
 /** Niveles por tomo: el tomo de un nivel sale de su número (1-6, tomo 1; 7-12, tomo 2...). */
 export const LEVELS_PER_VOLUME = 6;
@@ -99,8 +101,12 @@ export const ACTION_TYPES = [
   "OPEN_SMS",
   "REPORT_SMS",
   "DELETE_SMS",
+  /** Reportar un enlace o un QR como trampa. */
+  "REPORT_LINK",
   "CHAT_REPLY",
   "AV_SCAN",
+  /** Pasar un enlace o un QR por el antivirus del caso. */
+  "AV_CHECK_LINK",
   "USE_HINT",
   "FINISH",
 ] as const;
@@ -142,6 +148,12 @@ export const conditionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("promptDone"), prompt: id, value: z.boolean() }),
   /** Se ha pasado el análisis del antivirus del caso. */
   z.object({ type: z.literal("avScanned"), value: z.boolean() }),
+  /** Se ha reportado un enlace o un QR. */
+  z.object({ type: z.literal("linkReported"), link: id, value: z.boolean() }),
+  /** Se ha pasado un enlace o un QR por el antivirus. */
+  z.object({ type: z.literal("linkAvChecked"), link: id, value: z.boolean() }),
+  /** Alguien ha dado la contraseña de esta cuenta. */
+  z.object({ type: z.literal("accountCompromised"), account: id, value: z.boolean() }),
 ]);
 export type Condition = z.infer<typeof conditionSchema>;
 
@@ -158,6 +170,8 @@ export const effectSchema = z.discriminatedUnion("effect", [
   z.object({ effect: z.literal("LOSE"), reason: shortText }),
   /** Apunte en el historial del antivirus del caso. */
   z.object({ effect: z.literal("AV_LOG"), text: shortText }),
+  /** Alguien da su contraseña: el intruso puede entrar con la cuenta hasta que se proteja. Resta `cost`. */
+  z.object({ effect: z.literal("COMPROMISE_ACCOUNT"), account: id, cost: z.number().int().max(0) }),
 ]);
 export type Effect = z.infer<typeof effectSchema>;
 
@@ -201,6 +215,20 @@ const callSchema = z.object({
 });
 export type CaseCall = z.infer<typeof callSchema>;
 
+/** Porcentaje de una foto, para situar algo en ella. */
+const percent = z.number().min(0).max(100);
+
+/**
+ * Enlace de un SMS o de un QR. `page`: lo que se ve al abrirlo (simulado). `blocked`: el antivirus no deja abrirlo.
+ * `av`: lo que dice el antivirus si se le pide analizarlo (puede equivocarse: es parte de la historia).
+ */
+const linkSchema = z.object({ id, text: shortText, href: fictionalUrl, page: text.optional(), blocked: z.boolean().optional(), av: shortText.optional() });
+
+/** Todos los enlaces de un SMS: el del texto y los de los QR de su foto. */
+export function smsLinks(sms: { link?: z.infer<typeof linkSchema> | undefined; photo?: { qrs?: { link: z.infer<typeof linkSchema> }[] | undefined } | undefined }) {
+  return [...(sms.link ? [sms.link] : []), ...(sms.photo?.qrs ?? []).map((q) => q.link)];
+}
+
 const chatLineSchema = z.object({ from: id, text, sticker: z.enum(STICKERS).optional() });
 
 /**
@@ -227,6 +255,8 @@ const chatPromptSchema = z.object({
         /** Lo que contestan después. */
         lines: z.array(chatLineSchema),
         effects: z.array(effectSchema).optional(),
+        /** Una mala sin vuelta atrás: la pregunta se cierra y ya no se puede elegir otra (ni llega el plazo). */
+        ends: z.boolean().optional(),
       }),
     )
     .min(2),
@@ -331,7 +361,23 @@ export const caseSchema = z
           afterMs: z.number().int().min(0).max(MAX_GAME_MS).optional(),
           body: text,
           /** `page`: lo que se ve al abrirlo (simulado). `blocked`: el antivirus del caso no deja abrirlo. */
-          link: z.object({ id, text: shortText, href: fictionalUrl, page: text.optional(), blocked: z.boolean().optional() }).optional(),
+          link: linkSchema.optional(),
+          /** Foto adjunta. Con `qrs`, cada QR se puede tocar para ver a dónde lleva. `box`: dónde está, en % de la foto. */
+          photo: z
+            .object({
+              image: z.enum(PHOTOS),
+              alt: text,
+              qrs: z
+                .array(
+                  z.object({
+                    label: shortText,
+                    box: z.object({ x: percent, y: percent, w: percent, h: percent }),
+                    link: linkSchema,
+                  }),
+                )
+                .optional(),
+            })
+            .optional(),
         }),
       )
       .optional(),
@@ -407,12 +453,14 @@ export const caseSchema = z
             /** Aparece durante la partida: ms desde el inicio, o desde que se bloquea la cuenta `afterBlocked`. */
             afterMs: z.number().int().min(0).max(MAX_GAME_MS).optional(),
             afterBlocked: id.optional(),
+            /** Aparece `afterMs` después de que alguien dé la contraseña de esta cuenta. */
+            afterCompromised: id.optional(),
           }),
         ),
         /** Mensajes que llegan solo mientras el intruso sigue dentro. Ordenados por tiempo. */
         warnings: z.array(z.object({ afterMs: z.number().int().min(0), from: id, text, sticker: z.enum(STICKERS).optional() })),
         /** Si a esta hora sigue dentro, se lleva los datos. */
-        theft: z.object({ afterMs: z.number().int().min(1000).max(MAX_GAME_MS), title: shortText, text }),
+        theft: z.object({ afterMs: z.number().int().min(1000).max(MAX_GAME_MS), title: shortText, text }).optional(),
       })
       .optional(),
     /** Gusano que salta solo entre equipos. Empieza en los que tienen `status: "infected"`; los actualizados no se contagian. */
@@ -493,6 +541,11 @@ export const caseSchema = z
            * Mientras no aparece, no hace falta para ganar.
            */
           showWhen: z.array(conditionSchema).min(1).optional(),
+          /**
+           * Desaparece cuando se cumplen estas condiciones, y ya no vuelve: ya no se puede hacer y otro objetivo
+           * ocupa su sitio (por ejemplo, «avisa a Lucía» se cambia por «protege su cuenta» si ya dio la contraseña).
+           */
+          hideWhen: z.array(conditionSchema).min(1).optional(),
           /** Mensaje que llega al chat cuando este pasa a ser el siguiente objetivo por hacer. */
           guide: z.object({ from: id, text }).optional(),
         }),
@@ -510,7 +563,7 @@ export const caseSchema = z
       threat: new Set(c.threats.map((t) => t.id)),
       file: new Set(c.files.map((f) => f.id)),
       email: new Set(c.emails.map((e) => e.id)),
-      link: new Set([...c.emails.flatMap((e) => e.links ?? []), ...(c.sms ?? []).flatMap((m) => (m.link ? [m.link] : []))].map((l) => l.id)),
+      link: new Set([...c.emails.flatMap((e) => e.links ?? []), ...(c.sms ?? []).flatMap(smsLinks)].map((l) => l.id)),
       sms: new Set(c.sms?.map((m) => m.id)),
       prompt: new Set(c.chatPrompts?.map((p) => p.id)),
       chatReply: new Set(c.chatPrompts?.flatMap((p) => p.replies.map((r) => r.id))),
@@ -558,8 +611,10 @@ export const caseSchema = z
       OPEN_SMS: "sms",
       REPORT_SMS: "sms",
       DELETE_SMS: "sms",
+      REPORT_LINK: "link",
       CHAT_REPLY: "chatReply",
       AV_SCAN: "machine",
+      AV_CHECK_LINK: "link",
     };
     const checkTarget = (action: ActionType, target: string, path: (string | number)[]) => {
       const kind = ACTION_TARGET[action];
@@ -575,6 +630,7 @@ export const caseSchema = z
       if ("call" in cond) check("call", cond.call, path);
       if ("sms" in cond) check("sms", cond.sms, path);
       if ("prompt" in cond) check("prompt", cond.prompt, path);
+      if ("link" in cond) check("link", cond.link, path);
     };
     const checkEffect = (e: Effect, path: (string | number)[]) => {
       if (e.effect === "INFECT") {
@@ -583,16 +639,19 @@ export const caseSchema = z
       }
       if (e.effect === "COMPLETE_OBJECTIVE") check("objective", e.objective, path);
       if (e.effect === "MESSAGE") check("character", e.from, path);
+      if (e.effect === "COMPROMISE_ACCOUNT") check("account", e.account, path);
     };
 
     check("machine", c.playerMachine, ["playerMachine"]);
     c.access?.log.forEach((e, i) => {
       check("account", e.account, ["access", "log", i]);
       if (e.afterBlocked) check("account", e.afterBlocked, ["access", "log", i]);
+      if (e.afterCompromised) check("account", e.afterCompromised, ["access", "log", i]);
     });
     c.access?.warnings.forEach((w, i) => check("character", w.from, ["access", "warnings", i]));
-    if (c.access && c.scoring.theft === undefined)
-      ctx.addIssue({ code: "custom", message: "Un caso con access necesita scoring.theft", path: ["scoring"] });
+    if (c.access?.theft && c.scoring.theft === undefined)
+      ctx.addIssue({ code: "custom", message: "Un robo de datos necesita scoring.theft", path: ["scoring"] });
+    if (c.rules.some((r) => r.when.action === "AV_CHECK_LINK") && !c.antivirus) ctx.addIssue({ code: "custom", message: "AV_CHECK_LINK necesita antivirus", path: ["rules"] });
     c.contacts?.forEach((contact, i) =>
       contact.calls.forEach((entry, j) => {
         check("call", entry.call, ["contacts", i, "calls", j]);
@@ -632,6 +691,7 @@ export const caseSchema = z
     c.objectives.forEach((o, i) => {
       o.doneWhen?.forEach((cond, j) => checkCondition(cond, ["objectives", i, "doneWhen", j]));
       o.showWhen?.forEach((cond, j) => checkCondition(cond, ["objectives", i, "showWhen", j]));
+      o.hideWhen?.forEach((cond, j) => checkCondition(cond, ["objectives", i, "hideWhen", j]));
       if (o.guide) check("character", o.guide.from, ["objectives", i, "guide", "from"]);
     });
     if (c.network) check("device", c.playerMachine, ["network", "devices"]);
@@ -670,3 +730,4 @@ export type CaseContact = NonNullable<CaseData["contacts"]>[number];
 export type CaseThreat = CaseData["threats"][number];
 export type CaseSms = NonNullable<CaseData["sms"]>[number];
 export type CaseAntivirus = NonNullable<CaseData["antivirus"]>;
+export type CaseLink = z.infer<typeof linkSchema>;
