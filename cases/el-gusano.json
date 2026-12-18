@@ -35,7 +35,7 @@
     { "from": "marta", "text": "Diego, nos lo has reenviado a todos. 🙄" },
     { "from": "alex", "text": "Es un gusano: salta solo a los equipos sin actualizar." },
     { "from": "paco", "text": "¡Si llega al servidor, no vendemos ni una croqueta!" },
-    { "from": "paco", "text": "En «Red» ya puedes arreglar cualquier equipo. ¡Y lee el grupo, que aquí se queja todo el mundo!", "highlight": "network" }
+    { "from": "paco", "text": "En «Red» ya puedes arreglar cualquier equipo. ¡Y no pierdas de vista este grupo, que aquí se queja todo el mundo!", "highlight": "network" }
   ],
   "initialState": {
     "machines": [
@@ -139,18 +139,18 @@
     {
       "when": { "action": "ISOLATE", "target": "server" },
       "if": [{ "type": "machineStatus", "machine": "server", "in": ["clean"] }],
-      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Has parado la tienda y el servidor estaba limpio! Actualízalo y vuelve a conectarlo." }],
-      "else": [{ "effect": "MESSAGE", "from": "paco", "text": "La tienda está parada, pero no había otra. ¡Límpialo cuanto antes!" }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Has parado la tienda y el servidor estaba limpio! Actualízalo y vuelve a conectarlo.", "group": true }],
+      "else": [{ "effect": "MESSAGE", "from": "paco", "text": "La tienda está parada, pero no había otra. ¡Límpialo cuanto antes!", "group": true }],
       "dangerous": true,
       "reason": "Paraste la tienda sin necesidad: bastaba con actualizar el servidor"
     },
     {
       "when": { "action": "PATCH_MACHINE", "target": "server" },
-      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Servidor actualizado! Ahí ya no entra nadie.", "sticker": "croquetonks" }]
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Servidor actualizado! Ahí ya no entra nadie.", "sticker": "croquetonks", "group": true }]
     },
     {
       "when": { "action": "OPEN_FILE", "target": "file-fotos" },
-      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Tú también no! Menos mal que tu equipo está actualizado.", "sticker": "trap" }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Tú también no! Menos mal que tu equipo está actualizado.", "sticker": "trap", "group": true }],
       "dangerous": true,
       "reason": "Abriste el archivo del gusano"
     },
@@ -162,7 +162,7 @@
     },
     {
       "when": { "action": "REPORT_EMAIL", "target": "mail-parche" },
-      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Bien visto! Los parches nunca llegan por correo.", "sticker": "reported" }]
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Bien visto! Los parches nunca llegan por correo.", "sticker": "reported", "group": true }]
     },
     {
       "when": { "action": "REPORT_EMAIL", "target": "mail-fotos" },
@@ -170,13 +170,13 @@
     },
     {
       "when": { "action": "REPORT_EMAIL", "target": "mail-aviso" },
-      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Ese es el aviso oficial: está en el inventario. ¡Léelo, que ayuda!" }]
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Ese es el aviso oficial: está en el inventario. ¡Léelo, que ayuda!", "group": true }]
     },
     {
       "when": { "action": "REPORT_INCIDENT", "target": "pc-1" },
       "then": [
         { "effect": "COMPLETE_OBJECTIVE", "objective": "report" },
-        { "effect": "MESSAGE", "from": "paco", "text": "Recibido. Todos avisados: nadie abre más «fotos»." }
+        { "effect": "MESSAGE", "from": "paco", "text": "Recibido. Todos avisados: nadie abre más «fotos».", "group": true }
       ]
     }
   ],
@@ -222,7 +222,7 @@
   ],
   "hints": [
     {
-      "text": "Marta se queja en el grupo. Analiza su equipo en «Red» y, si está infectado, aíslalo.",
+      "text": "Marta dice que su equipo va lentísimo. Analízalo en «Red» y, si está infectado, aíslalo.",
       "when": [
         { "type": "machineStatus", "machine": "pc-marta", "in": ["infected"] },
         { "type": "machineIsolated", "machine": "pc-marta", "value": false }

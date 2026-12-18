@@ -70,15 +70,20 @@ describe("caso 5: el gusano", () => {
   test("no se gana si queda un equipo sin conectar", () => {
     const fix = [...isolateBoth, ...patchHealthy(30_000), ...repair("pc-marta", 40_000), ...repair("pc-diego", 41_000).slice(0, 3), report(50_000)];
     expect(play(...fix).state.status).toBe("playing");
-    expect(play(...fix, a("RECONNECT", "pc-diego", 51_000)).state.status).toBe("won");
+    const won = play(...fix, a("RECONNECT", "pc-diego", 51_000)).state;
+    expect(won.status).toBe("won");
+    // Las guías de cada paso también llegan al grupo.
+    expect(won.messages.some((m) => m.group && m.text.startsWith("¡Ni rastro del gusano!"))).toBe(true);
+    expect(won.messages.filter((m) => !m.group)).toEqual([]);
   });
 
-  test("la conversación del grupo va por su lado y las pistas, por el chat de Paco", () => {
+  test("todo pasa en el grupo: también las pistas, las guías y los avisos de Paco", () => {
     const { state } = play(tick(50_000), a("USE_HINT", undefined, 51_000));
     const group = state.messages.filter((m) => m.group);
-    expect(group).toHaveLength(6);
-    expect(group.at(-1)!.sticker).toBe("not-me");
-    expect(state.messages.filter((m) => !m.group).map((m) => m.from)).toEqual(["paco"]);
+    expect(group).toHaveLength(7);
+    expect(group.at(-2)!.sticker).toBe("not-me");
+    expect(group.at(-1)!).toMatchObject({ from: "paco", text: rawCase.hints[0]!.text });
+    expect(state.messages.filter((m) => !m.group)).toEqual([]);
   });
 });
 

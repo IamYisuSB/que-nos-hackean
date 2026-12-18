@@ -95,6 +95,7 @@ function LockedGroup({ reason }: { reason: string }) {
 
 function BossChat({ caseData, state }: { caseData: CaseData; state: GameState }) {
   const briefingDone = useGame((g) => g.briefingDone);
+  const openChat = useGame((g) => g.openChat);
   const boss = caseData.characters[0]!;
   const briefingHere = caseData.briefingStyle !== "group";
   // Si la llamada no la hizo quien está en este chat, aquí no sale.
@@ -108,16 +109,25 @@ function BossChat({ caseData, state }: { caseData: CaseData; state: GameState })
           <p className="truncate font-semibold">{boss.name}</p>
           <p className="text-xs text-os-muted">{boss.role} · en línea</p>
         </div>
-        <p className="rounded-full bg-os-surface-2 px-3 py-1 text-sm font-semibold tabular-nums" aria-label={`Puntos: ${computeScore(caseData, state)}`}>
-          🏅 {computeScore(caseData, state)}
-        </p>
+        {briefingHere && <Points caseData={caseData} state={state} />}
       </header>
       <MessageList caseData={caseData} state={state} group={false}>
         <li className="text-center text-xs text-os-muted">Caso: {caseData.title}</li>
         {callHere && <li className="text-center text-xs text-os-muted">📞 Llamada transcrita</li>}
         {!briefingHere && <li className="text-center text-xs text-os-muted">{boss.name} te ha añadido al grupo «{caseData.groupChat?.name}»</li>}
       </MessageList>
-      <footer className="border-t border-os-border p-3">{briefingHere && !briefingDone && state.status === "playing" ? <BriefingControls /> : <Objectives caseData={caseData} state={state} />}</footer>
+      <footer className="border-t border-os-border p-3">
+        {!briefingHere ? (
+          // El caso transcurre en el grupo: allí están los objetivos y las pistas.
+          <button type="button" onClick={() => openChat("group")} className="w-full rounded-lg border border-os-border px-3 py-2 text-sm hover:bg-os-text/10">
+            Volver al grupo «{caseData.groupChat?.name}»
+          </button>
+        ) : !briefingDone && state.status === "playing" ? (
+          <BriefingControls />
+        ) : (
+          <Objectives caseData={caseData} state={state} />
+        )}
+      </footer>
     </>
   );
 }
@@ -126,18 +136,25 @@ function GroupChat({ caseData, state }: { caseData: CaseData; state: GameState }
   const briefingDone = useGame((g) => g.briefingDone);
   const openChat = useGame((g) => g.openChat);
   const members = caseData.characters.filter((c) => c.id !== PLAYER && !c.outsider).map((c) => c.name.split(" ")[0]);
+  // En los casos que transcurren en el grupo, los objetivos, las pistas y los puntos están aquí.
+  const leadsHere = caseData.briefingStyle === "group";
 
   return (
     <>
-      <p className="truncate border-b border-os-border px-4 py-2 text-xs text-os-muted">{members.join(", ")} y tú</p>
+      <header className="flex items-center gap-3 border-b border-os-border px-4 py-2">
+        <p className="min-w-0 flex-1 truncate text-xs text-os-muted">{members.join(", ")} y tú</p>
+        {leadsHere && <Points caseData={caseData} state={state} />}
+      </header>
       <MessageList caseData={caseData} state={state} group>
         <li className="text-center text-xs text-os-muted">
           {caseData.briefingStyle === "group" ? `${caseData.characters[0]!.name} te ha añadido al grupo` : "Grupo de la oficina"}
         </li>
       </MessageList>
       <footer className="border-t border-os-border p-3">
-        {caseData.briefingStyle === "group" && !briefingDone && state.status === "playing" ? (
+        {leadsHere && !briefingDone && state.status === "playing" ? (
           <BriefingControls />
+        ) : leadsHere ? (
+          <Objectives caseData={caseData} state={state} />
         ) : (
           <button type="button" onClick={() => openChat("boss")} className="w-full rounded-lg border border-os-border px-3 py-2 text-sm hover:bg-os-text/10">
             Ver objetivos y pistas
@@ -145,6 +162,15 @@ function GroupChat({ caseData, state }: { caseData: CaseData; state: GameState }
         )}
       </footer>
     </>
+  );
+}
+
+function Points({ caseData, state }: { caseData: CaseData; state: GameState }) {
+  const score = computeScore(caseData, state);
+  return (
+    <p className="shrink-0 rounded-full bg-os-surface-2 px-3 py-1 text-sm font-semibold tabular-nums" aria-label={`Puntos: ${score}`}>
+      🏅 {score}
+    </p>
   );
 }
 

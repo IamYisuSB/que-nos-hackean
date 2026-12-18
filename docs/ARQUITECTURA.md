@@ -67,7 +67,7 @@ Solo aparece en los casos con `access`. No tiene que ver con las cuentas reales 
 - `packages/engine/src/worm.ts`: elige el siguiente equipo que se contagia. Hace falta uno infectado y conectado, y otro conectado y sin actualizar. No hay azar: con las mismas acciones salta siempre igual.
 - `apps/web/src/apps/MachineControls.tsx`: controles de cada equipo en la app Red. Solo se hace una tarea a la vez.
 - `groupChat` en el caso: con `locked`, el grupo sale con candado y una excusa (niveles 1 a 4). Con `script`, la conversación llega sola con el tiempo.
-- `briefingStyle: "group"`: la introducción ocurre en el grupo y el reloj no corre hasta que termina.
+- `briefingStyle: "group"`: la introducción ocurre en el grupo y el reloj no corre hasta que termina. Todo el caso pasa allí: los objetivos, los puntos, las pistas, las guías y los avisos de Paco salen en el grupo (`inGroup` en el motor), y su chat privado solo ofrece volver al grupo. Así el jugador no se pierde la conversación de la oficina, que es justo donde están las pistas del gusano.
 - `doneWhen` en un objetivo: se marca y se desmarca solo, según el estado de los equipos.
 - `hackerTrace`: la firma del hacker que sale en el informe y une los niveles.
 

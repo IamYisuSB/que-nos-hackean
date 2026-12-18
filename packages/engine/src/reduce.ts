@@ -409,7 +409,7 @@ function applyAction(ctx: Ctx, action: GameAction) {
       if (index === -1) reject(`${c.characters[0]!.name.split(" ")[0]} no tiene más pistas ahora mismo.`);
       s.hintsUsed.push(index);
       addScore(ctx, "Pediste una pista", c.scoring.hint);
-      say(ctx, c.characters[0]!.id, c.hints[index]!.text);
+      say(ctx, c.characters[0]!.id, c.hints[index]!.text, undefined, inGroup(c));
       return;
     }
 
@@ -575,7 +575,7 @@ function guideNext(ctx: Ctx) {
   const next = objectives.find((o, i) => !done(o.id) && (o.required || !objectives.slice(i + 1).some((later) => done(later.id))));
   if (!next?.guide || s.objectivesGuided.includes(next.id)) return;
   s.objectivesGuided.push(next.id);
-  say(ctx, next.guide.from, next.guide.text);
+  say(ctx, next.guide.from, next.guide.text, undefined, inGroup(c));
 }
 
 /** Todo marcado pero algo no está a salvo: el jefe dice qué, una vez por cada situación distinta. */
@@ -583,12 +583,17 @@ function explainSafety(ctx: Ctx, issues: string[]) {
   const key = issues.join("|");
   if (issues.length === 0 || ctx.s.safetyNotice === key) return;
   ctx.s.safetyNotice = key;
-  say(ctx, ctx.c.characters[0]!.id, `¡Casi lo tienes! Pero aún falta algo: ${joinIssues(issues)}.`);
+  say(ctx, ctx.c.characters[0]!.id, `¡Casi lo tienes! Pero aún falta algo: ${joinIssues(issues)}.`, undefined, inGroup(ctx.c));
 }
 
 /** Objetivos que se ven: los normales y los de `showWhen` que ya han aparecido. */
 export function visibleObjectives(c: CaseData, s: GameState) {
   return c.objectives.filter((o) => !o.showWhen || s.objectivesShown.includes(o.id));
+}
+
+/** En los casos que transcurren en el grupo, las guías, pistas y avisos del jefe también van al grupo. */
+function inGroup(c: CaseData) {
+  return c.briefingStyle === "group";
 }
 
 function say(ctx: Ctx, from: string, text: string, sticker?: StickerId, group = false) {

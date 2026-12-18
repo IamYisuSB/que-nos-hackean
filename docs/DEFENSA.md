@@ -328,3 +328,25 @@ La regla se dispara una vez, al hacer algo, y deja el objetivo marcado para siem
 **3. ¿Por qué hay objetivos que no se ven al principio?**
 
 Porque enseñarlos desde el principio daría pistas («tu PC tiene un virus» antes de abrir nada) o confundiría («devuelve la cuenta a Lucía» cuando nadie la ha tocado). Aparecen cuando la situación lo pide y ya no se van, para que el jugador vea qué ha provocado.
+
+## Un caso que pasa en el grupo
+
+### Decisiones importantes, explicadas
+
+- **Todo en el mismo sitio.** En el nivel del gusano la introducción ya era en el grupo de la oficina, pero los objetivos, los puntos y las pistas estaban en el chat privado de Paco. Para verlos había que salir del grupo y te perdías lo que decían los compañeros, que es justo de donde salen las pistas de qué equipo está infectado.
+- **Lo decide el caso, no la pantalla.** El motor manda al grupo las guías, las pistas y los avisos del jefe cuando el caso tiene `briefingStyle: "group"`. La interfaz solo pinta los mensajes donde dicen que van.
+- **El chat de Paco no desaparece.** Queda para los mensajes privados y, en este nivel, ofrece un botón para volver al grupo.
+
+### Preguntas
+
+**1. ¿Por qué no basta con mover el panel de objetivos al grupo en la interfaz?**
+
+Porque las pistas y las guías son mensajes que crea el motor, y cada mensaje dice si es del grupo o privado. Si solo movía el panel, al pedir una pista la respuesta habría llegado al chat de Paco y el jugador no la vería. Por eso el cambio empieza en el motor.
+
+**2. ¿Cómo compruebas que en ese nivel no se escapa nada por privado?**
+
+Con un test que juega el nivel entero hasta ganar y comprueba que ningún mensaje es privado. Al escribirlo salieron siete reacciones de Paco en el caso que seguían yendo al chat privado. Las cambié de sitio.
+
+**3. ¿Y en los demás niveles?**
+
+No cambia nada: Paco explica el caso por su chat (o por teléfono), así que los objetivos y las pistas siguen ahí, y el grupo es para lo que comentan los compañeros.
