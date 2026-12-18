@@ -1,14 +1,14 @@
-import type { CaseSummary, RankingLevel } from "@hle/shared";
+import { type CaseSummary, type RankingLevel, volumeOf } from "@hle/shared";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { AccountsIcon, CroquetaLogo, LockIcon, MailIcon, PhoneIcon, PrinterIcon, SmsIcon, WormIcon } from "../os/icons.tsx";
-import { CheckIcon, FilmIcon, LockSmallIcon, PlayIcon, RepeatIcon, SwapIcon, TrophyIcon, UserIcon, WrenchIcon } from "./lobbyIcons.tsx";
+import { CheckIcon, FilmIcon, LockSmallIcon, PlayIcon, RepeatIcon, TrophyIcon, UserIcon, WrenchIcon } from "./lobbyIcons.tsx";
 import type { LevelResult } from "./player.ts";
 import { TOMES, useLobby } from "./useLobby.tsx";
 import { GameLogo, WebFrame } from "./WebFrame.tsx";
 
-/** Portada clásica: cabecera con el jugador, logo y botón principal, niveles por tomo y pie. */
-export function LobbyScreen({ onSwitchVariant }: { onSwitchVariant?: () => void }) {
+/** Portada: logo, botón principal y progreso; niveles por tomo; barra de opciones (derecha en PC, abajo en el móvil) y pie. */
+export function LobbyScreen() {
   const {
     data,
     error,
@@ -41,36 +41,33 @@ export function LobbyScreen({ onSwitchVariant }: { onSwitchVariant?: () => void 
     <WebFrame>
       {overlays}
 
-      <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 p-4 sm:p-5 lg:px-8">
-        {/* Cabecera: quién juega, cuánto lleva y el ranking. */}
-        <nav aria-label="Tu partida" className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
-          <span className="lobby-chip">
-            <UserIcon className="size-4 text-foreground/60" /> {name ? <strong className="text-foreground">{name}</strong> : "Sin nombre"}
-            <button type="button" onClick={() => setDialog("name")} className="font-semibold text-primary underline-offset-4 hover:underline">
-              {name ? "Cambiar" : "Ponerte uno"}
-            </button>
-          </span>
-          <button type="button" className="lobby-chip lobby-chip-button" onClick={() => setDialog("ranking")} disabled={!data}>
-            <TrophyIcon className="size-4 text-foreground/60" /> Ranking
+      <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 p-4 pb-28 sm:p-5 sm:pb-28 lg:px-8 lg:pr-28 lg:pb-5">
+        {/* Barra de opciones, como la de una app: a la derecha en PC y abajo en el móvil. */}
+        <nav aria-label="Opciones" className="lobby-rail">
+          <button type="button" className="lobby-rail-item" onClick={() => setDialog("name")} aria-label={name ? `Jugador: ${name}. Cambiar nombre` : "Ponerte un nombre"}>
+            <UserIcon />
+            <span>{name || "Tu nombre"}</span>
+          </button>
+          <button type="button" className="lobby-rail-item" onClick={() => setDialog("ranking")} disabled={!data}>
+            <TrophyIcon />
+            <span>Ranking</span>
           </button>
           {finaleSeen && (
-            <button type="button" className="lobby-chip lobby-chip-button" onClick={showFinale}>
-              <FilmIcon className="size-4 text-foreground/60" /> Ver el final
+            <button type="button" className="lobby-rail-item" onClick={showFinale}>
+              <FilmIcon />
+              <span>Ver el final</span>
             </button>
           )}
           {import.meta.env.DEV && (
             <button
               type="button"
-              className="lobby-chip lobby-chip-button border-dashed"
+              className="lobby-rail-item lobby-rail-dev"
               title="Solo en desarrollo: no sale en la web publicada"
+              aria-label={`Tomos: ${devUnlock ? "todos abiertos" : "normal"}`}
               onClick={toggleDevUnlock}
             >
-              <WrenchIcon className="size-4 text-foreground/60" /> Tomos: {devUnlock ? "todos abiertos" : "normal"}
-            </button>
-          )}
-          {import.meta.env.DEV && onSwitchVariant && (
-            <button type="button" className="lobby-chip lobby-chip-button border-dashed" title="Solo en desarrollo: cambia a la otra portada" onClick={onSwitchVariant}>
-              <SwapIcon className="size-4 text-foreground/60" /> Portada: clásica
+              <WrenchIcon />
+              <span>{devUnlock ? "Cerrar tomos" : "Abrir tomos"}</span>
             </button>
           )}
         </nav>
@@ -94,13 +91,13 @@ export function LobbyScreen({ onSwitchVariant }: { onSwitchVariant?: () => void 
                   {active ? "A medias" : "Siguiente"}: nivel {(active?.case ?? next)!.difficulty} · {(active?.case ?? next)!.title}
                 </p>
               )}
-              {data && data.cases.length > 0 && <ProgressBar won={wonCount} total={data.cases.length} />}
+              {data && data.cases.length > 0 && <ProgressCard cases={data.cases} progress={progress} nextSlug={active?.case.slug ?? next?.slug} won={wonCount} />}
             </div>
           </header>
 
           <section aria-labelledby="levels-title" className="grid min-w-0 gap-4">
             <div className="flex items-center justify-between gap-3">
-              <h2 id="levels-title" className="min-w-0 text-sm font-bold tracking-[0.25em] text-primary uppercase">
+              <h2 id="levels-title" className="min-w-0 text-sm font-bold tracking-[0.15em] whitespace-nowrap text-primary uppercase sm:tracking-[0.25em]">
                 Elige tu nivel
               </h2>
               <TomeTabs tome={tome} onChange={setTome} isLocked={(i) => !unlocked(i + 1)} />
@@ -205,18 +202,45 @@ function TomeTabs({ tome, onChange, isLocked }: { tome: number; onChange: (tome:
   );
 }
 
-/** Cuánto lleva el jugador: barra y texto. */
-function ProgressBar({ won, total }: { won: number; total: number }) {
+/** Cuadro de progreso: cuántos niveles lleva y una barra con un tramo por nivel (superado, el que toca, pendiente). */
+function ProgressCard({ cases, progress, nextSlug, won }: { cases: CaseSummary[]; progress: Record<string, LevelResult>; nextSlug: string | undefined; won: number }) {
+  const total = cases.length;
   const percent = Math.round((won / total) * 100);
+  const sorted = [...cases].sort((a, b) => a.difficulty - b.difficulty);
   return (
-    <div className="mt-1 grid gap-1.5">
-      <div className="lobby-progress" role="progressbar" aria-label={`Niveles superados: ${won} de ${total}`} aria-valuemin={0} aria-valuemax={total} aria-valuenow={won}>
-        <span style={{ width: `${percent}%` }} />
+    <section aria-label="Tu progreso" className="progress-card mt-2 text-left">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-xs font-bold tracking-[0.2em] text-primary uppercase">Tu progreso</p>
+        <p className="text-sm font-bold text-foreground/80 tabular-nums">{percent}%</p>
       </div>
-      <p className="text-xs text-foreground/65">
-        <strong className="text-foreground tabular-nums">{won}/{total}</strong> niveles superados · <span className="tabular-nums">{percent}%</span>
+      <p className="mt-1 flex items-baseline gap-2">
+        <strong className="text-4xl leading-none font-black tabular-nums">
+          {won}
+          <span className="text-2xl text-foreground/45">/{total}</span>
+        </strong>
+        <span className="text-sm text-foreground/70">niveles superados</span>
       </p>
-    </div>
+      <div className="progress-segments mt-3" role="progressbar" aria-label={`Niveles superados: ${won} de ${total}`} aria-valuemin={0} aria-valuemax={total} aria-valuenow={won}>
+        {sorted.map((c, i) => {
+          const state = progress[c.slug]?.won ? "won" : c.slug === nextSlug ? "next" : "todo";
+          // Un hueco más ancho separa los tomos.
+          const newTome = i > 0 && volumeOf(c.difficulty) !== volumeOf(sorted[i - 1]!.difficulty);
+          return <span key={c.slug} className={`progress-segment progress-${state} ${newTome ? "ml-2" : ""}`} title={`Nivel ${c.difficulty}: ${c.title}`} />;
+        })}
+      </div>
+      <p className="mt-2 text-xs text-foreground/65">
+        {TOMES.map((t, i) => {
+          const inTome = sorted.filter((c) => volumeOf(c.difficulty) === i + 1);
+          if (inTome.length === 0) return null;
+          const done = inTome.filter((c) => progress[c.slug]?.won).length;
+          return (
+            <span key={t.name} className="mr-3 inline-block">
+              {t.name}: <strong className="text-foreground tabular-nums">{done}/{inTome.length}</strong>
+            </span>
+          );
+        })}
+      </p>
+    </section>
   );
 }
 

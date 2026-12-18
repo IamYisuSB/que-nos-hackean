@@ -38,7 +38,7 @@ Al ganar el nivel 6 salta el vídeo final. Se puede saltar, y volver a ver desde
 
 #### Tomo 2
 
-En la portada, el botón «Tomo 2 ›» desliza las tarjetas. El tomo 2 se abre al superar el nivel 6. (Para probar en local, `bun run dev` muestra arriba el botón «🔧 Tomos», que abre todos los tomos; en la web publicada no aparece).
+En la portada, las pestañas «Tomo 1 | Tomo 2» deslizan las tarjetas. El tomo 2 se abre al superar el nivel 6. Tu nombre y el ranking están en la barra de opciones: a la derecha en PC y abajo en el móvil. (Para probar en local, `bun run dev` añade a esa barra el botón «Abrir tomos»; en la web publicada no aparece).
 
 7. **Antivirus nuevo, vida nueva:** Paco estrena un antivirus que le recomendó su cuñado, y al móvil de la empresa llega un SMS de «PaqueXpress» que pide 1,99 €. Compáralo con el aviso auténtico, mira a dónde lleva el enlace sin abrirlo, repórtalo y contesta a Lucía en el grupo antes de que pague. Si nadie la avisa a tiempo, o le dices que pague, se pierde el nivel.
 

@@ -406,7 +406,7 @@ Arriba hay una barra con el jugador, los niveles superados y el ranking. Hay un 
 
 **2. ¿Cómo pruebas el tomo 2 sin superar los seis primeros niveles?**
 
-En modo desarrollo sale el botón «🔧 Tomos». Abre todos los tomos y se guarda en el navegador. Solo existe si `import.meta.env.DEV` es verdadero, y Vite quita ese código al compilar para producción: el jugador nunca lo ve.
+En modo desarrollo sale el botón «Abrir tomos» en la barra de opciones. Abre todos los tomos y se guarda en el navegador. Solo existe si `import.meta.env.DEV` es verdadero, y Vite quita ese código al compilar para producción: el jugador nunca lo ve.
 
 **3. ¿Ese atajo no deja hacer trampas en el ranking?**
 
@@ -416,19 +416,19 @@ No. Solo cambia lo que enseña la portada. El servidor vuelve a jugar cada parti
 
 Es un chiste con lección: en la oficina «por fin» cambiaron el PIN, pero solo le dieron la vuelta y lo volvieron a pegar en el pósit. Cambiar una contraseña no sirve de nada si la nueva es igual de fácil y sigue a la vista.
 
-## Dos portadas con la misma lógica
+## Portada: barra de opciones y cuadro de progreso
 
-**1. ¿Cómo pruebas un diseño nuevo de la portada sin perder el anterior?**
+**1. ¿Por qué las opciones van en una barra a la derecha (y abajo en el móvil)?**
 
-La lógica (cargar niveles, tomos abiertos, siguiente nivel, empezar o continuar) está en un hook, `useLobby`. Hay dos componentes que solo pintan: `LobbyScreen` (la clásica) y `LobbyClean` (la limpia). `lobbyVariant.tsx` decide cuál se ve.
+Es el patrón de las apps: una barra fija con icono y nombre, siempre en el mismo sitio. En el móvil va abajo, al alcance del pulgar; en PC, a la derecha, para dejar el centro libre al logo y a los niveles.
 
-**2. ¿Por qué el CSS de la portada limpia va en un archivo aparte con clases «lc-»?**
+**2. ¿Qué enseña el cuadro de progreso?**
 
-Para que no choque con nada y se pueda quitar entero: borrar `LobbyClean.tsx` y `lobby-clean.css`, y dejar solo la clásica en `lobbyVariant.tsx`.
+Cuántos niveles llevas, el porcentaje y una barra con un tramo por nivel: verde si está superado, con borde que parpadea suave si es el que toca, y un hueco entre tomos. Así se ve de un vistazo cuánto falta.
 
-**3. ¿Qué ve el jugador en la web publicada?**
+**3. ¿Dónde está la lógica de la portada?**
 
-La portada que diga `LOBBY_VARIANT`. El botón «🎨 Portada» para cambiar de una a otra solo existe en modo desarrollo.
+En el hook `useLobby`: carga los niveles, decide qué tomos están abiertos y cuál es el siguiente, y empieza o continúa partidas. `LobbyScreen` solo pinta. Llegamos a probar una segunda portada con la misma lógica y la descartamos: bastó con borrar sus archivos.
 
 **Extra. ¿Qué es unslop-ui y qué cogiste de ahí?**
 

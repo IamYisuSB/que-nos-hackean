@@ -57,8 +57,3 @@ export const WrenchIcon = ({ className }: P) => (
     <path d="M14.5 6.5a4 4 0 0 0 5 5l-8 8a2.1 2.1 0 0 1-3-3l8-8a4 4 0 0 0-2-2Z" />
   </Line>
 );
-export const SwapIcon = ({ className }: P) => (
-  <Line className={className}>
-    <path d="M4 8h14m-4-4 4 4-4 4M20 16H6m4-4-4 4 4 4" />
-  </Line>
-);
