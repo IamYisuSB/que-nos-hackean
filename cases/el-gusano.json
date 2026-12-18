@@ -6,6 +6,7 @@
   "difficulty": 5,
   "scoring": { "start": 1000, "hint": -50, "dangerous": -150, "encrypted": 0, "paidRansom": 0, "reported": 100, "clean": 0 },
   "playerMachine": "pc-1",
+  "clock": { "weekday": "martes", "time": "09:15" },
   "characters": [
     { "id": "paco", "name": "Paco Gómez", "role": "Jefe" },
     { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },

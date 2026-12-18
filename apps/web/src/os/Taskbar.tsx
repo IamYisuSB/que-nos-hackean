@@ -1,7 +1,8 @@
 import { APP_REGISTRY } from "../apps/registry.tsx";
+import { useGameNow } from "../game/useGameClock.ts";
 import { usePlayerMachine } from "../game/store.ts";
 import { APP_META } from "./appMeta.ts";
-import { formatDate, formatTime, useNetworkStatus, useNow } from "./hooks.ts";
+import { formatDate, formatTime, useNetworkStatus } from "./hooks.ts";
 import { BellIcon, CroquetaLogo, HomeIcon, NetworkIcon } from "./icons.tsx";
 import { useOs } from "./store.ts";
 import { focusWindowElement } from "./Window.tsx";
@@ -17,7 +18,7 @@ export function Taskbar({ isMobile }: { isMobile: boolean }) {
   // Si el jugador aísla el equipo, la red del PC simulado aparece desconectada.
   const isolated = usePlayerMachine()?.isolated ?? false;
   const network = isolated ? "offline" : serverStatus;
-  const now = useNow();
+  const now = useGameNow();
 
   return (
     <nav

@@ -15,6 +15,7 @@
     "spread": -250
   },
   "playerMachine": "pc-lucia",
+  "clock": { "weekday": "lunes", "time": "08:05" },
   "user": { "name": "Lucía Pérez", "role": "Contabilidad", "address": "contabilidad@croquetas-digitales.example" },
   "characters": [
     { "id": "paco", "name": "Paco Gómez", "role": "Jefe" },

@@ -14,6 +14,7 @@
     "clean": 200
   },
   "playerMachine": "pc-1",
+  "clock": { "weekday": "miércoles", "time": "09:45" },
   "characters": [{ "id": "paco", "name": "Paco Gómez", "role": "Jefe" }],
   "groupChat": { "name": "Oficina 🥐", "locked": "Paco te añadirá cuando pases el periodo de prueba." },
   "hackerTrace": "Dentro del adjunto había una firma escondida: «C. Q.».",

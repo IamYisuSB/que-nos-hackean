@@ -205,6 +205,13 @@ export const caseSchema = z
       theft: z.number().int().max(0).optional(),
     }),
     playerMachine: id,
+    /** Día y hora en que empieza el caso: el reloj del PC arranca ahí. Si falta, marca la hora real. */
+    clock: z
+      .object({
+        weekday: z.enum(["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]),
+        time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+      })
+      .optional(),
     /** Dueño del PC donde se juega. Si falta, es el de Alex. */
     user: z.object({ name: shortText, role: shortText, address: fictionalEmail }).optional(),
     /** El primero es quien explica los objetivos y da las pistas. `outsider`: no está en el grupo de la oficina. */

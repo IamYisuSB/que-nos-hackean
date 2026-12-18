@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useGameTime } from "../game/useGameClock.ts";
 import { Sticker } from "../game/Sticker.tsx";
 import { formatTime, useIsMobile } from "./hooks.ts";
 import { BellIcon, CloseIcon } from "./icons.tsx";
@@ -90,6 +91,7 @@ function Toast({ notification }: { notification: OsNotification }) {
 export function NotificationCenter() {
   const open = useOs((s) => s.notificationPanelOpen);
   const notifications = useOs((s) => s.notifications);
+  const toGameTime = useGameTime();
   const { setNotificationPanelOpen, clearNotifications } = useOs.getState();
 
   useEffect(() => {
@@ -125,7 +127,7 @@ export function NotificationCenter() {
               <li key={n.id} className="rounded-lg p-2 hover:bg-os-text/5">
                 <div className="flex items-baseline justify-between gap-2">
                   <p className="text-sm font-semibold">{n.title}</p>
-                  <time className="shrink-0 text-xs text-os-muted">{formatTime(new Date(n.createdAt))}</time>
+                  <time className="shrink-0 text-xs text-os-muted">{formatTime(toGameTime(new Date(n.createdAt)))}</time>
                 </div>
                 <p className="text-sm text-os-muted">{n.body}</p>
               </li>
