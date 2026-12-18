@@ -49,7 +49,7 @@ export const FOLDERS = ["Documentos", "Descargas", "Escritorio"] as const;
 export const STICKERS = ["suspicious", "trap", "under-control", "croquetonks", "reported", "press-f", "ola-ke-ase", "not-me"] as const;
 export type StickerId = (typeof STICKERS)[number];
 /** Fotos que puede traer un caso. La imagen está en la web (apps/PhoneApp.tsx): un caso nunca trae URL de imágenes. */
-export const PHOTOS = ["cartel-cafeteria", "usb-aparcamiento"] as const;
+export const PHOTOS = ["cartel-cafeteria", "usb-aparcamiento", "croquetas-bar"] as const;
 export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "antivirus"] as const;
 /** Niveles por tomo: el tomo de un nivel sale de su número (1-6, tomo 1; 7-12, tomo 2...). */
 export const LEVELS_PER_VOLUME = 6;
@@ -107,6 +107,11 @@ export const ACTION_TYPES = [
   "AV_SCAN",
   /** Pasar un enlace o un QR por el antivirus del caso. */
   "AV_CHECK_LINK",
+  /** Contestar «Sí, soy yo» o «No» a las peticiones de inicio de sesión del móvil (`target`: la cuenta). */
+  "MFA_APPROVE",
+  "MFA_DENY",
+  /** Ver los detalles de un programa en Ajustes → Programas instalados. */
+  "INSPECT_PROGRAM",
   "USE_HINT",
   "FINISH",
 ] as const;
@@ -154,6 +159,12 @@ export const conditionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("linkAvChecked"), link: id, value: z.boolean() }),
   /** Alguien ha dado la contraseña de esta cuenta. */
   z.object({ type: z.literal("accountCompromised"), account: id, value: z.boolean() }),
+  /** Ya han llegado al menos `min` peticiones de «¿Eres tú?» al móvil. */
+  z.object({ type: z.literal("mfaPushes"), min: z.number().int().min(1) }),
+  /** Se ha contestado «No» a alguna petición de «¿Eres tú?». */
+  z.object({ type: z.literal("mfaDenied"), value: z.boolean() }),
+  /** El pago ya ha llegado al banco. */
+  z.object({ type: z.literal("paymentArrived"), payment: id, value: z.boolean() }),
 ]);
 export type Condition = z.infer<typeof conditionSchema>;
 
@@ -170,8 +181,11 @@ export const effectSchema = z.discriminatedUnion("effect", [
   z.object({ effect: z.literal("LOSE"), reason: shortText }),
   /** Apunte en el historial del antivirus del caso. */
   z.object({ effect: z.literal("AV_LOG"), text: shortText }),
-  /** Alguien da su contraseña: el intruso puede entrar con la cuenta hasta que se proteja. Resta `cost`. */
-  z.object({ effect: z.literal("COMPROMISE_ACCOUNT"), account: id, cost: z.number().int().max(0) }),
+  /**
+   * Alguien da su contraseña: el intruso puede entrar con la cuenta hasta que se proteja. Resta `cost`.
+   * Con `loseAfterMs`, si la cuenta sigue abierta pasado ese tiempo, el intruso se lleva los datos y se pierde.
+   */
+  z.object({ effect: z.literal("COMPROMISE_ACCOUNT"), account: id, cost: z.number().int().max(0), loseAfterMs: z.number().int().min(1000).max(MAX_GAME_MS).optional() }),
 ]);
 export type Effect = z.infer<typeof effectSchema>;
 
@@ -339,6 +353,43 @@ export const caseSchema = z
           fraud: z.boolean(),
           /** Puntos que resta equivocarse: pagar una estafa o rechazar un pago auténtico. */
           cost: z.number().int().max(0),
+          /** Llega durante la partida, con un aviso (`notice`). Sin `afterMs`, ya está al empezar. */
+          afterMs: z.number().int().min(0).max(MAX_GAME_MS).optional(),
+          notice: z.object({ title: shortText, text }).optional(),
+        }),
+      )
+      .optional(),
+    /**
+     * Avalancha de «¿Eres tú?» (fatiga de MFA): alguien tiene la contraseña de `account` y pide permiso para entrar
+     * una y otra vez, esperando que alguien diga «Sí» por cansancio. Llegan al móvil de la empresa cada `everyMs`,
+     * hasta `max`, y paran cuando la cuenta se bloquea o alguien dice «Sí» (eso resta `cost` y le deja entrar).
+     */
+    mfa: z
+      .object({
+        account: id,
+        place: shortText,
+        ip: fictionalIpSchema,
+        startAfterMs: z.number().int().min(0).max(MAX_GAME_MS),
+        everyMs: z.number().int().min(1000).max(MAX_GAME_MS),
+        max: z.number().int().min(1).max(50),
+        cost: z.number().int().max(0),
+        /** Si se dice «Sí» y la cuenta sigue abierta pasado este tiempo, el intruso se lleva los datos y se pierde. */
+        loseAfterMs: z.number().int().min(1000).max(MAX_GAME_MS).optional(),
+      })
+      .optional(),
+    /** Programas instalados (Ajustes). `active: false`: está desactivado. Todo es simulado. */
+    programs: z
+      .array(
+        z.object({
+          id,
+          name: shortText,
+          vendor: shortText,
+          version: shortText,
+          installedAt: shortText,
+          installedBy: shortText,
+          active: z.boolean(),
+          /** Detalle que sale al mirar el programa (por ejemplo, cuándo se desactivó). */
+          note: shortText.optional(),
         }),
       )
       .optional(),
@@ -502,8 +553,8 @@ export const caseSchema = z
         name: shortText,
         process: shortText,
         encryptAfterMs: z.number().int().min(1000).max(MAX_GAME_MS).optional(),
-        /** Si el equipo sigue conectado pasado este tiempo, el virus salta a otro: aviso y penalización. */
-        spread: z.object({ afterMs: z.number().int().min(1000).max(MAX_GAME_MS), title: shortText, text }).optional(),
+        /** Si el equipo sigue conectado pasado este tiempo, el virus salta a otro: aviso y penalización. Con `loseReason`, además se pierde. */
+        spread: z.object({ afterMs: z.number().int().min(1000).max(MAX_GAME_MS), title: shortText, text, loseReason: shortText.optional() }).optional(),
         /** Síntomas visibles tras la infección: un aviso del sistema (`title`) o un mensaje de un personaje (`from`). */
         symptoms: z
           .array(
@@ -570,6 +621,7 @@ export const caseSchema = z
       character: new Set(c.characters.map((ch) => ch.id)),
       device: new Set(c.network?.devices.map((d) => d.id)),
       account: new Set(c.access?.accounts.map((a) => a.id)),
+      program: new Set(c.programs?.map((p) => p.id)),
       payment: new Set(c.payments?.map((p) => p.id)),
       contact: new Set(c.contacts?.map((p) => p.id)),
       call: new Set(c.calls?.map((p) => p.id)),
@@ -613,6 +665,9 @@ export const caseSchema = z
       CHAT_REPLY: "chatReply",
       AV_SCAN: "machine",
       AV_CHECK_LINK: "link",
+      MFA_APPROVE: "account",
+      MFA_DENY: "account",
+      INSPECT_PROGRAM: "program",
     };
     const checkTarget = (action: ActionType, target: string, path: (string | number)[]) => {
       const kind = ACTION_TARGET[action];
@@ -647,6 +702,7 @@ export const caseSchema = z
       if (e.afterCompromised) check("account", e.afterCompromised, ["access", "log", i]);
     });
     c.access?.warnings.forEach((w, i) => check("character", w.from, ["access", "warnings", i]));
+    if (c.mfa) check("account", c.mfa.account, ["mfa", "account"]);
     if (c.access?.theft && c.scoring.theft === undefined)
       ctx.addIssue({ code: "custom", message: "Un robo de datos necesita scoring.theft", path: ["scoring"] });
     if (c.rules.some((r) => r.when.action === "AV_CHECK_LINK") && !c.antivirus) ctx.addIssue({ code: "custom", message: "AV_CHECK_LINK necesita antivirus", path: ["rules"] });
@@ -730,6 +786,7 @@ export type CaseSms = NonNullable<CaseData["sms"]>[number];
 export type CaseAntivirus = NonNullable<CaseData["antivirus"]>;
 export type CaseLink = z.infer<typeof linkSchema>;
 export type CasePhoto = z.infer<typeof photoSchema>;
+export type CaseProgram = NonNullable<CaseData["programs"]>[number];
 export type CaseQr = NonNullable<CasePhoto["qrs"]>[number];
 export type PhotoId = (typeof PHOTOS)[number];
 

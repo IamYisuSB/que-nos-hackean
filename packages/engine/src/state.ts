@@ -92,8 +92,13 @@ export interface GameState {
   /** Último aviso de «falta dejarlo todo a salvo», para no repetirlo. */
   safetyNotice: string | null;
   /** `compromisedAt`: cuándo alguien dio la contraseña (null si nadie la ha dado). */
-  accounts: Record<string, { status: AccountStatus; firstBlockedAt: number | null; compromisedAt: number | null }>;
+  /** `loseAt`: si a esa hora la cuenta robada sigue abierta, el intruso se lleva los datos y se pierde. */
+  accounts: Record<string, { status: AccountStatus; firstBlockedAt: number | null; compromisedAt: number | null; loseAt: number | null }>;
   payments: Record<string, PaymentStatus>;
+  /** Pagos que ya han llegado al banco. */
+  paymentsArrived: string[];
+  /** Peticiones de «¿Eres tú?»: cuántas han llegado, cuántas se han contestado y cuántas veces se ha dicho «No». */
+  mfa: { shown: number; answered: number; denied: number };
   /** Se ha enviado dinero a un estafador en algún momento. */
   everScammed: boolean;
   call: CallState | null;
@@ -155,8 +160,10 @@ export function createInitialState(caseData: CaseData): GameState {
     safetyNotice: null,
     deviceIps: Object.fromEntries((caseData.network?.devices ?? []).map((d) => [d.id, d.ip])),
     networkScanned: false,
-    accounts: Object.fromEntries((caseData.access?.accounts ?? []).map((a) => [a.id, { status: "active", firstBlockedAt: null, compromisedAt: null }])),
+    accounts: Object.fromEntries((caseData.access?.accounts ?? []).map((a) => [a.id, { status: "active", firstBlockedAt: null, compromisedAt: null, loseAt: null }])),
     payments: Object.fromEntries((caseData.payments ?? []).map((p) => [p.id, "pending"])),
+    paymentsArrived: (caseData.payments ?? []).filter((p) => p.afterMs === undefined).map((p) => p.id),
+    mfa: { shown: 0, answered: 0, denied: 0 },
     everScammed: false,
     call: null,
     callsDone: [],

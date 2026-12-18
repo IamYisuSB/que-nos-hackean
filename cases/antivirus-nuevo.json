@@ -100,7 +100,7 @@
       "replies": [
         {
           "id": "warn-lucia-ok",
-          "text": "¡Quieta, Lucía! Es falso: el enlace no es de paquexpress.example. No pagues ni metas datos. Bórralo.",
+          "text": "¡Quieta, Lucía! El enlace no termina en paquexpress.example: es falso. No pagues ni metas datos.",
           "ok": true,
           "lines": [
             { "from": "lucia", "text": "¡Uf! Menos mal que lo has dicho. Borrado. 🙌" },
@@ -109,14 +109,14 @@
         },
         {
           "id": "warn-lucia-pay",
-          "text": "Si es solo 1,99 €, págalo y no te compliques.",
+          "text": "Son solo 1,99 € y el paquete existe: págalo con la tarjeta de empresa y que no lo devuelvan.",
           "ok": false,
           "lines": [{ "from": "lucia", "text": "¡Hecho, pagado! Oye… ¿por qué me piden ahora el PIN de la tarjeta? 😰" }],
           "effects": [{ "effect": "LOSE", "reason": "le dijiste a Lucía que pagara en la página falsa" }]
         },
         {
           "id": "warn-lucia-av",
-          "text": "Tranquila, el antivirus nuevo seguro que lo bloquea solo.",
+          "text": "Tranquila, ahora tenemos TortillaGuard: si la página fuera mala, la bloquearía él solo.",
           "ok": false,
           "cost": -100,
           "reason": "Lo dejaste todo en manos del antivirus",
@@ -148,7 +148,7 @@
         },
         {
           "id": "tell-paco-wow",
-          "text": "¡Una maravilla! Ha limpiado 347 amenazas en un momento.",
+          "text": "¡Una maravilla! 347 amenazas en 2 segundos: se nota que es de pago, va más rápido que el otro.",
           "ok": false,
           "lines": [{ "from": "paco", "text": "¿Verdad? ¡Ya te dije que mi cuñado es un sabio!" }]
         }
@@ -213,22 +213,22 @@
   "objectives": [
     {
       "id": "check-link",
-      "text": "Mira a dónde lleva el enlace del SMS nuevo, sin abrirlo",
+      "text": "Averigua si el SMS nuevo de PaqueXpress es de verdad",
       "required": true
     },
     {
       "id": "report-sms",
-      "text": "Reporta el SMS falso desde el móvil",
+      "text": "Reporta el SMS falso",
       "required": true,
       "doneWhen": [{ "type": "smsReported", "sms": "sms-fake", "value": true }],
-      "guide": { "from": "paco", "text": "¿Lo ves? No termina en «paquexpress.example». Repórtalo como fraude desde el móvil." }
+      "guide": { "from": "paco", "text": "TortillaGuard no ha dicho nada de ese SMS… Si tú ves algo raro, que conste en algún sitio." }
     },
     {
       "id": "warn-lucia",
       "text": "Que nadie de la oficina pague el SMS falso",
       "required": true,
       "doneWhen": [{ "type": "promptDone", "prompt": "warn-lucia", "value": true }],
-      "guide": { "from": "paco", "text": "Ojo, que ese SMS habrá llegado a más gente. Vigila el grupo de la oficina." }
+      "guide": { "from": "paco", "text": "Ese SMS le habrá llegado a más gente de la oficina, ¿no?" }
     },
     {
       "id": "tell-paco",
@@ -242,7 +242,7 @@
       "text": "Notifica el incidente desde TortillaGuard",
       "required": true,
       "doneWhen": [{ "type": "incidentReported", "value": true }],
-      "guide": { "from": "paco", "text": "¡Bien hecho! Último paso: ahora todo va por TortillaGuard. En la pestaña «Incidente», pulsa «Notificar incidente»." }
+      "guide": { "from": "paco", "text": "Ahora TortillaGuard dice que él lleva lo de los incidentes. Avísale de lo que ha pasado, ¿no?" }
     }
   ],
   "signals": [

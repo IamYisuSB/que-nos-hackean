@@ -86,12 +86,23 @@ describe("caso 8: el QR de la cafetería", () => {
     expect(s.accounts.lucia!.compromisedAt).toBe(DEADLINE);
     expect(s.scoreLog.at(-1)).toMatchObject({ reason: "Dieron la contraseña de Lucía Pérez", delta: -200 });
     expect(s.objectivesShown).toContain("protect-lucia");
-    // Paco lo explica en cuanto pasa.
-    expect(s.messages.some((m) => m.from === "paco" && m.text.includes("Cuentas"))).toBe(true);
+    // Paco avisa en cuanto pasa, pero no dice dónde hay que tocar.
+    expect(s.messages.some((m) => m.from === "paco" && m.text.includes("rápido"))).toBe(true);
+    expect(s.messages.some((m) => m.from === "paco" && m.text.includes("Cuentas"))).toBe(false);
     // El acceso del intruso sale un poco después.
     expect(visibleAccessLog(caseData, s).some((e) => e.ip === "203.0.113.58")).toBe(false);
     const later = state(...checkAndReport, ["TICK", undefined, LUCIA_ASKS], ["TICK", undefined, DEADLINE], ["TICK", undefined, DEADLINE + 15_000]);
     expect(visibleAccessLog(caseData, later).some((e) => e.ip === "203.0.113.58")).toBe(true);
+  });
+
+  test("si su cuenta sigue abierta 90 segundos después, el intruso se lleva los datos y se pierde", () => {
+    const steps: Step[] = [...checkAndReport, ["TICK", undefined, LUCIA_ASKS], ["TICK", undefined, DEADLINE]];
+    const lost = state(...steps, ["TICK", undefined, DEADLINE + 90_000]);
+    expect(lost.status).toBe("lost");
+    expect(lost.failReason).toContain("Lucía");
+    // Bloqueada a tiempo, no pasa nada.
+    const saved = state(...steps, ["BLOCK_ACCOUNT", "lucia"], ["TICK", undefined, DEADLINE + 90_000]);
+    expect(saved.status).toBe("playing");
   });
 
   test("con la contraseña dada, no se gana hasta bloquear y proteger su cuenta", () => {

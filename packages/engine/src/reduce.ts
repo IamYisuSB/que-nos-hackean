@@ -124,6 +124,33 @@ function advanceSms(ctx: Ctx) {
   }
 }
 
+/** Llegan los pagos que tocan, con su aviso. */
+function advancePayments(ctx: Ctx) {
+  for (const p of ctx.c.payments ?? []) {
+    if (p.afterMs === undefined || p.afterMs > ctx.at || ctx.s.paymentsArrived.includes(p.id)) continue;
+    ctx.s.paymentsArrived.push(p.id);
+    if (p.notice) ctx.effects.push({ type: "NOTIFY", title: p.notice.title, text: p.notice.text });
+  }
+}
+
+/** ¿Siguen llegando peticiones de «¿Eres tú?»? Paran si la cuenta se bloquea o si alguien ya ha dejado entrar al intruso. */
+function mfaRunning(c: CaseData, s: GameState): boolean {
+  if (!c.mfa) return false;
+  const account = s.accounts[c.mfa.account];
+  return account !== undefined && account.status === "active" && account.compromisedAt === null;
+}
+
+/** Llega otra petición de «¿Eres tú?» al móvil. */
+function advanceMfa(ctx: Ctx) {
+  const { c, s, at } = ctx;
+  const mfa = c.mfa;
+  if (!mfa) return;
+  while (s.mfa.shown < mfa.max && mfa.startAfterMs + s.mfa.shown * mfa.everyMs <= at && mfaRunning(c, s)) {
+    s.mfa.shown++;
+    ctx.effects.push({ type: "NOTIFY", title: "🔐 ¿Eres tú?", text: `Alguien intenta iniciar sesión como «${mfa.account}» desde ${mfa.place}. Contesta en el móvil.` });
+  }
+}
+
 /** Preguntas del chat a las que se les acaba el tiempo. */
 function advancePrompts(ctx: Ctx) {
   for (const p of ctx.c.chatPrompts ?? []) {
@@ -135,8 +162,22 @@ function advancePrompts(ctx: Ctx) {
   }
 }
 
+/** Una cuenta robada que sigue abierta cuando se acaba su plazo: el intruso se lleva los datos y se pierde. */
+function advanceStolenAccounts(ctx: Ctx) {
+  for (const [id, account] of Object.entries(ctx.s.accounts)) {
+    if (account.loseAt === null || account.loseAt > ctx.at) continue;
+    account.loseAt = null;
+    if (account.status !== "active") continue;
+    const name = ctx.c.access?.accounts.find((a) => a.id === id)?.name ?? id;
+    ctx.s.failReason ??= `el intruso entró con la cuenta de ${name} y se llevó datos de la empresa`;
+  }
+}
+
 function advanceTime(ctx: Ctx) {
+  advanceStolenAccounts(ctx);
   advanceSms(ctx);
+  advancePayments(ctx);
+  advanceMfa(ctx);
   advancePrompts(ctx);
   advanceGroupChat(ctx);
   advanceWorm(ctx);
@@ -163,6 +204,7 @@ function advanceTime(ctx: Ctx) {
       t.spread = true;
       ctx.effects.push({ type: "NOTIFY", title: def.spread.title, text: def.spread.text });
       addScore(ctx, "El virus saltó a otro equipo", c.scoring.spread ?? 0);
+      if (def.spread.loseReason) s.failReason ??= def.spread.loseReason;
     }
 
     if (def.type === "ransomware" && def.encryptAfterMs !== undefined && machine?.status === "infected" && sinceInfection >= def.encryptAfterMs) {
@@ -268,6 +310,25 @@ function applyAction(ctx: Ctx, action: GameAction) {
       for (const effect of reply.effects ?? []) applyEffect(ctx, effect);
       return;
     }
+
+    case "MFA_APPROVE":
+    case "MFA_DENY": {
+      const mfa = need(c.mfa, "La petición");
+      if (target !== mfa.account || s.mfa.answered >= s.mfa.shown) reject("No hay ninguna petición por contestar.");
+      if (s.accounts[mfa.account]!.compromisedAt !== null) reject("Ya se ha dejado entrar a alguien con esta cuenta.");
+      // Una respuesta contesta todas las que estaban esperando.
+      s.mfa.answered = s.mfa.shown;
+      if (action.type === "MFA_DENY") s.mfa.denied++;
+      else compromise(ctx, mfa.account, mfa.cost, "Aprobaste un inicio de sesión que no era de", mfa.loseAfterMs);
+      return;
+    }
+
+    case "INSPECT_PROGRAM":
+      need(
+        c.programs?.find((p) => p.id === target),
+        "El programa",
+      );
+      return;
 
     case "AV_SCAN": {
       const av = need(c.antivirus, "El antivirus");
@@ -445,6 +506,7 @@ function applyAction(ctx: Ctx, action: GameAction) {
       );
       const status = s.payments[payment.id]!;
       const approve = action.type === "APPROVE_PAYMENT";
+      if (!s.paymentsArrived.includes(payment.id)) reject("El pago no existe.");
       if (status === "approved" || status === "stopped") reject("Ese pago ya se envió. Si fue un error, llama al banco cuanto antes.");
       if (!approve && status === "rejected") reject("Ese pago ya está rechazado.");
       s.payments[payment.id] = approve ? "approved" : "rejected";
@@ -551,6 +613,12 @@ function conditionsHold(ctx: Ctx, conditions: Condition[]): boolean {
         return s.linksAvChecked.includes(cond.link) === cond.value;
       case "accountCompromised":
         return (s.accounts[cond.account]!.compromisedAt !== null) === cond.value;
+      case "mfaPushes":
+        return s.mfa.shown >= cond.min;
+      case "mfaDenied":
+        return s.mfa.denied > 0 === cond.value;
+      case "paymentArrived":
+        return s.paymentsArrived.includes(cond.payment) === cond.value;
     }
   });
 }
@@ -589,17 +657,22 @@ function applyEffect(ctx: Ctx, effect: Effect) {
     case "AV_LOG":
       s.avLog.push({ at: ctx.at, text: effect.text });
       return;
-    case "COMPROMISE_ACCOUNT": {
-      const account = s.accounts[effect.account]!;
-      if (account.compromisedAt !== null) return;
-      account.compromisedAt = ctx.at;
-      // Si ya estaba protegida, la contraseña nueva vuelve a estar en peligro.
-      if (account.status === "secured") account.status = "active";
-      const name = ctx.c.access?.accounts.find((a) => a.id === effect.account)?.name ?? effect.account;
-      addScore(ctx, `Dieron la contraseña de ${name}`, effect.cost);
+    case "COMPROMISE_ACCOUNT":
+      compromise(ctx, effect.account, effect.cost, undefined, effect.loseAfterMs);
       return;
-    }
   }
+}
+
+/** Alguien da la contraseña de una cuenta (o deja entrar al intruso): desde ahora cuenta como robada. */
+function compromise(ctx: Ctx, accountId: string, cost: number, reason = "Dieron la contraseña de", loseAfterMs?: number) {
+  const account = ctx.s.accounts[accountId]!;
+  if (account.compromisedAt !== null) return;
+  account.compromisedAt = ctx.at;
+  if (loseAfterMs !== undefined) account.loseAt = ctx.at + loseAfterMs;
+  // Si ya estaba protegida, la contraseña nueva vuelve a estar en peligro.
+  if (account.status === "secured") account.status = "active";
+  const name = ctx.c.access?.accounts.find((a) => a.id === accountId)?.name ?? accountId;
+  addScore(ctx, `${reason} ${name}`, cost);
 }
 
 // ---------- Señales detectadas ----------

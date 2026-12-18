@@ -73,13 +73,15 @@ describe("caso 9: el USB del aparcamiento", () => {
     expect(effects).toContainEqual({ type: "REJECTED", reason: "Primero analiza el equipo para encontrar la amenaza." });
   });
 
-  test("si el PC de Marta sigue conectado, el virus salta y resta puntos", () => {
+  test("si el PC de Marta sigue conectado, el virus salta, se lleva las nóminas y se pierde", () => {
     const at = MARTA_ASKS + 1000;
-    const s = state(...infected, ["TICK", undefined, at + 60_000]);
+    const s = state(...infected, ["TICK", undefined, at + 75_000]);
     expect(s.threats["usb-trojan"]!.spread).toBe(true);
     expect(s.scoreLog.some((e) => e.delta === -200)).toBe(true);
+    expect(s.status).toBe("lost");
+    expect(s.failReason).toContain("nóminas");
     // Aislado a tiempo, no salta.
-    const isolated = state(...infected, ["ISOLATE", "pc-marta"], ["TICK", undefined, at + 60_000]);
+    const isolated = state(...infected, ["ISOLATE", "pc-marta"], ["TICK", undefined, at + 75_000]);
     expect(isolated.threats["usb-trojan"]!.spread).toBe(false);
   });
 

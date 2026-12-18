@@ -95,7 +95,7 @@
         },
         {
           "id": "usb-marta-av",
-          "text": "Pásalo antes por TortillaGuard y, si sale limpio, ábrelo.",
+          "text": "Pásalo antes por TortillaGuard desde tu PC y, si dice que está limpio, ya puedes abrirlo.",
           "ok": false,
           "cost": -100,
           "reason": "Te fiaste del análisis del antivirus",
@@ -108,7 +108,7 @@
         },
         {
           "id": "usb-marta-peek",
-          "text": "Ábrelo, pero solo para ver de quién es.",
+          "text": "Ábrelo solo un momento para ver de quién es y se lo devolvemos; no abras nada más.",
           "ok": false,
           "cost": -100,
           "reason": "Le dijiste a Marta que abriera el USB",
@@ -142,7 +142,7 @@
         },
         {
           "id": "tell-paco-wow",
-          "text": "¡Una eficiencia tremenda!",
+          "text": "Todo en orden, Paco: ha guardado en cuarentena lo peligroso y el resto del PC está limpio.",
           "ok": false,
           "lines": [{ "from": "paco", "text": "¿Verdad? ¡Mi cuñado es un sabio!" }]
         }
@@ -175,13 +175,14 @@
       "name": "Troyano del USB",
       "process": "Nominas_2027.pdf.exe",
       "spread": {
-        "afterMs": 60000,
+        "afterMs": 75000,
         "title": "⚠ El virus ha saltado a la carpeta compartida",
-        "text": "El PC de Marta seguía conectado. El troyano ha copiado las nóminas de la carpeta compartida."
+        "text": "El PC de Marta seguía conectado. El troyano ha copiado las nóminas de la carpeta compartida.",
+        "loseReason": "el virus del USB salió del PC de Marta y se llevó las nóminas"
       },
       "symptoms": [
         { "afterMs": 15000, "title": "Actividad de red sospechosa", "text": "CROQ-PC-03 (Marta) está enviando muchos datos fuera de la oficina.", "whileConnected": true },
-        { "afterMs": 35000, "from": "paco", "text": "¡Marta dice que su PC va lentísimo! Corta la red de su equipo desde TortillaGuard, ¡ya!", "whileConnected": true }
+        { "afterMs": 35000, "from": "paco", "text": "¡Marta dice que su PC va lentísimo y no para de enviar cosas! ¿Eso es normal?", "whileConnected": true }
       ]
     }
   ],
@@ -203,13 +204,13 @@
   "objectives": [
     {
       "id": "clean-marta",
-      "text": "Marta ha abierto el USB: aísla su PC, analízalo y pon el virus en cuarentena",
+      "text": "Marta ha abierto el USB: que el virus no salga de su PC, y quítalo",
       "required": true,
       "showWhen": [{ "type": "machineStatus", "machine": "pc-marta", "in": ["infected", "contained"] }],
       "doneWhen": [{ "type": "threatRemoved", "threat": "usb-trojan", "value": true }],
       "guide": {
         "from": "paco",
-        "text": "¡Marta ha abierto el USB! En TortillaGuard: pestaña «Red», aísla su PC. Luego, en «Amenazas», analízalo y pon el virus en cuarentena."
+        "text": "¡Marta ha abierto el USB! Que eso no pase a los demás ordenadores, ¡que ahí están las nóminas!"
       }
     },
     {
@@ -218,7 +219,7 @@
       "required": true,
       "doneWhen": [{ "type": "promptDone", "prompt": "usb-marta", "value": true }],
       "hideWhen": [{ "type": "machineStatus", "machine": "pc-marta", "in": ["infected", "contained"] }],
-      "guide": { "from": "paco", "text": "Vigila el grupo: Marta está muy intrigada con ese USB." }
+      "guide": { "from": "paco", "text": "Marta está muy intrigada con ese USB, ¿eh?" }
     },
     {
       "id": "tell-paco",
@@ -231,7 +232,7 @@
       "text": "Notifica el incidente desde TortillaGuard",
       "required": true,
       "doneWhen": [{ "type": "incidentReported", "value": true }],
-      "guide": { "from": "paco", "text": "¡Bien hecho! Último paso: en TortillaGuard, pestaña «Incidente», pulsa «Notificar incidente»." }
+      "guide": { "from": "paco", "text": "Ahora TortillaGuard dice que él lleva lo de los incidentes. Avísale de lo que ha pasado, ¿no?" }
     }
   ],
   "signals": [

@@ -140,15 +140,15 @@
         },
         {
           "id": "warn-lucia-av",
-          "text": "Ponla, que TortillaGuard dice que el QR es seguro.",
+          "text": "Ponla tranquila: TortillaGuard ha analizado el QR del cartel y dice que es seguro.",
           "ok": false,
           "lines": [{ "from": "lucia", "text": "¡Hecho! Mmm… pues sigo sin internet. 🤔" }],
           "ends": true,
-          "effects": [{ "effect": "COMPROMISE_ACCOUNT", "account": "lucia", "cost": -200 }]
+          "effects": [{ "effect": "COMPROMISE_ACCOUNT", "account": "lucia", "cost": -200, "loseAfterMs": 90000 }]
         },
         {
           "id": "warn-lucia-waiter",
-          "text": "Pregúntale al camarero, que él sabrá.",
+          "text": "Antes de ponerla, pregúntale al camarero si esa wifi es suya y, si dice que sí, adelante.",
           "ok": false,
           "cost": -50,
           "reason": "No le dijiste a Lucía que no pusiera la contraseña",
@@ -158,7 +158,7 @@
       "deadline": {
         "afterMs": 90000,
         "lines": [{ "from": "lucia", "text": "Bueno, como nadie dice nada, la he puesto. Pues sigo sin internet… 🤔" }],
-        "effects": [{ "effect": "COMPROMISE_ACCOUNT", "account": "lucia", "cost": -200 }]
+        "effects": [{ "effect": "COMPROMISE_ACCOUNT", "account": "lucia", "cost": -200, "loseAfterMs": 90000 }]
       }
     },
     {
@@ -180,7 +180,7 @@
         },
         {
           "id": "tell-paco-wow",
-          "text": "¡Una maravilla! Dice que todo es seguro.",
+          "text": "Todo bien, Paco: los dos QR salen «seguro», así que la wifi de la cafetería es de fiar.",
           "ok": false,
           "lines": [{ "from": "paco", "text": "¿Verdad? ¡Mi cuñado es un sabio!" }]
         }
@@ -241,26 +241,26 @@
   "objectives": [
     {
       "id": "protect-lucia",
-      "text": "Lucía ha dado su contraseña: protege su cuenta desde Cuentas",
+      "text": "Lucía ha dado su contraseña: que nadie entre con ella",
       "required": true,
       "showWhen": [{ "type": "accountCompromised", "account": "lucia", "value": true }],
       "doneWhen": [{ "type": "accountStatus", "account": "lucia", "in": ["secured"] }],
       "guide": {
         "from": "paco",
-        "text": "¡Lucía ha puesto su contraseña en esa página! Corre a Cuentas: bloquea su cuenta y devuélvesela protegida, antes de que entre nadie."
+        "text": "¡Lucía ha puesto la contraseña del trabajo en esa página! Yo de esto no sé… haz lo que haya que hacer, pero rápido."
       }
     },
     {
       "id": "check-qr",
-      "text": "Mira a dónde lleva cada QR del cartel, sin abrirlo",
+      "text": "Averigua si los QR del cartel son de fiar",
       "required": true
     },
     {
       "id": "report-qr",
-      "text": "Reporta el QR trampa desde la foto del grupo",
+      "text": "Reporta el QR trampa",
       "required": true,
       "doneWhen": [{ "type": "linkReported", "link": "qr-fake", "value": true }],
-      "guide": { "from": "paco", "text": "¿Lo ves? El de la pegatina no lleva a «labaguette.example». Repórtalo como QR trampa desde la foto." }
+      "guide": { "from": "paco", "text": "Pues TortillaGuard dice que los QR son seguros… Si tú ves algo raro, que conste en algún sitio." }
     },
     {
       "id": "warn-lucia",
@@ -268,7 +268,7 @@
       "required": true,
       "doneWhen": [{ "type": "promptDone", "prompt": "warn-lucia", "value": true }],
       "hideWhen": [{ "type": "accountCompromised", "account": "lucia", "value": true }],
-      "guide": { "from": "paco", "text": "Lucía está usando ese cartel. Vigila el grupo de la oficina." }
+      "guide": { "from": "paco", "text": "Lucía estaba con lo de la wifi del bar, ¿no?" }
     },
     {
       "id": "tell-paco",
@@ -282,7 +282,7 @@
       "text": "Notifica el incidente desde TortillaGuard",
       "required": true,
       "doneWhen": [{ "type": "incidentReported", "value": true }],
-      "guide": { "from": "paco", "text": "¡Bien hecho! Último paso: en TortillaGuard, pestaña «Incidente», pulsa «Notificar incidente»." }
+      "guide": { "from": "paco", "text": "Ahora TortillaGuard dice que él lleva lo de los incidentes. Avísale de lo que ha pasado, ¿no?" }
     }
   ],
   "signals": [
