@@ -3,7 +3,7 @@
 ## Para jugar
 
 1. Abre la web y elige un nivel. No hace falta registrarse.
-2. El PC arranca. Entra con el PIN **1234** (está en el pósit).
+2. El PC arranca. Entra con el PIN **1234** (está en el pósit). En el tomo 2 «por fin» lo cambiaron: ahora es **4321**, y sigue en el pósit.
 3. Paco, tu jefe, te explica el problema por chat o por teléfono.
 4. Investiga con las apps del escritorio y cumple los objetivos, que están en **Mensajes**.
 5. Al terminar sale un informe con tus puntos y lo que había que ver. Si pusiste nombre al empezar, ya sales en el ranking; si no, ahí puedes ponerte uno. Si ganas, un botón te lleva al siguiente nivel.

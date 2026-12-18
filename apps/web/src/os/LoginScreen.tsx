@@ -1,3 +1,4 @@
+import { volumeOf } from "@hle/shared";
 import { type FormEvent, useId, useState } from "react";
 import { formatLongDate, formatTime, useNow } from "./hooks.ts";
 import { PowerIcon } from "./icons.tsx";
@@ -5,14 +6,20 @@ import { Avatar } from "../game/Avatar.tsx";
 import { useGame, usePcInfo } from "../game/store.ts";
 import { useOs } from "./store.ts";
 
-/** PIN del empleado ficticio. Está escrito en un pósit a propósito: es la primera mala práctica del juego. */
+/**
+ * PIN del empleado ficticio. Está escrito en un pósit a propósito: es la primera mala práctica del juego.
+ * En el tomo 2 «por fin» lo cambiaron… a 1234 al revés, y siguen teniéndolo en el pósit.
+ */
 export const EMPLOYEE_PIN = "1234";
+export const NEW_EMPLOYEE_PIN = "4321";
 
 export function LoginScreen() {
   const login = useOs((s) => s.login);
   const shutdown = useOs((s) => s.shutdown);
   const { user, userId, machine } = usePcInfo();
   const now = useNow();
+  const changed = volumeOf(useGame((g) => g.caseData?.difficulty ?? 1)) >= 2;
+  const expected = changed ? NEW_EMPLOYEE_PIN : EMPLOYEE_PIN;
   const [pin, setPin] = useState("");
   const [error, setError] = useState(false);
   const pinId = useId();
@@ -20,7 +27,7 @@ export function LoginScreen() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (pin === EMPLOYEE_PIN) login();
+    if (pin === expected) login();
     else {
       setError(true);
       setPin("");
@@ -87,9 +94,20 @@ export function LoginScreen() {
             aria-label="Pósit pegado al monitor"
             className="relative w-40 shrink-0 rotate-3 bg-yellow-200 p-3 font-[cursive] text-neutral-800 shadow-xl lg:rotate-6"
           >
-            <p className="text-sm">PIN del ordenador:</p>
-            <p className="text-2xl font-bold">1234</p>
-            <p className="mt-1 text-xs">¡No se lo digas a nadie!</p>
+            {changed ? (
+              <>
+                <p className="text-sm">PIN del ordenador:</p>
+                <p className="text-lg font-bold text-neutral-500 line-through decoration-red-600 decoration-2">{EMPLOYEE_PIN}</p>
+                <p className="text-2xl font-bold">{NEW_EMPLOYEE_PIN}</p>
+                <p className="mt-1 text-xs">¡Cambiado! Ahora al revés, imposible de adivinar 😎</p>
+              </>
+            ) : (
+              <>
+                <p className="text-sm">PIN del ordenador:</p>
+                <p className="text-2xl font-bold">{EMPLOYEE_PIN}</p>
+                <p className="mt-1 text-xs">¡No se lo digas a nadie!</p>
+              </>
+            )}
           </aside>
         </div>
 

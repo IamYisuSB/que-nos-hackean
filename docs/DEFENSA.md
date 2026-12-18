@@ -411,3 +411,7 @@ En modo desarrollo sale el botón «🔧 Tomos». Abre todos los tomos y se guar
 **3. ¿Ese atajo no deja hacer trampas en el ranking?**
 
 No. Solo cambia lo que enseña la portada. El servidor vuelve a jugar cada partida con el motor antes de aceptar la puntuación, y en la web publicada el botón ni siquiera existe.
+
+**Extra. ¿Por qué el PIN del tomo 2 es 4321?**
+
+Es un chiste con lección: en la oficina «por fin» cambiaron el PIN, pero solo le dieron la vuelta y lo volvieron a pegar en el pósit. Cambiar una contraseña no sirve de nada si la nueva es igual de fácil y sigue a la vista.
