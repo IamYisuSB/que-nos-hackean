@@ -6,7 +6,6 @@ const SCAN_MS = 3000;
 /** Centro de seguridad: estado del equipo, aislar de la red, analizar, cuarentena, copias y avisar. */
 export function SecurityApp() {
   const caseData = useGame((g) => g.caseData);
-  const state = useGame((g) => g.state);
   const dispatch = useGame((g) => g.dispatch);
   const [scanning, setScanning] = useState(false);
   const [scanned, setScanned] = useState(false);
@@ -22,27 +21,9 @@ export function SecurityApp() {
     return () => clearTimeout(t);
   }, [scanning, caseData, dispatch]);
 
-  if (!caseData || !state) return <p className="p-4 text-sm text-os-muted">Sin datos.</p>;
-
-  const machineId = caseData.playerMachine;
-  const machineDef = caseData.initialState.machines.find((m) => m.id === machineId)!;
-  const machine = state.machines[machineId]!;
-  const threats = caseData.threats.filter((t) => state.threats[t.id]?.machine === machineId && state.threats[t.id]?.detected);
-  const activeDetected = threats.some((t) => !state.threats[t.id]!.removed);
-  const backups = caseData.initialState.backups.filter((b) => b.machine === machineId);
-  const playing = state.status === "playing";
-
-  // Plan de rescate: cada paso se marca solo, mirando el estado real de la partida.
-  const threatRemoved = caseData.threats.some((t) => state.threats[t.id]?.machine === machineId && state.threats[t.id]?.removed);
-  const rescueSteps: RescueStep[] = [
-    { id: "isolate", done: machine.isolated || threatRemoved, title: "Aísla el equipo", why: "Sin red, el virus no puede saltar a otros ordenadores." },
-    { id: "scan", done: threats.length > 0, title: "Analiza el equipo", why: "Hay que saber qué programa está haciendo el daño." },
-    { id: "quarantine", done: threatRemoved, title: "Pon la amenaza en cuarentena", why: "Si restauras con el virus activo, cifrará también la copia." },
-    { id: "restore", done: machine.status === "recovered", title: "Restaura una copia de seguridad", why: "Elige una hecha ANTES de la infección: mira bien la fecha y la hora." },
-    { id: "report", done: state.incidentReported, title: "Notifica el incidente", why: "Así el equipo de seguridad puede proteger al resto." },
-  ];
-  const rescuing = state.everEncrypted && playing && machine.status !== "lost";
-  const currentStep = rescuing ? rescueSteps.find((s) => !s.done)?.id : undefined;
+  const model = useSecurityModel();
+  if (!model) return <p className="p-4 text-sm text-os-muted">Sin datos.</p>;
+  const { state, machineId, machineDef, machine, threats, activeDetected, backups, playing, rescueSteps, rescuing, currentStep } = model;
 
   const status = (() => {
     if (machine.status === "lost") return { ok: false, icon: "✖", text: "Archivos perdidos: no queda ninguna copia válida" };
@@ -90,7 +71,7 @@ export function SecurityApp() {
               Aislar de la red
             </button>
           )}
-          {machine.isolated && caseData.network && (
+          {machine.isolated && model.caseData.network && (
             <button type="button" disabled={!playing} onClick={() => dispatch("RECONNECT", machineId)} className={secondaryButton}>
               Volver a conectar
             </button>
@@ -175,11 +156,41 @@ export function SecurityApp() {
   );
 }
 
+/**
+ * Lo que necesita una app de seguridad: el equipo del jugador, sus amenazas detectadas, sus copias y el plan de rescate.
+ * La usan Seguridad y, en el tomo 2, TortillaGuard, que se queda con sus funciones.
+ */
+export function useSecurityModel() {
+  const caseData = useGame((g) => g.caseData);
+  const state = useGame((g) => g.state);
+  if (!caseData || !state) return null;
+  const machineId = caseData.playerMachine;
+  const machineDef = caseData.initialState.machines.find((m) => m.id === machineId)!;
+  const machine = state.machines[machineId]!;
+  const threats = caseData.threats.filter((t) => state.threats[t.id]?.machine === machineId && state.threats[t.id]?.detected);
+  const activeDetected = threats.some((t) => !state.threats[t.id]!.removed);
+  const backups = caseData.initialState.backups.filter((b) => b.machine === machineId);
+  const playing = state.status === "playing";
+
+  // Plan de rescate: cada paso se marca solo, mirando el estado real de la partida.
+  const threatRemoved = caseData.threats.some((t) => state.threats[t.id]?.machine === machineId && state.threats[t.id]?.removed);
+  const rescueSteps: RescueStep[] = [
+    { id: "isolate", done: machine.isolated || threatRemoved, title: "Aísla el equipo", why: "Sin red, el virus no puede saltar a otros ordenadores." },
+    { id: "scan", done: threats.length > 0, title: "Analiza el equipo", why: "Hay que saber qué programa está haciendo el daño." },
+    { id: "quarantine", done: threatRemoved, title: "Pon la amenaza en cuarentena", why: "Si restauras con el virus activo, cifrará también la copia." },
+    { id: "restore", done: machine.status === "recovered", title: "Restaura una copia de seguridad", why: "Elige una hecha ANTES de la infección: mira bien la fecha y la hora." },
+    { id: "report", done: state.incidentReported, title: "Notifica el incidente", why: "Así el equipo de seguridad puede proteger al resto." },
+  ];
+  const rescuing = state.everEncrypted && playing && machine.status !== "lost";
+  const currentStep = rescuing ? rescueSteps.find((s) => !s.done)?.id : undefined;
+  return { caseData, state, machineId, machineDef, machine, threats, activeDetected, backups, playing, rescueSteps, rescuing, currentStep };
+}
+
 const primaryButton = "rounded-lg bg-os-accent px-4 py-2 text-sm font-semibold text-os-accent-fg hover:brightness-110 disabled:opacity-50";
 const secondaryButton = "rounded-lg border border-os-border px-3 py-1.5 text-sm hover:bg-os-text/10 disabled:opacity-50";
 const dangerButton = "rounded-lg bg-os-danger px-3 py-1.5 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-50";
 
-interface RescueStep {
+export interface RescueStep {
   id: "isolate" | "scan" | "quarantine" | "restore" | "report";
   done: boolean;
   title: string;
@@ -187,7 +198,7 @@ interface RescueStep {
 }
 
 /** Lista de pasos que aparece cuando el ransomware ya ha cifrado los archivos. */
-function RescuePlan({ steps, current }: { steps: RescueStep[]; current: RescueStep["id"] | undefined }) {
+export function RescuePlan({ steps, current }: { steps: RescueStep[]; current: RescueStep["id"] | undefined }) {
   return (
     <section aria-label="Plan de rescate" className="rounded-xl border border-os-accent/60 bg-os-accent/10 p-4">
       <h3 className="font-semibold">🛟 Plan de rescate</h3>

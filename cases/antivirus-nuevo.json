@@ -38,6 +38,7 @@
       "highlight": "antivirus"
     },
     { "from": "paco", "text": "Me la recomendó mi cuñado. Y mi cuñado es un sabio, ¿eh? Sabe de todo.", "sticker": "croquetonks" },
+    { "from": "paco", "text": "Y lo mejor: lo hace todo él. Red, copias, avisar de incidentes… La app «Seguridad» de siempre ya ni hace falta. ¡Más sencillo, imposible!" },
     {
       "from": "paco",
       "text": "Tú vigila el móvil de la empresa, que esta semana esperamos paquetes. Si llega algo raro, mira bien antes de tocar.",
@@ -79,6 +80,7 @@
     "vendor": "TortillaGuard Labs",
     "version": "2.0 «Patata Brava»",
     "scan": { "durationMs": 2000, "found": 347 },
+    "takesOverSecurity": true,
     "history": [
       { "time": "Sábado 03:12", "text": "Instalación remota completada" },
       { "time": "Sábado 03:13", "text": "Protección Total+ activada 💛" }
@@ -237,10 +239,10 @@
     },
     {
       "id": "report",
-      "text": "Notifica el incidente en «Seguridad»",
+      "text": "Notifica el incidente desde TortillaGuard",
       "required": true,
       "doneWhen": [{ "type": "incidentReported", "value": true }],
-      "guide": { "from": "paco", "text": "¡Bien hecho! Último paso: en «Seguridad», pulsa «Notificar incidente»." }
+      "guide": { "from": "paco", "text": "¡Bien hecho! Último paso: ahora todo va por TortillaGuard. En la pestaña «Incidente», pulsa «Notificar incidente»." }
     }
   ],
   "signals": [
@@ -279,7 +281,7 @@
       "when": [{ "type": "promptDone", "prompt": "warn-lucia", "value": false }]
     },
     {
-      "text": "Ya casi está: en «Seguridad», pulsa «Notificar incidente».",
+      "text": "Ya casi está: en TortillaGuard, pestaña «Incidente», pulsa «Notificar incidente».",
       "when": [{ "type": "incidentReported", "value": false }]
     }
   ],

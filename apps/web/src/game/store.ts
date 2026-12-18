@@ -342,7 +342,8 @@ function handleEffects(caseData: CaseData, effects: GameEffect[]) {
         break;
       case "ENCRYPTED":
         os.openApp("ransom");
-        useGame.setState({ highlight: "security" }); // ahí está el plan de rescate
+        // Ahí está el plan de rescate: en Seguridad o, si la ha sustituido, en el antivirus.
+        useGame.setState({ highlight: useGame.getState().caseData?.antivirus?.takesOverSecurity ? "antivirus" : "security" });
         break;
       case "RECOVERED":
         os.notify("Copia restaurada", "Los archivos vuelven a estar disponibles.");

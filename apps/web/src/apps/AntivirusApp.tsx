@@ -3,21 +3,30 @@ import { toGameTime } from "../game/gameClock.ts";
 import { useGame } from "../game/store.ts";
 import tortillaUrl from "../assets/tortilla.webp";
 import { TortillaGuardIcon } from "../os/icons.tsx";
+import { RescuePlan, type RescueStep, useSecurityModel } from "./SecurityApp.tsx";
 
 const RING = 2 * Math.PI * 54;
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clockTime = (d: Date) => d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
 
+type Tab = "summary" | "threats" | "network" | "backups" | "incident" | "history";
+const TAB_LABELS: Record<Tab, string> = { summary: "Resumen", threats: "Amenazas", network: "Red", backups: "Copias", incident: "Incidente", history: "Historial" };
+/** Qué pestaña lleva a cada paso del plan de rescate (para señalarla). */
+const STEP_TAB: Record<RescueStep["id"], Tab> = { isolate: "network", scan: "summary", quarantine: "threats", restore: "backups", report: "incident" };
+
 /**
  * TortillaGuard: el antivirus «de nueva generación» del tomo 2. Parece de marca y es fácil de usar,
  * pero tiene algo raro: analiza demasiado rápido, encuentra demasiado y nunca dice qué. Todo es simulado.
+ * Si el caso lo pide (`takesOverSecurity`), se queda también con las funciones de la app Seguridad:
+ * red, amenazas, copias y avisar del incidente. Los botones lanzan las mismas acciones del motor.
  */
 export function AntivirusApp() {
   const caseData = useGame((g) => g.caseData);
   const state = useGame((g) => g.state);
   const run = useGame((g) => g.run);
   const dispatch = useGame((g) => g.dispatch);
-  const [tab, setTab] = useState<"summary" | "history">("summary");
+  const [tab, setTab] = useState<Tab>("summary");
+  const security = useSecurityModel();
   /** Progreso del análisis en curso, de 0 a 1. */
   const [progress, setProgress] = useState<number | null>(null);
   const gradient = useId();
@@ -28,6 +37,8 @@ export function AntivirusApp() {
     if (progress === null || !caseData) return;
     if (progress >= 1) {
       dispatch("AV_SCAN", caseData.playerMachine);
+      // Con las funciones de Seguridad, el análisis también busca las amenazas de verdad del caso.
+      if (caseData.antivirus?.takesOverSecurity) dispatch("SCAN", caseData.playerMachine);
       setProgress(null);
       return;
     }
@@ -37,7 +48,7 @@ export function AntivirusApp() {
     return () => clearTimeout(t);
   }, [progress, caseData, dispatch, duration]);
 
-  if (!caseData || !state || !av || !run) return <p className="p-4 text-sm text-os-muted">Sin datos.</p>;
+  if (!caseData || !state || !av || !run || !security) return <p className="p-4 text-sm text-os-muted">Sin datos.</p>;
 
   const startedAt = new Date(run.createdAt);
   const gameTime = (at: number) => clockTime(toGameTime(new Date(startedAt.getTime() + at), caseData.clock, startedAt));
@@ -47,6 +58,10 @@ export function AntivirusApp() {
   // El contador sube cada vez más deprisa: queda llamativo… y poco creíble.
   const counted = scanning ? Math.round(av.scan.found * progress * progress) : 0;
   const playing = state.status === "playing";
+  const takesOver = av.takesOverSecurity === true;
+  const tabs: Tab[] = takesOver ? ["summary", "threats", "network", "backups", "incident", "history"] : ["summary", "history"];
+  const guidedTab = security.currentStep ? STEP_TAB[security.currentStep] : undefined;
+  const startScan = () => setProgress(0);
   const history = [...av.history.map((h) => ({ time: h.time, text: h.text })), ...state.avLog.map((e) => ({ time: `Hoy ${gameTime(e.at)}`, text: e.text }))].reverse();
 
   return (
@@ -59,29 +74,25 @@ export function AntivirusApp() {
           </p>
           <p className="text-[11px] font-semibold tracking-[0.2em] text-[oklch(0.80_0.08_80)] uppercase">Protección Total+</p>
         </div>
-        <div role="tablist" aria-label="Secciones" className="flex rounded-full bg-black/25 p-1 text-sm">
-          {(
-            [
-              ["summary", "Resumen"],
-              ["history", "Historial"],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={tab === id}
-              onClick={() => setTab(id)}
-              className={`rounded-full px-3 py-1 font-semibold transition-colors ${tab === id ? "bg-[oklch(0.86_0.15_85)] text-[oklch(0.25_0.05_60)]" : "text-[oklch(0.88_0.04_80)] hover:bg-white/10"}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
       </header>
+      <div role="tablist" aria-label="Secciones" className="mx-5 mb-3 flex gap-1 overflow-x-auto rounded-full bg-black/25 p-1 text-sm">
+        {tabs.map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={`shrink-0 rounded-full px-3 py-1 font-semibold whitespace-nowrap transition-colors ${tab === id ? "bg-[oklch(0.86_0.15_85)] text-[oklch(0.25_0.05_60)]" : "text-[oklch(0.88_0.04_80)] hover:bg-white/10"} ${guidedTab === id && tab !== id ? "animate-guide-pulse" : ""}`}
+          >
+            {TAB_LABELS[id]}
+          </button>
+        ))}
+      </div>
 
-      {tab === "summary" ? (
+      {tab === "summary" && (
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-4">
+          {takesOver && security.rescuing && <RescuePlan steps={security.rescueSteps} current={security.currentStep} />}
           <section className="tg-surface flex flex-col items-center gap-3 rounded-3xl px-4 py-5 text-center sm:flex-row sm:text-left">
             <div className="relative size-36 shrink-0">
             <svg viewBox="0 0 128 128" className="size-full" aria-hidden="true">
@@ -141,7 +152,7 @@ export function AntivirusApp() {
               <button
                 type="button"
                 disabled={scanning || !playing}
-                onClick={() => setProgress(0)}
+                onClick={startScan}
                 className="tg-button mt-4 w-full rounded-2xl px-5 py-3 font-black sm:w-auto"
               >
                 {scanning ? "Analizando…" : "Analizar ahora"}
@@ -165,7 +176,12 @@ export function AntivirusApp() {
             </p>
           </aside>
         </div>
-      ) : (
+      )}
+      {tab === "threats" && <ThreatsPanel scanning={scanning} onScan={startScan} />}
+      {tab === "network" && <NetworkPanel />}
+      {tab === "backups" && <BackupsPanel />}
+      {tab === "incident" && <IncidentPanel />}
+      {tab === "history" && (
         <section aria-label="Historial" className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
           <ol className="tg-surface divide-y divide-white/10 rounded-3xl">
             {history.map((h, i) => (
@@ -191,5 +207,143 @@ function Stat({ label, value }: { label: string; value: string }) {
       <dt className="text-[11px] font-semibold text-[oklch(0.80_0.06_80)]">{label}</dt>
       <dd className="mt-1 font-black tabular-nums">{value}</dd>
     </div>
+  );
+}
+
+const panel = "min-h-0 flex-1 overflow-y-auto px-5 pb-4";
+const dangerButton = "shrink-0 rounded-2xl bg-[oklch(0.60_0.20_28)] px-4 py-2 text-sm font-black text-white hover:brightness-110 disabled:opacity-50";
+const softButton = "shrink-0 rounded-2xl border border-white/20 px-4 py-2 text-sm font-bold hover:bg-white/10 disabled:opacity-50";
+
+/** Amenazas que encontró el análisis, para ponerlas en cuarentena. */
+function ThreatsPanel({ scanning, onScan }: { scanning: boolean; onScan: () => void }) {
+  const security = useSecurityModel()!;
+  const dispatch = useGame((g) => g.dispatch);
+  const { state, threats, playing, machine } = security;
+  return (
+    <section aria-label="Amenazas" className={panel}>
+      <div className="tg-surface rounded-3xl p-4">
+        <h3 className="font-black">Amenazas del equipo</h3>
+        {threats.length === 0 ? (
+          <>
+            <p className="mt-1 text-sm text-[oklch(0.85_0.04_80)]">
+              {machine.scanned ? "No hay nada que tengas que ver. ¡Todo jugosito! 💛" : "Todavía no has analizado el equipo."}
+            </p>
+            <button type="button" disabled={scanning || !playing} onClick={onScan} className="tg-button mt-3 rounded-2xl px-5 py-2.5 font-black">
+              {scanning ? "Analizando…" : "Analizar ahora"}
+            </button>
+          </>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {threats.map((t) => {
+              const removed = state.threats[t.id]!.removed;
+              return (
+                <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-black/20 p-3 text-sm">
+                  <div>
+                    <p className="font-bold">
+                      {removed ? "✔" : "⚠"} {t.name} <span className="font-normal text-[oklch(0.80_0.06_80)]">({t.type})</span>
+                    </p>
+                    <p className="font-mono text-xs text-[oklch(0.80_0.06_80)]">Proceso: {t.process}</p>
+                  </div>
+                  {removed ? (
+                    <span className="font-bold text-[oklch(0.86_0.15_85)]">En cuarentena</span>
+                  ) : (
+                    <button type="button" disabled={!playing} onClick={() => dispatch("QUARANTINE", t.id)} className={dangerButton}>
+                      Poner en cuarentena
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Conexión del equipo con la red de la oficina. */
+function NetworkPanel() {
+  const security = useSecurityModel()!;
+  const dispatch = useGame((g) => g.dispatch);
+  const { caseData, machine, machineDef, machineId, playing } = security;
+  return (
+    <section aria-label="Red" className={panel}>
+      <div className="tg-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl p-4">
+        <div>
+          <h3 className="font-black">{machine.isolated ? "Equipo aislado" : "Conectado a la red de la oficina"}</h3>
+          <p className="mt-1 text-sm text-[oklch(0.85_0.04_80)]">
+            {machineDef.name} · {machineDef.ip}
+            {machine.isolated ? " · Sin conexión: nada entra ni sale." : ""}
+          </p>
+        </div>
+        {!machine.isolated && (
+          <button type="button" disabled={!playing} onClick={() => dispatch("ISOLATE", machineId)} className={dangerButton}>
+            Aislar de la red
+          </button>
+        )}
+        {machine.isolated && caseData.network && (
+          <button type="button" disabled={!playing} onClick={() => dispatch("RECONNECT", machineId)} className={softButton}>
+            Volver a conectar
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Copias de seguridad del equipo. */
+function BackupsPanel() {
+  const security = useSecurityModel()!;
+  const dispatch = useGame((g) => g.dispatch);
+  const { state, backups, playing } = security;
+  return (
+    <section aria-label="Copias" className={panel}>
+      <div className="tg-surface rounded-3xl p-4">
+        <h3 className="font-black">Copias de seguridad</h3>
+        {backups.length === 0 && <p className="mt-1 text-sm text-[oklch(0.85_0.04_80)]">No hay copias de este equipo.</p>}
+        <ul className="mt-2 space-y-2">
+          {backups.map((b) => {
+            const st = state.backups[b.id]!;
+            return (
+              <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-black/20 p-3 text-sm">
+                <span className={st.corrupted ? "line-through opacity-60" : ""}>
+                  {b.label}
+                  {st.corrupted && <span className="ml-1 no-underline">(inservible)</span>}
+                </span>
+                {!st.corrupted && (
+                  <button type="button" disabled={!playing} onClick={() => dispatch("RESTORE_BACKUP", b.id)} className={softButton}>
+                    Restaurar
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/** Avisar al equipo de seguridad. */
+function IncidentPanel() {
+  const security = useSecurityModel()!;
+  const dispatch = useGame((g) => g.dispatch);
+  const { state, machineId, playing } = security;
+  return (
+    <section aria-label="Incidente" className={panel}>
+      <div className="tg-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl p-4">
+        <div className="min-w-0 flex-1">
+          <h3 className="font-black">Avisar del incidente</h3>
+          <p className="mt-1 text-sm text-[oklch(0.85_0.04_80)]">
+            {state.incidentReported ? "✔ Incidente notificado al equipo de seguridad." : "Si ha pasado algo, avisar a tiempo ayuda a proteger al resto."}
+          </p>
+        </div>
+        {!state.incidentReported && (
+          <button type="button" disabled={!playing} onClick={() => dispatch("REPORT_INCIDENT", machineId)} className="tg-button rounded-2xl px-5 py-2.5 font-black">
+            Notificar incidente
+          </button>
+        )}
+      </div>
+    </section>
   );
 }

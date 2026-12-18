@@ -12,7 +12,7 @@
 |---|---|
 | Correo | Leer, mirar el remitente, reportar y eliminar correos |
 | Archivos | Ver archivos y sus propiedades: tipo real y último uso |
-| Seguridad | Aislar el equipo, analizarlo, poner en cuarentena, restaurar copias y avisar |
+| Seguridad | Aislar el equipo, analizarlo, poner en cuarentena, restaurar copias y avisar. En el tomo 2 no está: TortillaGuard se queda con todo eso (pestañas Amenazas, Red, Copias e Incidente) |
 | Mensajes | Hablar con Paco, ver los objetivos y pedir pistas (50 puntos cada una) |
 | Red (niveles 3 a 5) | Mapa de la oficina: ver direcciones, hacer ping y cambiar las de algunos aparatos |
 | Terminal (niveles 3 a 5) | Escribir órdenes. `help` enseña la lista y Tab completa las palabras |

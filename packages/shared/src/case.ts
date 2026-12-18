@@ -346,6 +346,11 @@ export const caseSchema = z
         scan: z.object({ durationMs: z.number().int().min(500).max(60_000), found: z.number().int().min(0).max(99_999) }),
         /** Apuntes que ya están en el historial al empezar. */
         history: z.array(z.object({ time: shortText, text: shortText })),
+        /**
+         * El antivirus se queda con las funciones de la app Seguridad (aislar, cuarentena, copias, avisar),
+         * y Seguridad no sale en el escritorio. Es la historia del tomo 2: la tortilla te quita el control.
+         */
+        takesOverSecurity: z.boolean().optional(),
       })
       .optional(),
     /** Lo que cuenta el jefe al empezar, paso a paso. `highlight` señala una app del escritorio. */
@@ -614,6 +619,9 @@ export const caseSchema = z
       if (p.group && (c.groupChat === undefined || c.groupChat.locked !== undefined)) ctx.addIssue({ code: "custom", message: "Una pregunta en el grupo necesita el grupo abierto", path: ["chatPrompts", i] });
     });
     if (c.rules.some((r) => r.when.action === "AV_SCAN") && !c.antivirus) ctx.addIssue({ code: "custom", message: "AV_SCAN necesita antivirus", path: ["rules"] });
+    // Si el antivirus sustituye a Seguridad, la guía no puede señalar una app que no está en el escritorio.
+    if (c.antivirus?.takesOverSecurity && c.briefing.some((b) => b.highlight === "security"))
+      ctx.addIssue({ code: "custom", message: "Seguridad está oculta: señala el antivirus", path: ["briefing"] });
     c.worm?.targets.forEach((t, i) => {
       check("machine", t.machine, ["worm", "targets", i]);
       check("character", t.from, ["worm", "targets", i]);

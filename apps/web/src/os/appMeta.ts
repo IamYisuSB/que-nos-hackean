@@ -40,5 +40,7 @@ export const desktopApps = (caseData: CaseData | null) =>
     if (app === "bank") return caseData?.payments !== undefined;
     if (app === "phone") return caseData?.contacts !== undefined || caseData?.sms !== undefined;
     if (app === "antivirus") return caseData?.antivirus !== undefined;
+    // En el tomo 2, TortillaGuard se queda con las funciones de Seguridad y esta desaparece.
+    if (app === "security") return !caseData?.antivirus?.takesOverSecurity;
     return true;
   });

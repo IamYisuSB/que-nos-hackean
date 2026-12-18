@@ -33,6 +33,7 @@ Después de que la croqueta explotara, la empresa estrena un antivirus «súper 
 - **El antivirus:** bloquea el enlace y presume: «¡Amenaza bloqueada! TortillaGuard te protege 🛡️». Esta vez acierta.
 - **Fallo que lo delata (pequeño):** el primer análisis encuentra «347 amenazas» en dos segundos y todas desaparecen sin hacer nada.
 - **Pista de Diego (muy escondida):** Diego dice en el grupo «yo ese antivirus ya lo tengo en casa, es buenísimo».
+- **TortillaGuard sustituye a Seguridad** en todo el tomo: Seguridad desaparece del escritorio y TortillaGuard tiene sus funciones en pestañas (Amenazas, Red, Copias, Incidente). Paco lo vende como una ventaja: «lo hace todo él». Así la tortilla te quita la gestión de la seguridad, que es la idea del tomo. **Hecho.**
 - **Piezas nuevas:**
   - App **Móvil** con SMS. Ahora mismo el teléfono solo hace llamadas.
   - App **TortillaGuard**, por ahora en modo «bueno»: análisis, avisos y un historial.

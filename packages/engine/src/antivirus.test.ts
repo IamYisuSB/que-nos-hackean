@@ -123,4 +123,19 @@ describe("caso 7: antivirus nuevo, vida nueva", () => {
     expect(caseSchema.safeParse({ ...rawCase, antivirus: undefined }).success).toBe(true);
     expect(caseSchema.safeParse({ ...rawCase, rules: [...rawCase.rules, { when: { action: "AV_SCAN", target: "pc-1" }, then: [{ effect: "NOTIFY", title: "x", text: "y" }] }], antivirus: undefined }).success).toBe(false);
   });
+
+  test("TortillaGuard sustituye a Seguridad: su análisis lanza también el de verdad (sin amenazas en este nivel)", () => {
+    expect(caseData.antivirus?.takesOverSecurity).toBe(true);
+    const s = state(["AV_SCAN", "pc-1"], ["SCAN", "pc-1"]);
+    expect(s.avScans).toBe(1);
+    expect(s.machines["pc-1"]!.scanned).toBe(true);
+    expect(Object.values(s.threats).some((t) => t.detected)).toBe(false);
+  });
+
+  test("con Seguridad oculta, la guía no puede señalarla", () => {
+    const briefing = [...rawCase.briefing, { from: "paco", text: "Mira Seguridad", highlight: "security" }];
+    expect(caseSchema.safeParse({ ...rawCase, briefing }).success).toBe(false);
+    const visible = { ...rawCase, briefing, antivirus: { ...rawCase.antivirus, takesOverSecurity: false } };
+    expect(caseSchema.safeParse(visible).success).toBe(true);
+  });
 });

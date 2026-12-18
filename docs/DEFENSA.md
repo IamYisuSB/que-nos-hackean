@@ -447,3 +447,17 @@ Empezar de cero un nivel a medias borra lo que llevabas: es una acción que no s
 **3. ¿Dónde está la regla del orden y se puede saltar?**
 
 En `useLobby`, que decide qué niveles se pueden jugar. Es una ayuda de la portada, no una barrera de seguridad: el servidor valida cada partida igual, juegue el nivel que juegue.
+
+## TortillaGuard se queda con Seguridad
+
+**1. ¿Por qué en el tomo 2 desaparece la app Seguridad?**
+
+Es la historia del tomo: el antivirus nuevo «lo hace todo él» y te quita el control de la seguridad sin que nadie se dé cuenta. Es lo que hacen los antivirus falsos de verdad. En los últimos niveles habrá que encontrar la app de verdad y recuperarla.
+
+**2. ¿Hubo que cambiar el motor del juego?**
+
+No. Las pestañas de TortillaGuard lanzan las mismas acciones que Seguridad (analizar, aislar, cuarentena, restaurar, notificar). Las reglas, la puntuación y la validación del servidor no cambian. Solo cambia dónde están los botones. Cada caso lo activa con `antivirus.takesOverSecurity`.
+
+**3. ¿Cómo evitas duplicar código entre las dos apps?**
+
+La lógica (equipo, amenazas detectadas, copias, plan de rescate) está en el hook `useSecurityModel`. Seguridad y TortillaGuard lo usan y cada una la pinta con su estilo. Además, el esquema no deja que la guía señale Seguridad en un caso donde está oculta.
