@@ -49,14 +49,6 @@ export function LobbyScreen({ onSwitchVariant }: { onSwitchVariant?: () => void 
               {name ? "Cambiar" : "Ponerte uno"}
             </button>
           </span>
-          {data && (
-            <span className="lobby-chip" aria-label={`Niveles superados: ${wonCount} de ${data.cases.length}`}>
-              🏁 <strong className="text-foreground tabular-nums">
-                {wonCount}/{data.cases.length}
-              </strong>{" "}
-              superados
-            </span>
-          )}
           <button type="button" className="lobby-chip lobby-chip-button" onClick={() => setDialog("ranking")} disabled={!data}>
             🏆 Ranking
           </button>
@@ -103,15 +95,16 @@ export function LobbyScreen({ onSwitchVariant }: { onSwitchVariant?: () => void 
                   {active ? "A medias" : "Siguiente"}: nivel {(active?.case ?? next)!.difficulty} · {(active?.case ?? next)!.title}
                 </p>
               )}
+              {data && data.cases.length > 0 && <ProgressBar won={wonCount} total={data.cases.length} />}
             </div>
           </header>
 
           <section aria-labelledby="levels-title" className="grid min-w-0 gap-4">
             <div className="flex items-center justify-between gap-3">
               <h2 id="levels-title" className="min-w-0 text-sm font-bold tracking-[0.25em] text-primary uppercase">
-                Elige tu nivel <span className="whitespace-nowrap text-foreground/60">· {TOMES[tome]!.name}</span>
+                Elige tu nivel
               </h2>
-              <TomeButton tome={tome} onChange={setTome} />
+              <TomeTabs tome={tome} onChange={setTome} isLocked={(i) => !unlocked(i + 1)} />
             </div>
 
             {error && (
@@ -193,27 +186,38 @@ export function LobbyScreen({ onSwitchVariant }: { onSwitchVariant?: () => void 
  */
 const tomePanel = (shown: boolean) => `w-full shrink-0 ${shown ? "" : "h-0"}`;
 
-/** Botón para pasar al otro tomo: a la derecha, como una página que se pasa. */
-function TomeButton({ tome, onChange }: { tome: number; onChange: (tome: number) => void }) {
-  const forward = tome === 0;
-  const target = forward ? 1 : 0;
+/** Pestañas de tomo: se ve cuántos hay y cuál está cerrado. Al cambiar, las tarjetas se deslizan. */
+function TomeTabs({ tome, onChange, isLocked }: { tome: number; onChange: (tome: number) => void; isLocked: (tome: number) => boolean }) {
   return (
-    <button
-      type="button"
-      onClick={() => onChange(target)}
-      aria-label={`Ir al ${TOMES[target]!.name}: ${TOMES[target]!.title}`}
-      className={`tome-button ${forward ? "tome-button-next" : ""}`}
-    >
-      {forward ? (
-        <>
-          {TOMES[1].name} <span aria-hidden="true">›</span>
-        </>
-      ) : (
-        <>
-          <span aria-hidden="true">‹</span> {TOMES[0].name}
-        </>
-      )}
-    </button>
+    <div className="tome-tabs" role="group" aria-label="Elige tomo">
+      {TOMES.map((t, i) => (
+        <button key={t.name} type="button" aria-pressed={tome === i} aria-label={`Ir al ${t.name}: ${t.title}`} onClick={() => onChange(i)}>
+          {isLocked(i) && <span aria-hidden="true">🔒</span>}
+          {t.name}
+          {/* Desde el tomo 1, una flechita invita a mirar el siguiente. */}
+          {i > tome && (
+            <span className="tome-nudge" aria-hidden="true">
+              ›
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Cuánto lleva el jugador: barra y texto. */
+function ProgressBar({ won, total }: { won: number; total: number }) {
+  const percent = Math.round((won / total) * 100);
+  return (
+    <div className="mt-1 grid gap-1.5">
+      <div className="lobby-progress" role="progressbar" aria-label={`Niveles superados: ${won} de ${total}`} aria-valuemin={0} aria-valuemax={total} aria-valuenow={won}>
+        <span style={{ width: `${percent}%` }} />
+      </div>
+      <p className="text-xs text-foreground/65">
+        🏁 <strong className="text-foreground tabular-nums">{won}/{total}</strong> niveles superados · <span className="tabular-nums">{percent}%</span>
+      </p>
+    </div>
   );
 }
 

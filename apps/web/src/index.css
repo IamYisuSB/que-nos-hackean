@@ -355,7 +355,46 @@ body {
 .tome-button:hover { border-color: var(--os-accent); }
 .tome-mascot { animation: logo-float 5s ease-in-out infinite; }
 .tome-button-next { border-color: color-mix(in oklch, var(--os-accent) 60%, transparent); color: var(--os-accent); }
-.tome-button-next span { display: inline-block; animation: tome-nudge 1.6s ease-in-out infinite; }
+.tome-button-next span, .tome-nudge { display: inline-block; animation: tome-nudge 1.6s ease-in-out infinite; }
+/* Pestañas de tomo: una cápsula con un botón por tomo; el que se ve, relleno. */
+.tome-tabs {
+  display: flex;
+  flex-shrink: 0;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--os-border);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--os-surface) 88%, transparent);
+}
+.tome-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: color-mix(in oklch, var(--foreground) 70%, transparent);
+  transition: background 160ms, color 160ms;
+}
+.tome-tabs button:hover { color: var(--foreground); }
+.tome-tabs button[aria-pressed="true"] { background: var(--os-accent); color: var(--os-accent-fg); }
+.tome-tabs .tome-nudge { color: var(--os-accent); }
+/* Barra de progreso de la portada, con el verde y el brillo del botón grande. */
+.lobby-progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: oklch(1 0 0 / 0.1);
+}
+.lobby-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, oklch(0.72 0.17 155), oklch(0.82 0.17 150));
+  box-shadow: 0 0 10px oklch(0.75 0.17 155 / 0.6);
+  transition: width 600ms ease-out;
+}
 @keyframes tome-nudge {
   50% { transform: translateX(4px); }
 }
@@ -364,7 +403,8 @@ body {
   /* Sin caída: el código se queda quieto y visible. */
   .code-rain { animation: none; }
   .level-card, .level-card:hover .level-icon { transform: none !important; }
-  .tome-button-next span, .tome-mascot { animation: none; }
+  .tome-button-next span, .tome-nudge, .tome-mascot { animation: none; }
+  .lobby-progress span { transition: none; }
 }
 
 /* Tailwind 4 deja los botones con la flecha normal: en la web se espera la manita. */
