@@ -119,6 +119,7 @@ export function LobbyScreen() {
                   inProgress={active?.case.slug === c.slug}
                   busy={busy}
                   onPlay={() => void startNew(c.slug)}
+                  onResume={() => void resume()}
                 />
               ))}
             </div>
@@ -126,7 +127,7 @@ export function LobbyScreen() {
 
           <p className="text-center text-xs text-muted-foreground lg:text-left">
             {active
-              ? "Tienes una partida a medias. Si empiezas otra, se pierde."
+              ? "Tienes un nivel a medias: puedes continuarlo. Si empiezas otro o lo empiezas de cero, lo que llevabas se pierde."
               : "No hace falta registrarse: al acabar cada nivel puedes poner un nombre para el ranking."}{" "}
             Todo es una simulación: aquí no hay virus de verdad.
           </p>
@@ -153,12 +154,14 @@ function LevelCard({
   inProgress,
   busy,
   onPlay,
+  onResume,
 }: {
   level: CaseSummary;
   ranking: RankingEntry[];
   inProgress: boolean;
   busy: boolean;
   onPlay: () => void;
+  onResume: () => void;
 }) {
   const { background, Icon } = LEVEL_ART[level.slug] ?? DEFAULT_ART;
   return (
@@ -177,15 +180,20 @@ function LevelCard({
         </div>
         <p className="text-sm text-muted-foreground lg:text-xs lg:leading-snug">{level.summary}</p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
-          <Button
-            variant={inProgress ? "outline" : "default"}
-            className="h-9 px-5 font-bold lg:h-8"
-            aria-label={`${inProgress ? "Empezar de cero" : "Jugar"} el nivel ${level.difficulty}: ${level.title}`}
-            onClick={onPlay}
-            disabled={busy}
-          >
-            {inProgress ? "Empezar de cero" : "Jugar"}
-          </Button>
+          {inProgress ? (
+            <div className="flex flex-wrap gap-2">
+              <Button className="h-9 px-5 font-bold lg:h-8" aria-label={`Continuar el nivel ${level.difficulty}: ${level.title}`} onClick={onResume} disabled={busy}>
+                ▶ Continuar
+              </Button>
+              <Button variant="ghost" className="h-9 px-3 text-muted-foreground lg:h-8" aria-label={`Empezar de cero el nivel ${level.difficulty}: ${level.title}`} onClick={onPlay} disabled={busy}>
+                Empezar de cero
+              </Button>
+            </div>
+          ) : (
+            <Button className="h-9 px-5 font-bold lg:h-8" aria-label={`Jugar el nivel ${level.difficulty}: ${level.title}`} onClick={onPlay} disabled={busy}>
+              Jugar
+            </Button>
+          )}
           {ranking.length === 0 && <span className="text-xs text-muted-foreground">🏆 Nadie en el ranking todavía</span>}
         </div>
         {ranking.length > 0 && <RankingList entries={ranking} />}
