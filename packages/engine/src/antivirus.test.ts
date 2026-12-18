@@ -16,7 +16,7 @@ const run = (...steps: Step[]): GameAction[] => {
 const play = (...steps: Step[]) => replay(caseData, run(...steps));
 const state = (...steps: Step[]) => play(...steps).state;
 
-const LUCIA_ASKS = 40_000;
+const LUCIA_ASKS = 120_000;
 const checkAndReport: Step[] = [
   ["OPEN_SMS", "sms-real"],
   ["OPEN_SMS", "sms-fake"],
@@ -33,7 +33,7 @@ describe("caso 7: antivirus nuevo, vida nueva", () => {
 
   test("ruta correcta: mirar el enlace, reportar, avisar a Lucía y notificar", () => {
     const actions = run(...checkAndReport, ...luciaWarned, ["REPORT_INCIDENT", "pc-1"]);
-    const result = verifyRun(caseData, actions, { wallClockMs: 60_000, requireFinished: true });
+    const result = verifyRun(caseData, actions, { wallClockMs: 180_000, requireFinished: true });
     expect(result.ok && result.state.status).toBe("won");
     // 1000 + avisar del incidente (100) + sin infección (100).
     expect(result.ok && result.score).toBe(1200);
@@ -59,7 +59,7 @@ describe("caso 7: antivirus nuevo, vida nueva", () => {
   });
 
   test("si nadie avisa a Lucía a tiempo, paga y se pierde", () => {
-    const s = state(["TICK", undefined, LUCIA_ASKS], ["TICK", undefined, LUCIA_ASKS + 70_000]);
+    const s = state(["TICK", undefined, LUCIA_ASKS], ["TICK", undefined, LUCIA_ASKS + 90_000]);
     expect(s.status).toBe("lost");
     expect(s.failReason).toBe("nadie avisó a Lucía a tiempo y pagó en la página falsa");
   });

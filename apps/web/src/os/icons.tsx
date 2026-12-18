@@ -60,6 +60,16 @@ export function BellIcon({ className }: IconProps) {
   );
 }
 
+/** Altavoz: con ondas si suena, tachado si está en silencio. */
+export function SpeakerIcon({ className, muted }: IconProps & { muted: boolean }) {
+  return (
+    <svg {...base} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      {muted ? <path d="m16 9.5 5 5m0-5-5 5" /> : <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />}
+    </svg>
+  );
+}
+
 export function NetworkIcon({ className, online }: IconProps & { online: boolean }) {
   return (
     <svg {...base} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={className}>

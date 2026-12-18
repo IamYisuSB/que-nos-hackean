@@ -170,7 +170,9 @@ function GroupChat({ caseData, state }: { caseData: CaseData; state: GameState }
 /** Preguntas abiertas en esta conversación: el jugador contesta eligiendo una respuesta. */
 function QuickReplies({ caseData, state, group }: { caseData: CaseData; state: GameState; group: boolean }) {
   const dispatch = useGame((g) => g.dispatch);
-  if (state.status !== "playing") return null;
+  const { writing } = useReveal(state, group);
+  // Mientras alguien sigue escribiendo en este chat, aún no hay nada que contestar.
+  if (state.status !== "playing" || writing) return null;
   const open = (caseData.chatPrompts ?? []).filter((p) => (p.group ?? false) === group && state.prompts[p.id] && !state.prompts[p.id]!.done && !state.prompts[p.id]!.expired);
   if (open.length === 0) return null;
   return (
@@ -215,14 +217,14 @@ function MessageList({ caseData, state, group, children }: { caseData: CaseData;
   // Una llamada solo se guarda en el chat de quien llamó.
   const briefingHere = caseData.briefingStyle === "group" ? group : !group && (caseData.briefingStyle !== "call" || caseData.briefing[0]!.from === boss.id);
   const briefing = briefingHere ? caseData.briefing.slice(0, briefingStep + 1) : [];
-  const messages = state.messages.filter((m) => (m.group ?? false) === group);
+  const { shown: messages, writer } = useReveal(state, group);
   const nameOf = (id: string) => caseData.characters.find((c) => c.id === id)?.name ?? id;
-  const bubbleProps = (id: string) => ({ id, name: nameOf(id), group, showName: group ? id !== PLAYER : id !== boss.id });
+  const bubbleProps = (id: string) => ({ id, name: nameOf(id), group, showName: id !== PLAYER && (group || id !== boss.id) });
 
   useEffect(() => {
     markMessagesRead(group ? "group" : "boss");
     bottomRef.current?.scrollIntoView({ block: "end" });
-  }, [briefingStep, messages.length, typing, group, markMessagesRead]);
+  }, [briefingStep, messages.length, typing, group, markMessagesRead, writer?.from]);
 
   return (
     // `relative`: los textos sr-only son absolutos; sin esto se salen de la lista y la ventana se puede bajar de más.
@@ -243,8 +245,70 @@ function MessageList({ caseData, state, group, children }: { caseData: CaseData;
           {m.text}
         </Bubble>
       ))}
+      {writer && <TypingBubble id={writer.from} name={nameOf(writer.from)} />}
       <div ref={bottomRef} />
     </ol>
+  );
+}
+
+/** Lo que tarda alguien en escribir un mensaje: más cuanto más largo, entre 1,2 y 3,5 segundos. */
+const typingMs = (text: string) => Math.min(3_500, Math.max(1_200, 900 + text.length * 25));
+
+/**
+ * Cuándo se ve cada mensaje (ms de partida). Los del jugador, en el acto; los demás, tras escribirlos,
+ * y siempre uno detrás de otro: nadie contesta dos cosas a la vez.
+ */
+function revealTimes(messages: { from: string; text: string; at: number }[]): number[] {
+  let last = 0;
+  return messages.map((m) => {
+    last = m.from === PLAYER ? Math.max(m.at, last) : Math.max(m.at, last) + typingMs(m.text);
+    return last;
+  });
+}
+
+/**
+ * Qué mensajes de esta conversación se ven ya. Cada mensaje de otra persona se ve después de
+ * «escribirlo»; mientras, `writer` dice quién está escribiendo y `writing` que aún falta alguno.
+ */
+function useReveal(state: GameState, group: boolean) {
+  const all = state.messages.filter((m) => (m.group ?? false) === group);
+  const reveals = revealTimes(all);
+  const playing = state.status === "playing";
+  const elapsed = useGameElapsed(playing && (reveals.at(-1) ?? 0) > state.elapsedMs - 5_000);
+  if (!playing) return { shown: all, writer: undefined, writing: false };
+  return {
+    shown: all.filter((_, i) => reveals[i]! <= elapsed),
+    writer: all.find((m, i) => m.at <= elapsed && reveals[i]! > elapsed),
+    writing: (reveals.at(-1) ?? 0) > elapsed,
+  };
+}
+
+/** Reloj de la partida en ms. Mientras `active`, se actualiza varias veces por segundo. */
+function useGameElapsed(active: boolean): number {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    const t = setInterval(() => tick((n) => n + 1), 200);
+    return () => clearInterval(t);
+  }, [active]);
+  const { running, startedAt, state } = useGame.getState();
+  return running ? performance.now() - startedAt : (state?.elapsedMs ?? 0);
+}
+
+/** «Marta está escribiendo…», con su foto y tres puntos. */
+function TypingBubble({ id, name }: { id: string; name: string }) {
+  return (
+    <li className="flex max-w-[90%] gap-2 self-start">
+      <Avatar id={id} name={name} className="size-8 text-xs" />
+      <div className="flex items-center gap-2 rounded-2xl rounded-tl-sm bg-os-surface-2 px-3.5 py-2 text-sm text-os-muted">
+        <span className="typing-dots" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
+        <span>{name.split(" ")[0]} está escribiendo…</span>
+      </div>
+    </li>
   );
 }
 
@@ -345,7 +409,8 @@ function Bubble({
   sticker?: StickerId | undefined;
   children: ReactNode;
 }) {
-  const mine = group && id === PLAYER;
+  // Lo que escribe el jugador va a la derecha y en verde, en el grupo y en el chat privado.
+  const mine = id === PLAYER;
   return (
     <li className={`flex max-w-[90%] gap-2 ${mine ? "self-end" : "self-start"}`}>
       {group && !mine && <Avatar id={id} name={name} className="size-8 text-xs" />}

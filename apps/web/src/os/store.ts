@@ -14,6 +14,8 @@ export interface OsNotification {
   read: boolean;
   /** Sticker que acompaña a un mensaje del chat: sale en pequeño en el aviso. */
   sticker?: StickerId;
+  /** Quién manda el mensaje: su foto sale en redondo en el aviso. */
+  from?: { id: string; name: string };
 }
 
 export interface TrashItem {
@@ -61,7 +63,7 @@ interface OsState {
 
   setStartMenuOpen: (open: boolean) => void;
   setNotificationPanelOpen: (open: boolean) => void;
-  notify: (title: string, body: string, sticker?: StickerId) => void;
+  notify: (title: string, body: string, extra?: { sticker?: StickerId | undefined; from?: { id: string; name: string } }) => void;
   dismissToast: (id: number) => void;
   clearNotifications: () => void;
 
@@ -129,10 +131,12 @@ export const useOs = create<OsState>()((set, get) => ({
       // Al abrir el panel, las notificaciones se dan por leídas.
       notifications: open ? s.notifications.map((n) => ({ ...n, read: true })) : s.notifications,
     })),
-  notify: (title, body, sticker) => {
+  notify: (title, body, extra) => {
     const id = notificationSeq++;
+    const sticker = extra?.sticker;
+    const from = extra?.from;
     set((s) => ({
-      notifications: [{ id, title, body, createdAt: Date.now(), read: false, ...(sticker ? { sticker } : {}) }, ...s.notifications],
+      notifications: [{ id, title, body, createdAt: Date.now(), read: false, ...(sticker ? { sticker } : {}), ...(from ? { from } : {}) }, ...s.notifications],
       toasts: [...s.toasts, id],
     }));
   },

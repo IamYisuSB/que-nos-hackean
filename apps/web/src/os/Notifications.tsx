@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { Avatar } from "../game/Avatar.tsx";
 import { useGameTime } from "../game/useGameClock.ts";
 import { Sticker } from "../game/Sticker.tsx";
+import { playChime } from "./chime.ts";
 import { formatTime, useIsMobile } from "./hooks.ts";
 import { BellIcon, CloseIcon } from "./icons.tsx";
+import { useSettings } from "./settings.ts";
 import { type OsNotification, useOs } from "./store.ts";
 
 /** Tiempo de lectura: 8 s como mínimo, más 70 ms por letra, con un máximo de 20 s. */
@@ -42,6 +45,11 @@ function Toast({ notification }: { notification: OsNotification }) {
   const [paused, setPaused] = useState(false);
   const remaining = useRef(duration);
 
+  // Suena al aparecer, si el sonido está activado (altavoz de la barra de tareas o Ajustes).
+  useEffect(() => {
+    if (useSettings.getState().sound) playChime(notification.from ? "message" : "system");
+  }, [notification.from]);
+
   useEffect(() => {
     if (paused) return;
     const startedAt = Date.now();
@@ -60,7 +68,9 @@ function Toast({ notification }: { notification: OsNotification }) {
       onBlur={() => setPaused(false)}
       className="animate-toast-in pointer-events-auto relative flex gap-3 overflow-hidden rounded-xl border border-os-border bg-os-surface/95 p-3 text-os-text shadow-xl backdrop-blur-md"
     >
-      {notification.sticker ? (
+      {notification.from ? (
+        <Avatar id={notification.from.id} name={notification.from.name} className="size-11 text-sm" />
+      ) : notification.sticker ? (
         <Sticker id={notification.sticker} className="w-18 shrink-0 self-center" />
       ) : (
         <BellIcon className="mt-0.5 size-5 shrink-0 text-os-accent" />
@@ -68,6 +78,7 @@ function Toast({ notification }: { notification: OsNotification }) {
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{notification.title}</p>
         <p className="line-clamp-3 text-sm text-os-muted sm:line-clamp-none">{notification.body}</p>
+        {notification.from && notification.sticker && <Sticker id={notification.sticker} className="mt-2 w-20" />}
       </div>
       <button
         type="button"
@@ -124,12 +135,15 @@ export function NotificationCenter() {
         ) : (
           <ul className="overflow-y-auto p-2">
             {notifications.map((n) => (
-              <li key={n.id} className="rounded-lg p-2 hover:bg-os-text/5">
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-sm font-semibold">{n.title}</p>
-                  <time className="shrink-0 text-xs text-os-muted">{formatTime(toGameTime(new Date(n.createdAt)))}</time>
+              <li key={n.id} className="flex gap-2.5 rounded-lg p-2 hover:bg-os-text/5">
+                {n.from && <Avatar id={n.from.id} name={n.from.name} className="size-8 text-xs" />}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-sm font-semibold">{n.title}</p>
+                    <time className="shrink-0 text-xs text-os-muted">{formatTime(toGameTime(new Date(n.createdAt)))}</time>
+                  </div>
+                  <p className="text-sm text-os-muted">{n.body}</p>
                 </div>
-                <p className="text-sm text-os-muted">{n.body}</p>
               </li>
             ))}
           </ul>

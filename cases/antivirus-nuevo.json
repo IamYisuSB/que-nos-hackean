@@ -25,8 +25,8 @@
   "groupChat": {
     "name": "Oficina 🥐",
     "script": [
-      { "afterMs": 15000, "from": "marta", "text": "¿Habéis visto el icono nuevo del escritorio? Qué amarillito más mono. 😍" },
-      { "afterMs": 27000, "from": "diego", "text": "¡TortillaGuard! Ese antivirus ya lo tengo yo en casa. Es buenísimo. 👌" }
+      { "afterMs": 30000, "from": "marta", "text": "¿Habéis visto el icono nuevo del escritorio? Qué amarillito más mono. 😍" },
+      { "afterMs": 60000, "from": "diego", "text": "¡TortillaGuard! Ese antivirus ya lo tengo yo en casa. Es buenísimo. 👌" }
     ]
   },
   "hackerTrace": "En el historial de TortillaGuard pone «Instalación remota completada · sábado 03:12». ¿Quién instala un antivirus un sábado de madrugada?",
@@ -90,7 +90,7 @@
     {
       "id": "warn-lucia",
       "group": true,
-      "afterMs": 40000,
+      "afterMs": 120000,
       "lines": [
         {
           "from": "lucia",
@@ -124,7 +124,7 @@
         }
       ],
       "deadline": {
-        "afterMs": 70000,
+        "afterMs": 90000,
         "lines": [{ "from": "lucia", "text": "Bueno, como nadie dice nada, ya lo he pagado. Oye… ¿por qué me piden ahora el PIN de la tarjeta? 😰" }],
         "effects": [{ "effect": "LOSE", "reason": "nadie avisó a Lucía a tiempo y pagó en la página falsa" }]
       }

@@ -461,3 +461,17 @@ No. Las pestañas de TortillaGuard lanzan las mismas acciones que Seguridad (ana
 **3. ¿Cómo evitas duplicar código entre las dos apps?**
 
 La lógica (equipo, amenazas detectadas, copias, plan de rescate) está en el hook `useSecurityModel`. Seguridad y TortillaGuard lo usan y cada una la pinta con su estilo. Además, el esquema no deja que la guía señale Seguridad en un caso donde está oculta.
+
+## Chat que «escribe», avisos con foto y sonido
+
+**1. ¿Cómo se consigue que se vea «Lucía está escribiendo…» sin tocar el motor?**
+
+El motor guarda cuándo llega cada mensaje. La pantalla añade un retraso de «escritura» según lo largo que sea el texto (entre 1,2 y 3,5 segundos) y enseña los mensajes uno detrás de otro. Mientras falta alguno, sale la burbuja con los tres puntos y no se ofrecen respuestas. Es solo presentación: la puntuación y la validación del servidor no cambian.
+
+**2. ¿De dónde sale el sonido de los avisos? ¿Se puede quitar?**
+
+Se genera en el navegador con Web Audio: dos notas cortas, sin archivos de audio. El altavoz de la barra de tareas lo silencia, y es el mismo ajuste que ya usaban la llamada y Ajustes, así que se recuerda al recargar. Con el sonido quitado, el aviso sigue saliendo con la foto y el texto.
+
+**3. ¿Por qué el nivel 7 va más despacio y los demás no?**
+
+El ritmo es un dato de cada caso (`afterMs`, plazo de Lucía), no del código. En el nivel 7 Lucía pregunta a los 2 minutos y da minuto y medio, para que dé tiempo a leer el SMS en el móvil antes. La burbuja de «escribiendo», las fotos y el sonido sí valen para todos los niveles, porque son parte de la interfaz.

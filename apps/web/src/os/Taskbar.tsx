@@ -3,7 +3,8 @@ import { useGameNow } from "../game/useGameClock.ts";
 import { usePlayerMachine } from "../game/store.ts";
 import { APP_META } from "./appMeta.ts";
 import { formatDate, formatTime, useNetworkStatus } from "./hooks.ts";
-import { BellIcon, CroquetaLogo, HomeIcon, NetworkIcon } from "./icons.tsx";
+import { BellIcon, CroquetaLogo, HomeIcon, NetworkIcon, SpeakerIcon } from "./icons.tsx";
+import { useSettings } from "./settings.ts";
 import { useOs } from "./store.ts";
 import { focusWindowElement } from "./Window.tsx";
 
@@ -12,6 +13,8 @@ export function Taskbar({ isMobile }: { isMobile: boolean }) {
   const focusedId = useOs((s) => s.wm.focusedId);
   const startMenuOpen = useOs((s) => s.startMenuOpen);
   const panelOpen = useOs((s) => s.notificationPanelOpen);
+  const sound = useSettings((s) => s.sound);
+  const setSound = useSettings((s) => s.setSound);
   const unread = useOs((s) => s.notifications.filter((n) => !n.read).length);
   const { setStartMenuOpen, setNotificationPanelOpen, taskbarClick, showDesktop } = useOs.getState();
   const serverStatus = useNetworkStatus();
@@ -83,6 +86,17 @@ export function Taskbar({ isMobile }: { isMobile: boolean }) {
           <NetworkIcon className="size-5" online={network !== "offline"} />
           <span className="sr-only">{isolated ? "Red: equipo aislado" : network === "online" ? "Red: conectado" : network === "offline" ? "Red: sin conexión" : "Red: comprobando"}</span>
         </span>
+        {/* Altavoz: silencia o activa los sonidos (avisos, tono de llamada y vídeo final). Es el mismo ajuste que en Ajustes. */}
+        <button
+          type="button"
+          aria-label="Silenciar sonidos"
+          aria-pressed={!sound}
+          title={sound ? "Silenciar los sonidos" : "Activar los sonidos"}
+          onClick={() => setSound(!sound)}
+          className="grid size-9 place-items-center rounded-lg hover:bg-os-text/10"
+        >
+          <SpeakerIcon className={`size-5 ${sound ? "" : "text-os-danger"}`} muted={!sound} />
+        </button>
         <button
           type="button"
           aria-label={unread > 0 ? `Notificaciones, ${unread} sin leer` : "Notificaciones"}

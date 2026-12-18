@@ -331,7 +331,7 @@ function handleEffects(caseData: CaseData, effects: GameEffect[]) {
         if (reading(view)) break;
         const who = caseData.characters.find((c) => c.id === effect.from);
         useGame.setState((g) => ({ unread: { ...g.unread, [view]: g.unread[view] + 1 } }));
-        os.notify(`💬 ${who?.name ?? "Mensaje"}${effect.group ? " · grupo" : ""}`, effect.text, effect.sticker);
+        os.notify(`${who?.name ?? "Mensaje"}${effect.group ? " · grupo" : ""}`, effect.text, { sticker: effect.sticker, from: { id: effect.from, name: who?.name ?? effect.from } });
         break;
       }
       case "SCAN_RESULT":
