@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { type CaseData, caseSchema, type GameAction } from "@hle/shared";
 import rawCase from "../../../cases/correo-sospechoso.json" with { type: "json" };
 import { createApp, IP_LIMIT } from "./app.ts";
-import { WRITE_LIMIT } from "./routes.ts";
+import { START_LIMIT, WRITE_LIMIT } from "./routes.ts";
 import type { GameStore, RunRecord } from "./store.ts";
 
 const caseData: CaseData = caseSchema.parse(rawCase);
@@ -15,12 +15,12 @@ function memoryStore(): GameStore & { runs: Map<string, RunRecord & { durationMs
     runs,
     listPublishedCases: async () => [{ slug: caseData.slug, title: caseData.title, summary: caseData.summary, difficulty: caseData.difficulty }],
     getPublishedCase: async (slug) => (slug === caseData.slug ? { version: 1, content: caseData } : null),
-    createRun: async (userId, slug) => {
+    createRun: async (slug, _engine, tokenHash) => {
       if (slug !== caseData.slug) return null;
-      for (const r of runs.values()) if (r.userId === userId && r.status === "playing") r.status = "abandoned";
       const run: RunRecord = {
         id: `00000000-0000-4000-8000-${String(++seq).padStart(12, "0")}`,
-        userId,
+        tokenHash,
+        alias: null,
         status: "playing",
         actions: [],
         score: null,
@@ -33,14 +33,17 @@ function memoryStore(): GameStore & { runs: Map<string, RunRecord & { durationMs
       return run;
     },
     getRun: async (id) => runs.get(id) ?? null,
-    getActiveRun: async (userId) => [...runs.values()].find((r) => r.userId === userId && r.status === "playing") ?? null,
     saveActions: async (id, actions) => {
       runs.get(id)!.actions = actions;
     },
     finishRun: async (id, data) => {
       Object.assign(runs.get(id)!, data);
     },
+    setAlias: async (id, alias) => {
+      runs.get(id)!.alias = alias;
+    },
     ranking: async () => [],
+    purgeStale: async () => 0,
   };
 }
 
@@ -51,14 +54,15 @@ function setup() {
   const store = memoryStore();
   const app = createApp({
     pingDatabase: async () => true,
-    game: { store, getUserId: async (h) => h.get("x-test-user"), now: () => clock.now },
+    game: { store, now: () => clock.now },
     now: () => clock.now,
   });
   // Cada llamada de prueba usa una IP distinta salvo que se indique: así el límite por IP no interfiere en los demás tests.
-  const call = (method: string, path: string, user: string | null, body?: unknown, ip = `198.51.100.${++ipSeq % 250}`) =>
+  // `token` es el código secreto de la partida (null: sin código).
+  const call = (method: string, path: string, token: string | null, body?: unknown, ip = `198.51.100.${++ipSeq % 250}`) =>
     app.request(`/api${path}`, {
       method,
-      headers: { "content-type": "application/json", "x-forwarded-for": ip, ...(user ? { "x-test-user": user } : {}) },
+      headers: { "content-type": "application/json", "x-forwarded-for": ip, ...(token ? { "x-run-token": token } : {}) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   return { store, call };
@@ -66,18 +70,26 @@ function setup() {
 
 const a = (type: GameAction["type"], target: string | undefined, at: number): GameAction => (target ? { type, target, at } : { type, at });
 describe("límite de peticiones", () => {
-  test("cada jugador tiene su propio límite de guardados y se recupera al minuto", async () => {
+  test("cada partida tiene su propio límite de guardados y se recupera al minuto", async () => {
     const { call } = setup();
-    const id = await startRun(call);
-    const save = (user = "ana", runId = id) => call("PUT", `/runs/${runId}`, user, { actions: [] });
-    for (let i = 1; i < WRITE_LIMIT.max; i++) expect((await save()).status).toBe(204);
+    const ana = await startRun(call);
+    const save = (run = ana) => call("PUT", `/runs/${run.id}`, run.token, { actions: [] });
+    for (let i = 0; i < WRITE_LIMIT.max; i++) expect((await save()).status).toBe(204);
     const blocked = await save();
     expect(blocked.status).toBe(429);
     expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThan(0);
-    // Otra persona no se ve afectada.
-    expect((await save("berta", await startRun(call, "berta"))).status).toBe(204);
+    // Otra partida no se ve afectada.
+    expect((await save(await startRun(call))).status).toBe(204);
     clock.now += WRITE_LIMIT.windowMs;
     expect((await save()).status).toBe(204);
+  });
+
+  test("no se pueden empezar partidas sin parar desde la misma IP", async () => {
+    const { call } = setup();
+    const start = () => call("POST", "/runs", null, { caseSlug: "correo-sospechoso" }, "203.0.113.9");
+    for (let i = 0; i < START_LIMIT.max; i++) expect((await start()).status).toBe(201);
+    expect((await start()).status).toBe(429);
+    clock.now += START_LIMIT.windowMs;
   });
 
   test("por IP, sin contar la comprobación de salud", async () => {
@@ -93,17 +105,31 @@ describe("límite de peticiones", () => {
 
 const winning = [a("OPEN_EMAIL", "mail-phish", 1000), a("REPORT_EMAIL", "mail-phish", 3000)];
 
-async function startRun(call: ReturnType<typeof setup>["call"], user = "ana") {
-  const res = await call("POST", "/runs", user, { caseSlug: "correo-sospechoso" });
+async function startRun(call: ReturnType<typeof setup>["call"]) {
+  const res = await call("POST", "/runs", null, { caseSlug: "correo-sospechoso" });
   expect(res.status).toBe(201);
-  return ((await res.json()) as { id: string }).id;
+  return (await res.json()) as { id: string; token: string };
 }
 
 describe("rutas del juego", () => {
-  test("sin sesión no se puede jugar", async () => {
+  test("se juega sin cuenta: el servidor da un código secreto y solo guarda su hash", async () => {
+    const { call, store } = setup();
+    const run = await startRun(call);
+    expect(run.token.length).toBeGreaterThanOrEqual(40);
+    expect(store.runs.get(run.id)!.tokenHash).not.toContain(run.token);
+    expect(store.runs.get(run.id)!.tokenHash).toHaveLength(64);
+  });
+
+  test("sin el código de la partida no se puede tocar", async () => {
     const { call } = setup();
-    expect((await call("POST", "/runs", null, { caseSlug: "correo-sospechoso" })).status).toBe(401);
-    expect((await call("GET", "/runs/active", null)).status).toBe(401);
+    const run = await startRun(call);
+    const other = await startRun(call);
+    for (const token of [null, "inventado", other.token]) {
+      expect((await call("GET", `/runs/${run.id}`, token)).status).toBe(404);
+      expect((await call("PUT", `/runs/${run.id}`, token, { actions: [] })).status).toBe(404);
+      expect((await call("POST", `/runs/${run.id}/finish`, token, { actions: winning })).status).toBe(404);
+    }
+    expect((await call("GET", `/runs/${run.id}`, run.token)).status).toBe(200);
   });
 
   test("los casos publicados son públicos", async () => {
@@ -115,69 +141,59 @@ describe("rutas del juego", () => {
 
   test("la puntuación la calcula el servidor e ignora la que envía el cliente", async () => {
     const { call, store } = setup();
-    const id = await startRun(call);
+    const run = await startRun(call);
     clock.now += 60_000;
-    const res = await call("POST", `/runs/${id}/finish`, "ana", { actions: winning, score: 999_999 });
+    const res = await call("POST", `/runs/${run.id}/finish`, run.token, { actions: winning, score: 999_999 });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ status: "won", score: 1300 });
-    expect(store.runs.get(id)!.score).toBe(1300);
+    expect(store.runs.get(run.id)!.score).toBe(1300);
   });
 
   test("rechaza una partida más larga que el tiempo real", async () => {
     const { call } = setup();
-    const id = await startRun(call);
+    const run = await startRun(call);
     clock.now += 2000;
-    const res = await call("POST", `/runs/${id}/finish`, "ana", { actions: [a("REPORT_EMAIL", "mail-phish", 10 * 60_000)] });
+    const res = await call("POST", `/runs/${run.id}/finish`, run.token, { actions: [a("REPORT_EMAIL", "mail-phish", 10 * 60_000)] });
     expect(res.status).toBe(422);
-  });
-
-  test("guardar y retomar desde otro dispositivo", async () => {
-    const { call } = setup();
-    const id = await startRun(call);
-    clock.now += 5000;
-    expect((await call("PUT", `/runs/${id}`, "ana", { actions: [winning[0]] })).status).toBe(204);
-
-    // "Otro dispositivo": solo cuenta la sesión del usuario.
-    const active = (await (await call("GET", "/runs/active", "ana")).json()) as { run: { id: string; actions: GameAction[] } };
-    expect(active.run.id).toBe(id);
-    expect(active.run.actions).toEqual([winning[0]!]);
   });
 
   test("no se puede reescribir lo que ya se guardó", async () => {
     const { call } = setup();
-    const id = await startRun(call);
+    const run = await startRun(call);
     clock.now += 5000;
-    await call("PUT", `/runs/${id}`, "ana", { actions: [a("OPEN_FILE", "file-invoice", 1000)] });
-    const res = await call("POST", `/runs/${id}/finish`, "ana", { actions: winning });
+    await call("PUT", `/runs/${run.id}`, run.token, { actions: [a("OPEN_FILE", "file-invoice", 1000)] });
+    const res = await call("POST", `/runs/${run.id}/finish`, run.token, { actions: winning });
     expect(res.status).toBe(409);
-  });
-
-  test("la partida de otra persona no existe para ti", async () => {
-    const { call } = setup();
-    const id = await startRun(call, "ana");
-    expect((await call("GET", `/runs/${id}`, "luis")).status).toBe(404);
-    expect((await call("PUT", `/runs/${id}`, "luis", { actions: [] })).status).toBe(404);
   });
 
   test("una partida terminada no se puede volver a terminar", async () => {
     const { call } = setup();
-    const id = await startRun(call);
+    const run = await startRun(call);
     clock.now += 60_000;
-    await call("POST", `/runs/${id}/finish`, "ana", { actions: winning });
-    expect((await call("POST", `/runs/${id}/finish`, "ana", { actions: winning })).status).toBe(409);
+    await call("POST", `/runs/${run.id}/finish`, run.token, { actions: winning });
+    expect((await call("POST", `/runs/${run.id}/finish`, run.token, { actions: winning })).status).toBe(409);
   });
 
-  test("empezar otra partida abandona la que estaba a medias", async () => {
+  test("el nombre para el ranking se pone al terminar, y se comprueba", async () => {
     const { call, store } = setup();
-    const first = await startRun(call);
-    await startRun(call);
-    expect(store.runs.get(first)!.status).toBe("abandoned");
+    const run = await startRun(call);
+    const name = (alias: unknown) => call("PUT", `/runs/${run.id}/alias`, run.token, { alias });
+    expect((await name("Ana")).status).toBe(409);
+    clock.now += 60_000;
+    await call("POST", `/runs/${run.id}/finish`, run.token, { actions: winning });
+    const bad = await name("p0ll4");
+    expect(bad.status).toBe(400);
+    expect(((await bad.json()) as { error: string }).error).toContain("no está permitido");
+    expect((await name("<script>")).status).toBe(400);
+    expect((await name("  Ana  ")).status).toBe(204);
+    expect(store.runs.get(run.id)!.alias).toBe("Ana");
+    expect((await call("PUT", `/runs/${run.id}/alias`, "otro", { alias: "Luis" })).status).toBe(404);
   });
 
   test("cuerpos no válidos devuelven 400", async () => {
     const { call } = setup();
-    const id = await startRun(call);
-    expect((await call("PUT", `/runs/${id}`, "ana", { actions: [{ type: "HACK", at: 1 }] })).status).toBe(400);
-    expect((await call("POST", "/runs", "ana", { caseSlug: 42 })).status).toBe(400);
+    const run = await startRun(call);
+    expect((await call("PUT", `/runs/${run.id}`, run.token, { actions: [{ type: "HACK", at: 1 }] })).status).toBe(400);
+    expect((await call("POST", "/runs", null, { caseSlug: 42 })).status).toBe(400);
   });
 });

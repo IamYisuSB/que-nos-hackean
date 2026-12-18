@@ -8,6 +8,20 @@
       "when": 1797451872668,
       "tag": "0000_nice_betty_brant",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797603259897,
+      "tag": "0001_run_token_and_alias",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797603268549,
+      "tag": "0002_remove_accounts",
+      "breakpoints": true
     }
   ]
 }

@@ -3,31 +3,36 @@
  *
  * Regla de oro: el servidor no se fía del navegador. Solo recibe acciones; la puntuación la calcula él
  * repitiendo la partida con el motor (`verifyRun`).
+ *
+ * No hay cuentas. Al empezar, el servidor da a la partida un código secreto que solo conoce ese navegador.
+ * Para guardar, terminar o poner el nombre hay que enviarlo en la cabecera `X-Run-Token`.
  */
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { ENGINE_VERSION, verifyRun } from "@hle/engine";
-import { type FinishRunResult, type GameAction, type Ranking, type Run, saveRunSchema, startRunSchema } from "@hle/shared";
+import { type FinishRunResult, type GameAction, type Ranking, type Run, saveRunSchema, setAliasSchema, startRunSchema } from "@hle/shared";
 import { type Context, Hono } from "hono";
 import type { z } from "zod";
-import { type RateLimit, rateLimit } from "./rateLimit.ts";
+import { clientIp, type RateLimit, rateLimit } from "./rateLimit.ts";
 import type { GameStore, RunRecord } from "./store.ts";
 
-/** Guardados por jugador y minuto. El juego guarda como mucho uno por segundo; cada uno repite la partida entera. */
+/** Guardados por partida y minuto. El juego guarda como mucho uno por segundo; cada uno repite la partida entera. */
 export const WRITE_LIMIT: RateLimit = { max: 90, windowMs: 60_000 };
+/** Partidas nuevas por IP y minuto. Nadie empieza tantas jugando; así no se llena la base de datos a propósito. */
+export const START_LIMIT: RateLimit = { max: 15, windowMs: 60_000 };
 
 export interface GameRoutesDeps {
   store: GameStore;
-  /** Devuelve el id del usuario con sesión iniciada, o null. Se inyecta para poder probar sin Better Auth. */
-  getUserId: (headers: Headers) => Promise<string | null>;
   /** Reloj del servidor. Se inyecta para poder probar las comprobaciones de tiempo. */
   now?: () => number;
 }
 
-type Env = { Variables: { userId: string | null } };
-
 const RANKING_SIZE = 10;
 
-const toRun = (r: RunRecord): Run => ({
+const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+
+const toRun = (r: RunRecord, token: string): Run => ({
   id: r.id,
+  token,
   status: r.status,
   actions: r.actions,
   score: r.score,
@@ -36,7 +41,7 @@ const toRun = (r: RunRecord): Run => ({
   createdAt: r.createdAt.toISOString(),
 });
 
-const error = (c: Context, status: 400 | 401 | 404 | 409 | 422, message: string) => c.json({ error: message }, status);
+const error = (c: Context, status: 400 | 404 | 409 | 422, message: string) => c.json({ error: message }, status);
 
 /** Lee el cuerpo JSON y lo valida. Devuelve null si no es JSON o no cumple el esquema. */
 async function readBody<T extends z.ZodType>(c: Context, schema: T): Promise<z.infer<T> | null> {
@@ -51,28 +56,30 @@ const sameAction = (a: GameAction, b: GameAction | undefined) => b !== undefined
 const extendsSaved = (saved: readonly GameAction[], next: readonly GameAction[]) =>
   next.length >= saved.length && saved.every((a, i) => sameAction(a, next[i]));
 
-export function gameRoutes({ store, getUserId, now = Date.now }: GameRoutesDeps) {
-  const app = new Hono<Env>();
+/** Compara el código recibido con el guardado sin dar pistas por el tiempo que tarda. */
+function tokenMatches(run: RunRecord, token: string | undefined): boolean {
+  if (!token || !run.tokenHash) return false;
+  const given = Buffer.from(hashToken(token), "hex");
+  const saved = Buffer.from(run.tokenHash, "hex");
+  return given.length === saved.length && timingSafeEqual(given, saved);
+}
 
-  app.use(async (c, next) => {
-    c.set("userId", await getUserId(c.req.raw.headers));
-    await next();
-  });
+export function gameRoutes({ store, now = Date.now }: GameRoutesDeps) {
+  const app = new Hono();
 
-  // Solo en lo que escribe, que es lo que cuesta: repetir la partida con el motor.
-  const perUser = rateLimit(WRITE_LIMIT, (c) => c.get("userId") ?? "sin-sesion", now);
-  app.post("/runs", perUser);
-  app.put("/runs/:id", perUser);
-  app.post("/runs/:id/finish", perUser);
-
-  /** Partida del usuario: 401 sin sesión, 404 si no existe o es de otro (no revelamos que existe). */
-  async function ownRun(c: Context<Env>): Promise<RunRecord | Response> {
-    const userId = c.get("userId");
-    if (!userId) return error(c, 401, "Inicia sesión para jugar.");
+  /** La partida, si existe y el código es el suyo. Si no, 404: no revelamos si existe. */
+  async function ownRun(c: Context): Promise<RunRecord | Response> {
     const run = await store.getRun(c.req.param("id") ?? "");
-    if (!run || run.userId !== userId) return error(c, 404, "Partida no encontrada.");
+    if (!run || !tokenMatches(run, c.req.header("x-run-token"))) return error(c, 404, "Partida no encontrada.");
     return run;
   }
+
+  // Solo en lo que escribe, que es lo que cuesta. Los guardados se cuentan por partida.
+  const perRun = rateLimit(WRITE_LIMIT, (c) => c.req.param("id") ?? "", now);
+  app.post("/runs", rateLimit(START_LIMIT, (c) => clientIp(c.req.raw.headers), now));
+  app.put("/runs/:id", perRun);
+  app.post("/runs/:id/finish", perRun);
+  app.put("/runs/:id/alias", perRun);
 
   app.get("/cases", async (c) => c.json(await store.listPublishedCases()));
 
@@ -82,24 +89,16 @@ export function gameRoutes({ store, getUserId, now = Date.now }: GameRoutesDeps)
   });
 
   app.post("/runs", async (c) => {
-    const userId = c.get("userId");
-    if (!userId) return error(c, 401, "Inicia sesión para jugar.");
     const body = await readBody(c, startRunSchema);
     if (!body) return error(c, 400, "Petición no válida.");
-    const run = await store.createRun(userId, body.caseSlug, ENGINE_VERSION);
-    return run ? c.json(toRun(run), 201) : error(c, 404, "Caso no encontrado.");
-  });
-
-  app.get("/runs/active", async (c) => {
-    const userId = c.get("userId");
-    if (!userId) return error(c, 401, "Inicia sesión para jugar.");
-    const run = await store.getActiveRun(userId);
-    return c.json({ run: run ? toRun(run) : null });
+    const token = randomBytes(32).toString("base64url");
+    const run = await store.createRun(body.caseSlug, ENGINE_VERSION, hashToken(token));
+    return run ? c.json(toRun(run, token), 201) : error(c, 404, "Caso no encontrado.");
   });
 
   app.get("/runs/:id", async (c) => {
     const run = await ownRun(c);
-    return run instanceof Response ? run : c.json(toRun(run));
+    return run instanceof Response ? run : c.json(toRun(run, c.req.header("x-run-token")!));
   });
 
   app.put("/runs/:id", async (c) => {
@@ -130,6 +129,18 @@ export function gameRoutes({ store, getUserId, now = Date.now }: GameRoutesDeps)
     const result: FinishRunResult = { status: check.state.status, score: check.score };
     await store.finishRun(run.id, { ...result, durationMs: body.actions.at(-1)?.at ?? 0, actions: body.actions });
     return c.json(result);
+  });
+
+  app.put("/runs/:id/alias", async (c) => {
+    const run = await ownRun(c);
+    if (run instanceof Response) return run;
+    if (run.status !== "won" && run.status !== "lost") return error(c, 409, "Primero hay que terminar la partida.");
+    const raw: unknown = await c.req.json().catch(() => undefined);
+    const parsed = setAliasSchema.safeParse(raw);
+    // El mensaje del esquema es el que ve el jugador: «Ese nombre no está permitido», «al menos 3 caracteres»...
+    if (!parsed.success) return error(c, 400, parsed.error.issues[0]?.message ?? "Nombre no válido.");
+    await store.setAlias(run.id, parsed.data.alias);
+    return c.body(null, 204);
   });
 
   app.get("/ranking", async (c) => {

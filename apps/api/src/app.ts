@@ -15,15 +15,13 @@ export interface AppDeps {
   pingDatabase: () => Promise<boolean>;
   /** Carpeta con la web compilada. Si se omite, no se sirven archivos estáticos (modo desarrollo). */
   webDist?: string;
-  /** Better Auth (registro, login y sesión). Opcional para poder probar la app sin él. */
-  auth?: { handler: (request: Request) => Promise<Response> };
   /** Datos del juego (casos, partidas y ranking). */
   game?: GameRoutesDeps;
   /** Reloj para los límites de peticiones. Se inyecta para poder probarlos. */
   now?: () => number;
 }
 
-export function createApp({ pingDatabase, webDist, auth, game, now }: AppDeps) {
+export function createApp({ pingDatabase, webDist, game, now }: AppDeps) {
   const app = new Hono();
 
   app.use(
@@ -62,7 +60,6 @@ export function createApp({ pingDatabase, webDist, auth, game, now }: AppDeps) {
     return c.json(body, databaseUp ? 200 : 503);
   });
 
-  if (auth) app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
   if (game) app.route("/api", gameRoutes(game));
 
   app.all("/api/*", (c) => c.json({ error: "No encontrado" }, 404));

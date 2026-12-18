@@ -3,13 +3,15 @@
  * con un almacén en memoria, sin PostgreSQL.
  */
 import type { CaseData, CaseSummary, GameAction, RankingEntry, RunStatus } from "@hle/shared";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import type { Database } from "./db.ts";
 import { caseVersions, cases, runs } from "./schema.ts";
 
 export interface RunRecord {
   id: string;
-  userId: string;
+  /** Hash del código secreto. null en partidas antiguas (de cuando había cuentas): esas ya no se pueden tocar. */
+  tokenHash: string | null;
+  alias: string | null;
   status: RunStatus;
   actions: GameAction[];
   score: number | null;
@@ -29,15 +31,17 @@ export interface FinishData {
 export interface GameStore {
   listPublishedCases(): Promise<CaseSummary[]>;
   getPublishedCase(slug: string): Promise<{ version: number; content: CaseData } | null>;
-  /** Crea una partida con la versión actual del caso. Si el jugador tenía otra a medias, queda abandonada. */
-  createRun(userId: string, caseSlug: string, engineVersion: number): Promise<RunRecord | null>;
+  /** Crea una partida con la versión actual del caso. */
+  createRun(caseSlug: string, engineVersion: number, tokenHash: string): Promise<RunRecord | null>;
   getRun(id: string): Promise<RunRecord | null>;
-  /** La última partida a medias del jugador, para retomarla desde cualquier dispositivo. */
-  getActiveRun(userId: string): Promise<RunRecord | null>;
   saveActions(id: string, actions: GameAction[]): Promise<void>;
   finishRun(id: string, data: FinishData): Promise<void>;
-  /** Mejor puntuación de cada jugador en un caso. */
+  /** Pone el nombre para el ranking en una partida ya terminada. */
+  setAlias(id: string, alias: string): Promise<void>;
+  /** Mejor puntuación de cada nombre en un caso. Dos personas con el mismo nombre cuentan como una. */
   ranking(caseSlug: string, limit: number): Promise<RankingEntry[]>;
+  /** Borra las partidas sin terminar y sin tocar desde `before`, y las terminadas que no pusieron nombre. Devuelve cuántas. */
+  purgeStale(before: Date): Promise<number>;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -45,7 +49,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function createGameStore(db: Database): GameStore {
   const runColumns = {
     id: runs.id,
-    userId: runs.userId,
+    tokenHash: runs.tokenHash,
+    alias: runs.alias,
     status: runs.status,
     actions: runs.actions,
     score: runs.score,
@@ -88,29 +93,14 @@ export function createGameStore(db: Database): GameStore {
       return row && { version: row.version, content: row.content };
     },
 
-    createRun: async (userId, caseSlug, engineVersion) => {
+    createRun: async (caseSlug, engineVersion, tokenHash) => {
       const version = await publishedVersion(caseSlug);
       if (!version) return null;
-      const id = await db.transaction(async (tx) => {
-        await tx
-          .update(runs)
-          .set({ status: "abandoned", updatedAt: new Date() })
-          .where(and(eq(runs.userId, userId), eq(runs.status, "playing")));
-        const [run] = await tx.insert(runs).values({ userId, caseVersionId: version.id, engineVersion }).returning({ id: runs.id });
-        return run!.id;
-      });
-      return getRun(id);
+      const [run] = await db.insert(runs).values({ caseVersionId: version.id, engineVersion, tokenHash }).returning({ id: runs.id });
+      return getRun(run!.id);
     },
 
     getRun,
-
-    getActiveRun: async (userId) => {
-      const [row] = await runQuery()
-        .where(and(eq(runs.userId, userId), eq(runs.status, "playing")))
-        .orderBy(desc(runs.updatedAt))
-        .limit(1);
-      return row ?? null;
-    },
 
     saveActions: async (id, actions) => {
       await db.update(runs).set({ actions, updatedAt: new Date() }).where(stillPlaying(id));
@@ -121,17 +111,28 @@ export function createGameStore(db: Database): GameStore {
       await db.update(runs).set({ status, score, durationMs, actions, updatedAt: now, finishedAt: now }).where(stillPlaying(id));
     },
 
+    setAlias: async (id, alias) => {
+      await db.update(runs).set({ alias, updatedAt: new Date() }).where(and(eq(runs.id, id), inArray(runs.status, ["won", "lost"])));
+    },
+
+    purgeStale: async (before) => {
+      const deleted = await db
+        .delete(runs)
+        .where(and(lt(runs.updatedAt, before), or(inArray(runs.status, ["playing", "abandoned"]), sql`${runs.alias} is null`)))
+        .returning({ id: runs.id });
+      return deleted.length;
+    },
+
     ranking: async (caseSlug, limit) => {
-      // Mejor partida de cada jugador (DISTINCT ON) y, entre ellas, las mejores. A igual puntuación, gana quien llegó antes.
+      // Mejor partida de cada nombre (DISTINCT ON, sin distinguir mayúsculas) y, entre ellas, las mejores. A igual puntuación, gana quien llegó antes.
       const rows = await db.execute<{ alias: string; score: number; finished_at: Date | string }>(sql`
         select alias, score, finished_at from (
-          select distinct on (r.user_id) u.name as alias, r.score, r.finished_at
+          select distinct on (lower(r.alias)) r.alias, r.score, r.finished_at
           from runs r
           join case_versions v on v.id = r.case_version_id
           join cases c on c.id = v.case_id
-          join "user" u on u.id = r.user_id
-          where c.slug = ${caseSlug} and r.score is not null and r.status in ('won', 'lost')
-          order by r.user_id, r.score desc, r.finished_at asc
+          where c.slug = ${caseSlug} and r.alias is not null and r.score is not null and r.status in ('won', 'lost')
+          order by lower(r.alias), r.score desc, r.finished_at asc
         ) best
         order by score desc, finished_at asc
         limit ${limit}
