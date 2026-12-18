@@ -107,7 +107,7 @@
       "when": { "action": "NET_SCAN", "target": "pc-1" },
       "then": [
         { "effect": "COMPLETE_OBJECTIVE", "objective": "scan" },
-        { "effect": "MESSAGE", "from": "paco", "text": "¡Ahí está la impresora! Pero mira su dirección... ¿Es la que pone en el inventario?" }
+        { "effect": "MESSAGE", "from": "paco", "text": "¡Ahí está la impresora! 🖨️" }
       ]
     },
     {
@@ -124,7 +124,7 @@
       ],
       "then": [
         { "effect": "COMPLETE_OBJECTIVE", "objective": "fix" },
-        { "effect": "MESSAGE", "from": "lucia", "text": "¡Se ha encendido la luz verde de la impresora! Haz un ping para asegurarte." }
+        { "effect": "MESSAGE", "from": "lucia", "text": "¡Se ha encendido la luz verde de la impresora!" }
       ],
       "repeat": true
     },
@@ -153,7 +153,7 @@
       "if": [{ "type": "deviceIp", "device": "printer", "in": ["ok"] }],
       "then": [
         { "effect": "COMPLETE_OBJECTIVE", "objective": "fix" },
-        { "effect": "MESSAGE", "from": "lucia", "text": "¡Se ha encendido la luz verde de la impresora! Haz un ping para asegurarte." }
+        { "effect": "MESSAGE", "from": "lucia", "text": "¡Se ha encendido la luz verde de la impresora!" }
       ],
       "repeat": true
     },
@@ -218,8 +218,8 @@
   ],
   "objectives": [
     { "id": "scan", "text": "Encuentra la impresora en la red", "required": true },
-    { "id": "fix", "text": "Devuélvele su dirección, sin repetir ninguna", "required": true },
-    { "id": "verify", "text": "Comprueba con un ping que responde", "required": true }
+    { "id": "fix", "text": "Devuélvele su dirección, sin repetir ninguna", "required": true, "guide": { "from": "paco", "text": "Ahora mira en «inventario_red» qué dirección le toca a cada aparato y arregla en «Red» la que esté mal. ¡Sin repetir ninguna!" } },
+    { "id": "verify", "text": "Comprueba con un ping que responde", "required": true, "guide": { "from": "paco", "text": "Último paso: comprueba que la impresora responde. En «Terminal», escribe ping y su dirección." } }
   ],
   "signals": [
     { "id": "sig-ping", "text": "En la dirección de la impresora contestaba otro aparato", "foundBy": { "action": "PING", "target": "coffee" } },

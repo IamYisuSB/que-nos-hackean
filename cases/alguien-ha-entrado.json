@@ -240,7 +240,7 @@
     { "id": "stolen", "text": "Encuentra la cuenta robada y bloquéala", "required": true },
     { "id": "backdoor", "text": "Asegúrate de que el intruso no puede volver", "required": true },
     { "id": "secure", "text": "Devuelve la cuenta a su dueño, ya protegida", "required": true },
-    { "id": "report", "text": "Notifica el incidente en Seguridad", "required": true }
+    { "id": "report", "text": "Notifica el incidente en Seguridad", "guide": { "from": "paco", "text": "¡Cuentas en orden! Último paso: en «Seguridad», pulsa «Notificar incidente»." }, "required": true }
   ],
   "signals": [
     { "id": "sig-ip", "text": "La receta se copió desde 203.0.113.66", "foundBy": { "action": "OPEN_FILE", "target": "file-folders" } },

@@ -72,8 +72,34 @@ describe("caso 4: lunes negro", () => {
     expect(reduce(caseData, state, a("OPEN_FILE", "file-etiqueta", 6000)).effects[0]!.type).toBe("REJECTED");
   });
 
+  test("el chat guía el primer paso que falta, aunque se salte alguno", () => {
+    const said = (actions: GameAction[]) => replay(caseData, actions).state.messages.map((m) => m.text);
+    const start = a("TICK", undefined, 500);
+    expect(said([start]).at(-1)).toContain("Paso 1");
+    // Primero investiga y luego corta la red: no se repite el paso 2.
+    const skipped = said([start, a("VIEW_FILE_PROPERTIES", "file-etiqueta", 2000), isolate(3000)]);
+    expect(skipped.filter((t) => t.includes("Paso 2"))).toHaveLength(0);
+    expect(skipped.at(-1)).toContain("Paso 3");
+    // Sin mirar las Propiedades (opcional), al recuperar los archivos pasa al último paso.
+    const recovered = said([start, isolate(1000), ...clean(2000), a("RESTORE_BACKUP", "backup-viernes", 5000)]);
+    expect(recovered.at(-1)).toContain("Último paso");
+  });
+
+  test("al terminar la partida ya no llegan guías", () => {
+    const { state, effects } = reduce(
+      caseData,
+      replay(caseData, [isolate(1000), ...clean(2000), a("RESTORE_BACKUP", "backup-viernes", 5000)]).state,
+      report(6000),
+    );
+    expect(state.status).toBe("won");
+    expect(effects.filter((e) => e.type === "MESSAGE").map((e) => (e.type === "MESSAGE" ? e.text : ""))).toEqual([
+      "Recibido. Aviso a todos: nadie abre «etiquetas» de paquetes.",
+    ]);
+  });
+
   test("las pistas siguen el orden del trabajo", () => {
-    const hint = (actions: GameAction[]) => replay(caseData, [...actions, a("USE_HINT", undefined, 50_000)]).state.messages.at(-1)!.text;
+    // Antes de nada pasa un TICK, como en la partida: con él llega la guía del primer paso.
+    const hint = (actions: GameAction[]) => replay(caseData, [a("TICK", undefined, 500), ...actions, a("USE_HINT", undefined, 50_000)]).state.messages.at(-1)!.text;
     expect(hint([])).toContain("aísla");
     expect(hint([isolate(1000)])).toContain("Propiedades");
     expect(hint([isolate(1000), a("VIEW_FILE_PROPERTIES", "file-etiqueta", 2000), ...clean(3000)])).toContain("15:41");

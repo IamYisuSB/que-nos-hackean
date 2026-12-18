@@ -512,9 +512,6 @@ function checkEnd(ctx: Ctx, finishRequested: boolean) {
     if (conditionsHold(ctx, o.doneWhen)) s.objectivesDone.push(o.id);
   }
 
-  guideNext(ctx);
-  ringIncoming(ctx);
-
   // Un equipo cifrado sin ninguna copia válida se da por perdido.
   for (const [machineId, machine] of Object.entries(s.machines)) {
     if (machine.status !== "encrypted") continue;
@@ -531,7 +528,12 @@ function checkEnd(ctx: Ctx, finishRequested: boolean) {
   if (anyLost) outcome = "lost";
   else if (allSafe && networkOk && allAccountsOk(c, s) && objectivesDone) outcome = "won";
   else if (finishRequested) outcome = "lost";
-  if (!outcome) return;
+  if (!outcome) {
+    // Mientras se juega, el chat explica el primer paso que falta: si alguien se salta uno, se lo recuerda.
+    guideNext(ctx);
+    ringIncoming(ctx);
+    return;
+  }
 
   if (outcome === "won" && !s.everInfected) addScore(ctx, "Caso resuelto sin infección", c.scoring.clean);
   s.status = outcome;
@@ -554,10 +556,14 @@ function addScore(ctx: Ctx, reason: string, delta: number) {
   if (delta !== 0) ctx.s.scoreLog.push({ reason, delta, at: ctx.at });
 }
 
-/** Explica por el chat el siguiente objetivo por hacer, una sola vez. */
+/**
+ * Explica por el chat el primer objetivo que falta, una sola vez.
+ * Un objetivo opcional se da por saltado si ya se ha hecho alguno de los siguientes.
+ */
 function guideNext(ctx: Ctx) {
   const { c, s } = ctx;
-  const next = c.objectives.find((o) => !s.objectivesDone.includes(o.id));
+  const done = (id: string) => s.objectivesDone.includes(id);
+  const next = c.objectives.find((o, i) => !done(o.id) && (o.required || !c.objectives.slice(i + 1).some((later) => done(later.id))));
   if (!next?.guide || s.objectivesGuided.includes(next.id)) return;
   s.objectivesGuided.push(next.id);
   say(ctx, next.guide.from, next.guide.text);

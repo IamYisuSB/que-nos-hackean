@@ -206,8 +206,9 @@ export const useGame = create<GameStore>()((set, get) => ({
   },
 
   dispatch: (type, target, value) => {
-    // Quien se pone a trabajar sin acabar la introducción del grupo, la da por leída.
-    if (type !== "TICK" && waitingForGroup()) get().skipBriefing();
+    // Quien se pone a trabajar sin acabar la introducción, la da por leída: así los mensajes no se cruzan.
+    const { caseData, briefingDone } = get();
+    if (type !== "TICK" && !briefingDone && caseData?.briefingStyle !== "call") get().skipBriefing();
     return get().running ? advance(type, target, value) : [];
   },
 

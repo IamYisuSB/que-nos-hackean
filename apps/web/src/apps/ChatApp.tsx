@@ -11,7 +11,7 @@ const PLAYER = "alex";
 
 /**
  * Mensajes: el chat con el jefe, o con quien lleve el caso (objetivos, pistas y puntos) y el grupo de la oficina.
- * La introducción del caso llega a uno de los dos, paso a paso, como el tutorial de un juego.
+ * La introducción del caso llega a uno de los dos y se escribe sola; luego el chat explica cada paso según se avanza.
  */
 export function ChatApp() {
   const caseData = useGame((g) => g.caseData);
@@ -117,7 +117,7 @@ function BossChat({ caseData, state }: { caseData: CaseData; state: GameState })
         {callHere && <li className="text-center text-xs text-os-muted">📞 Llamada transcrita</li>}
         {!briefingHere && <li className="text-center text-xs text-os-muted">{boss.name} te ha añadido al grupo «{caseData.groupChat?.name}»</li>}
       </MessageList>
-      <footer className="border-t border-os-border p-3">{briefingHere && !briefingDone ? <BriefingControls /> : <Objectives caseData={caseData} state={state} />}</footer>
+      <footer className="border-t border-os-border p-3">{briefingHere && !briefingDone && state.status === "playing" ? <BriefingControls /> : <Objectives caseData={caseData} state={state} />}</footer>
     </>
   );
 }
@@ -136,7 +136,7 @@ function GroupChat({ caseData, state }: { caseData: CaseData; state: GameState }
         </li>
       </MessageList>
       <footer className="border-t border-os-border p-3">
-        {caseData.briefingStyle === "group" && !briefingDone ? (
+        {caseData.briefingStyle === "group" && !briefingDone && state.status === "playing" ? (
           <BriefingControls />
         ) : (
           <button type="button" onClick={() => openChat("boss")} className="w-full rounded-lg border border-os-border px-3 py-2 text-sm hover:bg-os-text/10">
@@ -193,27 +193,29 @@ function MessageList({ caseData, state, group, children }: { caseData: CaseData;
   );
 }
 
+/** Pausa para leer un mensaje antes de que llegue el siguiente. */
+const readPauseMs = (text: string) => Math.min(900 + text.length * 20, 3500);
+
+/** La introducción avanza sola, como un chat de verdad. Si el jugador se pone a trabajar, se da por leída. */
 function BriefingControls() {
-  const total = useGame((g) => g.caseData?.briefing.length ?? 0);
+  const briefing = useGame((g) => g.caseData?.briefing ?? []);
   const step = useGame((g) => g.briefingStep);
   const typing = useGame((g) => g.briefingTyping);
   const { nextBriefingStep, skipBriefing } = useGame.getState();
+
+  useEffect(() => {
+    if (typing) return;
+    const t = setTimeout(nextBriefingStep, readPauseMs(briefing[step]?.text ?? ""));
+    return () => clearTimeout(t);
+  }, [typing, step, briefing, nextBriefingStep]);
+
   return (
     <div className="flex items-center justify-between gap-2">
+      <span className="text-xs text-os-muted" aria-live="off">
+        {typing ? "Escribiendo… · " : ""}{step + 1} / {briefing.length}
+      </span>
       <button type="button" onClick={skipBriefing} className="rounded-md px-2 py-1 text-xs text-os-muted hover:bg-os-text/10 hover:text-os-text">
         Saltar introducción
-      </button>
-      <span className="text-xs text-os-muted tabular-nums">
-        {step + 1} / {total}
-      </span>
-      <button
-        type="button"
-        onClick={nextBriefingStep}
-        disabled={typing}
-        autoFocus
-        className="rounded-lg bg-os-accent px-4 py-2 text-sm font-semibold text-os-accent-fg hover:brightness-110 disabled:opacity-50"
-      >
-        {step === total - 1 ? "¡Entendido!" : "Siguiente ▸"}
       </button>
     </div>
   );

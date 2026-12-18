@@ -105,14 +105,14 @@
       "when": { "action": "ISOLATE", "target": "pc-lucia" },
       "then": [
         { "effect": "COMPLETE_OBJECTIVE", "objective": "isolate" },
-        { "effect": "MESSAGE", "from": "paco", "text": "Red cortada: el virus ya no puede salir de ahí. Ahora mira qué abrió Lucía y a qué hora." }
+        { "effect": "MESSAGE", "from": "paco", "text": "Red cortada: el virus ya no puede salir de ahí." }
       ]
     },
     {
       "when": { "action": "VIEW_FILE_PROPERTIES", "target": "file-etiqueta" },
       "then": [
         { "effect": "COMPLETE_OBJECTIVE", "objective": "origin" },
-        { "effect": "MESSAGE", "from": "lucia", "text": "¡Esa es la etiqueta que abrí! ¿No era un PDF? Apúntate la hora, que la necesitarás." }
+        { "effect": "MESSAGE", "from": "lucia", "text": "¡Esa es la etiqueta que abrí! ¿No era un PDF? Apúntate la hora." }
       ]
     },
     {
@@ -136,7 +136,7 @@
     {
       "when": { "action": "QUARANTINE", "target": "ransomware-2" },
       "if": [{ "type": "machineIsolated", "machine": "pc-lucia", "value": true }],
-      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Virus atrapado! Ahora, la copia de seguridad. Elige bien la hora." }],
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Virus atrapado! 💪" }],
       "else": [{ "effect": "MESSAGE", "from": "paco", "text": "¡Virus atrapado! Pero corta también la red, por si dejó algo más." }]
     },
     {
@@ -181,10 +181,10 @@
     }
   ],
   "objectives": [
-    { "id": "isolate", "text": "Evita que el virus salte a otros equipos", "required": true },
-    { "id": "origin", "text": "Averigua qué abrió Lucía y a qué hora", "required": false },
-    { "id": "recover", "text": "Elimina el virus y recupera los archivos", "required": true },
-    { "id": "report", "text": "Notifica el incidente", "required": true }
+    { "id": "isolate", "text": "Evita que el virus salte a otros equipos", "required": true, "guide": { "from": "paco", "text": "Paso 1: que el virus no salga del PC de Lucía. Abre «Seguridad» y córtale la red." } },
+    { "id": "origin", "text": "Averigua qué abrió Lucía y a qué hora", "required": false, "guide": { "from": "paco", "text": "Paso 2: averigua qué abrió Lucía y a qué hora. En «Archivos», mira las «Propiedades» de lo que hay en Descargas." } },
+    { "id": "recover", "text": "Elimina el virus y recupera los archivos", "required": true, "guide": { "from": "paco", "text": "Paso 3: en «Seguridad», analiza el equipo, pon el virus en cuarentena y restaura una copia. Elige bien la hora." } },
+    { "id": "report", "text": "Notifica el incidente", "required": true, "guide": { "from": "paco", "text": "¡Archivos a salvo! Último paso: en «Seguridad», pulsa «Notificar incidente»." } }
   ],
   "signals": [
     {

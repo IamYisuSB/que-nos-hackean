@@ -44,7 +44,7 @@ reduce(caseData, state, action) -> { state, effects }
 
 Las ventanas falsas del virus (`game/FakePopups.tsx`) son solo decoración: aparecen mientras el equipo está infectado y no cambian la puntuación.
 
-La introducción puede ser un chat o una llamada (`briefingStyle` en el caso). La llamada (`game/CallScreen.tsx`) deja el reloj parado hasta colgar. `user` indica de quién es el PC: en el nivel 2 es el de Lucía.
+La introducción puede ser un chat o una llamada (`briefingStyle` en el caso). El chat se escribe solo, mensaje a mensaje; si el jugador se pone a trabajar antes de que acabe, se da por leída para que no se crucen los mensajes. La llamada (`game/CallScreen.tsx`) deja el reloj parado hasta colgar. `user` indica de quién es el PC: en el nivel 2 es el de Lucía.
 
 ## Red y terminal
 
@@ -77,7 +77,8 @@ Solo aparece en los casos con `access`. No tiene que ver con las cuentas reales 
 - Las llamadas entrantes suenan con el tiempo o al cumplirse una condición. Emiten el efecto `CALL_IN` para que ese momento quede guardado y el servidor pueda repetir la partida.
 - `payments` en el caso: cada pago está pendiente, enviado, rechazado o parado. El efecto `STOP_PAYMENTS` para los pagos falsos ya enviados. Es lo que hace el banco cuando se le llama.
 - `apps/web/src/apps/BankApp.tsx` y `PhoneApp.tsx`: solo pintan y envían acciones. No indican qué pago es falso. No hay dinero ni llamadas reales.
-- `guide` en un objetivo: mensaje que llega al chat cuando ese objetivo pasa a ser el siguiente. Así el nivel se explica paso a paso.
+- `guide` en un objetivo: mensaje que llega al chat cuando ese objetivo pasa a ser el primero que falta. Sale del estado, no del orden de las acciones: si alguien se salta un paso, la guía le devuelve a él; un objetivo opcional se da por saltado si ya se hizo uno posterior; y al terminar la partida no llega ninguna más. Por eso las reacciones de las reglas no dicen «ahora haz X».
+- `clock` en el caso: día de la semana y hora a la que empieza. El reloj del PC arranca ahí y avanza con el tiempo real (como mucho 2 horas), para que cuadre con las horas de correos, archivos y copias.
 - `finale` en el caso: al ganar se abre `apps/web/src/game/Finale.tsx` con el vídeo. Se puede saltar con el botón o con Escape. Si el sistema pide menos movimiento, pregunta antes de reproducirlo.
 
 ## Partidas y ranking
