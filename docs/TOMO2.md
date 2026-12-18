@@ -1,0 +1,129 @@
+# Tomo 2: El antivirus tortilla (hoja de ruta)
+
+Plan del tomo 2, nivel a nivel. Se hace **un nivel por fase**, como el tomo 1: se plantea, se programa, se prueba y se espera el visto bueno antes del siguiente. Este documento es una propuesta: cada nivel se puede cambiar antes de empezarlo.
+
+Todo sigue los límites de seguridad de [CLAUDE.md](../CLAUDE.md): todo es simulado, los nombres son inventados, los dominios son `.example` o `.test` y no hay pagos reales.
+
+## La historia en una frase
+
+Después de que la croqueta explotara, la empresa estrena un antivirus «súper novedoso», **TortillaGuard**. Parece el mejor amigo de la oficina, pero es la **tortilla** disfrazada: un antivirus falso. Nivel a nivel deja fallos que lo delatan. Cuando se descubre, la tortilla se quita el disfraz. Cuando el jugador cree que lo ha limpiado todo, vuelve la **croqueta de boletus**: «¡HE VUELTO!».
+
+## Lo que aprende el jugador en este tomo
+
+- Un programa que dice protegerte puede ser la amenaza: antivirus falsos y *scareware*.
+- Un «✔ seguro» no te exime de pensar.
+- Amenazas nuevas: SMS falsos, códigos QR trucados, USB desconocidos, avalanchas de «¿eres tú?» y doble extorsión.
+
+## Cómo sube la dificultad
+
+| | Tomo 1 | Tomo 2 |
+|---|---|---|
+| Ayuda | Paco guía cada paso | Guías más cortas; pistas más caras (−75) |
+| Engaño | El peligro viene de fuera | El peligro está **dentro**, en una herramienta «de confianza» |
+| Presión | Un reloj por nivel | Reloj, avisos falsos que meten prisa y decisiones que no se pueden deshacer |
+| Pruebas | Una pista clara | Hay que juntar pruebas de varias apps |
+
+## Los niveles
+
+### Nivel 7: Antivirus nuevo, vida nueva
+
+- **Historia:** lunes. Durante el fin de semana «alguien de informática» ha instalado TortillaGuard en todos los equipos. Paco está encantado. A media mañana llega al móvil de la empresa un SMS de «Correos»: «Tu paquete está retenido, paga 1,99 € aquí».
+- **Amenaza:** *smishing* (SMS falso con enlace).
+- **Qué hace el jugador:** mira el enlace del SMS sin abrirlo, ve que el dominio no es el de Correos, lo reporta y avisa al grupo antes de que alguien pague.
+- **El antivirus:** bloquea el enlace y presume: «¡Amenaza bloqueada! TortillaGuard te protege 🛡️». Esta vez acierta.
+- **Fallo que lo delata (pequeño):** el primer análisis encuentra «347 amenazas» en dos segundos y todas desaparecen sin hacer nada.
+- **Pista de Diego (muy escondida):** Diego dice en el grupo «yo ese antivirus ya lo tengo en casa, es buenísimo».
+- **Piezas nuevas:**
+  - App **Móvil** con SMS. Ahora mismo el teléfono solo hace llamadas.
+  - App **TortillaGuard**, por ahora en modo «bueno»: análisis, avisos y un historial.
+
+### Nivel 8: El QR de la cafetería
+
+- **Historia:** en el cartel de la wifi de la cafetería de abajo alguien ha pegado otro QR encima. Lucía lo ha escaneado y le pide «la contraseña del correo para conectarse».
+- **Amenaza:** *quishing* (QR trampa) y página falsa de inicio de sesión.
+- **Qué hace el jugador:** compara los dos QR del cartel (el de abajo asoma), lee a dónde lleva cada uno, impide que Lucía escriba la contraseña y, si ya lo ha hecho, le cambia la contraseña desde Cuentas.
+- **El antivirus:** analiza el QR falso y dice «✔ QR seguro». **Primer fallo de verdad:** da por bueno algo malo.
+- **Lección extra:** una marca verde no sustituye a mirar el enlace.
+- **Piezas nuevas:** ver un QR en el móvil (imagen y dirección a la que lleva) y la página falsa en el navegador simulado. Se reutiliza la app Cuentas.
+
+### Nivel 9: El USB del aparcamiento
+
+- **Historia:** aparece un USB en el aparcamiento con una etiqueta: «Nóminas 2027 — CONFIDENCIAL». Marta lo quiere enchufar «para ver de quién es».
+- **Amenaza:** dispositivos de origen desconocido (*baiting*).
+- **Qué hace el jugador:** convence a Marta de no enchufarlo y lo entrega a Paco. Si alguien llega a enchufarlo, tiene que aislar el equipo, limpiarlo y revisar qué se ha ejecutado.
+- **El antivirus:** ofrece «Analizar USB con TortillaGuard: limpio ✔, ya puedes abrirlo». Mientras, **su cuarentena se llena de archivos buenos** de la empresa (`receta_croquetas_v3.docx`) «por seguridad».
+- **Fallo que lo delata:** la app Seguridad de verdad sale **desactivada** y nadie recuerda haberla apagado.
+- **Pista de Diego:** el USB tiene un logo de una agencia de marketing.
+- **Piezas nuevas:** el evento «USB conectado» y la cuarentena de TortillaGuard, que se ve en Archivos.
+
+### Nivel 10: ¿Eres tú?
+
+- **Historia:** el móvil de Paco no para de pedir «¿Estás intentando iniciar sesión? Sí / No», veinte veces seguidas. Paco, harto, está a punto de pulsar «Sí» para que se calle.
+- **Amenaza:** fatiga de MFA (avalancha de peticiones de aprobación).
+- **Qué hace el jugador:** dice que no, explica a Paco por qué, cambia la contraseña robada y cierra las sesiones abiertas desde Cuentas.
+- **El antivirus:** salta un aviso: «Tu cuenta está en peligro. Protégela con **TortillaGuard Premium** por solo 49,99 €». Es el primer intento de **cobrar**.
+- **Fallo que lo delata:** el fabricante en «Ajustes → Programas» se llama «CroquetOS **Securty**».
+- **Piezas nuevas:**
+  - Peticiones de aprobación en el móvil, que se pueden aceptar o rechazar.
+  - «Programas instalados» en Ajustes.
+  - El pago se rechaza con la app Banco que ya existe.
+
+### Nivel 11: La licencia premium (se descubre la tortilla)
+
+- **Historia:** TortillaGuard se vuelve loco: «¡1.204 amenazas! ¡Tu PC morirá en 05:00 si no activas Premium!». Paco quiere pagar ya. El jugador tiene que demostrar que el problema es el propio antivirus.
+- **Amenaza:** *scareware* y antivirus falso (*rogue antivirus*).
+- **Qué hace el jugador:** junta pruebas en varias apps y las presenta en un informe:
+  - En Red, el antivirus habla con `tortillaguard-update.test`.
+  - Su cuarentena tiene los archivos buenos.
+  - El fabricante está mal escrito.
+  - Apagó la app Seguridad.
+  - En Ajustes → Programas consta que lo instaló el usuario **«dsanz»**, un domingo a las 03:12 (pista de Diego).
+
+  Con tres pruebas o más, puede pulsar «Denunciar programa sospechoso».
+- **El giro:** al denunciarlo, la tortilla **se quita el disfraz**. El icono y la app cambian a la tortilla hacker, con una transición suave y sin destellos. Dice: «¿De verdad pensabas que una tortilla venía a ayudar? 😈». El nivel acaba ahí, con el jugador a punto de perder el control.
+- **No pagar es obligatorio:** si se paga, se pierde el nivel y se explica por qué.
+- **Piezas nuevas:** un informe de pruebas (marcar qué has encontrado) y el cambio de aspecto de la app y del icono.
+
+### Nivel 12: La tortilla al descubierto (final del tomo)
+
+- **Historia:** la tortilla hacker ha tomado el PC. Ha escondido la app Seguridad de verdad: le ha cambiado el nombre y el icono. Además ha copiado la receta secreta y amenaza con **publicarla** si no le pagan.
+- **Amenaza:** doble extorsión (cifrar y amenazar con publicar).
+- **Qué hace el jugador:**
+  1. Aísla el equipo para que no siga enviando datos.
+  2. **Encuentra el antivirus de verdad**: en Ajustes → Programas o en la terminal, por su fabricante real. Lo vuelve a activar.
+  3. Desinstala TortillaGuard y saca de la cuarentena los archivos buenos.
+  4. Restaura lo que haga falta desde la copia buena.
+  5. No paga y notifica el incidente. Copias y aviso no bastan solos: también hay que avisar de la fuga de datos.
+- **Final:** cuando todo sale limpio y Paco celebra… se va la luz de la pantalla y se reproduce el vídeo de la **croqueta de boletus** (`croqueta-tomo2.mp4`), con el texto «¡HE VUELTO!». El tomo se queda en el limbo hasta el tomo 3.
+- **Piezas nuevas:**
+  - La app escondida que hay que encontrar.
+  - La amenaza de publicar.
+  - La escena final con el vídeo. Se reutiliza la del final del tomo 1, que ya cumple las reglas: botón para salir y sin pantalla completa forzada.
+
+## Las pistas de Diego en el tomo 2
+
+Más visibles que en el tomo 1, pero sin señalarlo todavía:
+
+| Nivel | Pista | Qué tan obvia |
+|---|---|---|
+| 7 | «Ese antivirus ya lo tengo en casa, es buenísimo» | Casi invisible |
+| 9 | El USB lleva el logo de una agencia de marketing | Baja |
+| 11 | El antivirus lo instaló «dsanz» un domingo de madrugada | Media: Diego lo justifica («¡me pidieron que lo instalara!») y nadie le da más vueltas |
+| 12 | La tortilla se despide: «Saludos a mi jefe… el de verdad» | Media |
+
+## Piezas técnicas, en el orden en que se necesitan
+
+1. **Tomos en los casos:** un campo `volume` en el caso para que la portada ponga cada nivel en su tomo. El tomo 2 se desbloquea al acabar el 1.
+2. **App Móvil:** SMS (nivel 7), QR (8) y peticiones de aprobación (10).
+3. **App TortillaGuard:** análisis, avisos, cuarentena y modo hacker.
+4. **Ajustes → Programas instalados:** fabricante, fecha y quién lo instaló.
+5. **Informe de pruebas** (nivel 11).
+6. **Final del tomo 2** con el vídeo de la croqueta de boletus.
+
+Cada pieza se hace dentro del primer nivel que la necesita, con sus tests, igual que en el tomo 1.
+
+## Decisiones pendientes
+
+- ¿Se juega el tomo 2 sin haber acabado el tomo 1? Propuesta: se puede ver, pero se desbloquea al acabar el nivel 6.
+- ¿El ranking separa los tomos o suma todo? Propuesta: un ranking por tomo y otro general.
+- Nombre del antivirus: «TortillaGuard» es provisional.

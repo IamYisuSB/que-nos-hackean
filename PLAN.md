@@ -347,7 +347,7 @@ El juego se organiza en **tomos**. El tomo 1 son los 6 niveles actuales: acaba c
 - **El misterio de fondo:** ¿quién está detrás del hacker? **Es Diego** (el de «YO NO HE SIDO»). En algunos niveles de cada tomo se dejan pistas sueltas. Al principio pasan desapercibidas, se van notando más, y en el **último tomo** se descubre. El final del juego completo, no el de cada tomo, revela a Diego.
 - La portada agrupa los niveles por tomo. Un botón a la derecha («Tomo 2 ›») desliza las tarjetas del tomo 1 y enseña las del siguiente. **Hecho:** el carril y el tomo 2 como «Próximamente».
 
-**Trama del tomo 2: el antivirus tortilla.**
+**Trama del tomo 2: el antivirus tortilla.** La hoja de ruta nivel a nivel está en [docs/TOMO2.md](docs/TOMO2.md).
 - De repente hay un antivirus nuevo instalado en el PC, «súper novedoso». Es la **tortilla** disfrazada: un antivirus falso (*rogue antivirus* o *scareware*), una amenaza real.
 - Durante el tomo siempre parece el bueno, pero deja fallos que lo delatan. Ideas:
   - Encuentra cientos de amenazas en dos segundos.
