@@ -22,7 +22,6 @@ const LUCIA_ASKS = 100_000;
 const DEADLINE = LUCIA_ASKS + 90_000;
 const checkAndReport: Step[] = [
   ["TICK", undefined, PHOTO_ARRIVES],
-  ["OPEN_SMS", "sms-lucia"],
   ["INSPECT_LINK", "qr-real"],
   ["INSPECT_LINK", "qr-fake"],
   ["REPORT_LINK", "qr-fake"],
@@ -42,12 +41,14 @@ describe("caso 8: el QR de la cafetería", () => {
     expect(result.ok && result.score).toBe(1200);
   });
 
-  test("la foto llega a su hora y sus QR no se pueden tocar antes", () => {
+  test("la foto llega al grupo a su hora y sus QR no se pueden tocar antes", () => {
     const { effects } = play(["INSPECT_LINK", "qr-fake"]);
     expect(effects).toContainEqual({ type: "REJECTED", reason: "El enlace no existe." });
+    expect(play(["TICK", undefined, PHOTO_ARRIVES - 1]).effects).not.toContainEqual(expect.objectContaining({ photo: "cartel-cafeteria" }));
+    // Lucía la manda al grupo: el mensaje lleva la foto.
     const arrived = play(["TICK", undefined, PHOTO_ARRIVES]);
-    expect(arrived.state.smsArrived).toContain("sms-lucia");
-    expect(arrived.effects).toContainEqual(expect.objectContaining({ type: "NOTIFY", title: "📱 SMS de Lucía Pérez" }));
+    expect(arrived.state.messages.at(-1)).toMatchObject({ from: "lucia", group: true, photo: "cartel-cafeteria" });
+    expect(play(["TICK", undefined, PHOTO_ARRIVES], ["INSPECT_LINK", "qr-fake"]).effects).not.toContainEqual(expect.objectContaining({ type: "REJECTED" }));
   });
 
   test("mirar el QR de la pegatina cumple el objetivo y encuentra la señal", () => {
@@ -125,7 +126,7 @@ describe("caso 8: el QR de la cafetería", () => {
     expect(caseSchema.safeParse({ ...rawCase, chatPrompts: prompts }).success).toBe(false);
     const rules = [...rawCase.rules, { when: { action: "AV_CHECK_LINK", target: "qr-fake" }, then: [{ effect: "NOTIFY", title: "x", text: "y" }] }];
     expect(caseSchema.safeParse({ ...rawCase, rules, antivirus: undefined }).success).toBe(false);
-    const sms = rawCase.sms.map((m) => ({ ...m, photo: { ...m.photo, image: "foto-de-internet" } }));
-    expect(caseSchema.safeParse({ ...rawCase, sms }).success).toBe(false);
+    const script = rawCase.groupChat.script.map((m) => ("photo" in m ? { ...m, photo: { ...m.photo, image: "foto-de-internet" } } : m));
+    expect(caseSchema.safeParse({ ...rawCase, groupChat: { ...rawCase.groupChat, script } }).success).toBe(false);
   });
 });

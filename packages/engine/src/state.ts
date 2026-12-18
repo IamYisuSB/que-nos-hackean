@@ -1,4 +1,4 @@
-import type { AccountStatus, CaseData, MachineStatus, PaymentStatus, StickerId } from "@hle/shared";
+import type { AccountStatus, CaseData, MachineStatus, PaymentStatus, PhotoId, StickerId } from "@hle/shared";
 
 export interface MachineState {
   status: MachineStatus;
@@ -35,6 +35,8 @@ export interface ChatMessage {
   sticker?: StickerId;
   /** Va al grupo de la oficina, no al chat con el jefe. */
   group?: true;
+  /** Foto adjunta (del guion del grupo). */
+  photo?: PhotoId;
 }
 
 /** Llamada en curso. */

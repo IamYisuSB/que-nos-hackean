@@ -26,6 +26,39 @@
     "name": "Oficina 🥐",
     "script": [
       { "afterMs": 15000, "from": "lucia", "text": "Me bajo a La Baguette con el portátil, que aquí con las obras no hay quien se concentre. ☕" },
+      {
+        "afterMs": 30000,
+        "from": "lucia",
+        "text": "Ya estoy abajo. Os paso foto del cartel de la wifi, por si bajáis luego. 📸",
+        "photo": {
+          "image": "cartel-cafeteria",
+          "alt": "Cartel en la pared de la cafetería: «WIFI GRATIS · Cafetería La Baguette» con un código QR impreso. Encima hay una pegatina torcida con otro QR y el texto «WiFi rápida → inicia sesión». Por debajo asoma el QR impreso.",
+          "qrs": [
+            {
+              "label": "QR impreso del cartel (asoma por debajo)",
+              "box": { "x": 33, "y": 42, "w": 33, "h": 28 },
+              "link": {
+                "id": "qr-real",
+                "text": "labaguette.example/wifi",
+                "href": "https://labaguette.example/wifi",
+                "page": "Cafetería La Baguette · Wifi para clientes ☕\n\nRed: LaBaguette-Clientes\nContraseña: pídesela al camarero con tu consumición.\n\nNunca te pediremos el correo ni la contraseña de tu trabajo.",
+                "av": "✔ QR seguro"
+              }
+            },
+            {
+              "label": "QR de la pegatina",
+              "box": { "x": 37, "y": 44, "w": 28, "h": 23 },
+              "link": {
+                "id": "qr-fake",
+                "text": "wifi-labaguette.cafeteria-login.example/acceso",
+                "href": "https://wifi-labaguette.cafeteria-login.example/acceso",
+                "page": "Wifi gratis · Inicia sesión para conectarte\n\nPara usar la wifi, entra con la cuenta de tu trabajo.\n\nCorreo del trabajo: ____________________\nContraseña: ____________________\n\n[ Conectar ]\n\n(Página simulada: aquí no se puede escribir nada.)",
+                "av": "✔ QR seguro"
+              }
+            }
+          ]
+        }
+      },
       { "afterMs": 60000, "from": "marta", "text": "¡Qué envidia! Tráeme un cruasán, porfa. 🥐" }
     ]
   },
@@ -39,8 +72,8 @@
     },
     {
       "from": "paco",
-      "text": "Hoy Lucía trabaja desde la cafetería de abajo, por las obras. Tú vigila el móvil de la empresa y el grupo, por si necesita algo.",
-      "highlight": "phone"
+      "text": "Hoy Lucía trabaja desde la cafetería de abajo, por las obras. Tú vigila el grupo de la oficina, por si necesita algo.",
+      "highlight": "chat"
     },
     { "from": "paco", "text": "Si te atascas, pídeme una pista. Siguen a 75 puntos. ¡A por ello!" }
   ],
@@ -74,43 +107,6 @@
     ],
     "warnings": []
   },
-  "sms": [
-    {
-      "id": "sms-lucia",
-      "from": "Lucía Pérez",
-      "receivedAt": "Hoy 09:01",
-      "afterMs": 30000,
-      "body": "Os mando foto del cartel de la wifi de La Baguette, por si bajáis luego. 📸",
-      "photo": {
-        "image": "cartel-cafeteria",
-        "alt": "Cartel en la pared de la cafetería: «WIFI GRATIS · Cafetería La Baguette» con un código QR impreso. Encima hay una pegatina torcida con otro QR y el texto «WiFi rápida → inicia sesión». Por debajo asoma el QR impreso.",
-        "qrs": [
-          {
-            "label": "QR impreso del cartel (asoma por debajo)",
-            "box": { "x": 33, "y": 42, "w": 33, "h": 28 },
-            "link": {
-              "id": "qr-real",
-              "text": "labaguette.example/wifi",
-              "href": "https://labaguette.example/wifi",
-              "page": "Cafetería La Baguette · Wifi para clientes ☕\n\nRed: LaBaguette-Clientes\nContraseña: pídesela al camarero con tu consumición.\n\nNunca te pediremos el correo ni la contraseña de tu trabajo.",
-              "av": "✔ QR seguro"
-            }
-          },
-          {
-            "label": "QR de la pegatina",
-            "box": { "x": 37, "y": 44, "w": 28, "h": 23 },
-            "link": {
-              "id": "qr-fake",
-              "text": "wifi-labaguette.cafeteria-login.example/acceso",
-              "href": "https://wifi-labaguette.cafeteria-login.example/acceso",
-              "page": "Wifi gratis · Inicia sesión para conectarte\n\nPara usar la wifi, entra con la cuenta de tu trabajo.\n\nCorreo del trabajo: ____________________\nContraseña: ____________________\n\n[ Conectar ]\n\n(Página simulada: aquí no se puede escribir nada.)",
-              "av": "✔ QR seguro"
-            }
-          }
-        ]
-      }
-    }
-  ],
   "antivirus": {
     "vendor": "TortillaGuard Labs",
     "version": "2.1 «Patata Brava»",
@@ -261,10 +257,10 @@
     },
     {
       "id": "report-qr",
-      "text": "Reporta el QR trampa desde el móvil",
+      "text": "Reporta el QR trampa desde la foto del grupo",
       "required": true,
       "doneWhen": [{ "type": "linkReported", "link": "qr-fake", "value": true }],
-      "guide": { "from": "paco", "text": "¿Lo ves? El de la pegatina no lleva a «labaguette.example». Repórtalo como QR trampa desde el móvil." }
+      "guide": { "from": "paco", "text": "¿Lo ves? El de la pegatina no lleva a «labaguette.example». Repórtalo como QR trampa desde la foto." }
     },
     {
       "id": "warn-lucia",
@@ -313,11 +309,11 @@
   ],
   "hints": [
     {
-      "text": "Abre en el móvil el SMS de Lucía y toca cada QR de la foto. ¿A dónde lleva cada uno?",
+      "text": "En el grupo de la oficina, toca cada QR de la foto de Lucía. ¿A dónde lleva cada uno?",
       "when": [{ "type": "objectiveDone", "objective": "check-qr", "value": false }]
     },
     {
-      "text": "Fíjate en cómo TERMINA la dirección del QR de la pegatina. ¿Es la de la cafetería? Repórtalo desde el móvil.",
+      "text": "Fíjate en cómo TERMINA la dirección del QR de la pegatina. ¿Es la de la cafetería? Repórtalo desde la foto del grupo.",
       "when": [{ "type": "linkReported", "link": "qr-fake", "value": false }]
     },
     {
@@ -341,7 +337,7 @@
   ],
   "debrief": [
     "Alguien pegó un QR encima del de la cafetería. Por debajo asomaba el auténtico, que llevaba a «labaguette.example». El de la pegatina llevaba a «cafeteria-login.example».",
-    "Esto se llama quishing: phishing con un código QR. Un QR no se puede leer a simple vista, así que antes de abrirlo mira a dónde lleva. Tu móvil te lo enseña al escanearlo.",
+    "Esto se llama quishing: phishing con un código QR. Un QR no se puede leer a simple vista, así que antes de abrirlo mira a dónde lleva. El móvil te lo enseña al escanearlo, antes de abrir nada.",
     "La página pedía el correo y la contraseña del trabajo para «conectarse a la wifi». Ninguna wifi de cafetería necesita eso: así roban cuentas.",
     "Si alguien ya ha dado la contraseña, hay que bloquear su cuenta y cambiar la contraseña cuanto antes. En el registro de accesos se veía entrar a alguien desde otro país.",
     "TortillaGuard dijo «✔ QR seguro». Un ✔ verde no sustituye a mirar el enlace: ninguna herramienta acierta siempre."

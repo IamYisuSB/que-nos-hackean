@@ -5,6 +5,7 @@ import { Avatar } from "../game/Avatar.tsx";
 import { Sticker } from "../game/Sticker.tsx";
 import { useGame } from "../game/store.ts";
 import { TypedText } from "../game/TypedText.tsx";
+import { QrPhoto } from "./QrPhoto.tsx";
 
 /** El jugador es Alex: en el grupo, sus mensajes salen a la derecha. */
 const PLAYER = "alex";
@@ -240,11 +241,15 @@ function MessageList({ caseData, state, group, children }: { caseData: CaseData;
           )}
         </Bubble>
       ))}
-      {messages.map((m, i) => (
-        <Bubble key={`m${i}`} {...bubbleProps(m.from)} sticker={m.sticker}>
-          {m.text}
-        </Bubble>
-      ))}
+      {messages.map((m, i) => {
+        const photo = m.photo && caseData.groupChat?.script?.find((line) => line.photo?.image === m.photo)?.photo;
+        return (
+          <Bubble key={`m${i}`} {...bubbleProps(m.from)} sticker={m.sticker}>
+            {m.text}
+            {photo && <QrPhoto photo={photo} />}
+          </Bubble>
+        );
+      })}
       {writer && <TypingBubble id={writer.from} name={nameOf(writer.from)} />}
       <div ref={bottomRef} />
     </ol>

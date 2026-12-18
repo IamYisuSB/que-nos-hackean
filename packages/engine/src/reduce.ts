@@ -4,7 +4,7 @@
  * Es una función pura: no conoce React, la red ni el reloj. El tiempo llega dentro de cada acción (`at`).
  * Con los mismos datos devuelve siempre lo mismo; por eso el servidor puede repetir la partida y comprobar la puntuación.
  */
-import { type CaseData, type Condition, type Effect, type GameAction, type StickerId, smsLinks } from "@hle/shared";
+import { type CaseData, type Condition, type Effect, type GameAction, type PhotoId, type StickerId, scriptLinks } from "@hle/shared";
 import { isIntruderInside } from "./access.ts";
 import { joinIssues, safetyIssues } from "./safety.ts";
 import { pendingReplies } from "./calls.ts";
@@ -14,7 +14,7 @@ import { nextWormTarget } from "./worm.ts";
 
 export type GameEffect =
   | { type: "NOTIFY"; title: string; text: string }
-  | { type: "MESSAGE"; from: string; text: string; sticker?: StickerId; group?: true }
+  | { type: "MESSAGE"; from: string; text: string; sticker?: StickerId; group?: true; photo?: PhotoId }
   | { type: "INFECTED"; machine: string }
   | { type: "ENCRYPTED"; machine: string }
   | { type: "SCAN_RESULT"; machine: string; threats: string[] }
@@ -94,7 +94,7 @@ function advanceGroupChat(ctx: Ctx) {
   const script = ctx.c.groupChat?.script ?? [];
   while (ctx.s.groupScriptShown < script.length && script[ctx.s.groupScriptShown]!.afterMs <= ctx.at) {
     const m = script[ctx.s.groupScriptShown]!;
-    say(ctx, m.from, m.text, m.sticker, true);
+    say(ctx, m.from, m.text, m.sticker, true, m.photo?.image);
     ctx.s.groupScriptShown++;
   }
 }
@@ -216,10 +216,14 @@ function applyAction(ctx: Ctx, action: GameAction) {
     case "CLICK_LINK":
     case "REPORT_LINK":
     case "AV_CHECK_LINK": {
-      const inSms = c.sms?.find((m) => smsLinks(m).some((l) => l.id === target));
+      const inSms = c.sms?.find((m) => m.link?.id === target);
       if (inSms && !s.smsArrived.includes(inSms.id)) reject("El enlace no existe.");
+      // Un QR de una foto del grupo solo se puede tocar cuando la foto ya ha llegado.
+      const script = c.groupChat?.script ?? [];
+      const inPhoto = script.findIndex((m) => scriptLinks(m).some((l) => l.id === target));
+      if (inPhoto >= s.groupScriptShown) reject("El enlace no existe.");
       const link = need(
-        [...c.emails.flatMap((e) => e.links ?? []), ...(inSms ? smsLinks(inSms) : [])].find((l) => l.id === target),
+        [...c.emails.flatMap((e) => e.links ?? []), ...(inSms?.link ? [inSms.link] : []), ...(inPhoto >= 0 ? scriptLinks(script[inPhoto]!) : [])].find((l) => l.id === target),
         "El enlace",
       );
       if (action.type === "REPORT_LINK") {
@@ -716,8 +720,8 @@ function inGroup(c: CaseData) {
   return c.briefingStyle === "group";
 }
 
-function say(ctx: Ctx, from: string, text: string, sticker?: StickerId, group = false) {
-  const message = { from, text, ...(sticker ? { sticker } : {}), ...(group ? { group: true as const } : {}) };
+function say(ctx: Ctx, from: string, text: string, sticker?: StickerId, group = false, photo?: PhotoId) {
+  const message = { from, text, ...(sticker ? { sticker } : {}), ...(group ? { group: true as const } : {}), ...(photo ? { photo } : {}) };
   ctx.s.messages.push({ ...message, at: ctx.at });
   ctx.effects.push({ type: "MESSAGE", ...message });
 }

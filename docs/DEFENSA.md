@@ -480,7 +480,7 @@ El ritmo es un dato de cada caso (`afterMs`, plazo de Lucía), no del código. E
 
 **1. ¿Los QR de la foto se pueden escanear con un móvil de verdad?**
 
-No deberían: la foto está hecha con IA y sus QR son parte del dibujo. Antes de publicarla hay que escanearlos con un móvil para comprobar que no abren nada. En el juego, cada QR es un botón encima de la foto: al tocarlo, el móvil simulado enseña a dónde lleva, que es siempre un dominio inventado `.example`. Además, el caso no puede traer la dirección de una imagen: solo elige una foto de una lista cerrada que está en la web.
+No deberían: la foto está hecha con IA y sus QR son parte del dibujo. Antes de publicarla hay que escanearlos con un móvil para comprobar que no abren nada. En el juego, Lucía manda la foto al grupo y cada QR es un botón encima de ella: al tocarlo, se ve a dónde lleva, que es siempre un dominio inventado `.example`. Además, el caso no puede traer la dirección de una imagen: solo elige una foto de una lista cerrada que está en la web.
 
 **2. ¿Por qué aquí equivocarse con Lucía no hace perder, y en el nivel 7 sí?**
 

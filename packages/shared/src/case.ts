@@ -224,10 +224,17 @@ const percent = z.number().min(0).max(100);
  */
 const linkSchema = z.object({ id, text: shortText, href: fictionalUrl, page: text.optional(), blocked: z.boolean().optional(), av: shortText.optional() });
 
-/** Todos los enlaces de un SMS: el del texto y los de los QR de su foto. */
-export function smsLinks(sms: { link?: z.infer<typeof linkSchema> | undefined; photo?: { qrs?: { link: z.infer<typeof linkSchema> }[] | undefined } | undefined }) {
-  return [...(sms.link ? [sms.link] : []), ...(sms.photo?.qrs ?? []).map((q) => q.link)];
-}
+/**
+ * Foto que manda alguien al chat. `image` sale de una lista cerrada (`PHOTOS`): el caso nunca trae la dirección de una imagen.
+ * Con `qrs`, cada QR se puede tocar para ver a dónde lleva. `box`: dónde está, en % de la foto.
+ */
+const photoSchema = z.object({
+  image: z.enum(PHOTOS),
+  alt: text,
+  qrs: z
+    .array(z.object({ label: shortText, box: z.object({ x: percent, y: percent, w: percent, h: percent }), link: linkSchema }))
+    .optional(),
+});
 
 const chatLineSchema = z.object({ from: id, text, sticker: z.enum(STICKERS).optional() });
 
@@ -309,7 +316,7 @@ export const caseSchema = z
         locked: text.optional(),
         /** Conversación que llega sola con el paso del tiempo. Ordenada por `afterMs`. */
         script: z
-          .array(z.object({ afterMs: z.number().int().min(0), from: id, text, sticker: z.enum(STICKERS).optional() }))
+          .array(z.object({ afterMs: z.number().int().min(0), from: id, text, sticker: z.enum(STICKERS).optional(), photo: photoSchema.optional() }))
           .optional(),
       })
       .refine((g) => g.locked === undefined || g.script === undefined, "Un grupo bloqueado no puede tener conversación")
@@ -362,22 +369,6 @@ export const caseSchema = z
           body: text,
           /** `page`: lo que se ve al abrirlo (simulado). `blocked`: el antivirus del caso no deja abrirlo. */
           link: linkSchema.optional(),
-          /** Foto adjunta. Con `qrs`, cada QR se puede tocar para ver a dónde lleva. `box`: dónde está, en % de la foto. */
-          photo: z
-            .object({
-              image: z.enum(PHOTOS),
-              alt: text,
-              qrs: z
-                .array(
-                  z.object({
-                    label: shortText,
-                    box: z.object({ x: percent, y: percent, w: percent, h: percent }),
-                    link: linkSchema,
-                  }),
-                )
-                .optional(),
-            })
-            .optional(),
         }),
       )
       .optional(),
@@ -563,7 +554,9 @@ export const caseSchema = z
       threat: new Set(c.threats.map((t) => t.id)),
       file: new Set(c.files.map((f) => f.id)),
       email: new Set(c.emails.map((e) => e.id)),
-      link: new Set([...c.emails.flatMap((e) => e.links ?? []), ...(c.sms ?? []).flatMap(smsLinks)].map((l) => l.id)),
+      link: new Set(
+        [...c.emails.flatMap((e) => e.links ?? []), ...(c.sms ?? []).flatMap((m) => (m.link ? [m.link] : [])), ...(c.groupChat?.script ?? []).flatMap(scriptLinks)].map((l) => l.id),
+      ),
       sms: new Set(c.sms?.map((m) => m.id)),
       prompt: new Set(c.chatPrompts?.map((p) => p.id)),
       chatReply: new Set(c.chatPrompts?.flatMap((p) => p.replies.map((r) => r.id))),
@@ -731,3 +724,11 @@ export type CaseThreat = CaseData["threats"][number];
 export type CaseSms = NonNullable<CaseData["sms"]>[number];
 export type CaseAntivirus = NonNullable<CaseData["antivirus"]>;
 export type CaseLink = z.infer<typeof linkSchema>;
+export type CasePhoto = z.infer<typeof photoSchema>;
+export type CaseQr = NonNullable<CasePhoto["qrs"]>[number];
+export type PhotoId = (typeof PHOTOS)[number];
+
+/** Enlaces de los QR de la foto de un mensaje del grupo. */
+export function scriptLinks(message: { photo?: CasePhoto | undefined }): CaseLink[] {
+  return (message.photo?.qrs ?? []).map((q) => q.link);
+}

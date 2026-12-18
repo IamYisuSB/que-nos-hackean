@@ -46,8 +46,8 @@ Después de que la croqueta explotara, la empresa estrena un antivirus «súper 
 - **Qué hace el jugador:** compara los dos QR del cartel (el de abajo asoma), lee a dónde lleva cada uno, impide que Lucía escriba la contraseña y, si ya lo ha hecho, le cambia la contraseña desde Cuentas.
 - **El antivirus:** analiza el QR falso y dice «✔ QR seguro». **Primer fallo de verdad:** da por bueno algo malo.
 - **Lección extra:** una marca verde no sustituye a mirar el enlace.
-- **Piezas nuevas:** ver un QR en el móvil (imagen y dirección a la que lleva) y la página falsa en el navegador simulado. Se reutiliza la app Cuentas.
-- **Cómo quedó:** Lucía manda al móvil una foto del cartel (`cartel-cafeteria.webp`). Cada QR de la foto se toca para «escanearlo». Si Lucía da la contraseña (por mala respuesta o porque se acaba el tiempo), **no se pierde**: cuesta 200 puntos, aparece un acceso desde otro país en Cuentas y el objetivo cambia a «protege su cuenta». **Hecho.**
+- **Piezas nuevas:** ver un QR (imagen y dirección a la que lleva) y la página falsa en el navegador simulado. Se reutiliza la app Cuentas.
+- **Cómo quedó:** Lucía manda al grupo de la oficina una foto del cartel (`cartel-cafeteria.webp`). Cada QR de la foto se toca para «escanearlo» desde el propio chat. Si Lucía da la contraseña (por mala respuesta o porque se acaba el tiempo), **no se pierde**: cuesta 200 puntos, aparece un acceso desde otro país en Cuentas y el objetivo cambia a «protege su cuenta». **Hecho.**
 
 ### Nivel 9: El USB del aparcamiento
 
@@ -117,7 +117,7 @@ Más visibles que en el tomo 1, pero sin señalarlo todavía:
 ## Piezas técnicas, en el orden en que se necesitan
 
 1. **Tomos en los casos:** un campo `volume` en el caso para que la portada ponga cada nivel en su tomo. El tomo 2 se desbloquea al acabar el 1.
-2. **App Móvil:** SMS (nivel 7), QR (8) y peticiones de aprobación (10).
+2. **App Móvil:** SMS (nivel 7) y peticiones de aprobación (10). Los QR (8) se escanean desde la foto del chat.
 3. **App TortillaGuard:** análisis, avisos, cuarentena y modo hacker.
 4. **Ajustes → Programas instalados:** fabricante, fecha y quién lo instaló.
 5. **Informe de pruebas** (nivel 11).
