@@ -1,6 +1,5 @@
 /** Llamadas a la API del juego. Las respuestas se validan con los mismos esquemas Zod que usa el servidor. */
 import {
-  activeRunSchema,
   apiErrorSchema,
   type CaseSummary,
   caseSummarySchema,
@@ -28,14 +27,19 @@ export class ApiError extends Error {
   }
 }
 
-async function request(method: string, path: string, body?: unknown): Promise<unknown> {
+/** `token` es el código secreto de la partida: lo piden las rutas que la modifican. */
+async function request(method: string, path: string, body?: unknown, token?: string): Promise<unknown> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["content-type"] = "application/json";
+  if (token) headers["x-run-token"] = token;
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
       method,
       // keepalive: el último guardado termina aunque se cierre la pestaña.
       keepalive: method === "PUT",
-      ...(body === undefined ? {} : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
+      headers,
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   } catch {
     throw new ApiError(0, "No hay conexión con el servidor.");
@@ -53,12 +57,14 @@ export const api = {
   cases: async (): Promise<CaseSummary[]> => caseSummarySchema.array().parse(await request("GET", "/cases")),
   case: async (slug: string) => publishedCaseSchema.parse(await request("GET", `/cases/${encodeURIComponent(slug)}`)),
   ranking: async (slug: string): Promise<Ranking> => rankingSchema.parse(await request("GET", `/ranking?case=${encodeURIComponent(slug)}`)),
-  activeRun: async (): Promise<Run | null> => activeRunSchema.parse(await request("GET", "/runs/active")).run,
-  run: async (id: string): Promise<Run> => runSchema.parse(await request("GET", `/runs/${id}`)),
+  run: async (id: string, token: string): Promise<Run> => runSchema.parse(await request("GET", `/runs/${id}`, undefined, token)),
   startRun: async (caseSlug: string): Promise<Run> => runSchema.parse(await request("POST", "/runs", { caseSlug })),
-  saveRun: async (id: string, actions: GameAction[]): Promise<void> => {
-    await request("PUT", `/runs/${id}`, { actions });
+  saveRun: async (id: string, token: string, actions: GameAction[]): Promise<void> => {
+    await request("PUT", `/runs/${id}`, { actions }, token);
   },
-  finishRun: async (id: string, actions: GameAction[]): Promise<FinishRunResult> =>
-    finishRunResultSchema.parse(await request("POST", `/runs/${id}/finish`, { actions })),
+  finishRun: async (id: string, token: string, actions: GameAction[]): Promise<FinishRunResult> =>
+    finishRunResultSchema.parse(await request("POST", `/runs/${id}/finish`, { actions }, token)),
+  setAlias: async (id: string, token: string, alias: string): Promise<void> => {
+    await request("PUT", `/runs/${id}/alias`, { alias }, token);
+  },
 };

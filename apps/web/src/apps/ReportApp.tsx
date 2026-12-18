@@ -1,10 +1,11 @@
 import { computeScore } from "@hle/engine";
-import type { CaseSummary } from "@hle/shared";
-import { useEffect, useState } from "react";
+import { aliasSchema, type CaseSummary } from "@hle/shared";
+import { type FormEvent, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { api } from "../account/api.ts";
+import { ApiError, api } from "../account/api.ts";
 import { Finale } from "../game/Finale.tsx";
 import { useGame } from "../game/store.ts";
+import { useSettings } from "../os/settings.ts";
 import { useOs } from "../os/store.ts";
 
 const formatDuration = (ms: number) => {
@@ -168,24 +169,88 @@ function useNextCase(slug: string | undefined, won: boolean): CaseSummary | null
   return next;
 }
 
-/** Dice si el servidor ya ha comprobado la partida (solo entonces cuenta para el ranking). */
+/** Dice si el servidor ya ha comprobado la partida. Cuando lo ha hecho, deja poner un nombre para el ranking. */
 function OfficialStatus() {
   const official = useGame((g) => g.official);
   const sync = useGame((g) => g.sync);
   const message = useGame((g) => g.syncMessage);
-  const guest = useGame((g) => g.guestRun !== null);
-  if (guest) return <p className="mt-2 text-sm text-os-muted">Juegas sin cuenta: esta puntuación no sale en el ranking.</p>;
-  const text = official
-    ? "✔ Puntuación comprobada por el servidor: cuenta para el ranking."
-    : sync === "blocked"
+  if (official) return <RankingName />;
+  const text = sync === "blocked"
       ? `⚠ No cuenta para el ranking: ${message ?? "el servidor no la ha aceptado."}`
       : sync === "offline"
         ? "⚠ Sin conexión. Se volverá a intentar sola; no cierres la pestaña."
         : "Comprobando la puntuación en el servidor…";
   return (
-    <p role="status" className={`mt-2 text-sm ${!official && (sync === "blocked" || sync === "offline") ? "font-medium text-os-danger" : "text-os-muted"}`}>
+    <p role="status" className={`mt-2 text-sm ${sync === "blocked" || sync === "offline" ? "font-medium text-os-danger" : "text-os-muted"}`}>
       {text}
     </p>
+  );
+}
+
+/** Nombre para el ranking. No hay cuentas: se pide al acabar y se recuerda para el siguiente nivel. */
+function RankingName() {
+  const run = useGame((g) => g.run);
+  const { playerName, setPlayerName } = useSettings();
+  const [name, setName] = useState(playerName);
+  const [saved, setSaved] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (!run) return null;
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const parsed = aliasSchema.safeParse(name);
+    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Nombre no válido.");
+    setBusy(true);
+    setError(null);
+    try {
+      await api.setAlias(run.id, run.token, parsed.data);
+      setPlayerName(parsed.data);
+      setSaved(parsed.data);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "No se ha podido guardar. Inténtalo de nuevo.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (saved)
+    return (
+      <p role="status" className="mt-2 text-sm text-os-accent">
+        ✔ Guardado en el ranking como <strong>{saved}</strong>.
+      </p>
+    );
+  return (
+    <form onSubmit={(e) => void submit(e)} className="mt-3 rounded-lg border border-os-border bg-os-surface/60 p-3 text-sm">
+      <p className="text-os-muted">✔ Puntuación comprobada por el servidor.</p>
+      <label htmlFor="ranking-name" className="mt-2 block font-semibold">
+        ¿Quieres salir en el ranking?
+      </label>
+      <div className="mt-1.5 flex flex-wrap gap-2">
+        <input
+          id="ranking-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={20}
+          autoComplete="nickname"
+          placeholder="Tu nombre o apodo"
+          aria-describedby="ranking-name-help"
+          aria-invalid={error ? true : undefined}
+          className="min-w-0 flex-1 rounded-md border border-os-border bg-os-bg px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-os-accent"
+        />
+        <button type="submit" disabled={busy || name.trim() === ""} className="rounded-md bg-os-accent px-4 py-2 font-semibold text-os-accent-fg hover:brightness-110 disabled:opacity-60">
+          {busy ? "Guardando…" : "Guardar"}
+        </button>
+      </div>
+      <p id="ranking-name-help" className="mt-1.5 text-xs text-os-muted">
+        Se verá en público. Mejor un apodo que tu nombre completo.
+      </p>
+      {error && (
+        <p role="alert" className="mt-1.5 font-medium text-os-danger">
+          ✖ {error}
+        </p>
+      )}
+    </form>
   );
 }
 

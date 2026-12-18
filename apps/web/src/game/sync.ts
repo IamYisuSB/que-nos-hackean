@@ -17,6 +17,7 @@ export interface SyncDeps {
 
 interface Job {
   runId: string;
+  token: string;
   actions: GameAction[];
   finish: boolean;
 }
@@ -28,13 +29,13 @@ export function createSync({ api, onStatus, onFinished, saveDelayMs = 1000, retr
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   async function send(job: Job) {
-    if (!job.finish) return api.saveRun(job.runId, job.actions);
+    if (!job.finish) return api.saveRun(job.runId, job.token, job.actions);
     try {
-      onFinished(job.runId, await api.finishRun(job.runId, job.actions));
+      onFinished(job.runId, await api.finishRun(job.runId, job.token, job.actions));
     } catch (err) {
       // Puede que el servidor ya la terminara y se perdiera la respuesta: se lo preguntamos.
       if (!(err instanceof ApiError) || err.status !== 409) throw err;
-      const run = await api.run(job.runId);
+      const run = await api.run(job.runId, job.token);
       if (run.score === null) throw err;
       onFinished(job.runId, { status: run.status, score: run.score });
     }
@@ -72,13 +73,13 @@ export function createSync({ api, onStatus, onFinished, saveDelayMs = 1000, retr
   }
 
   return {
-    save(runId: string, actions: GameAction[]) {
-      pending = { runId, actions, finish: false };
+    save(runId: string, token: string, actions: GameAction[]) {
+      pending = { runId, token, actions, finish: false };
       clearTimeout(timer);
       timer = setTimeout(flush, saveDelayMs);
     },
-    finish(runId: string, actions: GameAction[]): Promise<void> {
-      pending = { runId, actions, finish: true };
+    finish(runId: string, token: string, actions: GameAction[]): Promise<void> {
+      pending = { runId, token, actions, finish: true };
       return flush();
     },
     flush,

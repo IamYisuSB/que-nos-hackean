@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { caseSchema } from "@hle/shared";
+import { caseSchema, type Run } from "@hle/shared";
 import rawCase from "../../../../cases/correo-sospechoso.json" with { type: "json" };
-import { clearGuestRun, newGuestRun, readGuestRun, writeGuestRun } from "./guest.ts";
+import { clearSavedRun, readSavedRun, writeSavedRun } from "./savedRun.ts";
 
 const caseData = caseSchema.parse(rawCase);
+const run: Run = { id: "r1", token: "secreto", status: "playing", actions: [], score: null, caseVersion: 2, case: caseData, createdAt: "2026-12-18T10:00:00.000Z" };
+
 function memory() {
   const data = new Map<string, string>();
   return {
@@ -13,27 +15,28 @@ function memory() {
   };
 }
 
-describe("partida sin cuenta", () => {
-  test("se guarda, se recupera y se borra", () => {
+describe("partida guardada en el navegador", () => {
+  test("se guarda con su código, se recupera y se borra", () => {
     const storage = memory();
-    const run = newGuestRun(caseData, 2);
-    expect(readGuestRun(storage)).toBeNull();
-    expect(writeGuestRun(run, [{ type: "OPEN_EMAIL", target: "mail-phish", at: 10 }], storage)).toBe(true);
-    expect(readGuestRun(storage)).toEqual({ ...run, actions: [{ type: "OPEN_EMAIL", target: "mail-phish", at: 10 }] });
-    clearGuestRun(storage);
-    expect(readGuestRun(storage)).toBeNull();
+    expect(readSavedRun(storage)).toBeNull();
+    expect(writeSavedRun(run, [{ type: "OPEN_EMAIL", target: "mail-phish", at: 10 }], storage)).toBe(true);
+    expect(readSavedRun(storage)).toEqual({ ...run, actions: [{ type: "OPEN_EMAIL", target: "mail-phish", at: 10 }] });
+    clearSavedRun(storage);
+    expect(readSavedRun(storage)).toBeNull();
   });
 
-  test("unos datos estropeados no rompen la web", () => {
+  test("unos datos estropeados o de una versión vieja no rompen la web", () => {
     const storage = memory();
-    storage.setItem("hle-guest-run", "{esto no es json");
-    expect(readGuestRun(storage)).toBeNull();
-    storage.setItem("hle-guest-run", '{"id":"x"}');
-    expect(readGuestRun(storage)).toBeNull();
+    storage.setItem("hle-run", "{esto no es json");
+    expect(readSavedRun(storage)).toBeNull();
+    // Sin código secreto (como las partidas de antes): no sirve.
+    const { token: _, ...old } = run;
+    storage.setItem("hle-run", JSON.stringify(old));
+    expect(readSavedRun(storage)).toBeNull();
   });
 
   test("si el navegador no deja guardar, avisa en vez de fallar", () => {
     const full = { ...memory(), setItem: () => { throw new Error("lleno"); } };
-    expect(writeGuestRun(newGuestRun(caseData, 1), [], full)).toBe(false);
+    expect(writeSavedRun(run, [], full)).toBe(false);
   });
 });

@@ -8,7 +8,7 @@ import { create } from "zustand";
 import { ApiError, api } from "../account/api.ts";
 import type { AppId } from "../os/appMeta.ts";
 import { useOs } from "../os/store.ts";
-import { clearGuestRun, newGuestRun, writeGuestRun } from "./guest.ts";
+import { clearSavedRun, writeSavedRun } from "./savedRun.ts";
 import { createSync, type SyncStatus } from "./sync.ts";
 
 const REPORT_DELAY_MS = 2500;
@@ -20,8 +20,8 @@ export type ChatView = "boss" | "group";
 interface GameStore {
   /** Partida elegida en la pantalla de casos. Sin partida no hay PC. */
   runId: string | null;
-  /** Partida sin cuenta: se guarda en el navegador en vez de en el servidor. */
-  guestRun: Run | null;
+  /** La partida tal como la dio el servidor, con su código secreto. */
+  run: Run | null;
   caseData: CaseData | null;
   state: GameState | null;
   /** Acciones de la partida. Los TICK solo se guardan si cambian algo (síntomas, cifrado) o al hacer una pausa. */
@@ -52,7 +52,7 @@ interface GameStore {
   endFinale: () => void;
 
   /** Prepara una partida nueva o a medias: repite sus acciones para volver al mismo punto. */
-  load: (run: Run, guest: boolean) => void;
+  load: (run: Run) => void;
   /** El escritorio está en pantalla: el reloj sigue donde se quedó. */
   resume: () => void;
   /** Para el reloj y guarda por dónde vamos. */
@@ -83,7 +83,7 @@ const clearTimers = () => {
 
 const emptyGame = {
   runId: null,
-  guestRun: null,
+  run: null,
   caseData: null,
   state: null,
   actions: [],
@@ -121,15 +121,17 @@ export const flushSync = () => sync.flush();
 export const useGame = create<GameStore>()((set, get) => ({
   ...emptyGame,
 
-  load: (run, guest) => {
+  load: (run) => {
     clearTimers();
+    // Guardada desde el principio: si se recarga durante la introducción, se puede seguir.
+    if (run.status === "playing") writeSavedRun(run, run.actions);
     // Con llamada o grupo, el reloj solo corre después de la introducción: cualquier acción guardada indica que ya se vio.
     const style = run.case.briefingStyle ?? "chat";
     const played = style !== "chat" ? run.actions.length > 0 : run.actions.some((a) => a.type !== "TICK");
     set({
       ...emptyGame,
       runId: run.id,
-      guestRun: guest ? run : null,
+      run,
       caseData: run.case,
       state: run.actions.length > 0 ? replay(run.case, run.actions).state : createInitialState(run.case),
       actions: run.actions,
@@ -178,22 +180,17 @@ export const useGame = create<GameStore>()((set, get) => ({
   },
 
   restart: () =>
-    replaceRun(async ({ caseData, guestRun }) => {
-      const run = guestRun ? newGuestRun(caseData, guestRun.caseVersion) : await api.startRun(caseData.slug);
+    replaceRun(async (caseData) => {
+      const run = await api.startRun(caseData.slug);
       useOs.getState().closeAllWindows();
       useOs.getState().clearNotifications();
-      get().load(run, guestRun !== null);
+      get().load(run);
       get().resume();
     }),
 
   playNext: (slug) =>
-    replaceRun(async ({ guestRun }) => {
-      let run: Run;
-      if (guestRun) {
-        const { version, content } = await api.case(slug);
-        run = newGuestRun(content, version);
-      } else run = await api.startRun(slug);
-      get().load(run, guestRun !== null);
+    replaceRun(async () => {
+      get().load(await api.startRun(slug));
       useOs.getState().boot();
     }),
 
@@ -251,34 +248,38 @@ function waitingForGroup() {
 }
 
 /** Cambia la partida actual por otra. Si algo falla, avisa y deja la que había. */
-async function replaceRun(start: (current: { caseData: CaseData; guestRun: Run | null }) => Promise<void>) {
-  const { caseData, restarting, guestRun } = useGame.getState();
+async function replaceRun(start: (caseData: CaseData) => Promise<void>) {
+  const { caseData, restarting } = useGame.getState();
   if (!caseData || restarting) return;
   useGame.setState({ restarting: true });
   try {
     await sync.flush();
-    await start({ caseData, guestRun });
+    await start(caseData);
   } catch (err) {
     useGame.setState({ restarting: false });
     useOs.getState().notify("No se puede empezar otra partida", err instanceof ApiError ? err.message : "Inténtalo de nuevo.");
   }
 }
 
-/** Guarda la partida donde toque: en el servidor (con cuenta) o en el navegador (sin cuenta). */
+/**
+ * Guarda la partida en el servidor, que es quien comprueba los puntos, y en el navegador, para poder seguirla al volver.
+ * Al terminar ya no hace falta la copia del navegador.
+ */
 function persist(runId: string, actions: GameAction[], finished: boolean) {
-  const { guestRun, sync: status } = useGame.getState();
-  if (!guestRun) {
-    if (finished) void sync.finish(runId, actions);
-    else sync.save(runId, actions);
+  const { run } = useGame.getState();
+  if (!run) return;
+  if (finished) {
+    clearSavedRun();
+    void sync.finish(runId, run.token, actions);
     return;
   }
-  if (finished) return clearGuestRun();
-  const ok = writeGuestRun(guestRun, actions);
-  if (!ok && status !== "blocked") {
-    useGame.setState({ sync: "blocked" });
-    useOs.getState().notify("⚠ La partida no se está guardando", "Tu navegador no deja guardar datos. Puedes seguir jugando, pero no cierres la pestaña.");
+  sync.save(runId, run.token, actions);
+  if (!writeSavedRun(run, actions) && !storageWarned) {
+    storageWarned = true;
+    useOs.getState().notify("⚠ Tu navegador no deja guardar datos", "Puedes seguir jugando, pero si cierras la pestaña no podrás seguir la partida.");
   }
 }
+let storageWarned = false;
 
 /** Pasa una acción por el motor, la apunta si hace falta y la deja lista para guardar. */
 function advance(type: ActionType, target?: string, value?: string, checkpoint = false): GameEffect[] {

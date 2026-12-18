@@ -1,14 +1,13 @@
 import type { CaseSummary, RankingEntry, Run } from "@hle/shared";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { newGuestRun, readGuestRun } from "../game/guest.ts";
+import { readSavedRun } from "../game/savedRun.ts";
 import { flushSync, useGame } from "../game/store.ts";
 import { Finale } from "../game/Finale.tsx";
 import { AccountsIcon, CroquetaLogo, LockIcon, MailIcon, PhoneIcon, PrinterIcon, WormIcon } from "../os/icons.tsx";
 import { useSettings } from "../os/settings.ts";
 import { useOs } from "../os/store.ts";
 import { ApiError, api } from "./api.ts";
-import { authClient } from "./auth.ts";
 import { GameLogo, WebFrame } from "./WebFrame.tsx";
 
 interface LobbyData {
@@ -19,9 +18,8 @@ interface LobbyData {
 
 const message = (err: unknown) => (err instanceof ApiError ? err.message : "Algo ha fallado. Inténtalo de nuevo.");
 
-/** Portada de la web: logo, elección de nivel, partida a medias y ranking. `alias` es null si se juega sin cuenta. */
-export function LobbyScreen({ alias, onAccount }: { alias: string | null; onAccount: () => void }) {
-  const guest = alias === null;
+/** Portada de la web: logo, elección de nivel, partida a medias y ranking. */
+export function LobbyScreen() {
   const [data, setData] = useState<LobbyData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -33,17 +31,18 @@ export function LobbyScreen({ alias, onAccount }: { alias: string | null; onAcco
     try {
       // Si venimos de una partida, primero termina de guardarse.
       await flushSync();
-      const [cases, active] = await Promise.all([api.cases(), guest ? readGuestRun() : api.activeRun()]);
+      const cases = await api.cases();
+      const active = readSavedRun();
       const rankings = await Promise.all(cases.map((c) => api.ranking(c.slug)));
       setData({ cases, active, rankings: Object.fromEntries(rankings.map((r) => [r.caseSlug, r.entries])) });
     } catch (err) {
       setError(message(err));
     }
-  }, [guest]);
+  }, []);
   useEffect(() => void refresh(), [refresh]);
 
   const play = (run: Run) => {
-    useGame.getState().load(run, guest);
+    useGame.getState().load(run);
     useOs.getState().boot();
   };
   const run = async (task: () => Promise<void>) => {
@@ -56,23 +55,13 @@ export function LobbyScreen({ alias, onAccount }: { alias: string | null; onAcco
       setBusy(false);
     }
   };
-  const startNew = (slug: string) => run(async () => {
-      if (!guest) return play(await api.startRun(slug));
-      const { version, content } = await api.case(slug);
-      play(newGuestRun(content, version));
-    });
-  // Se vuelve a pedir: puede que haya avanzado en otro dispositivo con esta pantalla abierta.
+  const startNew = (slug: string) => run(async () => play(await api.startRun(slug)));
   const resume = () =>
     run(async () => {
-      const active = guest ? readGuestRun() : await api.activeRun();
+      const active = readSavedRun();
       if (active) return play(active);
       await refresh();
       setBusy(false);
-    });
-  const signOut = () =>
-    run(async () => {
-      const { error: failed } = await authClient.signOut();
-      if (failed) throw new ApiError(0, "No se ha podido cerrar la sesión.");
     });
 
   const active = data?.active ?? null;
@@ -85,7 +74,7 @@ export function LobbyScreen({ alias, onAccount }: { alias: string | null; onAcco
         <header className="flex flex-col items-center gap-5 text-center">
           <GameLogo className="w-60 sm:w-72 lg:w-[min(25rem,52vh)]" />
           <p className="max-w-sm text-balance text-muted-foreground">
-            {guest ? "Hay un virus suelto en la oficina. Descubre la trampa antes de que cifre la receta secreta." : `Hola, ${alias}. La oficina te necesita.`}
+            Hay un virus suelto en la oficina. Descubre la trampa antes de que cifre la receta secreta.
           </p>
           <div className="flex w-full max-w-xs flex-col gap-2">
             {active ? (
@@ -102,9 +91,6 @@ export function LobbyScreen({ alias, onAccount }: { alias: string | null; onAcco
                 🎬 Ver el final
               </Button>
             )}
-            <Button variant="ghost" className="h-10 text-muted-foreground" onClick={guest ? onAccount : () => void signOut()} disabled={busy}>
-              {guest ? "Cuenta (opcional)" : "Salir de la cuenta"}
-            </Button>
           </div>
         </header>
 
@@ -141,9 +127,7 @@ export function LobbyScreen({ alias, onAccount }: { alias: string | null; onAcco
           <p className="text-center text-xs text-muted-foreground lg:text-left">
             {active
               ? "Tienes una partida a medias. Si empiezas otra, se pierde."
-              : guest
-                ? "Juegas sin cuenta: la partida se guarda en este navegador y no sale en el ranking."
-                : "Tus mejores puntuaciones salen en el ranking."}{" "}
+              : "No hace falta registrarse: al acabar cada nivel puedes poner un nombre para el ranking."}{" "}
             Todo es una simulación: aquí no hay virus de verdad.
           </p>
         </section>
