@@ -14,8 +14,8 @@ export default defineConfig({
     // PWA: el juego se puede instalar y carga rápido. No funciona sin conexión: las partidas las valida el servidor.
     VitePWA({
       registerType: "autoUpdate",
-      // Un archivo /registerSW.js (con defer), no un script en línea: así la CSP sigue sin permitir scripts en línea.
-      injectRegister: "script-defer",
+      // El registro va en el código de la web (src/pwa.ts), no en un script en línea: así la CSP sigue sin permitirlos.
+      injectRegister: false,
       manifest: {
         name: "¡Que nos hackean!",
         short_name: "Que nos hackean",
@@ -43,6 +43,10 @@ export default defineConfig({
         // La API nunca sale de la caché: siempre va al servidor.
         navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,
+        // La versión nueva se activa sola al instalarse, sin esperar a que se cierren todas las pestañas.
+        // Sin esto se quedaba esperando un mensaje que nadie enviaba, y los jugadores seguían con la versión vieja.
+        skipWaiting: true,
+        clientsClaim: true,
       },
     }),
   ],

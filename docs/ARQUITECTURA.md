@@ -128,8 +128,9 @@ El juego se puede instalar en el móvil o el ordenador (icono propio y ventana s
 - Genera el `manifest.webmanifest` (nombre, colores e iconos de `apps/web/public/icons`, hechos a partir del logo) y un service worker con Workbox.
 - El service worker guarda en caché el código, los estilos y las imágenes, así la web carga al momento. El vídeo final no: pesa casi 4 MB y se pide al verlo.
 - La API nunca pasa por la caché (`navigateFallbackDenylist`). Sin conexión no se puede jugar: las partidas las valida el servidor, y la portada avisa de que no hay conexión.
-- Se registra con un archivo (`/registerSW.js`) y no con un script en línea, así la CSP sigue igual de estricta.
-- `apps/api/src/app.ts`: lo de `/assets` lleva un hash en el nombre y se guarda un año; `index.html`, `sw.js` y el manifest van con `no-cache`, para que cada despliegue llegue enseguida (`registerType: "autoUpdate"`).
+- Se registra desde el código de la web (`apps/web/src/pwa.ts`, con la API del navegador y sin dependencias), no con un script en línea, así la CSP sigue igual de estricta.
+- `apps/api/src/app.ts`: lo de `/assets` lleva un hash en el nombre y se guarda un año; `index.html`, `sw.js` y el manifest van con `no-cache`, para que cada despliegue llegue enseguida.
+- **Versiones nuevas:** el service worker nuevo se activa solo al instalarse (`skipWaiting` y `clientsClaim`). Antes se quedaba esperando un mensaje que nadie enviaba, y quien tenía el juego abierto seguía con la versión vieja hasta cerrar todas las pestañas. Cuando entra la versión nueva (`controllerchange`), `pwa.ts` recarga la página si se está en la portada; si se está jugando, espera a volver a ella. Además mira si hay versión nueva cada hora.
 
 ## Pendiente para el despliegue
 

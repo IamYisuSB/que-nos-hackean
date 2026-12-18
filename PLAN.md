@@ -290,7 +290,7 @@ Qué se hace en cada meta:
 - Manifest, iconos normales y maskable, e instalación en móvil y ordenador (`vite-plugin-pwa`).
 - Se guarda en caché la interfaz (código, estilos e imágenes). La API **nunca** sale de la caché.
 - **Sin conexión no se juega**: las puntuaciones las valida el servidor repitiendo la partida. Jugar sin conexión obligaría a fiarse del navegador. Se decidió así al hacerla.
-- Las versiones nuevas llegan solas (`autoUpdate`): el HTML y el service worker se comprueban en cada visita.
+- Las versiones nuevas llegan solas: el HTML y el service worker se comprueban en cada visita, el service worker nuevo se activa al instalarse y la página se recarga en la portada (nunca a mitad de un nivel).
 
 ## 9. Fases
 

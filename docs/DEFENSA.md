@@ -304,7 +304,9 @@ Porque el servidor calcula y valida los puntos repitiendo las acciones de la par
 
 **3. Si publico una versión nueva, ¿cómo le llega a quien ya la tiene instalada?**
 
-El service worker y el HTML se sirven con `no-cache`, así que el navegador los comprueba en cada visita. Si hay versión nueva, el service worker se actualiza solo (`autoUpdate`) y borra la caché antigua. Los demás archivos cambian de nombre con cada compilación, así que nunca se mezcla lo viejo con lo nuevo.
+El service worker y el HTML se sirven con `no-cache`, así que el navegador los comprueba en cada visita. Los demás archivos cambian de nombre con cada compilación, así que nunca se mezcla lo viejo con lo nuevo.
+
+Al principio no bastaba: el service worker nuevo se descargaba, pero se quedaba esperando un mensaje que nadie enviaba, y había que cerrar todas las pestañas para verlo. Ahora se activa solo al instalarse (`skipWaiting` y `clientsClaim`). La página se recarga sola si estás en la portada; si estás jugando, espera a que vuelvas a ella para no cortarte el nivel. Lo comprobé con una prueba que simula dos despliegues: uno en la portada y otro a mitad de nivel.
 
 ## Objetivos que no engañan
 
