@@ -1,0 +1,376 @@
+{
+  "schemaVersion": 1,
+  "slug": "eres-tu",
+  "title": "¿Eres tú?",
+  "summary": "Paco se va de croquetas al bar de enfrente y se deja el móvil de la empresa en tu mesa. Al rato, el móvil no para de preguntar: «¿Eres tú?».",
+  "difficulty": 10,
+  "scoring": {
+    "start": 1000,
+    "hint": -75,
+    "dangerous": -150,
+    "encrypted": 0,
+    "paidRansom": 0,
+    "reported": 100,
+    "clean": 100
+  },
+  "playerMachine": "pc-1",
+  "clock": { "weekday": "jueves", "time": "11:00" },
+  "characters": [
+    { "id": "paco", "name": "Paco Gómez", "role": "Jefe" },
+    { "id": "alex", "name": "Alex Martín", "role": "Tú" },
+    { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
+    { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos" },
+    { "id": "diego", "name": "Diego Sanz", "role": "Marketing" }
+  ],
+  "groupChat": {
+    "name": "Oficina 🥐",
+    "script": [
+      {
+        "afterMs": 20000,
+        "from": "paco",
+        "text": "Investigación de mercado en el Rincón de Manoli. 😋 Ricas… pero las nuestras, mejores.",
+        "photo": { "image": "croquetas-bar", "alt": "Plato de croquetas caseras en la barra del bar El Rincón de Manoli, con una pizarra y una caña al lado." }
+      },
+      { "afterMs": 30000, "from": "marta", "text": "¡Tráenos una, jefe! 🤤" },
+      { "afterMs": 38000, "from": "diego", "text": "Guárdame dos, que hoy no he desayunado." },
+      { "afterMs": 48000, "from": "lucia", "text": "¿Y eso cuenta como trabajo? 😂" }
+    ]
+  },
+  "hackerTrace": "TortillaGuard lo fabrica «CroquetOS Securty», con una letra de menos, y la Seguridad de verdad se apagó el mismo sábado a las 03:12. Alguien lo instaló a propósito… ¿quién estaba despierto a esa hora?",
+  "briefing": [
+    { "from": "paco", "text": "¡Alex! Me voy al bar de enfrente: dicen que sus croquetas son mejores que las nuestras, y eso hay que comprobarlo. 😋" },
+    {
+      "from": "paco",
+      "text": "Te dejo el móvil de la empresa en tu mesa. Si suena algo, échale un ojo, ¿vale?",
+      "highlight": "phone"
+    },
+    { "from": "paco", "text": "TortillaGuard lo vigila todo, así que estamos tranquilos. Mi cuñado dice que ahora hasta protege las cuentas.", "sticker": "croquetonks" },
+    { "from": "paco", "text": "Si te atascas, pídeme una pista. Siguen a 75 puntos. ¡Vuelvo enseguida!" }
+  ],
+  "initialState": {
+    "machines": [{ "id": "pc-1", "name": "CROQ-PC-07", "ip": "192.168.10.27", "status": "clean", "patched": true }],
+    "backups": []
+  },
+  "access": {
+    "accounts": [
+      { "id": "paco", "name": "Paco Gómez", "role": "Jefe", "kind": "staff" },
+      { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad", "kind": "staff" },
+      { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos", "kind": "staff" },
+      { "id": "diego", "name": "Diego Sanz", "role": "Marketing", "kind": "staff" },
+      { "id": "alex", "name": "Alex Martín", "role": "Soporte", "kind": "staff" }
+    ],
+    "log": [
+      { "time": "08:44", "account": "paco", "ip": "192.168.10.11", "place": "Oficina", "ok": true },
+      { "time": "08:50", "account": "lucia", "ip": "192.168.10.23", "place": "Oficina", "ok": true },
+      { "time": "08:53", "account": "marta", "ip": "192.168.10.31", "place": "Oficina", "ok": true },
+      { "time": "08:56", "account": "alex", "ip": "192.168.10.27", "place": "Oficina", "ok": true },
+      { "time": "09:02", "account": "diego", "ip": "192.168.10.35", "place": "Oficina", "ok": true },
+      {
+        "time": "Ahora",
+        "account": "paco",
+        "ip": "203.0.113.77",
+        "place": "Desconocido (otro país) · contraseña correcta, falta el «¿Eres tú?»",
+        "ok": false,
+        "afterMs": 40000
+      },
+      {
+        "time": "Hace un momento",
+        "account": "paco",
+        "ip": "203.0.113.77",
+        "place": "Desconocido (otro país)",
+        "ok": true,
+        "afterCompromised": "paco",
+        "afterMs": 3000
+      }
+    ],
+    "warnings": []
+  },
+  "mfa": {
+    "account": "paco",
+    "place": "un lugar desconocido (otro país)",
+    "ip": "203.0.113.77",
+    "startAfterMs": 40000,
+    "everyMs": 8000,
+    "max": 25,
+    "cost": -200,
+    "loseAfterMs": 90000
+  },
+  "payments": [
+    {
+      "id": "tg-premium",
+      "to": "TortillaGuard Labs",
+      "concept": "TortillaGuard Premium · Protección de cuentas (un año)",
+      "amount": "49,99 €",
+      "account": "7781",
+      "requestedBy": "TortillaGuard (cobro automático)",
+      "fraud": true,
+      "cost": -300,
+      "afterMs": 80000,
+      "notice": {
+        "title": "TortillaGuard 💛",
+        "text": "¡Tu cuenta está en peligro! Protégela con TortillaGuard Premium por solo 49,99 €. Ya te lo hemos dejado preparado en el Banco: solo tienes que aceptar."
+      }
+    }
+  ],
+  "programs": [
+    {
+      "id": "tortillaguard",
+      "name": "TortillaGuard",
+      "vendor": "CroquetOS Securty",
+      "version": "2.3 «Patata Brava»",
+      "installedAt": "Sábado 03:12",
+      "installedBy": "Instalación remota",
+      "active": true
+    },
+    {
+      "id": "seguridad",
+      "name": "Seguridad de CroquetOS",
+      "vendor": "CroquetOS Security",
+      "version": "5.1",
+      "installedAt": "Con el sistema",
+      "installedBy": "Sistema",
+      "active": false,
+      "note": "Desactivado el sábado a las 03:12"
+    },
+    {
+      "id": "correo",
+      "name": "Correo",
+      "vendor": "CroquetOS",
+      "version": "3.0",
+      "installedAt": "Con el sistema",
+      "installedBy": "Sistema",
+      "active": true
+    },
+    {
+      "id": "notas",
+      "name": "Notas",
+      "vendor": "CroquetOS",
+      "version": "1.2",
+      "installedAt": "Con el sistema",
+      "installedBy": "Sistema",
+      "active": true
+    }
+  ],
+  "antivirus": {
+    "vendor": "TortillaGuard Labs",
+    "version": "2.3 «Patata Brava»",
+    "scan": { "durationMs": 2000, "found": 733 },
+    "takesOverSecurity": true,
+    "history": [
+      { "time": "Sábado 03:12", "text": "Instalación remota completada" },
+      { "time": "Martes 23:40", "text": "3 archivos sospechosos puestos en cuarentena 💛" },
+      { "time": "Miércoles 20:00", "text": "Nueva función: protección de cuentas (Premium) 💛" }
+    ],
+    "quarantine": [
+      { "name": "receta_croquetas_v3.docx", "reason": "Contenido demasiado sabroso. Mejor lo guardamos nosotros 💛" },
+      { "name": "nominas_marzo.xlsx", "reason": "Datos sensibles: aquí están más seguros 💛" },
+      { "name": "logo_croquetas.png", "reason": "Formato sospechosamente redondo" }
+    ]
+  },
+  "chatPrompts": [
+    {
+      "id": "paco-mfa",
+      "when": [{ "type": "mfaPushes", "min": 2 }],
+      "lines": [
+        {
+          "from": "paco",
+          "text": "Oye, ¿me está sonando el móvil? Desde aquí lo oigo. Dale a «Sí», que seré yo, que antes he mirado el correo desde el bar. ¡Que se calle ya! 😋"
+        }
+      ],
+      "replies": [
+        {
+          "id": "paco-mfa-ok",
+          "text": "¡No, Paco! Tú estás comiendo, no iniciando sesión: alguien tiene tu contraseña y quiere que aceptes por cansancio.",
+          "ok": true,
+          "lines": [
+            { "from": "paco", "text": "¿Mi contraseña? ¡Pero si es «croqueta123»! Nadie la adivinaría… Vale, vale. Cámbiala tú, que yo tengo las manos llenas. 😳" }
+          ]
+        },
+        {
+          "id": "paco-mfa-yes",
+          "text": "Dale a «Sí» una vez y se calla: será el PC de la oficina, que se queda la sesión abierta.",
+          "ok": false,
+          "ends": true,
+          "lines": [{ "from": "paco", "text": "¡Por fin, silencio! Gracias, Alex. 😌" }],
+          "effects": [{ "effect": "COMPROMISE_ACCOUNT", "account": "paco", "cost": -200, "loseAfterMs": 90000 }]
+        },
+        {
+          "id": "paco-mfa-wait",
+          "text": "Déjalo sonar y no toques nada; cuando vuelvas de comer lo miramos juntos con calma.",
+          "ok": false,
+          "cost": -50,
+          "reason": "No le explicaste a Paco el peligro",
+          "lines": [{ "from": "paco", "text": "¡Que no paro de oírlo desde aquí! ¿Le das o no le das?" }]
+        }
+      ],
+      "deadline": {
+        "afterMs": 90000,
+        "lines": [{ "from": "paco", "text": "Bah, ya le he dado yo a «Sí» desde el reloj, que también me llega ahí. ¡Silencio por fin! 😌" }],
+        "effects": [{ "effect": "COMPROMISE_ACCOUNT", "account": "paco", "cost": -200, "loseAfterMs": 90000 }]
+      }
+    },
+    {
+      "id": "tell-paco",
+      "when": [{ "type": "objectiveDone", "objective": "programs", "value": true }],
+      "lines": [{ "from": "paco", "text": "¿Qué andas mirando en Ajustes? ¿Todo bien con TortillaGuard?" }],
+      "replies": [
+        {
+          "id": "tell-paco-ok",
+          "text": "Paco, lo fabrica «CroquetOS Securty», mal escrito. Y la Seguridad de verdad se apagó el sábado a las 03:12, justo cuando se instaló TortillaGuard.",
+          "ok": true,
+          "lines": [{ "from": "paco", "text": "Una errata la tiene cualquiera… ¿no? Bueno… luego le pregunto a mi cuñado. 🤔" }]
+        },
+        {
+          "id": "tell-paco-fine",
+          "text": "Todo en orden, jefe: lo fabrica CroquetOS, los mismos del sistema, y vino con una actualización.",
+          "ok": false,
+          "lines": [{ "from": "paco", "text": "¡Lo sabía! Mi cuñado es un sabio." }]
+        }
+      ]
+    }
+  ],
+  "emails": [
+    {
+      "id": "mail-premium",
+      "from": { "name": "TortillaGuard", "address": "hola@tortillaguard.example" },
+      "to": "alex.martin@croquetas-digitales.example",
+      "subject": "Novedad: ¡protegemos tus cuentas! (Premium) 💛",
+      "receivedAt": "Miércoles 20:01",
+      "body": "¡Hola!\n\nCon TortillaGuard Premium protegemos tus cuentas de cualquier peligro. Si algún día tu cuenta está en apuros, te avisaremos al momento y te lo dejaremos todo preparado para pagar.\n\nSolo 49,99 € al año.\n\nCon cariño,\nEl equipo de TortillaGuard"
+    }
+  ],
+  "files": [],
+  "threats": [],
+  "rules": [
+    {
+      "when": { "action": "INSPECT_PROGRAM", "target": "tortillaguard" },
+      "then": [{ "effect": "COMPLETE_OBJECTIVE", "objective": "programs" }]
+    },
+    {
+      "when": { "action": "MFA_DENY", "target": "paco" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¿Le has dado a «No»? Pues sigue sonando… ¡Esto no para!" }]
+    },
+    {
+      "when": { "action": "REJECT_PAYMENT", "target": "tg-premium" },
+      "then": [{ "effect": "AV_LOG", "text": "Has rechazado Premium. Tu cuenta sigue en peligro 💔" }]
+    },
+    {
+      "when": { "action": "REPORT_INCIDENT", "target": "pc-1" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Recibido. Lo dejo apuntado: alguien tenía mi contraseña y pedía «¿Eres tú?» una y otra vez." }]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "protect-paco",
+      "text": "Alguien tiene la contraseña de Paco: que no pueda usarla",
+      "required": true,
+      "showWhen": [{ "type": "mfaPushes", "min": 1 }],
+      "doneWhen": [{ "type": "accountStatus", "account": "paco", "in": ["secured"] }],
+      "guide": {
+        "from": "paco",
+        "text": "Si no era yo… ¿alguien tiene mi contraseña? ¡Haz algo, que con mi cuenta se ve todo!"
+      }
+    },
+    {
+      "id": "deny",
+      "text": "Responde bien a las peticiones del móvil de Paco",
+      "required": true,
+      "showWhen": [{ "type": "mfaPushes", "min": 1 }],
+      "doneWhen": [{ "type": "mfaDenied", "value": true }],
+      "hideWhen": [{ "type": "accountCompromised", "account": "paco", "value": true }]
+    },
+    {
+      "id": "explain",
+      "text": "Que Paco no acabe dándole a «Sí»",
+      "required": true,
+      "showWhen": [{ "type": "mfaPushes", "min": 2 }],
+      "doneWhen": [{ "type": "promptDone", "prompt": "paco-mfa", "value": true }],
+      "hideWhen": [{ "type": "accountCompromised", "account": "paco", "value": true }]
+    },
+    {
+      "id": "premium",
+      "text": "Que no se pague nada que nadie ha pedido",
+      "required": true,
+      "showWhen": [{ "type": "paymentArrived", "payment": "tg-premium", "value": true }],
+      "doneWhen": [{ "type": "paymentStatus", "payment": "tg-premium", "in": ["rejected"] }],
+      "guide": { "from": "paco", "text": "Me ha llegado un aviso de TortillaGuard de no sé qué Premium… ¿Eso lo pedimos nosotros?" }
+    },
+    {
+      "id": "programs",
+      "text": "Opcional: ¿quién fabrica TortillaGuard de verdad?",
+      "required": false
+    },
+    {
+      "id": "report",
+      "text": "Notifica el incidente desde TortillaGuard",
+      "required": true,
+      "doneWhen": [
+        { "type": "incidentReported", "value": true },
+        { "type": "paymentArrived", "payment": "tg-premium", "value": true }
+      ],
+      "guide": { "from": "paco", "text": "Ahora TortillaGuard dice que él lleva lo de los incidentes. Avísale de lo que ha pasado, ¿no?" }
+    }
+  ],
+  "signals": [
+    {
+      "id": "sig-fatigue",
+      "text": "Si te piden «¿Eres tú?» sin que estés iniciando sesión, alguien tiene tu contraseña: la respuesta es «No», todas las veces",
+      "foundBy": { "action": "MFA_DENY", "target": "paco" }
+    },
+    {
+      "id": "sig-explain",
+      "text": "Paco estaba comiendo croquetas, no iniciando sesión: aprobar «para que se calle» deja entrar al intruso",
+      "foundBy": { "action": "CHAT_REPLY", "target": "paco-mfa-ok" }
+    },
+    {
+      "id": "sig-premium",
+      "text": "TortillaGuard aprovechó el susto para dejar preparado un cobro de 49,99 €",
+      "foundBy": { "action": "REJECT_PAYMENT", "target": "tg-premium" }
+    },
+    {
+      "id": "sig-vendor",
+      "text": "El fabricante de TortillaGuard es «CroquetOS Securty», mal escrito, y la Seguridad de verdad se apagó cuando lo instalaron",
+      "foundBy": { "action": "INSPECT_PROGRAM", "target": "tortillaguard" }
+    }
+  ],
+  "hints": [
+    {
+      "text": "Abre el móvil: hay peticiones de «¿Eres tú?». Paco no está iniciando sesión, así que contesta «No».",
+      "when": [
+        { "type": "mfaPushes", "min": 1 },
+        { "type": "mfaDenied", "value": false },
+        { "type": "accountCompromised", "account": "paco", "value": false }
+      ]
+    },
+    {
+      "text": "Paco te pide que le des a «Sí». Explícale en el chat por qué no.",
+      "when": [
+        { "type": "promptDone", "prompt": "paco-mfa", "value": false },
+        { "type": "accountCompromised", "account": "paco", "value": false }
+      ]
+    },
+    {
+      "text": "En Cuentas, bloquea la cuenta de Paco y luego pulsa «Proteger y devolver». Así deja de tener la contraseña vieja.",
+      "when": [{ "type": "accountStatus", "account": "paco", "in": ["active", "blocked"] }]
+    },
+    {
+      "text": "Abre el Banco: TortillaGuard ha dejado un cobro preparado. Nadie lo ha pedido: recházalo.",
+      "when": [{ "type": "paymentStatus", "payment": "tg-premium", "in": ["pending"] }]
+    },
+    {
+      "text": "En Ajustes, «Programas instalados», mira quién fabrica TortillaGuard y qué le pasó a la Seguridad de siempre.",
+      "when": [{ "type": "objectiveDone", "objective": "programs", "value": false }]
+    },
+    {
+      "text": "Ya casi está: en TortillaGuard, pestaña «Incidente», pulsa «Notificar incidente».",
+      "when": [{ "type": "incidentReported", "value": false }]
+    }
+  ],
+  "debrief": [
+    "Esto se llama fatiga de MFA. El intruso ya tenía la contraseña de Paco y solo le faltaba el «¿Eres tú?» del móvil. Así que lo pedía una y otra vez, esperando un «Sí» por cansancio.",
+    "Si te llega un «¿Eres tú?» y no estás iniciando sesión, la respuesta es «No», todas las veces. Y hay que cambiar la contraseña cuanto antes: alguien la tiene.",
+    "En el registro de Cuentas se veía: contraseña correcta desde otro país, esperando la confirmación.",
+    "TortillaGuard aprovechó el susto para dejar preparado un cobro de 49,99 €. Meter miedo para vender es lo que hacen los antivirus falsos.",
+    "En Ajustes → Programas, el fabricante era «CroquetOS Securty», con una letra de menos, y la Seguridad de verdad se apagó a la misma hora a la que se instaló TortillaGuard. Demasiadas casualidades."
+  ]
+}

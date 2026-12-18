@@ -15,10 +15,52 @@ export function PhoneApp() {
   if (open) return <SmsView sms={open} onBack={() => setOpenId(null)} />;
   return (
     <div className="space-y-5 p-4">
+      <MfaCard />
       {sms && <SmsList messages={sms} onOpen={setOpenId} />}
       <ContactList title="Recientes" contacts={contacts.filter((c) => c.recent)} />
       <ContactList title="Contactos" contacts={contacts.filter((c) => !c.recent)} />
     </div>
+  );
+}
+
+/**
+ * Petición «¿Eres tú?» de la cuenta del caso. Dice desde dónde intentan entrar, nada más:
+ * decidir si es de fiar es cosa del jugador.
+ */
+function MfaCard() {
+  const mfa = useGame((g) => g.caseData?.mfa);
+  const accounts = useGame((g) => g.caseData?.access?.accounts);
+  const state = useGame((g) => g.state);
+  const dispatch = useGame((g) => g.dispatch);
+  if (!mfa || !state || state.mfa.shown === 0) return null;
+  const name = accounts?.find((a) => a.id === mfa.account)?.name ?? mfa.account;
+  const stolen = state.accounts[mfa.account]?.compromisedAt != null;
+  const pending = !stolen && state.mfa.answered < state.mfa.shown && state.status === "playing";
+
+  return (
+    <section aria-labelledby="mfa-title" className="rounded-xl border border-os-border p-4 text-sm">
+      <h3 id="mfa-title" className="font-semibold">
+        <span aria-hidden="true">🔐 </span>¿Eres tú?
+      </h3>
+      <p className="mt-1">
+        Alguien intenta iniciar sesión como <strong>{name}</strong> desde {mfa.place} (IP {mfa.ip}).
+      </p>
+      <p className="mt-1 text-xs text-os-muted">
+        Peticiones recibidas: {state.mfa.shown} · Rechazadas: {state.mfa.denied}
+      </p>
+      {pending ? (
+        <div className="mt-3 flex gap-2">
+          <button type="button" onClick={() => dispatch("MFA_APPROVE", mfa.account)} className="flex-1 rounded-lg bg-os-surface-2 px-3 py-2 font-semibold hover:bg-os-text/10">
+            Sí, soy yo
+          </button>
+          <button type="button" onClick={() => dispatch("MFA_DENY", mfa.account)} className="flex-1 rounded-lg bg-os-surface-2 px-3 py-2 font-semibold hover:bg-os-text/10">
+            No, no soy yo
+          </button>
+        </div>
+      ) : (
+        <p className="mt-3 text-os-muted">{stolen ? "Se aprobó un inicio de sesión. Ya no llegan más peticiones." : "Nada que contestar ahora."}</p>
+      )}
+    </section>
   );
 }
 

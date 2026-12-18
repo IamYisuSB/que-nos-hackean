@@ -16,7 +16,9 @@ export function BankApp() {
   const state = useGame((g) => g.state);
   if (!caseData?.payments || !state) return <p className="p-4 text-sm text-os-muted">No hay pagos.</p>;
 
-  const pending = caseData.payments.filter((p) => state.payments[p.id] === "pending").length;
+  // Algunos pagos aparecen a mitad de partida: solo se ven los que ya han llegado.
+  const arrived = caseData.payments.filter((p) => state.paymentsArrived.includes(p.id));
+  const pending = arrived.filter((p) => state.payments[p.id] === "pending").length;
   return (
     <div className="space-y-3 p-4">
       <header>
@@ -29,7 +31,7 @@ export function BankApp() {
         </p>
       )}
       <ul className="space-y-3">
-        {caseData.payments.map((p) => (
+        {arrived.map((p) => (
           <PaymentCard key={p.id} payment={p} status={state.payments[p.id]!} playing={state.status === "playing"} />
         ))}
       </ul>

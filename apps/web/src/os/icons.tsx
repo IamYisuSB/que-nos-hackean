@@ -370,3 +370,19 @@ export function FileIcon({ className, ext }: IconProps & { ext: string }) {
     </svg>
   );
 }
+
+/** Móvil con una petición «¿Eres tú?» repetida (nivel 10). */
+export function MfaIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <rect x="10" y="6" width="22" height="38" rx="4" fill="oklch(0.22 0.01 250)" />
+      <rect x="12.5" y="10" width="17" height="28" rx="1.5" fill="oklch(0.95 0.01 250)" />
+      <rect x="16" y="15" width="10" height="8" rx="1.5" fill="oklch(0.70 0.15 75)" />
+      <path d="M18 15v-2a3 3 0 0 1 6 0v2" stroke="oklch(0.70 0.15 75)" strokeWidth="1.8" fill="none" />
+      <rect x="15" y="27" width="5.5" height="4" rx="1" fill="oklch(0.62 0.15 150)" />
+      <rect x="21.5" y="27" width="5.5" height="4" rx="1" fill="oklch(0.58 0.19 27)" />
+      <circle cx="36" cy="12" r="8" fill="oklch(0.58 0.19 27)" />
+      <path d="M33.3 9.5a2.8 2.8 0 1 1 3.6 2.7c-.6.2-.9.7-.9 1.3v.5M36 16.6v.2" stroke="white" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}

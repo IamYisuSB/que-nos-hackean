@@ -484,7 +484,7 @@ No deberían: la foto está hecha con IA y sus QR son parte del dibujo. Antes de
 
 **2. ¿Por qué aquí equivocarse con Lucía no hace perder, y en el nivel 7 sí?**
 
-Porque enseña lo que pasa después. Si Lucía da la contraseña, en Cuentas aparece alguien entrando desde otro país y hay que bloquear su cuenta y protegerla. Es lo que se hace en una empresa de verdad: el daño no se deshace, pero se corta a tiempo. Cuesta 200 puntos, y el objetivo «que Lucía no dé su contraseña» se cambia por «protege su cuenta».
+Porque enseña lo que pasa después. Si Lucía da la contraseña, en Cuentas aparece alguien entrando desde otro país y hay que bloquear su cuenta y protegerla. Es lo que se hace en una empresa de verdad: el daño no se deshace, pero se corta a tiempo. Cuesta 200 puntos, y el objetivo «que Lucía no dé su contraseña» se cambia por el de proteger su cuenta. (Más tarde le puse reloj: si la cuenta sigue abierta minuto y medio, el intruso se lleva los datos y sí se pierde).
 
 **3. ¿Qué tuviste que añadir al motor?**
 
@@ -498,8 +498,36 @@ Es dejar un cebo para que alguien pique por curiosidad. Un USB «confidencial» 
 
 **2. ¿Cómo se arregla el PC de Marta desde el tuyo sin tocar el motor?**
 
-El motor ya sabía aislar, analizar y poner en cuarentena cualquier equipo de la oficina, siempre que el tuyo tenga red (lo usaba el nivel del gusano). Lo nuevo es solo de pantalla: TortillaGuard enseña una tarjeta por equipo en las pestañas «Red» y «Amenazas». Si el PC de Marta sigue conectado un minuto, el virus salta y resta 200 puntos.
+El motor ya sabía aislar, analizar y poner en cuarentena cualquier equipo de la oficina, siempre que el tuyo tenga red (lo usaba el nivel del gusano). Lo nuevo es solo de pantalla: TortillaGuard enseña una tarjeta por equipo en las pestañas «Red» y «Amenazas». Si el PC de Marta sigue conectado 75 segundos, el virus salta a la carpeta compartida, se lleva las nóminas y se pierde.
 
 **3. ¿Qué pinta la cuarentena llena de archivos buenos?**
 
 Es el fallo del antivirus en este nivel, y prepara el siguiente: ha escondido la receta y las nóminas «por seguridad», y para sacarlas pide pagar el Premium. Un antivirus que te quita tus archivos y te cobra por devolverlos se comporta como un programa malicioso. Paco, como siempre, lo defiende porque se lo recomendó su cuñado.
+
+## Más dificultad en el tomo 2
+
+**1. ¿Por qué el tomo 2 era más fácil que el 1 y qué cambiaste?**
+
+Porque Paco decía en cada paso qué pestaña abrir y qué botón pulsar, y la respuesta buena del chat era siempre la más larga. Cambié tres cosas en los niveles 7 a 10. Paco ya no sabe de seguridad: cuenta lo que pasa, pero no dónde tocar (eso queda para las pistas, que cuestan 75 puntos). Las respuestas salen barajadas y las malas suenan razonables y miden parecido. Y los errores tienen reloj: si una cuenta robada o un PC infectado no se arreglan a tiempo, se pierde.
+
+**2. ¿Cómo barajas las respuestas sin que cambien al recargar?**
+
+Con un número sacado del texto de cada respuesta (un *hash*), y se ordenan por ese número. Siempre sale el mismo orden para las mismas respuestas, así que al recargar o al volver a pintar la pantalla no se mueven. No uso `Math.random`, que haría que la partida no se pudiera repetir igual. Al principio el número salía de la pregunta y del identificador, y la buena caía siempre la segunda; con una mezcla mejor la posición varía de una pregunta a otra.
+
+**3. ¿El reloj de los errores no hace el juego injusto?**
+
+No, porque siempre hay tiempo para arreglarlo: minuto y medio para bloquear una cuenta robada y 75 segundos para aislar un PC infectado. Lo que enseña es que en un incidente real el tiempo cuenta: cuanto más tarda uno en reaccionar, más datos se lleva el intruso. Lo comprueban los tests del motor: bloqueada a tiempo no se pierde, y si no, sí.
+
+## Nivel 10: ¿Eres tú?
+
+**1. ¿Qué es la fatiga de MFA?**
+
+El intruso ya tiene la contraseña y solo le falta que el dueño apruebe el «¿Eres tú?» del móvil. Así que lo pide una y otra vez, esperando que alguien diga «Sí» por cansancio o por error. Si te llega uno y no estás iniciando sesión, la respuesta es «No», y además hay que cambiar la contraseña: alguien la tiene.
+
+**2. ¿Por qué no se puede ganar nada más empezar?**
+
+Porque en un caso, los objetivos que aún no han aparecido no cuentan. Al principio solo se veía «Notifica el incidente», y notificar a los 2 segundos ganaba la partida. Un test lo detectó. Ahora ese objetivo no cuenta como hecho hasta que llega el cobro de TortillaGuard, y para entonces ya están a la vista los demás.
+
+**3. ¿La foto de las croquetas es real?**
+
+Es una imagen hecha con IA de un bar inventado, El Rincón de Manoli. Como las demás fotos, está en la web, y el caso solo elige su nombre de una lista cerrada. No lleva ningún QR ni enlace: está para que las croquetas sigan siendo protagonistas.

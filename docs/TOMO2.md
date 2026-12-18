@@ -18,9 +18,10 @@ Después de que la croqueta explotara, la empresa estrena un antivirus «súper 
 
 | | Tomo 1 | Tomo 2 |
 |---|---|---|
-| Ayuda | Paco guía cada paso | Guías más cortas; pistas más caras (−75) |
+| Ayuda | Paco guía cada paso | Paco solo cuenta lo que pasa, no dónde tocar; las pistas (−75) sí lo dicen |
+| Respuestas | La buena suele destacar | Orden barajado y respuestas malas que suenan razonables |
 | Engaño | El peligro viene de fuera | El peligro está **dentro**, en una herramienta «de confianza» |
-| Presión | Un reloj por nivel | Reloj, avisos falsos que meten prisa y decisiones que no se pueden deshacer |
+| Presión | Un reloj por nivel | Reloj, avisos falsos que meten prisa, decisiones que no se pueden deshacer y errores con su propio reloj (cuenta robada o PC infectado sin arreglar = se pierde) |
 | Pruebas | Una pista clara | Hay que juntar pruebas de varias apps |
 
 ## Los niveles
@@ -58,7 +59,7 @@ Después de que la croqueta explotara, la empresa estrena un antivirus «súper 
 - **Fallo que lo delata:** la app Seguridad de verdad sale **desactivada** y nadie recuerda haberla apagado.
 - **Pista de Diego:** el USB tiene un logo de una agencia de marketing.
 - **Piezas nuevas:** el evento «USB conectado» y la cuarentena de TortillaGuard, que se ve en Archivos.
-- **Cómo quedó:** Marta manda al grupo la foto del USB (`usb-aparcamiento.webp`), con el logo de «Pixel & Croissant · Agencia creativa». Si se lo enchufa (por mala respuesta o porque se acaba el tiempo), **no se pierde**: su PC se infecta con `Nominas_2027.pdf.exe` y hay que aislarlo, analizarlo y ponerlo en cuarentena desde TortillaGuard, que ahora enseña cada equipo de la oficina. Si sigue conectado un minuto, el virus salta (−200). La cuarentena de TortillaGuard está en su pestaña «Amenazas», no en Archivos, y sacar los archivos «solo es Premium». La pista de **Seguridad desactivada** pasa al nivel 10, con «Ajustes → Programas», porque desde el nivel 7 Seguridad ya no está en el escritorio. **Hecho.**
+- **Cómo quedó:** Marta manda al grupo la foto del USB (`usb-aparcamiento.webp`), con el logo de «Pixel & Croissant · Agencia creativa». Si se lo enchufa (por mala respuesta o porque se acaba el tiempo), **no se pierde**: su PC se infecta con `Nominas_2027.pdf.exe` y hay que aislarlo, analizarlo y ponerlo en cuarentena desde TortillaGuard, que ahora enseña cada equipo de la oficina. Si sigue conectado 75 segundos, el virus salta, se lleva las nóminas y se pierde el nivel. La cuarentena de TortillaGuard está en su pestaña «Amenazas», no en Archivos, y sacar los archivos «solo es Premium». La pista de **Seguridad desactivada** pasa al nivel 10, con «Ajustes → Programas», porque desde el nivel 7 Seguridad ya no está en el escritorio. **Hecho.**
 
 ### Nivel 10: ¿Eres tú?
 
@@ -71,6 +72,7 @@ Después de que la croqueta explotara, la empresa estrena un antivirus «súper 
   - Peticiones de aprobación en el móvil, que se pueden aceptar o rechazar.
   - «Programas instalados» en Ajustes.
   - El pago se rechaza con la app Banco que ya existe.
+- **Cómo quedó:** jueves a mediodía. Paco manda al grupo la foto de las croquetas del bar El Rincón de Manoli (`croquetas-bar.webp`) y deja el móvil en tu mesa. A los 40 segundos empiezan las peticiones «¿Eres tú?», una cada 8 segundos, mientras su cuenta siga abierta. En Cuentas se ve el intento: contraseña correcta desde otro país, esperando la confirmación. Paco pide en el chat que le des a «Sí»; si nadie le convence en minuto y medio, lo hace él desde el reloj. Aprobar le roba la cuenta, y si no se bloquea en minuto y medio, se pierde. A los 80 segundos TortillaGuard deja un cobro de 49,99 € en el Banco. En Ajustes → Programas instalados, el fabricante es «CroquetOS Securty» y la Seguridad de verdad se apagó el sábado a las 03:12, la misma hora a la que se instaló TortillaGuard (opcional). **Hecho.**
 
 ### Nivel 11: La licencia premium (se descubre la tortilla)
 

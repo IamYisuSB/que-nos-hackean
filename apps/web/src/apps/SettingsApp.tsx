@@ -1,4 +1,6 @@
-import { usePcInfo } from "../game/store.ts";
+import type { CaseProgram } from "@hle/shared";
+import { useState } from "react";
+import { useGame, usePcInfo } from "../game/store.ts";
 import { type Theme, useSettings, useWallpaper, WALLPAPERS, type WallpaperId } from "../os/settings.ts";
 
 const THEMES: { id: Theme; label: string }[] = [
@@ -55,6 +57,8 @@ export function SettingsApp() {
         </label>
       </fieldset>
 
+      <InstalledPrograms />
+
       <section aria-labelledby="about-title">
         <h3 id="about-title" className="mb-2 font-semibold">Sobre este equipo</h3>
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 rounded-lg bg-os-surface-2 p-3 text-sm">
@@ -71,5 +75,69 @@ export function SettingsApp() {
         </dl>
       </section>
     </div>
+  );
+}
+
+/** Programas instalados (solo en los casos que los traen). Los detalles son datos del caso. */
+function InstalledPrograms() {
+  const programs = useGame((g) => g.caseData?.programs);
+  if (!programs) return null;
+  return (
+    <section aria-labelledby="programs-title">
+      <h3 id="programs-title" className="mb-2 font-semibold">Programas instalados</h3>
+      <ul className="divide-y divide-os-border rounded-lg border border-os-border">
+        {programs.map((p) => (
+          <ProgramRow key={p.id} program={p} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ProgramRow({ program }: { program: CaseProgram }) {
+  const dispatch = useGame((g) => g.dispatch);
+  const [open, setOpen] = useState(false);
+  const details = `program-${program.id}`;
+  return (
+    <li className="p-3 text-sm">
+      <div className="flex items-center justify-between gap-3">
+        <span>
+          <span className="font-medium">{program.name}</span>
+          <span className={`ml-2 text-xs ${program.active ? "text-os-muted" : "font-semibold text-os-danger"}`}>
+            {program.active ? "Activo" : "⚠ Desactivado"}
+          </span>
+        </span>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={details}
+          onClick={() => {
+            if (!open) dispatch("INSPECT_PROGRAM", program.id);
+            setOpen(!open);
+          }}
+          className="rounded-md bg-os-surface-2 px-3 py-1 text-xs font-semibold hover:bg-os-text/10"
+        >
+          {open ? "Ocultar" : "Detalles"}
+        </button>
+      </div>
+      {open && (
+        <dl id={details} className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 rounded-md bg-os-surface-2 p-2 text-xs">
+          <dt className="text-os-muted">Fabricante</dt>
+          <dd>{program.vendor}</dd>
+          <dt className="text-os-muted">Versión</dt>
+          <dd>{program.version}</dd>
+          <dt className="text-os-muted">Instalado</dt>
+          <dd>{program.installedAt}</dd>
+          <dt className="text-os-muted">Instalado por</dt>
+          <dd>{program.installedBy}</dd>
+          {program.note && (
+            <>
+              <dt className="text-os-muted">Nota</dt>
+              <dd>{program.note}</dd>
+            </>
+          )}
+        </dl>
+      )}
+    </li>
   );
 }
