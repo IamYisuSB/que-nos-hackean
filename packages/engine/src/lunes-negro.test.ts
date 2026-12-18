@@ -27,7 +27,7 @@ describe("caso 4: lunes negro", () => {
       report(100_000),
     ]);
     expect(state.status).toBe("won");
-    expect(state.objectivesDone).toEqual(["isolate", "origin", "recover", "report"]);
+    expect([...state.objectivesDone].sort()).toEqual(["clean", "isolate", "origin", "recover", "report"]);
     expect(computeScore(caseData, state)).toBe(1000 + 100);
   });
 
@@ -80,6 +80,11 @@ describe("caso 4: lunes negro", () => {
     const skipped = said([start, a("VIEW_FILE_PROPERTIES", "file-etiqueta", 2000), isolate(3000)]);
     expect(skipped.filter((t) => t.includes("Paso 2"))).toHaveLength(0);
     expect(skipped.at(-1)).toContain("Paso 3");
+    // Con el virus en cuarentena se marca su paso y llega el de la copia, sin decir la hora.
+    const cleaned = said([start, isolate(1000), a("VIEW_FILE_PROPERTIES", "file-etiqueta", 2000), ...clean(3000)]);
+    expect(replay(caseData, [start, isolate(1000), ...clean(3000)]).state.objectivesDone).toContain("clean");
+    expect(cleaned.at(-1)).toContain("Paso 4");
+    expect(cleaned.at(-1)).not.toMatch(/\d{1,2}:\d{2}/);
     // Sin mirar las Propiedades (opcional), al recuperar los archivos pasa al último paso.
     const recovered = said([start, isolate(1000), ...clean(2000), a("RESTORE_BACKUP", "backup-viernes", 5000)]);
     expect(recovered.at(-1)).toContain("Último paso");

@@ -183,7 +183,14 @@
   "objectives": [
     { "id": "isolate", "text": "Evita que el virus salte a otros equipos", "required": true, "guide": { "from": "paco", "text": "Paso 1: que el virus no salga del PC de Lucía. Abre «Seguridad» y córtale la red." } },
     { "id": "origin", "text": "Averigua qué abrió Lucía y a qué hora", "required": false, "guide": { "from": "paco", "text": "Paso 2: averigua qué abrió Lucía y a qué hora. En «Archivos», mira las «Propiedades» de lo que hay en Descargas." } },
-    { "id": "recover", "text": "Elimina el virus y recupera los archivos", "required": true, "guide": { "from": "paco", "text": "Paso 3: en «Seguridad», analiza el equipo, pon el virus en cuarentena y restaura una copia. Elige bien la hora." } },
+    {
+      "id": "clean",
+      "text": "Elimina el virus del equipo",
+      "required": true,
+      "guide": { "from": "paco", "text": "Paso 3: en «Seguridad», analiza el equipo y pon el virus en cuarentena." },
+      "doneWhen": [{ "type": "threatRemoved", "threat": "ransomware-2", "value": true }]
+    },
+    { "id": "recover", "text": "Recupera los archivos con la copia correcta", "required": true, "guide": { "from": "paco", "text": "Paso 4: ahora restaura el equipo con una copia de seguridad. Tiene que ser de ANTES de que Lucía abriera el archivo. Ojo: la más nueva no siempre es la buena." } },
     { "id": "report", "text": "Notifica el incidente", "required": true, "guide": { "from": "paco", "text": "¡Archivos a salvo! Último paso: en «Seguridad», pulsa «Notificar incidente»." } }
   ],
   "signals": [
