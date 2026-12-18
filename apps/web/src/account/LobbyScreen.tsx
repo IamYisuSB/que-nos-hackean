@@ -375,19 +375,20 @@ function LevelCard({
   const { background, Icon } = LEVEL_ART[level.slug] ?? DEFAULT_ART;
   const name = `el nivel ${level.difficulty}: ${level.title}`;
   const status = locked
-    ? { text: "🔒 Bloqueado", className: "bg-foreground/10 text-foreground/70" }
+    ? { text: "🔒 Bloqueado", className: "bg-neutral-900/80 text-white/80" }
     : inProgress
       ? { text: "A medias", className: "bg-yellow-300 text-neutral-900" }
       : result?.won
         ? { text: "✔ Superado", className: "bg-primary text-primary-foreground" }
         : recommended
           ? { text: "Siguiente", className: "bg-sky-300 text-neutral-900" }
-          : { text: "Sin jugar", className: "bg-foreground/10 text-foreground/75" };
+          : { text: "Sin jugar", className: "bg-neutral-900/75 text-white/90" };
   return (
     <article className={`level-card lg:flex-col lg:last:odd:col-span-2 ${recommended ? "level-card-next" : ""}`}>
-      <div className="relative grid w-24 shrink-0 place-items-center overflow-hidden sm:w-36 lg:h-13 lg:w-full" style={{ background }} aria-hidden="true">
-        <Icon className="level-icon size-14 drop-shadow-lg sm:size-18 lg:size-10" />
-        <span className="absolute top-1.5 left-2.5 text-2xl font-black text-white/90 italic [text-shadow:0_2px_4px_rgb(0_0_0/0.6)]">{level.difficulty}</span>
+      <div className="relative grid w-24 shrink-0 place-items-center overflow-hidden sm:w-36 lg:h-13 lg:w-full" style={{ background }}>
+        <Icon className="level-icon size-14 drop-shadow-lg sm:size-18 lg:size-10" aria-hidden="true" />
+        <span className="absolute top-1.5 left-2.5 text-2xl font-black text-white/90 italic [text-shadow:0_2px_4px_rgb(0_0_0/0.6)]" aria-hidden="true">{level.difficulty}</span>
+        <span className={`absolute right-2 bottom-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap shadow-md lg:top-2 lg:bottom-auto ${status.className}`}>{status.text}</span>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2 px-5 py-3.5 lg:py-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -395,7 +396,6 @@ function LevelCard({
             <span className="sr-only">Nivel {level.difficulty}: </span>
             {level.title}
           </h3>
-          <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${status.className}`}>{status.text}</span>
         </div>
         <p className="my-1 text-sm leading-relaxed text-muted-foreground lg:text-[0.8rem]">{level.summary}</p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
