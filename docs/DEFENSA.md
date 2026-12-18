@@ -258,3 +258,27 @@ Por si alguien consiguiera leer la base de datos: con el hash no puede rehacer e
 **3. ¿Qué pasa si alguien pone un nombre ofensivo?**
 
 El servidor lo rechaza si contiene palabras de una lista, aunque estén disfrazadas con números o símbolos. Ningún filtro es perfecto, así que si se cuela alguno se puede borrar en la base de datos. Además, el límite de peticiones impide llenar el ranking de golpe.
+
+## Progreso y ranking general
+
+### Decisiones importantes, explicadas
+
+- **El nombre se pregunta al empezar, y es opcional.** Pedirlo al final cortaba la celebración. Ahora se pregunta una vez; con «Jugar sin nombre» no se guarda nada, y se puede poner o cambiar luego desde la portada.
+- **El progreso vive en el navegador.** Los niveles superados y la mejor puntuación se guardan en localStorage. Sin cuentas no hay otra forma, y así no se guarda nada personal en el servidor.
+- **Un código al azar separa a los jugadores.** Dos personas pueden llamarse «Ana». Cada navegador crea un código aleatorio que no dice nada de la persona, y el ranking agrupa por él.
+- **Ranking general y medias.** El general suma la mejor puntuación de cada nivel: repetir un nivel solo sube si mejoras. Cada nivel enseña su media y sus mejores.
+- **Ventana nativa.** Las ventanas usan `<dialog>` del navegador, que ya atrapa el foco, se cierra con Escape y funciona con lectores de pantalla.
+
+### Preguntas
+
+**1. ¿Por qué no se volvieron a poner cuentas para el ranking?**
+
+Porque traen datos personales (correo y contraseña) y con ellos el RGPD, la recuperación de contraseñas y más riesgo si hay una filtración. Para un juego educativo no compensa: un nombre opcional y un código al azar dan lo mismo sin guardar nada sensible.
+
+**2. ¿Qué es el código del jugador y por qué no es un dato personal?**
+
+Son 16 bytes aleatorios que crea el navegador la primera vez. No sale de ningún dato de la persona ni se puede relacionar con ella; solo sirve para que dos jugadores con el mismo nombre no se mezclen. Si se borran los datos del navegador, se crea otro.
+
+**3. ¿Cómo se calcula el ranking general sin repetir partidas?**
+
+Con `DISTINCT ON` de PostgreSQL se queda la mejor partida de cada jugador en cada nivel. Después se suman por jugador y se ordena por el total. Así jugar diez veces el mismo nivel no suma diez veces.

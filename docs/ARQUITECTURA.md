@@ -89,14 +89,18 @@ No hay cuentas. Cada partida tiene un código secreto que solo conoce el navegad
 elegir caso ─► POST /api/runs ─► { partida, código } ─► PC simulado
                                     │  PUT  /api/runs/:id          guardar acciones   (cabecera X-Run-Token)
                                     ├► POST /api/runs/:id/finish   validar y puntuar
-                                    └► PUT  /api/runs/:id/alias    nombre para el ranking
+                                    └► PUT  /api/runs/:id/alias    nombre y código del jugador para el ranking
+portada ─► GET /api/ranking/overview   ranking general, media y mejores de cada nivel
 ```
 
 - El servidor solo guarda el hash SHA-256 del código. Si alguien copia la base de datos, no puede tocar las partidas.
 - Sin el código correcto, la API responde 404, como si la partida no existiera.
 - `apps/web/src/game/savedRun.ts`: guarda la partida a medias en el navegador, con su código, para seguirla al volver.
 - `packages/shared/src/api.ts`: `aliasSchema` comprueba el nombre del ranking (longitud, caracteres y palabras ofensivas, aunque vayan disfrazadas con números). Lo usan la web y la API.
-- El ranking agrupa por nombre sin distinguir mayúsculas: cada nombre sale una vez, con su mejor puntuación.
+- `apps/web/src/account/player.ts`: el jugador vive en el navegador. El nombre es opcional y se pregunta una vez, al empezar. Guarda también un código al azar (`playerId`, 16 bytes) y los niveles superados con su mejor puntuación. Al terminar un nivel, el resultado oficial se apunta y, si hay nombre, se envía al ranking solo.
+- El ranking agrupa por ese código: dos jugadores que se llamen igual salen por separado, y quien cambia de nombre no pierde lo ganado (se enseña el último nombre). Las partidas antiguas, sin código, se agrupan por nombre.
+- Ranking general: la suma de la mejor puntuación de cada nivel, con niveles superados y media. Cada nivel tiene su media y sus mejores. Todo sale de una consulta con `DISTINCT ON` (mejor partida por jugador y nivel).
+- «Empezar todo de cero» solo borra el progreso de este navegador; el ranking del servidor no cambia.
 
 - `apps/api/src/routes.ts`: rutas del juego. Solo conocen la interfaz `GameStore`, así que se prueban sin base de datos.
 - `apps/api/src/store.ts`: esa interfaz con PostgreSQL y Drizzle. `schema.ts` define las tablas y `drizzle/` tiene las migraciones.

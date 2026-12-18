@@ -2,7 +2,7 @@
  * Acceso a los datos del juego. Las rutas solo conocen la interfaz `GameStore`; así se pueden probar
  * con un almacén en memoria, sin PostgreSQL.
  */
-import type { CaseData, CaseSummary, GameAction, RankingEntry, RunStatus } from "@hle/shared";
+import type { CaseData, CaseSummary, GameAction, RankingEntry, RankingOverview, RunStatus } from "@hle/shared";
 import { and, asc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import type { Database } from "./db.ts";
 import { caseVersions, cases, runs } from "./schema.ts";
@@ -36,13 +36,32 @@ export interface GameStore {
   getRun(id: string): Promise<RunRecord | null>;
   saveActions(id: string, actions: GameAction[]): Promise<void>;
   finishRun(id: string, data: FinishData): Promise<void>;
-  /** Pone el nombre para el ranking en una partida ya terminada. */
-  setAlias(id: string, alias: string): Promise<void>;
-  /** Mejor puntuación de cada nombre en un caso. Dos personas con el mismo nombre cuentan como una. */
+  /** Pone el nombre para el ranking (y el código del jugador, si lo hay) en una partida ya terminada. */
+  setAlias(id: string, alias: string, playerId: string | null): Promise<void>;
+  /** Mejor puntuación de cada jugador en un caso. */
   ranking(caseSlug: string, limit: number): Promise<RankingEntry[]>;
+  /** Ranking general (suma de la mejor puntuación de cada nivel) y resumen de cada nivel publicado. */
+  rankingOverview(limit: number): Promise<RankingOverview>;
   /** Borra las partidas sin terminar y sin tocar desde `before`, y las terminadas que no pusieron nombre. Devuelve cuántas. */
   purgeStale(before: Date): Promise<number>;
 }
+
+type EntryRow = { alias: string; score: number; finished_at: Date | string };
+const toEntry = (r: EntryRow): RankingEntry => ({ alias: r.alias, score: Number(r.score), finishedAt: new Date(r.finished_at).toISOString() });
+
+/**
+ * Mejor partida de cada jugador en cada nivel (DISTINCT ON). Un jugador es su código de navegador; las partidas
+ * antiguas, sin código, se agrupan por nombre sin distinguir mayúsculas. A igual puntuación, cuenta la primera.
+ */
+const bestPerPlayer = sql`
+  select distinct on (c.slug, coalesce(r.player_id, 'nombre:' || lower(r.alias)))
+    c.slug, coalesce(r.player_id, 'nombre:' || lower(r.alias)) as player, r.alias, r.score, r.finished_at
+  from runs r
+  join case_versions v on v.id = r.case_version_id
+  join cases c on c.id = v.case_id
+  where c.status = 'published' and r.alias is not null and r.score is not null and r.status in ('won', 'lost')
+  order by c.slug, coalesce(r.player_id, 'nombre:' || lower(r.alias)), r.score desc, r.finished_at asc
+`;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -111,8 +130,8 @@ export function createGameStore(db: Database): GameStore {
       await db.update(runs).set({ status, score, durationMs, actions, updatedAt: now, finishedAt: now }).where(stillPlaying(id));
     },
 
-    setAlias: async (id, alias) => {
-      await db.update(runs).set({ alias, updatedAt: new Date() }).where(and(eq(runs.id, id), inArray(runs.status, ["won", "lost"])));
+    setAlias: async (id, alias, playerId) => {
+      await db.update(runs).set({ alias, playerId, updatedAt: new Date() }).where(and(eq(runs.id, id), inArray(runs.status, ["won", "lost"])));
     },
 
     purgeStale: async (before) => {
@@ -124,20 +143,51 @@ export function createGameStore(db: Database): GameStore {
     },
 
     ranking: async (caseSlug, limit) => {
-      // Mejor partida de cada nombre (DISTINCT ON, sin distinguir mayúsculas) y, entre ellas, las mejores. A igual puntuación, gana quien llegó antes.
-      const rows = await db.execute<{ alias: string; score: number; finished_at: Date | string }>(sql`
-        select alias, score, finished_at from (
-          select distinct on (lower(r.alias)) r.alias, r.score, r.finished_at
-          from runs r
-          join case_versions v on v.id = r.case_version_id
-          join cases c on c.id = v.case_id
-          where c.slug = ${caseSlug} and r.alias is not null and r.score is not null and r.status in ('won', 'lost')
-          order by lower(r.alias), r.score desc, r.finished_at asc
-        ) best
+      const rows = await db.execute<EntryRow>(sql`
+        with best as (${bestPerPlayer})
+        select alias, score, finished_at from best where slug = ${caseSlug}
         order by score desc, finished_at asc
         limit ${limit}
       `);
-      return rows.map((r) => ({ alias: r.alias, score: Number(r.score), finishedAt: new Date(r.finished_at).toISOString() }));
+      return rows.map(toEntry);
+    },
+
+    rankingOverview: async (limit) => {
+      const [players, levels, entries] = await Promise.all([
+        // El nombre que se enseña es el último que usó: se puede cambiar sin perder lo ganado.
+        db.execute<{ alias: string; total: number; levels: number; average: number }>(sql`
+          with best as (${bestPerPlayer})
+          select (array_agg(alias order by finished_at desc))[1] as alias, sum(score) as total, count(*) as levels, round(avg(score)) as average
+          from best group by player
+          order by total desc, levels desc, min(finished_at) asc
+          limit ${limit}
+        `),
+        db.execute<{ slug: string; players: number; average: number }>(sql`
+          with best as (${bestPerPlayer})
+          select slug, count(*) as players, round(avg(score)) as average from best group by slug
+        `),
+        db.execute<EntryRow & { slug: string }>(sql`
+          with best as (${bestPerPlayer})
+          select slug, alias, score, finished_at from (
+            select *, row_number() over (partition by slug order by score desc, finished_at asc) as position from best
+          ) ranked
+          where position <= ${limit}
+          order by slug, position
+        `),
+      ]);
+      const published = await db.select({ slug: cases.slug }).from(cases).where(eq(cases.status, "published")).orderBy(asc(cases.difficulty), asc(cases.title));
+      return {
+        players: players.map((p) => ({ alias: p.alias, total: Number(p.total), levels: Number(p.levels), average: Number(p.average) })),
+        levels: published.map(({ slug }) => {
+          const stats = levels.find((l) => l.slug === slug);
+          return {
+            caseSlug: slug,
+            players: Number(stats?.players ?? 0),
+            average: Number(stats?.average ?? 0),
+            entries: entries.filter((e) => e.slug === slug).map(toEntry),
+          };
+        }),
+      };
     },
   };
 }

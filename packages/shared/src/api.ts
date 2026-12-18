@@ -80,8 +80,14 @@ export const runSchema = z.object({
 });
 export type Run = z.infer<typeof runSchema>;
 
+/**
+ * Identificador del jugador: un código al azar que el navegador crea la primera vez.
+ * No dice nada de la persona; solo sirve para que dos jugadores con el mismo nombre no se mezclen en el ranking.
+ */
+export const playerIdSchema = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/);
+
 /** PUT /api/runs/:id/alias */
-export const setAliasSchema = z.object({ alias: aliasSchema });
+export const setAliasSchema = z.object({ alias: aliasSchema, playerId: playerIdSchema.optional() });
 /** Forma de todos los errores de las rutas del juego. */
 export const apiErrorSchema = z.object({ error: z.string() });
 
@@ -99,3 +105,25 @@ export const rankingEntrySchema = z.object({
 export const rankingSchema = z.object({ caseSlug: z.string(), entries: z.array(rankingEntrySchema) });
 export type RankingEntry = z.infer<typeof rankingEntrySchema>;
 export type Ranking = z.infer<typeof rankingSchema>;
+
+/** Un jugador en el ranking general: la suma de su mejor puntuación en cada nivel. */
+export const rankingPlayerSchema = z.object({
+  alias: z.string(),
+  total: z.number(),
+  levels: z.number(),
+  average: z.number(),
+});
+export type RankingPlayer = z.infer<typeof rankingPlayerSchema>;
+
+/** Resumen de un nivel: cuántos lo han jugado, su media y los mejores. */
+export const rankingLevelSchema = z.object({
+  caseSlug: z.string(),
+  players: z.number(),
+  average: z.number(),
+  entries: z.array(rankingEntrySchema),
+});
+export type RankingLevel = z.infer<typeof rankingLevelSchema>;
+
+/** GET /api/ranking/overview */
+export const rankingOverviewSchema = z.object({ players: z.array(rankingPlayerSchema), levels: z.array(rankingLevelSchema) });
+export type RankingOverview = z.infer<typeof rankingOverviewSchema>;

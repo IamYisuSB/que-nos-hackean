@@ -53,6 +53,8 @@ export const runs = pgTable(
     tokenHash: text("token_hash"),
     /** Nombre para el ranking. Se pone al terminar; sin él, la partida no sale en el ranking. */
     alias: text("alias"),
+    /** Código al azar del navegador que jugó. Separa en el ranking a dos jugadores con el mismo nombre. No identifica a nadie. */
+    playerId: text("player_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     finishedAt: timestamp("finished_at", { withTimezone: true }),

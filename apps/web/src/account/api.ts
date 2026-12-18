@@ -8,6 +8,8 @@ import {
   type GameAction,
   publishedCaseSchema,
   type Ranking,
+  type RankingOverview,
+  rankingOverviewSchema,
   rankingSchema,
   type Run,
   runSchema,
@@ -57,6 +59,7 @@ export const api = {
   cases: async (): Promise<CaseSummary[]> => caseSummarySchema.array().parse(await request("GET", "/cases")),
   case: async (slug: string) => publishedCaseSchema.parse(await request("GET", `/cases/${encodeURIComponent(slug)}`)),
   ranking: async (slug: string): Promise<Ranking> => rankingSchema.parse(await request("GET", `/ranking?case=${encodeURIComponent(slug)}`)),
+  rankingOverview: async (): Promise<RankingOverview> => rankingOverviewSchema.parse(await request("GET", "/ranking/overview")),
   run: async (id: string, token: string): Promise<Run> => runSchema.parse(await request("GET", `/runs/${id}`, undefined, token)),
   startRun: async (caseSlug: string): Promise<Run> => runSchema.parse(await request("POST", "/runs", { caseSlug })),
   saveRun: async (id: string, token: string, actions: GameAction[]): Promise<void> => {
@@ -64,7 +67,7 @@ export const api = {
   },
   finishRun: async (id: string, token: string, actions: GameAction[]): Promise<FinishRunResult> =>
     finishRunResultSchema.parse(await request("POST", `/runs/${id}/finish`, { actions }, token)),
-  setAlias: async (id: string, token: string, alias: string): Promise<void> => {
-    await request("PUT", `/runs/${id}/alias`, { alias }, token);
+  setAlias: async (id: string, token: string, alias: string, playerId: string): Promise<void> => {
+    await request("PUT", `/runs/${id}/alias`, { alias, playerId }, token);
   },
 };

@@ -9,7 +9,7 @@
  */
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { ENGINE_VERSION, verifyRun } from "@hle/engine";
-import { type FinishRunResult, type GameAction, type Ranking, type Run, saveRunSchema, setAliasSchema, startRunSchema } from "@hle/shared";
+import { type FinishRunResult, type GameAction, type Ranking, type RankingOverview, type Run, saveRunSchema, setAliasSchema, startRunSchema } from "@hle/shared";
 import { type Context, Hono } from "hono";
 import type { z } from "zod";
 import { clientIp, type RateLimit, rateLimit } from "./rateLimit.ts";
@@ -27,6 +27,8 @@ export interface GameRoutesDeps {
 }
 
 const RANKING_SIZE = 10;
+/** Jugadores en el ranking general. */
+const OVERVIEW_SIZE = 20;
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
@@ -139,8 +141,13 @@ export function gameRoutes({ store, now = Date.now }: GameRoutesDeps) {
     const parsed = setAliasSchema.safeParse(raw);
     // El mensaje del esquema es el que ve el jugador: «Ese nombre no está permitido», «al menos 3 caracteres»...
     if (!parsed.success) return error(c, 400, parsed.error.issues[0]?.message ?? "Nombre no válido.");
-    await store.setAlias(run.id, parsed.data.alias);
+    await store.setAlias(run.id, parsed.data.alias, parsed.data.playerId ?? null);
     return c.body(null, 204);
+  });
+
+  app.get("/ranking/overview", async (c) => {
+    const body: RankingOverview = await store.rankingOverview(OVERVIEW_SIZE);
+    return c.json(body);
   });
 
   app.get("/ranking", async (c) => {

@@ -8,6 +8,7 @@ import { create } from "zustand";
 import { ApiError, api } from "../account/api.ts";
 import type { AppId } from "../os/appMeta.ts";
 import { useOs } from "../os/store.ts";
+import { saveResult } from "../account/player.ts";
 import { clearSavedRun, writeSavedRun } from "./savedRun.ts";
 import { createSync, type SyncStatus } from "./sync.ts";
 
@@ -33,6 +34,8 @@ interface GameStore {
   syncMessage: string | null;
   /** Resultado oficial, calculado por el servidor. */
   official: FinishRunResult | null;
+  /** Cómo fue a parar al ranking: con qué nombre, sin nombre, o si falló. */
+  ranked: { status: "saved"; name: string } | { status: "anonymous" } | { status: "error"; message: string } | null;
   restarting: boolean;
   /** Paso de la introducción del jefe que se está mostrando. */
   briefingStep: number;
@@ -92,6 +95,7 @@ const emptyGame = {
   sync: "saved" as SyncStatus,
   syncMessage: null,
   official: null,
+  ranked: null,
   restarting: false,
   briefingStep: 0,
   briefingDone: false,
@@ -111,7 +115,15 @@ const sync = createSync({
     if (status === "blocked") useOs.getState().notify("⚠ La partida no se está guardando", message ?? "Vuelve a la pantalla de casos.");
   },
   onFinished: (runId, official) => {
-    if (useGame.getState().runId === runId) useGame.setState({ official });
+    if (useGame.getState().runId === runId) useGame.setState({ official, ranked: null });
+    const run = finishing.get(runId);
+    finishing.delete(runId);
+    if (!run) return;
+    const ranked = (value: GameStore["ranked"]) => useGame.getState().runId === runId && useGame.setState({ ranked: value });
+    saveResult(run, official).then(
+      (name) => ranked(name ? { status: "saved", name } : { status: "anonymous" }),
+      (err: unknown) => ranked({ status: "error", message: err instanceof ApiError ? err.message : "No se ha podido guardar en el ranking." }),
+    );
   },
 });
 
@@ -271,6 +283,7 @@ function persist(runId: string, actions: GameAction[], finished: boolean) {
   if (!run) return;
   if (finished) {
     clearSavedRun();
+    finishing.set(runId, { id: runId, token: run.token, caseSlug: run.case.slug });
     void sync.finish(runId, run.token, actions);
     return;
   }
@@ -281,6 +294,8 @@ function persist(runId: string, actions: GameAction[], finished: boolean) {
   }
 }
 let storageWarned = false;
+/** Partidas terminadas que esperan la puntuación oficial para apuntarla y ponerla en el ranking. */
+const finishing = new Map<string, { id: string; token: string; caseSlug: string }>();
 
 /** Pasa una acción por el motor, la apunta si hace falta y la deja lista para guardar. */
 function advance(type: ActionType, target?: string, value?: string, checkpoint = false): GameEffect[] {

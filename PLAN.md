@@ -230,13 +230,13 @@ Las reglas usan una lista cerrada de acciones, condiciones y efectos validada co
 
 ## 6. Datos y API
 
-**No hay cuentas.** Al empezar una partida, el servidor le da un código secreto que solo guarda ese navegador. Al acabar, el jugador puede poner un nombre para el ranking.
+**No hay cuentas.** Al empezar una partida, el servidor le da un código secreto que solo guarda ese navegador. El nombre para el ranking es opcional: se pregunta una vez al empezar y va solo al ranking al acabar cada nivel. El navegador guarda los niveles superados y un código al azar del jugador, para no mezclar a dos personas con el mismo nombre.
 
 **Tablas:**
 
 - `cases`: slug, título, dificultad, estado (borrador o publicado) y versión actual.
 - `case_versions`: caso, número de versión y contenido JSONB. Publicar crea una versión nueva y no cambia las anteriores.
-- `runs`: versión del caso, hash del código secreto, nombre para el ranking, estado, acciones JSONB, puntuación, duración y fechas.
+- `runs`: versión del caso, hash del código secreto, nombre y código del jugador para el ranking, estado, acciones JSONB, puntuación, duración y fechas.
 
 | Método y ruta | Uso | Acceso |
 |---|---|---|
@@ -247,8 +247,9 @@ Las reglas usan una lista cerrada de acciones, condiciones y efectos validada co
 | `GET /api/runs/:id` | Ver una partida | Con el código |
 | `PUT /api/runs/:id` | Guardar progreso | Con el código |
 | `POST /api/runs/:id/finish` | Validar y puntuar | Con el código |
-| `PUT /api/runs/:id/alias` | Poner el nombre para el ranking | Con el código, partida terminada |
+| `PUT /api/runs/:id/alias` | Poner el nombre (y el código del jugador) para el ranking | Con el código, partida terminada |
 | `GET /api/ranking` | Mejores puntuaciones por caso | Público |
+| `GET /api/ranking/overview` | Ranking general y media de cada nivel | Público |
 | `/api/admin/cases/*` [PORTFOLIO] | Crear, editar, probar y publicar | Admin |
 
 En la entrega, los casos se cargan en la base de datos desde `cases/` con un script (`seed`).
@@ -310,7 +311,7 @@ Motor con tests, esquema de casos (con `initialState`, condiciones y `scoring`),
 **Hecho cuando:** el caso 1 se puede ganar, perder y recuperar. **Pruébalo con 3 personas antes de seguir.**
 
 ### Fase 3: Usuarios y partidas [ENTREGA]
-Guardado, puntuación validada en el servidor y ranking. **Se juega sin cuenta.** Al principio había cuentas opcionales (Better Auth), pero se quitaron: en un juego así casi nadie se registra. Ahora basta un nombre al acabar cada nivel. La versión con cuentas está en la etiqueta `con-cuentas`.
+Guardado, puntuación validada en el servidor y ranking. **Se juega sin cuenta.** Al principio había cuentas opcionales (Better Auth), pero se quitaron: en un juego así casi nadie se registra. Ahora basta un nombre opcional, que se pregunta al empezar. La versión con cuentas está en la etiqueta `con-cuentas`.
 
 **Hecho cuando:** una partida se retoma al volver a la web y una puntuación inventada por el cliente no cuenta.
 

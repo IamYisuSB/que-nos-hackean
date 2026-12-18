@@ -81,7 +81,7 @@ Al acabar el último nivel, la historia tiene un final en vídeo. 🎬
 - **Un jefe que te guía.** Paco explica cada caso por chat o por teléfono, y tus compañeros comentan en el grupo de la oficina, con stickers incluidos.
 - **Una historia que une los niveles.** Croqueta Quemada deja su firma en cada caso hasta el enfrentamiento final.
 - **Un informe que enseña.** Al terminar ves tu puntuación paso a paso, qué señales viste, cuáles se te escaparon y qué hacer en un caso real.
-- **Ranking sin registro.** Juegas sin cuenta. Al acabar un nivel puedes poner un nombre para salir en el ranking.
+- **Ranking sin registro.** Juegas sin cuenta, con un nombre opcional. La portada marca los niveles superados y un ranking general suma tu mejor puntuación de cada nivel, con la media de cada uno.
 - **Accesible.** Se juega con teclado, respeta la opción de «reducir movimiento» y nunca usa el color como única señal de peligro.
 
 ## 🛠️ Cómo está hecho

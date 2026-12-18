@@ -6,7 +6,7 @@
 2. El PC arranca. Entra con el PIN **1234** (está en el pósit).
 3. Paco, tu jefe, te explica el problema por chat o por teléfono.
 4. Investiga con las apps del escritorio y cumple los objetivos, que están en **Mensajes**.
-5. Al terminar sale un informe con tus puntos y lo que había que ver. Ahí puedes poner un nombre para salir en el ranking. Si ganas, un botón te lleva al siguiente nivel.
+5. Al terminar sale un informe con tus puntos y lo que había que ver. Si pusiste nombre al empezar, ya sales en el ranking; si no, ahí puedes ponerte uno. Si ganas, un botón te lleva al siguiente nivel.
 
 | App | Para qué sirve |
 |---|---|
@@ -21,7 +21,7 @@
 | Teléfono (nivel 6) | Llamar a los contactos o devolver la última llamada |
 | Ajustes | Fondo, tema y sonidos del juego |
 
-**Sin cuentas.** La partida a medias se guarda en tu navegador: si cierras la pestaña, puedes seguir al volver. Para el ranking solo se guarda el nombre que pongas.
+**Sin cuentas.** La partida a medias se guarda en tu navegador: si cierras la pestaña, puedes seguir al volver. La primera vez se te pregunta un nombre para el ranking, y es opcional. En la portada se marcan los niveles superados con tu mejor puntuación: puedes repetir uno, o «Empezar todo de cero» para borrar ese progreso de tu navegador. «🏆 Ver ranking» abre el ranking general y el de cada nivel, con su media.
 
 **Todo es una simulación.** No hay virus reales, no se cifra nada y el juego no toca tus archivos.
 

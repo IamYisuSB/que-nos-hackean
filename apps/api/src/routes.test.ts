@@ -8,8 +8,9 @@ import type { GameStore, RunRecord } from "./store.ts";
 const caseData: CaseData = caseSchema.parse(rawCase);
 
 /** Almacén en memoria con la misma interfaz que el de PostgreSQL. */
-function memoryStore(): GameStore & { runs: Map<string, RunRecord & { durationMs?: number }> } {
-  const runs = new Map<string, RunRecord & { durationMs?: number }>();
+type MemoryRun = RunRecord & { durationMs?: number; playerId?: string | null };
+function memoryStore(): GameStore & { runs: Map<string, MemoryRun> } {
+  const runs = new Map<string, MemoryRun>();
   let seq = 0;
   return {
     runs,
@@ -39,10 +40,11 @@ function memoryStore(): GameStore & { runs: Map<string, RunRecord & { durationMs
     finishRun: async (id, data) => {
       Object.assign(runs.get(id)!, data);
     },
-    setAlias: async (id, alias) => {
-      runs.get(id)!.alias = alias;
+    setAlias: async (id, alias, playerId) => {
+      Object.assign(runs.get(id)!, { alias, playerId });
     },
     ranking: async () => [],
+    rankingOverview: async () => ({ players: [], levels: [] }),
     purgeStale: async () => 0,
   };
 }
@@ -188,6 +190,25 @@ describe("rutas del juego", () => {
     expect((await name("  Ana  ")).status).toBe(204);
     expect(store.runs.get(run.id)!.alias).toBe("Ana");
     expect((await call("PUT", `/runs/${run.id}/alias`, "otro", { alias: "Luis" })).status).toBe(404);
+  });
+
+  test("con el nombre se guarda el código del jugador, si es válido", async () => {
+    const { call, store } = setup();
+    const run = await startRun(call);
+    clock.now += 60_000;
+    await call("POST", `/runs/${run.id}/finish`, run.token, { actions: winning });
+    const name = (body: unknown) => call("PUT", `/runs/${run.id}/alias`, run.token, body);
+    expect((await name({ alias: "Ana", playerId: "corto" })).status).toBe(400);
+    expect((await name({ alias: "Ana", playerId: "a/b".repeat(10) })).status).toBe(400);
+    expect((await name({ alias: "Ana", playerId: "Xk3_9fQ-2mPz7LwA8vRt" })).status).toBe(204);
+    expect(store.runs.get(run.id)!.playerId).toBe("Xk3_9fQ-2mPz7LwA8vRt");
+  });
+
+  test("el ranking general responde aunque no haya nadie", async () => {
+    const { call } = setup();
+    const res = await call("GET", "/ranking/overview", null);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ players: [], levels: [] });
   });
 
   test("cuerpos no válidos devuelven 400", async () => {

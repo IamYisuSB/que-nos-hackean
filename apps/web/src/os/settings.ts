@@ -44,9 +44,6 @@ interface SettingsState {
   /** Ya ha visto el final: la portada deja repetirlo. */
   finaleSeen: boolean;
   setFinaleSeen: () => void;
-  /** Último nombre usado en el ranking: se propone al acabar el siguiente nivel. */
-  playerName: string;
-  setPlayerName: (name: string) => void;
   /** Sonidos del juego: tono de las llamadas y vídeo final. */
   sound: boolean;
   setSound: (sound: boolean) => void;
@@ -71,8 +68,6 @@ export const useSettings = create<SettingsState>()(
       showExtensions: false,
       sound: true,
       finaleSeen: false,
-      playerName: "",
-      setPlayerName: (playerName) => set({ playerName: playerName.slice(0, 20) }),
       setFinaleSeen: () => set({ finaleSeen: true }),
       setSound: (sound) => set({ sound }),
       setTheme: (theme) => set({ theme }),
@@ -84,7 +79,7 @@ export const useSettings = create<SettingsState>()(
     {
       name: "hle-settings",
       version: 1,
-      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, ownerWallpapers: s.ownerWallpapers, notes: s.notes, showExtensions: s.showExtensions, sound: s.sound, finaleSeen: s.finaleSeen, playerName: s.playerName }),
+      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, ownerWallpapers: s.ownerWallpapers, notes: s.notes, showExtensions: s.showExtensions, sound: s.sound, finaleSeen: s.finaleSeen }),
     },
   ),
 );

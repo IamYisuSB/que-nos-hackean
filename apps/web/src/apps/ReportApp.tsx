@@ -3,9 +3,9 @@ import { aliasSchema, type CaseSummary } from "@hle/shared";
 import { type FormEvent, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ApiError, api } from "../account/api.ts";
+import { usePlayer } from "../account/player.ts";
 import { Finale } from "../game/Finale.tsx";
 import { useGame } from "../game/store.ts";
-import { useSettings } from "../os/settings.ts";
 import { useOs } from "../os/store.ts";
 
 const formatDuration = (ms: number) => {
@@ -169,7 +169,7 @@ function useNextCase(slug: string | undefined, won: boolean): CaseSummary | null
   return next;
 }
 
-/** Dice si el servidor ya ha comprobado la partida. Cuando lo ha hecho, deja poner un nombre para el ranking. */
+/** Dice si el servidor ya ha comprobado la partida y cómo ha quedado en el ranking. */
 function OfficialStatus() {
   const official = useGame((g) => g.official);
   const sync = useGame((g) => g.sync);
@@ -187,10 +187,14 @@ function OfficialStatus() {
   );
 }
 
-/** Nombre para el ranking. No hay cuentas: se pide al acabar y se recuerda para el siguiente nivel. */
+/**
+ * Ranking al acabar. Si el jugador puso nombre al empezar, ya se ha guardado solo.
+ * Si juega sin nombre (o el nombre falló), puede ponerse uno aquí; se recuerda para los siguientes niveles.
+ */
 function RankingName() {
   const run = useGame((g) => g.run);
-  const { playerName, setPlayerName } = useSettings();
+  const ranked = useGame((g) => g.ranked);
+  const { name: playerName, id: playerId, setName: savePlayerName } = usePlayer();
   const [name, setName] = useState(playerName);
   const [saved, setSaved] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -204,8 +208,8 @@ function RankingName() {
     setBusy(true);
     setError(null);
     try {
-      await api.setAlias(run.id, run.token, parsed.data);
-      setPlayerName(parsed.data);
+      await api.setAlias(run.id, run.token, parsed.data, playerId);
+      savePlayerName(parsed.data);
       setSaved(parsed.data);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "No se ha podido guardar. Inténtalo de nuevo.");
@@ -214,17 +218,25 @@ function RankingName() {
     }
   };
 
-  if (saved)
+  const savedAs = saved ?? (ranked?.status === "saved" ? ranked.name : null);
+  if (savedAs)
     return (
       <p role="status" className="mt-2 text-sm text-os-accent">
-        ✔ Guardado en el ranking como <strong>{saved}</strong>.
+        ✔ Puntuación comprobada. Sales en el ranking como <strong>{savedAs}</strong>.
       </p>
     );
+  if (!ranked)
+    return (
+      <p role="status" className="mt-2 text-sm text-os-muted">
+        Guardando en el ranking…
+      </p>
+    );
+  const failed = ranked.status === "error" ? ranked.message : error;
   return (
     <form onSubmit={(e) => void submit(e)} className="mt-3 rounded-lg border border-os-border bg-os-surface/60 p-3 text-sm">
       <p className="text-os-muted">✔ Puntuación comprobada por el servidor.</p>
       <label htmlFor="ranking-name" className="mt-2 block font-semibold">
-        ¿Quieres salir en el ranking?
+        {ranked.status === "error" ? "No se ha podido guardar en el ranking. ¿Lo intentas otra vez?" : "Estás jugando sin nombre. ¿Quieres salir en el ranking?"}
       </label>
       <div className="mt-1.5 flex flex-wrap gap-2">
         <input
@@ -235,7 +247,7 @@ function RankingName() {
           autoComplete="nickname"
           placeholder="Tu nombre o apodo"
           aria-describedby="ranking-name-help"
-          aria-invalid={error ? true : undefined}
+          aria-invalid={failed ? true : undefined}
           className="min-w-0 flex-1 rounded-md border border-os-border bg-os-bg px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-os-accent"
         />
         <button type="submit" disabled={busy || name.trim() === ""} className="rounded-md bg-os-accent px-4 py-2 font-semibold text-os-accent-fg hover:brightness-110 disabled:opacity-60">
@@ -243,11 +255,11 @@ function RankingName() {
         </button>
       </div>
       <p id="ranking-name-help" className="mt-1.5 text-xs text-os-muted">
-        Se verá en público. Mejor un apodo que tu nombre completo.
+        Se verá en público. Mejor un apodo que tu nombre completo. Se usará también en los siguientes niveles.
       </p>
-      {error && (
+      {failed && (
         <p role="alert" className="mt-1.5 font-medium text-os-danger">
-          ✖ {error}
+          ✖ {failed}
         </p>
       )}
     </form>
