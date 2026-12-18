@@ -312,11 +312,30 @@ body {
   box-shadow: 0 10px 34px oklch(0.75 0.17 155 / 0.22);
 }
 .level-icon { transition: transform 200ms; }
+/* Botón para cambiar de tomo. El de ir al siguiente llama la atención con una flecha que empuja. */
+.tome-button {
+  flex-shrink: 0;
+  border: 1px solid var(--os-border);
+  border-radius: 999px;
+  padding: 0.4rem 0.95rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  background: color-mix(in oklch, var(--os-surface) 88%, transparent);
+  transition: border-color 160ms, background 160ms;
+}
+.tome-button:hover { border-color: var(--os-accent); }
+.tome-mascot { animation: logo-float 5s ease-in-out infinite; }
+.tome-button-next { border-color: color-mix(in oklch, var(--os-accent) 60%, transparent); color: var(--os-accent); }
+.tome-button-next span { display: inline-block; animation: tome-nudge 1.6s ease-in-out infinite; }
+@keyframes tome-nudge {
+  50% { transform: translateX(4px); }
+}
 .level-card:hover .level-icon { transform: scale(1.12) rotate(-6deg); }
 @media (prefers-reduced-motion: reduce) {
   /* Sin caída: el código se queda quieto y visible. */
   .code-rain { animation: none; }
   .level-card, .level-card:hover .level-icon { transform: none !important; }
+  .tome-button-next span, .tome-mascot { animation: none; }
 }
 
 /* Tailwind 4 deja los botones con la flecha normal: en la web se espera la manita. */

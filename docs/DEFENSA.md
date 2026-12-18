@@ -350,3 +350,25 @@ Con un test que juega el nivel entero hasta ganar y comprueba que ningún mensaj
 **3. ¿Y en los demás niveles?**
 
 No cambia nada: Paco explica el caso por su chat (o por teléfono), así que los objetivos y las pistas siguen ahí, y el grupo es para lo que comentan los compañeros.
+
+## Portada por tomos
+
+### Decisiones importantes, explicadas
+
+- **Un carril que se desliza.** Los tomos están uno al lado del otro en una fila, y se ve uno cada vez. El botón «Tomo 2 ›» mueve la fila con una transición CSS (`transform`), que es suave y no recoloca la página entera en cada fotograma.
+- **Lo que no se ve no se puede pulsar.** El tomo escondido lleva el atributo `inert`: el tabulador y los lectores de pantalla se lo saltan. Así nadie acaba pulsando un nivel que está fuera de la pantalla.
+- **Accesible.** Con «reducir movimiento» activado, el cambio es instantáneo y la flecha que invita a pulsar se queda quieta.
+
+### Preguntas
+
+**1. ¿Por qué el tomo 2 no ocupa lo mismo que el tomo 1 en el móvil?**
+
+Porque en el móvil los seis niveles van uno debajo de otro y la fila mediría lo que el más alto. El tomo que no se ve tiene alto cero (su contenido se sale y la fila lo recorta), así la página mide lo que el tomo que estás viendo.
+
+**2. ¿Por qué el tomo 2 no cuenta todavía de qué va?**
+
+Porque es «Próximamente» y la gracia de la historia es descubrirla jugando. El texto solo insinúa que algo nuevo «viene a ayudar».
+
+**3. ¿Cómo sabes que funciona en todas las pantallas?**
+
+Con una prueba automática en el navegador, en ordenador, en móvil y con «reducir movimiento». Comprueba que el tomo 2 entra en la pantalla al pulsar el botón, que se vuelve al tomo 1 y que la página no se desborda hacia los lados.

@@ -11,6 +11,7 @@ import { ApiError, api } from "./api.ts";
 import { NameDialog, RankingDialog, ResetDialog } from "./PlayerDialogs.tsx";
 import { type LevelResult, usePlayer } from "./player.ts";
 import { GameLogo, WebFrame } from "./WebFrame.tsx";
+import tortillaUrl from "../assets/tortilla.webp";
 
 interface LobbyData {
   cases: CaseSummary[];
@@ -32,6 +33,8 @@ export function LobbyScreen() {
   /** Ventana abierta. En «name», `pendingSlug` es el nivel que se empieza al cerrarla (si se pidió al jugar). */
   const [dialog, setDialog] = useState<"name" | "ranking" | "reset" | null>(null);
   const [pendingSlug, setPendingSlug] = useState<string | null>(null);
+  /** Tomo que se ve en la portada (0 = tomo 1). */
+  const [tome, setTome] = useState(0);
 
   const refresh = useCallback(async () => {
     setError(null);
@@ -148,10 +151,13 @@ export function LobbyScreen() {
           </div>
         </header>
 
-        <section aria-labelledby="levels-title" className="grid gap-4">
-          <h2 id="levels-title" className="text-center text-sm font-bold tracking-[0.25em] text-primary uppercase lg:text-left">
-            Elige tu nivel
-          </h2>
+        <section aria-labelledby="levels-title" className="grid min-w-0 gap-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="levels-title" className="min-w-0 text-sm font-bold tracking-[0.25em] text-primary uppercase">
+              Elige tu nivel <span className="whitespace-nowrap text-muted-foreground">· {TOMES[tome]!.name}</span>
+            </h2>
+            <TomeButton tome={tome} onChange={setTome} />
+          </div>
 
           {error && (
             <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/60 bg-destructive/15 px-4 py-3 text-sm">
@@ -164,6 +170,11 @@ export function LobbyScreen() {
           {!data && !error && <p role="status">Cargando los niveles…</p>}
 
           {data && (
+            // Carril con un panel por tomo: al cambiar de tomo se desliza.
+            // Margen interior: al pasar el ratón la tarjeta sube un poco y no debe cortarse.
+            <div className="-m-2 overflow-hidden p-2">
+              <div className="flex items-start gap-6 transition-transform duration-500 ease-out motion-reduce:transition-none" style={{ transform: `translateX(calc(${tome} * (-100% - 1.5rem)))` }}>
+                <div className={tomePanel(tome === 0)} inert={tome !== 0}>
             <div className="grid gap-4 lg:grid-cols-2 lg:gap-3">
               {data.cases.map((c) => (
                 <LevelCard
@@ -177,6 +188,12 @@ export function LobbyScreen() {
                   onResume={() => void resume()}
                 />
               ))}
+            </div>
+                </div>
+                <div className={`flex ${tomePanel(tome === 1)}`} inert={tome !== 1}>
+                  <ComingSoonTome />
+                </div>
+              </div>
             </div>
           )}
 
@@ -197,6 +214,58 @@ export function LobbyScreen() {
         </section>
       </div>
     </WebFrame>
+  );
+}
+
+/** Tomos de la portada. Por ahora todos los niveles son del tomo 1; el tomo 2 está en preparación. */
+const TOMES = [
+  { name: "Tomo 1", title: "La croqueta hacker" },
+  { name: "Tomo 2", title: "Próximamente" },
+] as const;
+
+/**
+ * Panel de un tomo en el carril. El que no se ve no ocupa alto (su contenido se sale y el carril lo recorta),
+ * así el carril mide lo que el tomo que se ve, y el tomo 2 no hereda el alto de los seis niveles del tomo 1.
+ */
+const tomePanel = (shown: boolean) => `w-full shrink-0 ${shown ? "" : "h-0"}`;
+
+/** Botón para pasar al otro tomo: a la derecha, como una página que se pasa. */
+function TomeButton({ tome, onChange }: { tome: number; onChange: (tome: number) => void }) {
+  const forward = tome === 0;
+  const target = forward ? 1 : 0;
+  return (
+    <button
+      type="button"
+      onClick={() => onChange(target)}
+      aria-label={`Ir al ${TOMES[target]!.name}: ${TOMES[target]!.title}`}
+      className={`tome-button ${forward ? "tome-button-next" : ""}`}
+    >
+      {forward ? (
+        <>
+          {TOMES[1].name} <span aria-hidden="true">›</span>
+        </>
+      ) : (
+        <>
+          <span aria-hidden="true">‹</span> {TOMES[0].name}
+        </>
+      )}
+    </button>
+  );
+}
+
+/** El tomo 2 todavía no tiene niveles: solo se anuncia, sin destripar la historia. */
+function ComingSoonTome() {
+  return (
+    <article className="level-card min-h-72 flex-1 flex-col items-center justify-center gap-4 px-6 py-10 text-center lg:min-h-96">
+      <img src={tortillaUrl} alt="Una porción de tortilla sonriente que saluda con las dos manos" className="tome-mascot h-40 w-auto drop-shadow-xl lg:h-52" />
+      <div className="grid gap-2">
+        <p className="text-xs font-bold tracking-[0.25em] text-primary uppercase">{TOMES[1].name}</p>
+        <h3 className="text-2xl font-black tracking-tight">Próximamente</h3>
+        <p className="max-w-sm text-balance text-sm text-muted-foreground">
+          La croqueta explotó… ¿o no? Algo nuevo se está instalando en los equipos de la oficina. Y dice que viene a ayudar.
+        </p>
+      </div>
+    </article>
   );
 }
 

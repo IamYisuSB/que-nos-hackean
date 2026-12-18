@@ -345,7 +345,23 @@ El juego se organiza en **tomos**. El tomo 1 son los 6 niveles actuales: acaba c
 - **Tomo 2:** la croqueta vuelve, **¡ahora es de boletus!** 🍄, y trae una amiga: **la porción de tortilla**. Niveles nuevos y más difíciles.
 - **Más tomos** según dé de sí la idea: cada uno sube la dificultad.
 - **El misterio de fondo:** ¿quién está detrás del hacker? **Es Diego** (el de «YO NO HE SIDO»). En algunos niveles de cada tomo se dejan pistas sueltas. Al principio pasan desapercibidas, se van notando más, y en el **último tomo** se descubre. El final del juego completo, no el de cada tomo, revela a Diego.
-- La portada agrupa los niveles por tomo y se abre un tomo al acabar el anterior.
+- La portada agrupa los niveles por tomo. Un botón a la derecha («Tomo 2 ›») desliza las tarjetas del tomo 1 y enseña las del siguiente. **Hecho:** el carril y el tomo 2 como «Próximamente».
+
+**Trama del tomo 2: el antivirus tortilla.**
+- De repente hay un antivirus nuevo instalado en el PC, «súper novedoso». Es la **tortilla** disfrazada: un antivirus falso (*rogue antivirus* o *scareware*), una amenaza real.
+- Durante el tomo siempre parece el bueno, pero deja fallos que lo delatan. Ideas:
+  - Encuentra cientos de amenazas en dos segundos.
+  - Pide pagar una «licencia premium» para limpiar.
+  - El fabricante tiene el nombre casi bien escrito («CroquetOS Securty»).
+  - Apaga la protección de verdad sin que nadie la toque.
+  - Habla con un dominio raro que se ve en el registro de red.
+  - Su «cuarentena» tiene archivos buenos de la empresa.
+  - Nadie sabe de dónde salió (encaja con la actualización falsa de la tabla de abajo).
+- **Pista para el misterio de Diego:** en el registro aparece instalado por el usuario «dsanz». Pasa desapercibido hasta el último tomo.
+- Cuando se descubre, la tortilla sale en **modo hacker**: cambia el icono y la app del antivirus (con una transición suave, sin destellos). El jugador tiene que encontrar el antivirus de verdad, volver a activarlo, quitar el falso y limpiar.
+- **Final del tomo:** cuando parece que todo está limpio, aparece la **croqueta de boletus**: «¡HE VUELTO!». El tomo se queda en el limbo.
+- **Recursos ya en `apps/web/src/assets/`:** `tortilla.webp` (la buena, sale en la portada), `tortilla-hacker.webp` (cuando se descubre) y `croqueta-tomo2.mp4` (la croqueta de boletus para el «¡HE VUELTO!»). Los dos últimos aún no se usan.
+- Propuesta: que la tortilla sea el hilo de todo el tomo. En los primeros niveles «ayuda» y deja fallos pequeños; en el penúltimo se descubre, y en el último se limpia y llega el «¡HE VUELTO!».
 
 Ideas de casos para los próximos tomos (todo simulado, como siempre):
 
