@@ -397,3 +397,17 @@ La pregunta de Lucía guarda cuándo apareció. Cada acción lleva su momento (`
 **3. ¿Qué tomo es cada nivel y dónde se guarda?**
 
 No se guarda: sale del número de nivel (del 7 al 12, tomo 2). Así no hace falta cambiar la base de datos ni los casos que ya existen, y la portada solo agrupa.
+
+## Portada más clara y atajo de pruebas
+
+**1. ¿Qué cambió en la portada y por qué?**
+
+Arriba hay una barra con el jugador, los niveles superados y el ranking. Hay un solo botón grande para jugar, con el nombre del siguiente nivel debajo. Cada tarjeta muestra su estado: Sin jugar, Siguiente, A medias, Superado o Bloqueado. Así el jugador sabe de un vistazo por dónde va. El aviso legal pasa al pie para no robar atención.
+
+**2. ¿Cómo pruebas el tomo 2 sin superar los seis primeros niveles?**
+
+En modo desarrollo sale el botón «🔧 Tomos». Abre todos los tomos y se guarda en el navegador. Solo existe si `import.meta.env.DEV` es verdadero, y Vite quita ese código al compilar para producción: el jugador nunca lo ve.
+
+**3. ¿Ese atajo no deja hacer trampas en el ranking?**
+
+No. Solo cambia lo que enseña la portada. El servidor vuelve a jugar cada partida con el motor antes de aceptar la puntuación, y en la web publicada el botón ni siquiera existe.

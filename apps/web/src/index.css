@@ -302,7 +302,7 @@ body {
   overflow: hidden;
   border: 1px solid var(--os-border);
   border-radius: 1.1rem;
-  background: color-mix(in oklch, var(--os-surface) 88%, transparent);
+  background: color-mix(in oklch, var(--os-surface) 90%, transparent);
   transition: border-color 160ms, transform 160ms, box-shadow 160ms;
 }
 .level-card:hover,
@@ -310,6 +310,35 @@ body {
   border-color: var(--os-accent);
   transform: translateY(-3px);
   box-shadow: 0 10px 34px oklch(0.75 0.17 155 / 0.22);
+}
+/* El siguiente nivel por jugar se distingue sin gritar. */
+.level-card-next { border-color: oklch(0.75 0.17 155 / 0.6); }
+/* Cabecera de la portada: el jugador, su progreso y el ranking. */
+.lobby-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid oklch(1 0 0 / 0.12);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.85rem;
+  color: oklch(0.88 0.02 160);
+  background: oklch(0.20 0.02 165 / 0.75);
+  backdrop-filter: blur(6px);
+}
+.lobby-chip-button { font-weight: 700; transition: border-color 160ms, background 160ms; }
+.lobby-chip-button:hover { border-color: var(--os-accent); background: oklch(0.28 0.04 160 / 0.85); }
+.lobby-chip-button:disabled { opacity: 0.55; }
+/* Resplandor suave detrás del emblema: lo separa del fondo. */
+.logo-halo { position: relative; }
+.logo-halo::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, oklch(0.75 0.17 155 / 0.28), transparent 68%);
+  filter: blur(24px);
 }
 .level-icon { transition: transform 200ms; }
 /* Botón para cambiar de tomo. El de ir al siguiente llama la atención con una flecha que empuja. */
