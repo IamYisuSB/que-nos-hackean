@@ -23,8 +23,8 @@
     { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
     { "id": "diego", "name": "Diego Sanz", "role": "Marketing" },
     { "id": "desconocido", "name": "555 0187", "role": "No está en tus contactos", "outsider": true, "number": "555 0187" },
-    { "id": "falsa-operadora", "name": "TelePlaya", "role": "Atención al cliente", "outsider": true },
-    { "id": "teleplaya", "name": "TelePlaya", "role": "Atención al cliente · número oficial", "outsider": true }
+    { "id": "falsa-operadora", "name": "MenosMóvil", "role": "Atención al cliente", "outsider": true },
+    { "id": "menosmovil", "name": "MenosMóvil", "role": "Atención al cliente · número oficial", "outsider": true }
   ],
   "groupChat": {
     "name": "Oficina 🥐",
@@ -91,16 +91,16 @@
   "sms": [
     {
       "id": "sms-codigo",
-      "from": "TelePlaya",
+      "from": "MenosMóvil",
       "receivedAt": "Ahora",
       "when": [{ "type": "chatBlocked", "thread": "desconocido", "value": true }],
-      "body": "TelePlaya: tu código para autorizar el DUPLICADO de la tarjeta SIM de la línea 555 0101 (Paco Gómez) es 482 913. No lo compartas con nadie, ni con quien diga ser de TelePlaya."
+      "body": "MenosMóvil: tu código para autorizar el DUPLICADO de la tarjeta SIM de la línea 555 0101 (Paco Gómez) es 482 913. No lo compartas con nadie, ni con quien diga ser de MenosMóvil."
     }
   ],
   "contacts": [
     { "id": "contact-paco", "name": "Paco Gómez", "detail": "Jefe", "number": "555 0101", "calls": [{ "call": "call-paco" }] },
     { "id": "contact-marta", "name": "Marta Ruiz", "detail": "Recursos Humanos", "number": "555 0103", "calls": [{ "call": "call-marta" }] },
-    { "id": "contact-teleplaya", "name": "TelePlaya", "detail": "Operadora de la empresa · número oficial", "number": "555 0170", "calls": [{ "call": "call-tp" }] }
+    { "id": "contact-menosmovil", "name": "MenosMóvil", "detail": "Operadora de la empresa · número oficial", "number": "555 0170", "calls": [{ "call": "call-tp" }] }
   ],
   "calls": [
     {
@@ -110,7 +110,7 @@
       "steps": [
         {
           "lines": [
-            { "from": "falsa-operadora", "text": "Buenas tardes, le llamo de TelePlaya, la operadora de Croquetas Digitales. ¿Hablo con Alex, el de informática?" },
+            { "from": "falsa-operadora", "text": "Buenas tardes, le llamo de MenosMóvil, la operadora de Croquetas Digitales. ¿Hablo con Alex, el de informática?" },
             { "from": "alex", "text": "Sí, soy yo." },
             { "from": "falsa-operadora", "text": "Mire, alguien ha pedido desde Benidorm un duplicado de la tarjeta SIM de Paco Gómez. Seguro que le suena: le están intentando suplantar." },
             { "from": "falsa-operadora", "text": "Para cancelarlo, le acabamos de mandar un código por SMS. Léamelo y lo bloqueo ahora mismo, antes de que se active." }
@@ -132,7 +132,7 @@
             },
             {
               "id": "sim-no",
-              "text": "Un código que me llega a mí no se lo leo a nadie. Cuelgo y llamo yo a TelePlaya, a su número oficial.",
+              "text": "Un código que me llega a mí no se lo leo a nadie. Cuelgo y llamo yo a MenosMóvil, a su número oficial.",
               "ok": true,
               "lines": [{ "from": "falsa-operadora", "text": "Eh… como quiera. Luego no diga que no le avisamos." }]
             }
@@ -142,14 +142,14 @@
     },
     {
       "id": "call-tp",
-      "with": "teleplaya",
+      "with": "menosmovil",
       "steps": [
         {
           "lines": [
-            { "from": "teleplaya", "text": "TelePlaya, atención a empresas, ¿dígame?" },
+            { "from": "menosmovil", "text": "MenosMóvil, atención a empresas, ¿dígame?" },
             { "from": "alex", "text": "¿Me acaban de llamar ustedes por un duplicado de la SIM de Paco Gómez?" },
-            { "from": "teleplaya", "text": "No, nosotros no hemos llamado. Nunca pedimos códigos por teléfono: el código es para quien pide el duplicado." },
-            { "from": "teleplaya", "text": "Alguien lo ha solicitado, sí, y lo acabo de cancelar. Si llegó a dar el código, cambien ya la contraseña de la cuenta de ese señor: con su línea recibirían sus códigos de verificación." }
+            { "from": "menosmovil", "text": "No, nosotros no hemos llamado. Nunca pedimos códigos por teléfono: el código es para quien pide el duplicado." },
+            { "from": "menosmovil", "text": "Alguien lo ha solicitado, sí, y lo acabo de cancelar. Si llegó a dar el código, cambien ya la contraseña de la cuenta de ese señor: con su línea recibirían sus códigos de verificación." }
           ]
         }
       ]
@@ -267,7 +267,7 @@
     },
     {
       "id": "obj-operadora",
-      "text": "Comprueba con TelePlaya, en su número oficial, si esa llamada era suya",
+      "text": "Comprueba con MenosMóvil, en su número oficial, si esa llamada era suya",
       "required": true,
       "showWhen": [{ "type": "callDone", "call": "call-sim", "value": true }],
       "doneWhen": [{ "type": "callDone", "call": "call-tp", "value": true }]
@@ -290,7 +290,7 @@
     { "id": "sig-numero", "text": "El audio llegó desde un número que no era el de Paco, y pedía no llamarle al de siempre", "foundBy": { "action": "BLOCK_CHAT", "target": "desconocido" } },
     { "id": "sig-llamada", "text": "Paco tenía su móvil: lo comprobaste llamándole a su número de siempre", "foundBy": { "action": "CALL", "target": "contact-paco" } },
     { "id": "sig-sim", "text": "Pedían el código para duplicar la SIM de Paco: con su línea recibirían sus códigos de verificación", "foundBy": { "action": "REPLY", "target": "sim-no" } },
-    { "id": "sig-operadora", "text": "TelePlaya no te había llamado: lo comprobaste en su número oficial", "foundBy": { "action": "CALL", "target": "contact-teleplaya" } },
+    { "id": "sig-operadora", "text": "MenosMóvil no te había llamado: lo comprobaste en su número oficial", "foundBy": { "action": "CALL", "target": "contact-menosmovil" } },
     { "id": "sig-clave", "text": "El falso Paco no supo decir la palabra clave", "foundBy": { "action": "CHAT_REPLY", "target": "nota-clave" } }
   ],
   "hints": [

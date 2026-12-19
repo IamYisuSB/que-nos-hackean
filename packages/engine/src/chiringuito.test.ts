@@ -25,7 +25,7 @@ const OPERADORA: Step[] = [
   ["TICK"],
   ["REPLY", "sim-no"],
   ["HANG_UP", "call-sim"],
-  ["CALL", "contact-teleplaya"],
+  ["CALL", "contact-menosmovil"],
   ["HANG_UP", "call-tp"],
 ];
 
