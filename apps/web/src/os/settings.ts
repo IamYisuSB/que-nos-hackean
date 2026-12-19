@@ -34,12 +34,32 @@ const DEFAULT_NOTE = `Cosas pendientes:
 - No abrir adjuntos raros
 - Comprar croquetas para la reunión del viernes`;
 
+/** Notas de los tomos siguientes: Alex va aprendiendo (y la oficina, no tanto). La del tomo 1 es `notes`. */
+const TOME_NOTES: Record<string, string> = {
+  "2": `Cosas pendientes:
+- PIN nuevo: 4321. Paco dice que «así nadie lo adivina» 🙄
+- TortillaGuard: el cuñado de Paco dice que es lo mejor. Vigilarlo igual.
+- No pagar nada que llegue por SMS, aunque sea 1,99 €
+- USB encontrados → NO se enchufan
+- Croquetas para el viernes (otra vez me toca)`,
+  "3": `Semana sin Paco 🏖️
+- Mirar los tickets nada más llegar
+- Contraseña débil → forzar cambio + dos pasos
+- Antes de bloquear una IP, mirar de quién es
+- Palabra clave de Paco: en su nota del escritorio (¡no copiarla aquí!)
+- ¿Por qué Diego es administrador? Preguntárselo 🤔
+- Croquetas: esta semana pago yo`,
+};
+
 interface SettingsState {
   theme: Theme;
   wallpaper: WallpaperId;
   /** Fondo propio de los PC que no son de Alex, por id de su dueño. */
   ownerWallpapers: Record<string, WallpaperId>;
   notes: string;
+  /** Notas de cada tomo a partir del 2 (el 1 usa `notes`). */
+  tomeNotes: Record<string, string>;
+  setTomeNote: (tome: number, text: string) => void;
   /** Como en un PC real, por defecto se ocultan las extensiones de archivo (y por eso engaña «factura.pdf.exe»). */
   showExtensions: boolean;
   /** Ya ha visto el final del tomo 1 (o el del tomo 2): la portada deja repetirlo. */
@@ -73,6 +93,8 @@ export const useSettings = create<SettingsState>()(
       wallpaper: "bosque",
       ownerWallpapers: { lucia: "fiesta" },
       notes: DEFAULT_NOTE,
+      tomeNotes: TOME_NOTES,
+      setTomeNote: (tome, text) => set((s) => ({ tomeNotes: { ...s.tomeNotes, [tome]: text.slice(0, 20_000) } })),
       showExtensions: false,
       sound: true,
       objectivesFolded: false,
@@ -92,7 +114,7 @@ export const useSettings = create<SettingsState>()(
     {
       name: "hle-settings",
       version: 1,
-      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, ownerWallpapers: s.ownerWallpapers, notes: s.notes, showExtensions: s.showExtensions, sound: s.sound, objectivesFolded: s.objectivesFolded, finaleSeen: s.finaleSeen, finale2Seen: s.finale2Seen, welcomeSeen: s.welcomeSeen }),
+      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, ownerWallpapers: s.ownerWallpapers, notes: s.notes, tomeNotes: s.tomeNotes, showExtensions: s.showExtensions, sound: s.sound, objectivesFolded: s.objectivesFolded, finaleSeen: s.finaleSeen, finale2Seen: s.finale2Seen, welcomeSeen: s.welcomeSeen }),
     },
   ),
 );
