@@ -2,6 +2,7 @@ import alexUrl from "../assets/alex.webp";
 import boletusUrl from "../assets/croqueta-boletus.webp";
 import diegoUrl from "../assets/diego.webp";
 import hackerUrl from "../assets/favicon.png";
+import javiUrl from "../assets/javi.webp";
 import { villainStyle } from "./villains.ts";
 import luciaUrl from "../assets/lucia.webp";
 import martaUrl from "../assets/marta.webp";
@@ -9,7 +10,7 @@ import pacoUrl from "../assets/paco.webp";
 import tortillaUrl from "../assets/tortilla-hacker.webp";
 
 /** Fotos de perfil por id de personaje. «voice» es el falso Paco del nivel 6: a propósito, se ve igual que el auténtico. Quien no tenga foto sale con sus iniciales. */
-const PHOTOS: Record<string, string> = { alex: alexUrl, paco: pacoUrl, lucia: luciaUrl, marta: martaUrl, diego: diegoUrl, hacker: hackerUrl, voice: pacoUrl, tortilla: tortillaUrl, boletus: boletusUrl };
+const PHOTOS: Record<string, string> = { alex: alexUrl, paco: pacoUrl, lucia: luciaUrl, marta: martaUrl, diego: diegoUrl, hacker: hackerUrl, voice: pacoUrl, tortilla: tortillaUrl, boletus: boletusUrl, javi: javiUrl };
 
 const initials = (name: string) =>
   name
