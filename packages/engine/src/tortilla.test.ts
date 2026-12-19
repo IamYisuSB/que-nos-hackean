@@ -60,10 +60,13 @@ describe("caso 12: la tortilla al descubierto", () => {
     expect(after.programs.tortillaguard).toEqual({ active: false, removed: true });
   });
 
-  test("al irse, la tortilla manda saludos a su jefe y Diego dice que él no ha sido", () => {
+  test("al irse, la tortilla manda saludos a su jefe en el grupo, Diego dice que él no ha sido y vuelve la croqueta de boletus", () => {
     const { effects } = play(["ENABLE_PROGRAM", "seguridad"], ["UNINSTALL_PROGRAM", "tortillaguard"]);
-    expect(effects).toContainEqual(expect.objectContaining({ type: "NOTIFY", text: expect.stringContaining("Saludos a mi jefe… el de verdad") }));
+    const group = effects.filter((e) => e.type === "MESSAGE" && e.group).map((e) => e.type === "MESSAGE" && e.from);
+    expect(group).toEqual(["tortilla", "diego", "boletus"]);
+    expect(effects).toContainEqual(expect.objectContaining({ type: "MESSAGE", from: "tortilla", text: expect.stringContaining("Saludos a mi jefe… el de verdad") }));
     expect(effects).toContainEqual(expect.objectContaining({ type: "MESSAGE", from: "diego", sticker: "not-me" }));
+    expect(effects).toContainEqual(expect.objectContaining({ type: "MESSAGE", from: "boletus", text: expect.stringContaining("BOLETUS") }));
   });
 
   test("los programas del sistema no se pueden desinstalar, y la nube caducada no se activa", () => {

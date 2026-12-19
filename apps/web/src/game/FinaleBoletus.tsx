@@ -95,6 +95,7 @@ export function FinaleBoletus({ closeLabel, onClose }: { closeLabel: string; onC
           }`}
         >
           ¡HE VUELTO!
+          <span className={`block font-bold tracking-normal ${phase === "end" ? "text-base" : "mt-2 text-xl sm:text-3xl"}`}>— la Croqueta de Boletus 🍄</span>
         </p>
       ) : null}
 
@@ -120,9 +121,9 @@ export function FinaleBoletus({ closeLabel, onClose }: { closeLabel: string; onC
       )}
 
       {phase === "end" && (
-        <div className="animate-pop-in relative max-h-full w-full max-w-lg space-y-4 overflow-y-auto p-6 pt-20 text-center [text-shadow:0_2px_10px_black]">
+        <div className="animate-pop-in relative max-h-full w-full max-w-lg space-y-4 overflow-y-auto p-6 pt-28 text-center [text-shadow:0_2px_10px_black]">
           <p className="text-sm font-bold tracking-[0.35em] text-primary uppercase">Fin del tomo 2</p>
-          <h2 className="text-3xl leading-tight font-black text-balance sm:text-4xl">La tortilla ha caído… pero alguien ha vuelto</h2>
+          <h2 className="text-3xl leading-tight font-black text-balance sm:text-4xl">La tortilla ha caído… pero la croqueta ha vuelto, ahora de boletus 🍄</h2>
           <p className="text-balance text-white/85">
             Has echado a la tortilla, recuperado la receta sin pagar ni un euro y avisado de la fuga. Paco aún no se lo cree.
           </p>
@@ -142,6 +143,7 @@ export function FinaleBoletus({ closeLabel, onClose }: { closeLabel: string; onC
             </a>
           </div>
           <p className="text-lg font-semibold italic">¿Continuará…? Puede que sí… o puede que no. 🍄</p>
+          <p className="text-sm text-balance text-white/70">Proyecto realizado al 100 % con el apoyo de la IA; la parte creativa (historia, personajes e ideas) es mía.</p>
           <div className="flex flex-col items-center gap-3 pt-2">
             <button type="button" autoFocus onClick={onClose} className="play-button">
               {closeLabel}
