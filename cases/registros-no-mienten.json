@@ -122,7 +122,7 @@
   },
   "briefing": [
     { "from": "paco", "text": "¡Alex! Jueves ya. Me escribe Marta muy agobiada: han desaparecido las nóminas del servidor. 😰" },
-    { "from": "paco", "text": "Te he puesto una app nueva, Investigación: tarjetas con cosas que pasaron, pero sin hora. Ordénalas y sabremos qué ha pasado.", "highlight": "timeline" },
+    { "from": "paco", "text": "Te he puesto una app nueva, Investigación: tarjetas con cosas que pasaron, pero sin hora. Pon en orden solo lo que hizo el intruso y descarta lo demás: así sabremos qué ha pasado.", "highlight": "timeline" },
     { "from": "paco", "text": "Las horas están en Vigía, en el Registro. Los registros no mienten: si algo pasó, está ahí.", "highlight": "siem" },
     { "from": "paco", "text": "Si te atascas, pídeme una pista (75 puntos). Yo sigo aquí, vigilando la sombrilla. 🍹" }
   ],

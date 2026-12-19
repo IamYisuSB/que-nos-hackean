@@ -56,9 +56,20 @@ export function TimelineApp() {
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto bg-os-surface text-os-text">
-      <p className="shrink-0 px-3 pt-3 text-xs text-os-muted">
-        Las tarjetas no llevan hora: búscalas en el Registro de Vigía. En la línea, solo lo que forma parte de la intrusión, de lo primero a lo último. Lo demás, descártalo.
-      </p>
+      <div className="mx-3 mt-3 shrink-0 rounded-xl bg-os-accent/10 p-3 ring-1 ring-os-accent/40">
+        <h2 className="text-base font-bold">🕵 Ordena solo lo que hizo el intruso</h2>
+        <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-sm leading-snug">
+          <li>
+            En la <strong>línea</strong> van <strong>solo los pasos del intruso</strong>: desde que entra hasta que se va.
+          </li>
+          <li>
+            Lo que hizo gente de la casa o el propio sistema (la copia de seguridad, alguien que guarda o inicia sesión…), a <strong>Descartadas</strong>.
+          </li>
+          <li>
+            Las tarjetas no llevan hora: búscalas en el <strong>Registro de Vigía</strong> y ordénalas de lo primero a lo último.
+          </li>
+        </ol>
+      </div>
 
       {t.solved && (
         <p role="status" className="mx-3 mt-2 shrink-0 rounded-lg bg-os-accent/15 px-3 py-2 text-sm font-semibold text-os-accent ring-1 ring-os-accent/50">
@@ -118,7 +129,7 @@ export function TimelineApp() {
       </section>
 
       <section aria-label="Descartadas" {...zone("discard", { kind: "discard" })} className={`m-3 mb-0 shrink-0 rounded-xl bg-black/15 p-2.5 ${ring("discard")}`}>
-        <h3 className="mb-2 text-xs font-semibold tracking-wide text-os-muted uppercase">Descartadas · no son parte de la intrusión</h3>
+        <h3 className="mb-2 text-xs font-semibold tracking-wide text-os-muted uppercase">Descartadas · no lo hizo el intruso</h3>
         {t.discarded.length === 0 ? (
           <p className="py-2 text-center text-xs text-os-muted">Ninguna.</p>
         ) : (
