@@ -49,7 +49,7 @@ export const FOLDERS = ["Documentos", "Descargas", "Escritorio"] as const;
 export const STICKERS = ["suspicious", "trap", "under-control", "croquetonks", "reported", "press-f", "ola-ke-ase", "not-me"] as const;
 export type StickerId = (typeof STICKERS)[number];
 /** Fotos que puede traer un caso. La imagen está en la web (apps/PhoneApp.tsx): un caso nunca trae URL de imágenes. */
-export const PHOTOS = ["cartel-cafeteria", "usb-aparcamiento", "croquetas-bar"] as const;
+export const PHOTOS = ["cartel-cafeteria", "usb-aparcamiento", "croquetas-bar", "air-fryer"] as const;
 /** Sustos que puede traer un caso (nivel 11): un vídeo que se reproduce solo. Está en la web: el caso solo elige uno. */
 export const SCARES = ["oiia"] as const;
 export type ScareId = (typeof SCARES)[number];

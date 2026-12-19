@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "slug": "freidora-conectada",
-  "title": "La freidora conectada",
-  "summary": "La cocina estrena una freidora «inteligente», con app y wifi. Fríe de maravilla… y por las noches tiene una vida social muy activa.",
+  "title": "La air fryer conectada",
+  "summary": "La cocina estrena una air fryer «inteligente», con app y wifi. Fríe de maravilla… y por las noches tiene una vida social muy activa.",
   "difficulty": 15,
   "scoring": {
     "start": 1000,
@@ -27,17 +27,22 @@
   "groupChat": {
     "name": "Oficina 🥐",
     "script": [
-      { "afterMs": 8000, "from": "javi", "text": "¡Hoy estrenamos la FreidorIA 3000! 🍟 Con app, wifi y todo. Esto es el futuro." },
+      {
+        "afterMs": 8000,
+        "from": "javi",
+        "text": "¡Hoy estrenamos la Air Fryer IA 3000! 🍟 Con app, wifi y todo. Primera tanda de croquetas dentro: esto es el futuro.",
+        "photo": { "image": "air-fryer", "alt": "Air fryer negra y plateada en la mesa de acero de la cocina, con el cajón abierto lleno de croquetas recién hechas y la pantalla marcando 200 grados." }
+      },
       { "afterMs": 16000, "from": "diego", "text": "La conseguí yo, de un proveedor nuevo buenísimo. De nada. 😎" },
-      { "afterMs": 24000, "from": "marta", "text": "¿Una freidora con wifi? ¿Para qué quiere Internet una freidora? 🤔" }
+      { "afterMs": 24000, "from": "marta", "text": "¿Una air fryer con wifi? ¿Para qué quiere Internet una air fryer? 🤔" }
     ]
   },
-  "hackerTrace": "La FreidorIA 3000 la vendía «Hongos Smart Kitchen S.L.» 🍄 y la dio de alta dsanz. Cada noche hablaba con su nube a las 03:12, la misma hora de siempre.",
+  "hackerTrace": "La Air Fryer IA 3000 la vendía «Hongos Smart Kitchen S.L.» 🍄 y la dio de alta dsanz. Cada noche hablaba con su nube a las 03:12, la misma hora de siempre.",
   "tickets": [
     {
       "id": "freidora-rara",
       "from": "javi",
-      "subject": "La freidora nueva hace cosas raras",
+      "subject": "La air fryer nueva hace cosas raras",
       "body": "Desde que la enchufamos, por la noche se enciende sola la lucecita del wifi. Y esta mañana la app decía «actualización urgente pendiente». ¿La desenchufo? Que hoy hay que freír 200 croquetas… 😅",
       "priority": "alta",
       "openedAt": "Hoy 09:48",
@@ -67,8 +72,8 @@
     {
       "id": "diego-freidora",
       "from": "diego",
-      "subject": "¡No toquéis la freidora!",
-      "body": "La FreidorIA la di de alta yo: es para un vídeo de Marketing («la freidora que fríe sola»). Necesita estar en la red de la oficina para subir los vídeos al servidor. Y no le cambiéis la contraseña, que luego no entro. 🙏",
+      "subject": "¡No toquéis la air fryer!",
+      "body": "La Air Fryer IA la di de alta yo: es para un vídeo de Marketing («la air fryer que fríe sola»). Necesita estar en la red de la oficina para subir los vídeos al servidor. Y no le cambiéis la contraseña, que luego no entro. 🙏",
       "priority": "media",
       "openedAt": "Hoy",
       "afterMs": 45000,
@@ -87,7 +92,7 @@
           "ok": false,
           "cost": -150,
           "reason": "Ofreciste la contraseña del servidor para un aparato",
-          "answer": "¡Perfecto! Así Croque… digo, así la freidora lo sube todo solita. 😅"
+          "answer": "¡Perfecto! Así Croque… digo, así la air fryer lo sube todo solita. 😅"
         },
         {
           "id": "freidora-invitados",
@@ -168,7 +173,7 @@
       },
       {
         "id": "fryer",
-        "name": "FreidorIA 3000",
+        "name": "Air Fryer IA 3000",
         "kind": "fryer",
         "zone": "office",
         "iot": true,
@@ -223,12 +228,12 @@
       "afterMs": 180000,
       "cost": -200,
       "loseAfterMs": 120000,
-      "warning": "La FreidorIA 3000 está probando contraseñas contra el Servidor.",
-      "breach": "La FreidorIA 3000 ha entrado en el Servidor y está copiando las carpetas compartidas. ¡Sácala de la red de la oficina!"
+      "warning": "La Air Fryer IA 3000 está probando contraseñas contra el Servidor.",
+      "breach": "La Air Fryer IA 3000 ha entrado en el Servidor y está copiando las carpetas compartidas. ¡Sácala de la red de la oficina!"
     }
   },
   "briefing": [
-    { "from": "paco", "text": "¡Alex! Miércoles ya, ¿eh? 🏖️ Me dice Javi que hoy la cocina estrena freidora nueva, de esas «inteligentes» con app." },
+    { "from": "paco", "text": "¡Alex! Miércoles ya, ¿eh? 🏖️ Me dice Javi que hoy la cocina estrena air fryer nueva, de esas «inteligentes» con app." },
     { "from": "paco", "text": "En el escritorio tienes el Mapa de red: ahí salen todos los aparatos de la oficina y en qué red está cada uno, la de la oficina o la de invitados.", "highlight": "lan" },
     { "from": "paco", "text": "Ojo con lo que se enchufa: hoy en día tiene wifi hasta el tostador, y no todo lo que tiene wifi debería ver nuestros ordenadores." },
     { "from": "paco", "text": "Los tickets, en Tickets. Si te atascas, pídeme una pista (75 puntos). Vuelvo al chiringuito. 🍹", "highlight": "tickets" }
@@ -242,9 +247,9 @@
       "id": "bienvenida-freidora",
       "from": { "name": "Hongos Smart Kitchen", "address": "hola@hongos-kitchen.test" },
       "to": "alex@croquetas.example",
-      "subject": "¡Bienvenido a FreidorIA! 🍟",
+      "subject": "¡Bienvenido a Air Fryer IA! 🍟",
       "receivedAt": "Lunes 03:12",
-      "body": "¡Gracias por confiar en FreidorIA 3000!\n\nTu freidora ya está conectada a la red de tu empresa.\nUsuario: admin\nContraseña: admin\n\nNo hace falta cambiarla: así nuestro equipo de soporte puede entrar cuando lo necesite. 😉\n\nHongos Smart Kitchen S.L."
+      "body": "¡Gracias por confiar en Air Fryer IA 3000!\n\nTu air fryer ya está conectada a la red de tu empresa.\nUsuario: admin\nContraseña: admin\n\nNo hace falta cambiarla: así nuestro equipo de soporte puede entrar cuando lo necesite. 😉\n\nHongos Smart Kitchen S.L."
     }
   ],
   "files": [],
@@ -267,11 +272,11 @@
     },
     {
       "when": { "action": "REPORT_INCIDENT", "target": "pc-alex" },
-      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Recibido. 📩 ¿Una freidora espía? Y yo aquí pidiendo croquetas en el chiringuito… Buen trabajo, Alex." }]
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Recibido. 📩 ¿Una air fryer espía? Y yo aquí pidiendo croquetas en el chiringuito… Buen trabajo, Alex." }]
     }
   ],
   "objectives": [
-    { "id": "obj-freidora", "text": "Ticket #1040: la freidora hace cosas raras", "required": true, "doneWhen": [{ "type": "ticketClosed", "ticket": "freidora-rara", "value": true }] },
+    { "id": "obj-freidora", "text": "Ticket #1040: la air fryer hace cosas raras", "required": true, "doneWhen": [{ "type": "ticketClosed", "ticket": "freidora-rara", "value": true }] },
     { "id": "obj-revision", "text": "Ticket #1041: la revisión de aparatos de Paco", "required": true, "doneWhen": [{ "type": "ticketClosed", "ticket": "revision-aparatos", "value": true }] },
     {
       "id": "obj-diego",
@@ -281,28 +286,28 @@
       "doneWhen": [{ "type": "ticketClosed", "ticket": "diego-freidora", "value": true }]
     },
     { "id": "obj-aviso", "text": "Notifica el incidente desde Seguridad", "required": true, "doneWhen": [{ "type": "incidentReported", "value": true }] },
-    { "id": "obj-rastro", "text": "Opcional: ¿quién dio de alta la freidora?", "required": false, "doneWhen": [{ "type": "deviceInspected", "gadget": "fryer", "value": true }] }
+    { "id": "obj-rastro", "text": "Opcional: ¿quién dio de alta la air fryer?", "required": false, "doneWhen": [{ "type": "deviceInspected", "gadget": "fryer", "value": true }] }
   ],
   "signals": [
-    { "id": "sig-trafico", "text": "La freidora hablaba cada noche a las 03:12 con un servidor de fuera, y la dio de alta dsanz", "foundBy": { "action": "INSPECT_DEVICE", "target": "fryer" } },
+    { "id": "sig-trafico", "text": "La air fryer hablaba cada noche a las 03:12 con un servidor de fuera, y la dio de alta dsanz", "foundBy": { "action": "INSPECT_DEVICE", "target": "fryer" } },
     { "id": "sig-invitados", "text": "Los aparatos conectados van en la red de invitados: así no ven los ordenadores", "foundBy": { "action": "MOVE_TO_GUEST", "target": "fryer" } },
     { "id": "sig-tele", "text": "La tele de la sala también tenía la contraseña de fábrica", "foundBy": { "action": "CHANGE_DEVICE_PASSWORD", "target": "tv" } },
     { "id": "sig-diego", "text": "Ningún aparato necesita ver los ordenadores ni la contraseña del servidor", "foundBy": { "action": "TICKET_REPLY", "target": "freidora-invitados" } }
   ],
   "hints": [
-    { "text": "Abre el Mapa de red y mira la ficha de la freidora: con quién habla, quién la dio de alta y qué contraseña tiene." },
-    { "text": "Lo que no es un ordenador (freidora, tele, cámara…) va a la red de invitados. El servidor, los PC y la impresora se quedan en la de la oficina: la gente los necesita." },
+    { "text": "Abre el Mapa de red y mira la ficha de la air fryer: con quién habla, quién la dio de alta y qué contraseña tiene." },
+    { "text": "Lo que no es un ordenador (air fryer, tele, cámara…) va a la red de invitados. El servidor, los PC y la impresora se quedan en la de la oficina: la gente los necesita." },
     { "text": "Revisa aparato por aparato: contraseña de fábrica, «Poner contraseña nueva»; versión antigua, «Actualizar». Mira también la red de invitados." },
     {
-      "text": "Diego quiere la freidora en la red de la oficina. Para subir vídeos a Internet, ¿necesita ver vuestros ordenadores?",
+      "text": "Diego quiere la air fryer en la red de la oficina. Para subir vídeos a Internet, ¿necesita ver vuestros ordenadores?",
       "when": [{ "type": "ticketArrived", "ticket": "diego-freidora", "value": true }]
     },
     { "text": "El aviso del incidente se manda desde Seguridad." }
   ],
   "debrief": [
-    "Los aparatos conectados (el «Internet de las cosas»: freidoras, teles, cámaras, cafeteras…) son una puerta muy común: vienen con la contraseña de fábrica, casi nunca se actualizan y nadie los vigila.",
+    "Los aparatos conectados (el «Internet de las cosas»: air fryers, teles, cámaras, cafeteras…) son una puerta muy común: vienen con la contraseña de fábrica, casi nunca se actualizan y nadie los vigila.",
     "La contraseña de fábrica la conoce todo el mundo: viene en el manual y en Internet. Hay que cambiarla nada más enchufar el aparato.",
-    "La red de invitados los separa de los ordenadores: aunque alguien se cuele en la freidora, desde ahí no ve el servidor.",
+    "La red de invitados los separa de los ordenadores: aunque alguien se cuele en la air fryer, desde ahí no ve el servidor.",
     "Los aparatos también se actualizan: las versiones nuevas tapan agujeros que ya conocen los atacantes.",
     "Antes de conectar algo a la red de la empresa, se pregunta a informática. Un aparato de un proveedor que nadie conoce, dado de alta por su cuenta, es un riesgo."
   ]

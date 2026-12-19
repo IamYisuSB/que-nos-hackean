@@ -21,12 +21,12 @@ const DIEGO = 45_000;
 const WARN = 90_000;
 const BREACH = 180_000;
 
-describe("caso 15: la freidora conectada", () => {
+describe("caso 15: la air fryer conectada", () => {
   test("es del tomo 3", () => {
     expect(volumeOf(caseData.difficulty)).toBe(3);
   });
 
-  test("ruta correcta: freidora a invitados, contraseñas, actualizaciones, cámara y tele fuera, no a Diego y avisar", () => {
+  test("ruta correcta: air fryer a invitados, contraseñas, actualizaciones, cámara y tele fuera, no a Diego y avisar", () => {
     const actions = run(
       ["INSPECT_DEVICE", "fryer"],
       ["MOVE_TO_GUEST", "fryer"],
@@ -47,11 +47,11 @@ describe("caso 15: la freidora conectada", () => {
     expect(result.ok && result.score).toBe(1200);
   });
 
-  test("al pasar la freidora a invitados, la Croqueta de Boletus se queja en el grupo", () => {
+  test("al pasar la air fryer a invitados, la Croqueta de Boletus se queja en el grupo", () => {
     expect(state(["MOVE_TO_GUEST", "fryer"]).messages.some((m) => m.from === "boletus" && m.group)).toBe(true);
   });
 
-  test("si la freidora sigue en la red de la oficina: avisa, entra en el servidor y, al final, se pierde", () => {
+  test("si la air fryer sigue en la red de la oficina: avisa, entra en el servidor y, al final, se pierde", () => {
     const warned = play(["TICK", undefined, WARN]);
     expect(warned.effects.some((e) => e.type === "NOTIFY" && e.title.includes("Tráfico raro"))).toBe(true);
     const breached = state(["TICK", undefined, BREACH]);
@@ -75,7 +75,7 @@ describe("caso 15: la freidora conectada", () => {
     expect(rejected(play(["CHANGE_DEVICE_PASSWORD", "camera"]).effects, "propia")).toBe(true);
   });
 
-  test("el ticket de la freidora no se cierra a medias", () => {
+  test("el ticket de la air fryer no se cierra a medias", () => {
     const { effects } = play(["MOVE_TO_GUEST", "fryer"], ["CLOSE_TICKET", "freidora-rara"]);
     expect(rejected(effects, "Javi")).toBe(true);
   });
@@ -86,7 +86,7 @@ describe("caso 15: la freidora conectada", () => {
     expect(s.tickets["diego-freidora"]!.closed).toBe(false);
   });
 
-  test("mirar la ficha de la freidora descubre a quien la dio de alta", () => {
+  test("mirar la ficha de la air fryer descubre a quien la dio de alta", () => {
     expect(state(["INSPECT_DEVICE", "fryer"]).signalsFound).toContain("sig-trafico");
   });
 });

@@ -634,7 +634,7 @@ Porque el juego no debe pedir contraseñas, ni de mentira: un jugador podría es
 
 Porque una VPN de verdad va unida a la conexión: si cambias de red, se corta y hay que volver a conectarla. Así el jugador aprende a comprobar la VPN cada vez que cambia de red y no a darla por hecha. Además, el juego no deja activarla en una red que tiene pendiente su página de inicio de sesión, que es lo que pasa en la realidad con los portales de los wifis públicos.
 
-## Nivel 15: La freidora conectada (tomo 3)
+## Nivel 15: La air fryer conectada (tomo 3)
 
 **1. ¿Por qué los aparatos se pueden mover arrastrando y también con un botón?**
 
@@ -642,7 +642,7 @@ Arrastrar es lo natural en un mapa y es lo que pedía el plan del tomo, pero no 
 
 **2. ¿Qué enseña separar la red de la oficina y la de invitados?**
 
-Que no todo lo que tiene wifi debe ver los ordenadores. Si alguien controla la freidora y está en la red de invitados, solo sale a Internet: no llega al servidor. Por eso el juego no castiga que la freidora tenga un fallo, sino que siga en la red de la oficina: ahí es donde entra en el servidor. También hay una trampa al revés: pasar a invitados la impresora o el servidor resta, porque la gente se queda sin poder trabajar.
+Que no todo lo que tiene wifi debe ver los ordenadores. Si alguien controla la air fryer y está en la red de invitados, solo sale a Internet: no llega al servidor. Por eso el juego no castiga que la air fryer tenga un fallo, sino que siga en la red de la oficina: ahí es donde entra en el servidor. También hay una trampa al revés: pasar a invitados la impresora o el servidor resta, porque la gente se queda sin poder trabajar.
 
 **3. ¿Por qué el nivel tiene un correo del fabricante que dice que no cambies la contraseña?**
 

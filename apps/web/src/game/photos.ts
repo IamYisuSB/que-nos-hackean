@@ -1,4 +1,5 @@
 import type { PhotoId } from "@hle/shared";
+import airFryerUrl from "../assets/air-fryer.webp";
 import cartelCafeteriaUrl from "../assets/cartel-cafeteria.webp";
 import croquetasBarUrl from "../assets/croquetas-bar.webp";
 import usbAparcamientoUrl from "../assets/usb-aparcamiento.webp";
@@ -8,4 +9,5 @@ export const PHOTO_URLS: Record<PhotoId, string> = {
   "cartel-cafeteria": cartelCafeteriaUrl,
   "usb-aparcamiento": usbAparcamientoUrl,
   "croquetas-bar": croquetasBarUrl,
+  "air-fryer": airFryerUrl,
 };
