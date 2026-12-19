@@ -363,6 +363,10 @@ El juego se organiza en **tomos**. El tomo 1 son los 6 niveles actuales: acaba c
 - **Recursos ya en `apps/web/src/assets/`:** `tortilla.webp` (la buena; no sale en la portada para que sea sorpresa en el nivel 7), `tortilla-hacker.webp` (cuando se descubre) y `croqueta-tomo2.mp4` (la croqueta de boletus para el «¡HE VUELTO!»). Los dos últimos aún no se usan.
 - Propuesta: que la tortilla sea el hilo de todo el tomo. En los primeros niveles «ayuda» y deja fallos pequeños; en el penúltimo se descubre, y en el último se limpia y llega el «¡HE VUELTO!».
 
+**Tomo 3: Paco se va de vacaciones.** Último tomo de la historia, con más tocar y menos chat: el trabajo llega por una app de Tickets y hay que investigar registros, cuentas, la red y los aparatos. Termina descubriendo a Diego. Hoja de ruta en [docs/TOMO3.md](docs/TOMO3.md).
+
+**Tomo 4 (extra): cambio de bando.** Se abre al acabar el tomo 3: el jugador hace de hacker ético en una auditoría con permiso contra la oficina inventada. Idea en [docs/TOMO4.md](docs/TOMO4.md).
+
 Ideas de casos para los próximos tomos (todo simulado, como siempre):
 
 | Idea | Qué se aprende |
