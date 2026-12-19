@@ -160,6 +160,8 @@ export interface GameState {
   /** Wifi (tomo 3): red a la que está conectado el portátil, la VPN y qué redes se han mirado, usado o denunciado. */
   /** Línea de tiempo (tomo 3): tarjetas puestas en la línea (en orden), descartadas y si ya está resuelta. */
   timeline?: { order: string[]; discarded: string[]; solved: boolean };
+  /** Mensajes que mandó una regla con retraso (`delayMs`) y aún no han llegado. */
+  scheduledMessages?: (Omit<ChatMessage, "at"> & { due: number })[];
   /** Números desconocidos bloqueados en Mensajes (nivel 17). */
   chatsBlocked?: string[];
   /** Mapa de red (tomo 3): en qué red está cada aparato, cuáles tienen contraseña nueva, cuáles se han actualizado y mirado. */

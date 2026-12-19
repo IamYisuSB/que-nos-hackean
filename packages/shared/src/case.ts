@@ -321,6 +321,8 @@ export const effectSchema = z.discriminatedUnion("effect", [
     photo: photoSchema.optional(),
     /** Nota de voz: `text` es su transcripción. */
     voice: z.enum(VOICE_NOTES).optional(),
+    /** Llega pasado este tiempo desde que se dispara (por ejemplo, lo que tarda alguien en contestar). */
+    delayMs: z.number().int().min(0).max(MAX_GAME_MS).optional(),
   }),
   /** La partida se pierde. `reason` sale en el informe: «Caso perdido: …». */
   z.object({ effect: z.literal("LOSE"), reason: shortText }),

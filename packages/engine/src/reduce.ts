@@ -103,6 +103,19 @@ function advanceGroupChat(ctx: Ctx) {
   }
 }
 
+/** Entrega, en orden, los mensajes con retraso a los que ya les toca. */
+function advanceScheduledMessages(ctx: Ctx) {
+  const queue = ctx.s.scheduledMessages;
+  if (!queue) return;
+  while (queue.length > 0) {
+    const i = queue.reduce((best, m, j) => (m.due < queue[best]!.due ? j : best), 0);
+    const m = queue[i]!;
+    if (m.due > ctx.at) return;
+    queue.splice(i, 1);
+    say(ctx, m.from, m.text, m.sticker, m.group ?? false, { photo: m.photo, thread: m.thread, voice: m.voice });
+  }
+}
+
 function advanceWorm(ctx: Ctx) {
   const { c, s, at } = ctx;
   if (!c.worm) return;
@@ -255,6 +268,7 @@ function advanceTime(ctx: Ctx) {
   advanceMfa(ctx);
   advancePrompts(ctx);
   advanceGroupChat(ctx);
+  advanceScheduledMessages(ctx);
   advanceWorm(ctx);
   advanceIntruder(ctx);
   const { c, s, at } = ctx;
@@ -1108,6 +1122,20 @@ function applyEffect(ctx: Ctx, effect: Effect) {
       ctx.effects.push({ type: "NOTIFY", title: effect.title, text: effect.text });
       return;
     case "MESSAGE":
+      if (effect.delayMs) {
+        // Llegará más tarde: se guarda tal cual y lo entrega advanceScheduledMessages.
+        (s.scheduledMessages ??= []).push({
+          due: ctx.at + effect.delayMs,
+          from: effect.from,
+          text: effect.text,
+          ...(effect.sticker ? { sticker: effect.sticker } : {}),
+          ...(effect.group ? { group: true as const } : {}),
+          ...(effect.thread ? { thread: effect.thread } : {}),
+          ...(effect.photo ? { photo: effect.photo.image } : {}),
+          ...(effect.voice ? { voice: effect.voice } : {}),
+        });
+        return;
+      }
       say(ctx, effect.from, effect.text, effect.sticker, effect.group, { photo: effect.photo?.image, thread: effect.thread, voice: effect.voice });
       return;
     case "LOSE":

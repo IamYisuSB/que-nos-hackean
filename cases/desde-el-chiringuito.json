@@ -217,12 +217,13 @@
           "effect": "MESSAGE",
           "from": "paco",
           "group": true,
+          "delayMs": 10000,
           "voice": "paco-real",
           "photo": { "image": "paco-tumbona", "alt": "Paco, sonriente, se hace un selfi en una tumbona bajo una sombrilla, con el mar detrás y una cerveza al lado." },
           "text": "¿Que se me ha caído el móvil al agua? ¡Si lo tengo aquí en la mano! Estoy en la tumbona, mirad la foto. Escuchadme todos: si os llega un audio mío desde otro número, ni caso. Yo no he pedido nada. Álex, no toques mi cuenta."
         },
-        { "effect": "MESSAGE", "from": "lucia", "group": true, "text": "¡Qué miedo! Si me llega a mí, me lo creo. 😳" },
-        { "effect": "MESSAGE", "from": "diego", "group": true, "text": "Pues sí que se parecía la voz, ¿no? 😅" }
+        { "effect": "MESSAGE", "from": "lucia", "group": true, "delayMs": 15000, "text": "¡Qué miedo! Si me llega a mí, me lo creo. 😳" },
+        { "effect": "MESSAGE", "from": "diego", "group": true, "delayMs": 20000, "text": "Pues sí que se parecía la voz, ¿no? 😅" }
       ]
     },
     {

@@ -127,8 +127,13 @@ describe("caso 17: desde el chiringuito", () => {
     expect(s.call?.step).toBe(0);
   });
 
-  test("al colgar a Paco, manda al grupo su audio de verdad con la foto de la tumbona", () => {
-    const s = state(["TICK", undefined, AUDIO], ["CALL", "contact-paco"], ["HANG_UP", "call-paco"]);
+  test("al rato de colgar a Paco, manda al grupo su audio de verdad con la foto de la tumbona", () => {
+    const hungUp = AUDIO + 2000;
+    const now = state(["TICK", undefined, AUDIO], ["CALL", "contact-paco"], ["HANG_UP", "call-paco", hungUp], ["TICK", undefined, hungUp + 9000]);
+    expect(now.messages.some((m) => m.voice === "paco-real")).toBe(false);
+    const s = state(["TICK", undefined, AUDIO], ["CALL", "contact-paco"], ["HANG_UP", "call-paco", hungUp], ["TICK", undefined, hungUp + 21000]);
+    // Paco contesta a los 10 s de colgar; luego Lucía y Diego, cada uno unos 5 s después.
+    expect(s.messages.filter((m) => m.group && m.at > hungUp).map((m) => m.from)).toEqual(["paco", "lucia", "diego"]);
     const real = s.messages.find((m) => m.voice === "paco-real");
     expect(real).toMatchObject({ from: "paco", group: true, photo: "paco-tumbona" });
   });
