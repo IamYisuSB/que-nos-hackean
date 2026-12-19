@@ -1,7 +1,7 @@
 import { type CaseSummary, type RankingLevel, volumeOf } from "@hle/shared";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { AccountsIcon, CroquetaLogo, LockIcon, MailIcon, MfaIcon, PhoneIcon, PrinterIcon, QrIcon, SmsIcon, TortillaGuardIcon, UsbIcon, WormIcon } from "../os/icons.tsx";
+import { AccountsIcon, CroquetaLogo, KeyIcon, LockIcon, MailIcon, MaskIcon, MfaIcon, PhoneIcon, PrinterIcon, QrIcon, SmsIcon, UsbIcon, WormIcon } from "../os/icons.tsx";
 import { BugIcon, CheckIcon, FilmIcon, LockSmallIcon, PlayIcon, RepeatIcon, TrophyIcon, UserIcon, WrenchIcon } from "./lobbyIcons.tsx";
 import type { LevelResult } from "./player.ts";
 import { TOMES, useLobby } from "./useLobby.tsx";
@@ -333,11 +333,11 @@ const LEVEL_ART: Record<string, { background: string; Icon: (props: { className?
   "antivirus-nuevo": { background: "radial-gradient(circle at 50% 40%, oklch(0.55 0.13 80), oklch(0.26 0.05 55))", Icon: SmsIcon },
   "usb-aparcamiento": { background: "radial-gradient(circle at 50% 40%, oklch(0.45 0.03 250), oklch(0.22 0.02 250))", Icon: UsbIcon },
   "qr-cafeteria": { background: "radial-gradient(circle at 50% 40%, oklch(0.50 0.08 55), oklch(0.25 0.04 40))", Icon: QrIcon },
-  "licencia-premium": { background: "repeating-linear-gradient(-45deg, oklch(0.40 0.16 27) 0 16px, oklch(0.30 0.12 27) 16px 32px)", Icon: TortillaGuardIcon },
-  // Nivel 12: la tortilla ya sin disfraz, sobre verde de terminal.
+  "licencia-premium": { background: "repeating-linear-gradient(-45deg, oklch(0.40 0.16 27) 0 16px, oklch(0.30 0.12 27) 16px 32px)", Icon: KeyIcon },
+  // Nivel 12: un antifaz sobre verde de terminal. Sin enseñar quién hay detrás, para no destripar el final.
   "tortilla-al-descubierto": {
     background: "repeating-linear-gradient(0deg, oklch(0.8 0.2 145 / 0.08) 0 2px, transparent 2px 6px), radial-gradient(circle at 50% 40%, oklch(0.40 0.14 148), oklch(0.14 0.04 150))",
-    Icon: (props: { className?: string }) => <TortillaGuardIcon {...props} hacker />,
+    Icon: MaskIcon,
   },
   "eres-tu": { background: "radial-gradient(circle at 50% 40%, oklch(0.45 0.10 20), oklch(0.22 0.05 15))", Icon: MfaIcon },
 };

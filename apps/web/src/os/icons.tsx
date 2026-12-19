@@ -349,6 +349,37 @@ export function ReportIcon({ className }: IconProps) {
   );
 }
 
+/** Llave dorada: la «licencia Premium» del nivel 11. */
+export function KeyIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <g transform="rotate(-40 24 24)">
+        <circle cx="13" cy="24" r="9" fill="oklch(0.80 0.15 85)" stroke="oklch(0.60 0.13 70)" strokeWidth="2" />
+        <circle cx="13" cy="24" r="3.5" fill="oklch(0.30 0.04 60)" />
+        <rect x="21" y="21.5" width="22" height="5" rx="1.5" fill="oklch(0.80 0.15 85)" stroke="oklch(0.60 0.13 70)" strokeWidth="1.5" />
+        <path d="M34 26.5v6h4v-6M40 26.5v4h3v-4" fill="oklch(0.80 0.15 85)" stroke="oklch(0.60 0.13 70)" strokeWidth="1.5" strokeLinejoin="round" />
+      </g>
+    </svg>
+  );
+}
+
+/** Antifaz: alguien que se esconde (nivel 12). No dice quién. */
+export function MaskIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <path
+        d="M4 18c6-4 13-4 20 0 7-4 14-4 20 0 0 9-4 16-11 16-4 0-6-3-9-6-3 3-5 6-9 6-7 0-11-7-11-16z"
+        fill="oklch(0.25 0.03 280)"
+        stroke="oklch(0.75 0.16 300)"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path d="M10 22c2-2 6-2 8 1-2 3-6 3-8-1zM38 22c-2-2-6-2-8 1 2 3 6 3 8-1z" fill="oklch(0.92 0.03 300)" />
+      <path d="M3 18l-2-3M45 18l2-3" stroke="oklch(0.75 0.16 300)" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function LockIcon({ className }: IconProps) {
   return (
     <svg {...base} viewBox="0 0 48 48" className={className}>
