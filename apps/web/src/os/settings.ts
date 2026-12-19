@@ -45,6 +45,9 @@ interface SettingsState {
   /** Ya ha visto el final del tomo 1 (o el del tomo 2): la portada deja repetirlo. */
   finaleSeen: boolean;
   finale2Seen: boolean;
+  /** Ya ha visto (o saltado) la bienvenida de la primera visita. */
+  welcomeSeen: boolean;
+  setWelcomeSeen: () => void;
   setFinaleSeen: (id: FinaleId) => void;
   /** Sonidos del juego: tono de las llamadas y vídeo final. */
   sound: boolean;
@@ -75,6 +78,8 @@ export const useSettings = create<SettingsState>()(
       objectivesFolded: false,
       finaleSeen: false,
       finale2Seen: false,
+      welcomeSeen: false,
+      setWelcomeSeen: () => set({ welcomeSeen: true }),
       setFinaleSeen: (id) => set(id === "croqueta-boletus" ? { finale2Seen: true } : { finaleSeen: true }),
       setSound: (sound) => set({ sound }),
       setObjectivesFolded: (objectivesFolded) => set({ objectivesFolded }),
@@ -87,7 +92,7 @@ export const useSettings = create<SettingsState>()(
     {
       name: "hle-settings",
       version: 1,
-      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, ownerWallpapers: s.ownerWallpapers, notes: s.notes, showExtensions: s.showExtensions, sound: s.sound, objectivesFolded: s.objectivesFolded, finaleSeen: s.finaleSeen, finale2Seen: s.finale2Seen }),
+      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, ownerWallpapers: s.ownerWallpapers, notes: s.notes, showExtensions: s.showExtensions, sound: s.sound, objectivesFolded: s.objectivesFolded, finaleSeen: s.finaleSeen, finale2Seen: s.finale2Seen, welcomeSeen: s.welcomeSeen }),
     },
   ),
 );

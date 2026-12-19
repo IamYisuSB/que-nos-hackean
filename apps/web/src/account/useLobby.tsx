@@ -10,6 +10,7 @@ import { ApiError, api } from "./api.ts";
 import { FeedbackDialog, useFeedbackEnabled } from "./FeedbackDialog.tsx";
 import { NameDialog, RankingDialog, ResetDialog, RestartLevelDialog } from "./PlayerDialogs.tsx";
 import { usePlayer } from "./player.ts";
+import { WelcomeDialog } from "./WelcomeDialog.tsx";
 
 /**
  * Lógica de la portada, sin aspecto: carga los niveles, decide qué tomos están abiertos y cuál es el siguiente nivel,
@@ -41,7 +42,7 @@ export function useLobby() {
   const [busy, setBusy] = useState(false);
   const { name, asked, progress, resetProgress } = usePlayer();
   /** Ventana abierta. En «name», `pendingSlug` es el nivel que se empieza al cerrarla (si se pidió al jugar). */
-  const [dialog, setDialog] = useState<"name" | "ranking" | "reset" | "feedback" | "account" | null>(null);
+  const [dialog, setDialog] = useState<"name" | "ranking" | "reset" | "feedback" | "account" | "welcome" | null>(null);
   const [accountMode, setAccountMode] = useState<AccountMode>("signup");
   /** Nivel que se enseña al abrir el ranking desde su tarjeta (null: el ranking general). */
   const [rankingFocus, setRankingFocus] = useState<string | null>(null);
@@ -153,6 +154,18 @@ export function useLobby() {
   const levels = new Map((data?.overview?.levels ?? []).map((l) => [l.caseSlug, l]));
   const wonCount = (data?.cases ?? []).filter((c) => progress[c.slug]?.won).length;
 
+  // La primera visita (sin nada jugado) empieza con la bienvenida. Al cerrarla, no vuelve a salir sola.
+  const welcomed = useRef(false);
+  useEffect(() => {
+    if (welcomed.current || !data) return;
+    welcomed.current = true;
+    if (!useSettings.getState().welcomeSeen && !anyProgress && !data.active) setDialog("welcome");
+  }, [data, anyProgress]);
+  const closeWelcome = () => {
+    useSettings.getState().setWelcomeSeen();
+    setDialog(null);
+  };
+
   // Al entrar, la portada enseña el tomo del nivel que toca.
   const placed = useRef(false);
   useEffect(() => {
@@ -186,6 +199,20 @@ export function useLobby() {
         focus={rankingFocus}
         me={name}
         progress={progress}
+      />
+      <WelcomeDialog
+        open={dialog === "welcome"}
+        onClose={() => dialog === "welcome" && closeWelcome()}
+        canCreateAccount={account.status === "guest"}
+        onCreateAccount={() => {
+          useSettings.getState().setWelcomeSeen();
+          openAccount("signup");
+        }}
+        playLabel={next ? `Empezar el nivel ${next.difficulty}` : "Empezar a jugar"}
+        onPlay={() => {
+          closeWelcome();
+          if (next) requestPlay(next.slug);
+        }}
       />
       <ResetDialog open={dialog === "reset"} onClose={() => setDialog(null)} onConfirm={resetAll} />
       <FeedbackDialog open={dialog === "feedback"} onClose={() => setDialog(null)} />

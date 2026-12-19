@@ -2,8 +2,8 @@ import { type CaseSummary, volumeOf } from "@hle/shared";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { AccountsIcon, CroquetaLogo, KeyIcon, LockIcon, MailIcon, MaskIcon, MfaIcon, PhoneIcon, PrinterIcon, QrIcon, SmsIcon, UsbIcon, WormIcon } from "../os/icons.tsx";
-import { KOFI_URL } from "../lib/links.ts";
-import { BugIcon, KofiIcon, CheckIcon, LockSmallIcon, PlayIcon, RepeatIcon, TrophyIcon, UserIcon, WrenchIcon } from "./lobbyIcons.tsx";
+import { GITHUB_URL, KOFI_URL, PORTFOLIO_URL } from "../lib/links.ts";
+import { BugIcon, GithubIcon, KofiIcon, PortfolioIcon, CheckIcon, LockSmallIcon, PlayIcon, RepeatIcon, TrophyIcon, UserIcon, WrenchIcon } from "./lobbyIcons.tsx";
 import type { LevelResult } from "./player.ts";
 import { TOMES, useLobby } from "./useLobby.tsx";
 import { GameLogo, WebFrame } from "./WebFrame.tsx";
@@ -213,7 +213,18 @@ export function LobbyScreen() {
                 Empezar todo de cero
               </button>
             </>
-          )}
+          )}{" "}
+          <button type="button" onClick={() => setDialog("welcome")} className="font-semibold underline underline-offset-4 hover:text-foreground">
+            Ver la bienvenida
+          </button>
+          <div className="mt-3 flex items-center justify-center gap-2">
+            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="footer-link" aria-label="GitHub del autor (se abre en otra pestaña)" title="GitHub">
+              <GithubIcon className="size-5" />
+            </a>
+            <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" className="footer-link" aria-label="Porfolio del autor, jesusgs.es (se abre en otra pestaña)" title="Porfolio · jesusgs.es">
+              <PortfolioIcon className="size-5" />
+            </a>
+          </div>
         </footer>
       </div>
     </WebFrame>
