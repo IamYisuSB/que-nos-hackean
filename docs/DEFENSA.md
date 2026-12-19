@@ -545,3 +545,7 @@ Justo eso: que es mentira. Los antivirus falsos meten prisa con alarmas y reloje
 **3. ¿Cómo evitas que el informe de pruebas se gane adivinando?**
 
 Las pruebas falsas se parecen mucho a las buenas: cambian el dominio, el usuario que lo instaló o si las nóminas están borradas o solo escondidas. Para distinguirlas hay que haber mirado la pestaña Red, la cuarentena y Ajustes. Cada prueba falsa resta 50 puntos y una denuncia con menos de 3 buenas también resta, sin decir cuáles fallan. Además, no se puede denunciar hasta que Paco esté frenado y el cobro rechazado.
+
+**4. ¿Explicar dónde denunciar no hace el nivel demasiado fácil?**
+
+No, porque lo difícil no es encontrar el botón, sino distinguir las pruebas buenas de las falsas, y eso el juego nunca lo dice. La denuncia era una mecánica nueva que nadie presentaba, y con el vídeo, la alarma, el cobro y Paco a la vez, la gente se perdía. Ahora Paco la presenta al empezar, los objetivos van por orden de urgencia y, al frenarle, Paco dice dónde denunciar. Además, el chat ya no se queda en una línea cuando hay respuestas que elegir: la conversación tiene un alto mínimo y son las respuestas las que se desplazan.

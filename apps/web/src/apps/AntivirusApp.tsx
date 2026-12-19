@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { toGameTime } from "../game/gameClock.ts";
 import { useGame } from "../game/store.ts";
 import { useOs } from "../os/store.ts";
+import tortillaHackerUrl from "../assets/tortilla-hacker.webp";
 import tortillaUrl from "../assets/tortilla.webp";
 import { TortillaGuardIcon } from "../os/icons.tsx";
 import { RescuePlan, type RescueStep, useSecurityModel } from "./SecurityApp.tsx";
@@ -55,6 +56,8 @@ export function AntivirusApp() {
   const gameTime = (at: number) => clockTime(toGameTime(new Date(startedAt.getTime() + at), caseData.clock, startedAt));
   const scanning = progress !== null;
   const lastScan = [...state.avLog].reverse().find((e) => e.text.startsWith("Análisis"));
+  // Nivel 11: denunciado, TortillaGuard deja de disimular. Cambia de colores, de mascota y de frases.
+  const hacker = state.programDenounced;
   const blocked = state.avScans * av.scan.found + state.avLog.filter((e) => e.text.includes("bloqueada")).length;
   // El contador sube cada vez más deprisa: queda llamativo… y poco creíble.
   const counted = scanning ? Math.round(av.scan.found * progress * progress) : 0;
@@ -66,15 +69,15 @@ export function AntivirusApp() {
   const history = [...av.history.map((h) => ({ time: h.time, text: h.text })), ...state.avLog.map((e) => ({ time: `Hoy ${gameTime(e.at)}`, text: e.text }))].reverse();
 
   return (
-    <div className="tg-app flex h-full flex-col">
+    <div className={`tg-app flex h-full flex-col ${hacker ? "tg-hacker" : ""}`}>
       <header className="flex items-center gap-3 px-5 pt-4 pb-3">
-        <TortillaGuardIcon hacker={state.programDenounced} className="size-12 drop-shadow-[0_4px_12px_oklch(0.8_0.16_80/0.45)]" />
+        <TortillaGuardIcon hacker={hacker} className={`size-12 ${hacker ? "drop-shadow-[0_4px_12px_oklch(0.8_0.2_145/0.5)]" : "drop-shadow-[0_4px_12px_oklch(0.8_0.16_80/0.45)]"}`} />
         <div className="min-w-0 flex-1">
           <p className="text-lg leading-tight font-black tracking-tight">
-            Tortilla<span className={state.programDenounced ? "text-[oklch(0.80_0.17_145)]" : "text-[oklch(0.86_0.15_85)]"}>{state.programDenounced ? "Hacker" : "Guard"}</span>
+            Tortilla<span className={hacker ? "text-[oklch(0.80_0.17_145)]" : "text-[oklch(0.86_0.15_85)]"}>{hacker ? "Hacker" : "Guard"}</span>
           </p>
           <p className="text-[11px] font-semibold tracking-[0.2em] text-[oklch(0.80_0.08_80)] uppercase">
-            {state.programDenounced ? "Ya no hace falta disimular 😈" : "Protección Total+"}
+            {hacker ? "Ya no hace falta disimular 😈" : "Protección Total+"}
           </p>
         </div>
       </header>
@@ -87,7 +90,7 @@ export function AntivirusApp() {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`shrink-0 rounded-full px-3 py-1 font-semibold whitespace-nowrap transition-colors ${tab === id ? "bg-[oklch(0.86_0.15_85)] text-[oklch(0.25_0.05_60)]" : "text-[oklch(0.88_0.04_80)] hover:bg-white/10"} ${guidedTab === id && tab !== id ? "animate-guide-pulse" : ""}`}
+            className={`shrink-0 rounded-full px-3 py-1 font-semibold whitespace-nowrap transition-colors ${tab === id ? (hacker ? "bg-[oklch(0.80_0.20_145)] text-[oklch(0.15_0.04_150)]" : "bg-[oklch(0.86_0.15_85)] text-[oklch(0.25_0.05_60)]") : "text-[oklch(0.88_0.04_80)] hover:bg-white/10"} ${guidedTab === id && tab !== id ? "animate-guide-pulse" : ""}`}
           >
             {TAB_LABELS[id]}
           </button>
@@ -102,8 +105,8 @@ export function AntivirusApp() {
             <svg viewBox="0 0 128 128" className="size-full" aria-hidden="true">
               <defs>
                 <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="oklch(0.94 0.13 95)" />
-                  <stop offset="1" stopColor="oklch(0.70 0.17 55)" />
+                  <stop offset="0" stopColor={hacker ? "oklch(0.90 0.20 145)" : "oklch(0.94 0.13 95)"} />
+                  <stop offset="1" stopColor={hacker ? "oklch(0.55 0.17 150)" : "oklch(0.70 0.17 55)"} />
                 </linearGradient>
               </defs>
               <circle cx="64" cy="64" r="54" fill="none" stroke="oklch(1 0 0 / 0.08)" strokeWidth="12" />
@@ -132,13 +135,20 @@ export function AntivirusApp() {
               )}
             </svg>
             {/* En reposo, la mascota saluda desde el centro del anillo. */}
-            {!scanning && <img src={tortillaUrl} alt="" draggable={false} className="absolute inset-[22%] size-[56%] object-contain drop-shadow-lg" />}
+            {!scanning && <img src={hacker ? tortillaHackerUrl : tortillaUrl} alt="" draggable={false} className="absolute inset-[22%] size-[56%] object-contain drop-shadow-lg" />}
             </div>
             <div className="min-w-0 flex-1" role="status" aria-live="polite">
               {scanning ? (
                 <>
                   <p className="text-xl font-black">Analizando a la velocidad de la luz…</p>
                   <p className="mt-1 text-sm text-[oklch(0.85_0.04_80)]">No toques nada. Nosotros nos encargamos.</p>
+                </>
+              ) : hacker ? (
+                <>
+                  <p className="text-xl font-black">¡Todo mío! 😈</p>
+                  <p className="mt-1 text-sm text-[oklch(0.85_0.04_80)]">
+                    Tu receta de croquetas ya viaja hacia mi servidor. Gracias por instalarme sin preguntar quién me enviaba.
+                  </p>
                 </>
               ) : lastScan ? (
                 <>
@@ -159,15 +169,15 @@ export function AntivirusApp() {
                 onClick={startScan}
                 className="tg-button mt-4 w-full rounded-2xl px-5 py-3 font-black sm:w-auto"
               >
-                {scanning ? "Analizando…" : "Analizar ahora"}
+                {scanning ? "Analizando…" : hacker ? "Analizar… tus secretos 😈" : "Analizar ahora"}
               </button>
             </div>
           </section>
 
           <dl className="grid grid-cols-3 gap-3 text-center">
-            <Stat label="Amenazas bloqueadas" value={blocked.toLocaleString("es-ES")} />
+            <Stat label={hacker ? "Amenazas inventadas" : "Amenazas bloqueadas"} value={(hacker ? Math.max(blocked, av.alarm?.threats ?? av.scan.found) : blocked).toLocaleString("es-ES")} />
             <Stat label="Último análisis" value={lastScan ? `Hoy ${gameTime(lastScan.at)}` : "Nunca"} />
-            <Stat label="Protección" value="Total+ ✨" />
+            <Stat label="Protección" value={hacker ? "Ninguna 💀" : "Total+ ✨"} />
           </dl>
 
           <aside className="tg-surface flex items-start gap-3 rounded-2xl px-4 py-3 text-sm">
@@ -175,8 +185,10 @@ export function AntivirusApp() {
               💡
             </span>
             <p>
-              <strong className="block text-[oklch(0.86_0.15_85)]">Consejo del día</strong>
-              Si TortillaGuard dice que todo está bien… es que todo está bien. No hace falta que mires nada más. 💛
+              <strong className="block text-[oklch(0.86_0.15_85)]">{hacker ? "Consejo del día (este, de verdad)" : "Consejo del día"}</strong>
+              {hacker
+                ? "Un antivirus que llega por correo un sábado, se instala solo y apaga al de verdad no es un antivirus. La próxima vez, pregunta antes. 😈"
+                : "Si TortillaGuard dice que todo está bien… es que todo está bien. No hace falta que mires nada más. 💛"}
             </p>
           </aside>
         </div>
@@ -199,7 +211,7 @@ export function AntivirusApp() {
       )}
 
       <footer className="px-5 pb-3 text-center text-[11px] text-[oklch(0.75_0.04_75)]">
-        {av.vendor} · versión {av.version} · Hecho con cariño 💛
+        {hacker ? "TortillaHacker · versión 6.6.6 «Patata Podrida» · Hecho con malicia 😈" : `${av.vendor} · versión ${av.version} · Hecho con cariño 💛`}
       </footer>
     </div>
   );
@@ -256,7 +268,7 @@ function ThreatsPanel({ scanning, onScan }: { scanning: boolean; onScan: () => v
             </h3>
             {threats.length === 0 ? (
               <p className="mt-1 text-sm text-[oklch(0.85_0.04_80)]">
-                {machine.scanned ? "No hay nada que tengas que ver. ¡Todo jugosito! 💛" : "Todavía no se ha analizado."}
+                {machine.scanned ? (state.programDenounced ? "Nada que ver… salvo yo. 😈" : "No hay nada que tengas que ver. ¡Todo jugosito! 💛") : "Todavía no se ha analizado."}
               </p>
             ) : (
               <ul className="mt-3 space-y-2">

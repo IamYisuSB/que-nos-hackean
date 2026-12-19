@@ -486,6 +486,36 @@ body {
 .tg-button:hover { filter: brightness(1.06); }
 .tg-button:active { transform: translateY(3px); box-shadow: 0 1px 0 oklch(0.55 0.13 55), 0 4px 12px oklch(0.80 0.16 75 / 0.35); }
 .tg-button:disabled { opacity: 0.6; pointer-events: none; }
+/* Nivel 11: denunciado, TortillaGuard se quita el disfraz. Verde de terminal sobre negro. */
+.tg-app.tg-hacker {
+  color: oklch(0.92 0.08 145);
+  background:
+    repeating-linear-gradient(0deg, oklch(0.8 0.2 145 / 0.04) 0 1px, transparent 1px 4px),
+    radial-gradient(120% 70% at 85% -10%, oklch(0.45 0.15 145 / 0.45), transparent 60%),
+    linear-gradient(160deg, oklch(0.18 0.03 150), oklch(0.10 0.02 150));
+}
+.tg-hacker .tg-surface {
+  color: oklch(0.92 0.08 145);
+  background: linear-gradient(160deg, oklch(0.8 0.2 145 / 0.08), oklch(0 0 0 / 0.25));
+  border-color: oklch(0.75 0.2 145 / 0.35);
+  box-shadow: inset 0 1px 0 oklch(0.8 0.2 145 / 0.1), 0 12px 30px oklch(0 0 0 / 0.4);
+}
+.tg-hacker .tg-button {
+  color: oklch(0.15 0.04 150);
+  background: linear-gradient(oklch(0.88 0.2 145), oklch(0.65 0.19 148));
+  box-shadow: 0 4px 0 oklch(0.4 0.12 150), 0 10px 26px oklch(0.75 0.2 145 / 0.3);
+}
+/* Los textos dorados de la app pasan a verde terminal. */
+.tg-hacker :is([class*="text-[oklch(0.7"], [class*="text-[oklch(0.8"]) {
+  color: oklch(0.80 0.15 145);
+}
+.tg-hacker [class*="fill-[oklch("] {
+  fill: oklch(0.85 0.15 145);
+}
+.tg-hacker .font-black,
+.tg-hacker h3 {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
 .tg-ring { transition: stroke-dashoffset 60ms linear; }
 @media (prefers-reduced-motion: reduce) {
   .tg-ring { transition: none; }
