@@ -106,7 +106,7 @@ function BossChat({ caseData, state }: { caseData: CaseData; state: GameState })
 
   return (
     <>
-      <header className="flex items-center gap-3 border-b border-os-border px-4 py-2.5">
+      <header className="flex shrink-0 items-center gap-3 border-b border-os-border px-4 py-2.5">
         <Avatar id={boss.id} name={boss.name} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{boss.name}</p>
@@ -120,7 +120,7 @@ function BossChat({ caseData, state }: { caseData: CaseData; state: GameState })
         {!briefingHere && <li className="text-center text-xs text-os-muted">{boss.name} te ha añadido al grupo «{caseData.groupChat?.name}»</li>}
       </MessageList>
       <QuickReplies caseData={caseData} state={state} group={false} />
-      <footer className="border-t border-os-border p-3">
+      <footer className="shrink-0 border-t border-os-border p-3">
         {!briefingHere ? (
           // El caso transcurre en el grupo: allí están los objetivos y las pistas.
           <button type="button" onClick={() => openChat("group")} className="w-full rounded-lg border border-os-border px-3 py-2 text-sm hover:bg-os-text/10">
@@ -145,7 +145,7 @@ function GroupChat({ caseData, state }: { caseData: CaseData; state: GameState }
 
   return (
     <>
-      <header className="flex items-center gap-3 border-b border-os-border px-4 py-2">
+      <header className="flex shrink-0 items-center gap-3 border-b border-os-border px-4 py-2">
         <p className="min-w-0 flex-1 truncate text-xs text-os-muted">{members.join(", ")} y tú</p>
         {leadsHere && <Points caseData={caseData} state={state} />}
       </header>
@@ -155,7 +155,7 @@ function GroupChat({ caseData, state }: { caseData: CaseData; state: GameState }
         </li>
       </MessageList>
       <QuickReplies caseData={caseData} state={state} group />
-      <footer className="border-t border-os-border p-3">
+      <footer className="shrink-0 border-t border-os-border p-3">
         {leadsHere && !briefingDone && state.status === "playing" ? (
           <BriefingControls />
         ) : leadsHere ? (
@@ -179,7 +179,8 @@ function QuickReplies({ caseData, state, group }: { caseData: CaseData; state: G
   const open = (caseData.chatPrompts ?? []).filter((p) => (p.group ?? false) === group && state.prompts[p.id] && !state.prompts[p.id]!.done && !state.prompts[p.id]!.expired);
   if (open.length === 0) return null;
   return (
-    <section aria-label="Contestar" className="space-y-1.5 border-t border-os-border bg-os-surface-2/60 px-3 py-2.5">
+    // Si no caben todas las respuestas, se desplazan ellas: la conversación nunca se queda en una línea.
+    <section aria-label="Contestar" className="min-h-0 space-y-1.5 overflow-y-auto overscroll-contain border-t border-os-border bg-os-surface-2/60 px-3 py-2.5">
       <p className="text-xs font-semibold text-os-muted">💬 Contesta:</p>
       {open.flatMap((p) =>
         shuffled(p.replies)
@@ -231,7 +232,7 @@ function MessageList({ caseData, state, group, children }: { caseData: CaseData;
 
   return (
     // `relative`: los textos sr-only son absolutos; sin esto se salen de la lista y la ventana se puede bajar de más.
-    <ol className="relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4" aria-label="Conversación" aria-live="polite">
+    <ol className="relative flex min-h-28 flex-1 flex-col gap-2 overflow-y-auto p-4" aria-label="Conversación" aria-live="polite">
       {children}
       {briefing.map((line, i) => (
         // El sticker llega cuando quien habla termina de escribir.
