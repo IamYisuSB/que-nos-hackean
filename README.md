@@ -140,7 +140,7 @@ Los nombres, empresas, dominios (`.example`) y direcciones IP son inventados o d
 
 ## 🙏 Créditos de terceros
 
-- **Vídeo del nivel 11:** «[OIIAOIIA (EXTENDED) Reupload*](https://www.youtube.com/watch?v=kqH2HjArurQ)», de Handsome Pol (YouTube). Se usa su primer minuto, recodificado para suavizar los destellos. La marca de agua del vídeo es de su publicación original en Bilibili.
+- **Vídeo del nivel 11:** «[OIIAOIIA (EXTENDED) Reupload*](https://www.youtube.com/watch?v=kqH2HjArurQ)», de Handsome Pol (YouTube). Se usan sus primeros 31 segundos, recodificados para suavizar los destellos. La marca de agua del vídeo es de su publicación original en Bilibili.
 - El resto (personajes, empresa, casos, iconos y sonidos generados en el navegador) es propio o está hecho con IA para este proyecto.
 
 <div align="center">

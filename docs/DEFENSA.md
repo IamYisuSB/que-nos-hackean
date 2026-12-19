@@ -549,3 +549,17 @@ Las pruebas falsas se parecen mucho a las buenas: cambian el dominio, el usuario
 **4. ¿Explicar dónde denunciar no hace el nivel demasiado fácil?**
 
 No, porque lo difícil no es encontrar el botón, sino distinguir las pruebas buenas de las falsas, y eso el juego nunca lo dice. La denuncia era una mecánica nueva que nadie presentaba, y con el vídeo, la alarma, el cobro y Paco a la vez, la gente se perdía. Ahora Paco la presenta al empezar, los objetivos van por orden de urgencia y, al frenarle, Paco dice dónde denunciar. Además, el chat ya no se queda en una línea cuando hay respuestas que elegir: la conversación tiene un alto mínimo y son las respuestas las que se desplazan.
+
+## Nivel 12: La tortilla al descubierto
+
+**1. ¿Qué es la doble extorsión y por qué no basta con tener copias?**
+
+El atacante cifra los archivos y, además, se lleva una copia antes de cifrar. Las copias de seguridad devuelven los archivos, pero no deshacen el robo: la información sigue en sus manos. Por eso el nivel no se gana con restaurar. Hay que avisar del incidente y también de la fuga de datos, que en la vida real se comunica a la autoridad de protección de datos y a las personas afectadas. Pagar tampoco sirve: no hay forma de comprobar que borra su copia, y suele pedir más.
+
+**2. ¿Cómo se esconde la app Seguridad sin que el juego haga trampas?**
+
+El programa existe siempre, pero apagado y con otro nombre: «Optimizador Croquetil». Su ventana no hace nada y dice «Estado del servicio: detenido». La pista está donde estaría en un PC de verdad: en Ajustes → Programas instalados, su fabricante es CroquetOS Security. Todos los programas apagados tienen el botón «Activar», para que el botón no delate cuál es; la nube caducada lo rechaza y explica por qué. Todo son datos del caso (`disguise`, `app`), no código especial para este nivel.
+
+**3. ¿El enlace a Ko-fi del final no rompe la regla de no salir del navegador simulado?**
+
+No. Esa regla es para los enlaces de dentro del juego, como los de los correos, que nunca salen del PC simulado. El Ko-fi está en los créditos, fuera de la simulación: es un enlace normal del autor, que solo se abre si el jugador lo pulsa, en otra pestaña y con `rel="noopener noreferrer"`. El juego no manda nada ni guarda nada al pulsarlo.

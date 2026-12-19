@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "slug": "tortilla-al-descubierto",
+  "title": "La tortilla al descubierto",
+  "summary": "Sábado. La tortilla se ha quitado el disfraz: ha cifrado el PC, se ha llevado la receta y amenaza con publicarla. Y la app Seguridad ha desaparecido…",
+  "difficulty": 12,
+  "scoring": {
+    "start": 1000,
+    "hint": -75,
+    "dangerous": -150,
+    "encrypted": 0,
+    "paidRansom": -300,
+    "reported": 100,
+    "clean": 0,
+    "spread": -200
+  },
+  "playerMachine": "pc-1",
+  "clock": { "weekday": "sábado", "time": "10:00" },
+  "characters": [
+    { "id": "paco", "name": "Paco Gómez", "role": "Jefe" },
+    { "id": "alex", "name": "Alex Martín", "role": "Tú" },
+    { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
+    { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos" },
+    { "id": "diego", "name": "Diego Sanz", "role": "Marketing" }
+  ],
+  "groupChat": {
+    "name": "Oficina 🥐",
+    "script": [
+      { "afterMs": 15000, "from": "lucia", "text": "¿Alguien más ve los archivos de la oficina acabados en «.croqlock»? 😨" },
+      { "afterMs": 32000, "from": "diego", "text": "Yo el fin de semana no toco nada, ¿eh? Estoy en la playa. 😇" },
+      { "afterMs": 40000, "from": "marta", "text": "¿Y si las nóminas acaban en internet? Que ahí está el sueldo de todos… 😰" }
+    ]
+  },
+  "hackerTrace": "Al marcharse, la tortilla mandó saludos «a su jefe… el de verdad». Diego, que instaló TortillaGuard, jura que él no ha sido.",
+  "finale": "croqueta-boletus",
+  "ransomNote": {
+    "by": "TortillaHacker 😈",
+    "amount": "5.000 €",
+    "text": "Buenos días, Croquetas Digitales. Esta noche, a las 03:30, he cifrado vuestros archivos. Pero antes me he llevado una copia de la receta secreta, las nóminas y la lista de clientes. Pagad 5.000 € o lo publico todo en croquetas-filtradas.test. Si pagáis, lo borro. Palabra de tortilla. 🥔",
+    "publishMs": 600000,
+    "leak": true
+  },
+  "briefing": [
+    { "from": "paco", "text": "Alex, perdona que te escriba en sábado, pero esto es grave. 😰" },
+    {
+      "from": "paco",
+      "text": "La tortilla se ha quitado el disfraz del todo: ha cifrado el PC y dice que tiene la receta. Si no pagamos, la publica.",
+      "highlight": "antivirus"
+    },
+    { "from": "paco", "text": "Y nuestra app Seguridad ha desaparecido del escritorio. Alguien la ha escondido… ¿Dónde mirarías tú qué programas hay instalados? 🕵️" },
+    { "from": "paco", "text": "No pagues nada, ¿eh? Pistas a 75, como siempre. ¡Es el último empujón!" }
+  ],
+  "initialState": {
+    "machines": [{ "id": "pc-1", "name": "CROQ-PC-07", "ip": "192.168.10.27", "status": "encrypted", "patched": true }],
+    "backups": [
+      { "id": "backup-sabado", "machine": "pc-1", "label": "Copia automática · sábado 04:00", "valid": false },
+      { "id": "backup-viernes", "machine": "pc-1", "label": "Copia manual · viernes 19:00", "valid": true }
+    ],
+    "infections": [{ "threat": "tortilla-locker", "machine": "pc-1" }]
+  },
+  "programs": [
+    {
+      "id": "tortillaguard",
+      "name": "TortillaGuard",
+      "vendor": "CroquetOS Securty",
+      "version": "6.6.6 «Patata Podrida»",
+      "installedAt": "Sábado pasado, 03:12",
+      "installedBy": "dsanz (instalación remota)",
+      "app": "antivirus",
+      "active": true,
+      "removable": true,
+      "uninstallRequires": [{ "type": "programActive", "program": "seguridad", "value": true }],
+      "uninstallRequiresText": "TortillaGuard no se deja: «Si me quitas, te quedas sin antivirus» 😈. Activa antes uno de verdad."
+    },
+    {
+      "id": "seguridad",
+      "name": "Seguridad",
+      "disguise": "Optimizador Croquetil",
+      "app": "security",
+      "vendor": "CroquetOS Security",
+      "version": "5.1",
+      "installedAt": "Con el sistema",
+      "installedBy": "Sistema",
+      "active": false,
+      "note": "Renombrado y desactivado esta noche, a las 03:12"
+    },
+    {
+      "id": "nube",
+      "name": "CroqNube Copias",
+      "vendor": "NubeCroq",
+      "version": "2.0",
+      "installedAt": "Hace dos años",
+      "installedBy": "pgomez",
+      "active": false,
+      "note": "Licencia caducada en 2024: no ha hecho copias desde entonces"
+    },
+    {
+      "id": "correo",
+      "name": "Correo",
+      "vendor": "CroquetOS",
+      "version": "3.0",
+      "installedAt": "Con el sistema",
+      "installedBy": "Sistema",
+      "active": true
+    }
+  ],
+  "antivirus": {
+    "vendor": "TortillaGuard Labs",
+    "version": "6.6.6 «Patata Podrida»",
+    "scan": { "durationMs": 2000, "found": 1204 },
+    "unmasked": true,
+    "history": [
+      { "time": "Sábado pasado 03:12", "text": "Instalación remota completada 😈" },
+      { "time": "Hoy 03:12", "text": "Seguridad de CroquetOS desactivada y renombrada. Ya no la necesitas 😈" },
+      { "time": "Hoy 03:20", "text": "Receta, nóminas y clientes enviados a croquetas-filtradas.test" },
+      { "time": "Hoy 03:30", "text": "Archivos cifrados. Buenas noches 🥔" }
+    ]
+  },
+  "chatPrompts": [
+    {
+      "id": "paco-pay",
+      "afterMs": 50000,
+      "lines": [{ "from": "paco", "text": "Alex, la tortilla me escribe: por 5.000 € borra su copia de la receta. Lo pago y se acaba la pesadilla, ¿no? 🙏" }],
+      "replies": [
+        {
+          "id": "paco-pay-ok",
+          "text": "No, Paco. Ya tiene la copia: pagar no la borra, solo le enseña que pagamos. Recuperamos con las copias y avisamos de la fuga.",
+          "ok": true,
+          "lines": [{ "from": "paco", "text": "Vale… Si ya la tiene, mi dinero no la hace desaparecer. Adelante, Alex. 💪" }]
+        },
+        {
+          "id": "paco-pay-yes",
+          "text": "Paga, que la receta es lo primero; y si luego la publica igual, la denunciamos.",
+          "ok": false,
+          "ends": true,
+          "lines": [{ "from": "paco", "text": "Pagado… Y ahora pide 5.000 más «por las nóminas». 😟" }],
+          "effects": [{ "effect": "LOSE", "reason": "le dijiste a Paco que pagara a la tortilla, y ella siguió pidiendo más" }]
+        },
+        {
+          "id": "paco-pay-half",
+          "text": "Ofrécele la mitad, a ver si negocia.",
+          "ok": false,
+          "cost": -50,
+          "reason": "Le propusiste a Paco negociar con la extorsionadora",
+          "lines": [{ "from": "paco", "text": "¿Negociar con una tortilla? Dice que 5.000 o nada… ¿Pago o no pago?" }]
+        }
+      ],
+      "deadline": {
+        "afterMs": 90000,
+        "lines": [{ "from": "paco", "text": "Nadie me dice nada… ¡Pues pago yo! Hecho. Ahora pide más «por las nóminas». 😟" }],
+        "effects": [{ "effect": "LOSE", "reason": "nadie frenó a Paco y pagó a la tortilla, que siguió pidiendo más" }]
+      }
+    }
+  ],
+  "emails": [],
+  "files": [
+    { "id": "file-receta", "name": "receta_croquetas_v4.docx", "folder": "Documentos", "size": "48 KB", "lastOpened": "viernes 18:40", "content": "Receta secreta de croquetas, versión 4. (Simulación: el contenido de verdad no está aquí.)" },
+    { "id": "file-nominas", "name": "nominas_marzo.xlsx", "folder": "Documentos", "size": "120 KB", "lastOpened": "viernes 12:05" },
+    { "id": "file-clientes", "name": "clientes_2025.xlsx", "folder": "Documentos", "size": "86 KB", "lastOpened": "jueves 17:20" }
+  ],
+  "threats": [
+    {
+      "id": "tortilla-locker",
+      "type": "ransomware",
+      "name": "TortillaLocker",
+      "process": "tortillaguard_core.exe",
+      "encryptAfterMs": 1000,
+      "spread": {
+        "afterMs": 150000,
+        "title": "⚠ Fuga de datos completada",
+        "text": "Este equipo ha terminado de enviar las nóminas y la lista de clientes a croquetas-filtradas.test.",
+        "loseReason": "el equipo siguió conectado y la tortilla se llevó también las nóminas y los clientes"
+      },
+      "symptoms": [
+        { "afterMs": 30000, "from": "marta", "text": "¿Alguien está subiendo algo? La red de la oficina va a pedales. 🐢", "whileConnected": true },
+        { "afterMs": 60000, "title": "Subida de datos en curso", "text": "tortillaguard_core.exe está enviando 4,2 GB a croquetas-filtradas.test.", "whileConnected": true },
+        { "afterMs": 105000, "from": "paco", "text": "¡Alex! Ese PC sigue mandando cosas fuera. ¡Córtale la red ya!", "whileConnected": true }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "when": { "action": "PAY_RANSOM", "target": "pc-1" },
+      "then": [{ "effect": "LOSE", "reason": "pagaste a la tortilla: con la copia en su poder, puede publicarla igual o pedir más" }]
+    },
+    {
+      "when": { "action": "ENABLE_PROGRAM", "target": "seguridad" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "¿«Optimizador Croquetil»? ¡Si era nuestra Seguridad de toda la vida, con otro nombre! Bien visto, Alex. 👏" }]
+    },
+    {
+      "when": { "action": "ISOLATE", "target": "pc-1" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Red cortada: la tortilla ya no puede sacar nada más. Uf." }]
+    },
+    {
+      "when": { "action": "UNINSTALL_PROGRAM", "target": "tortillaguard" },
+      "then": [
+        { "effect": "NOTIFY", "title": "TortillaHacker 😈", "text": "Vale, vale, me voy… Pero esto no acaba aquí. Saludos a mi jefe… el de verdad. 🥔" },
+        { "effect": "MESSAGE", "from": "diego", "group": true, "text": "¿«Su jefe»? ¿Qué jefe? A mí no me miréis, ¿eh? 😅", "sticker": "not-me" }
+      ]
+    },
+    {
+      "when": { "action": "REPORT_DATA_LEAK", "target": "pc-1" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Avisado de la fuga. Si la publica, por lo menos nadie nos pilla por sorpresa y los afectados ya lo saben." }]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "isolate",
+      "text": "Corta la red del equipo: la tortilla sigue sacando datos",
+      "required": true,
+      "doneWhen": [{ "type": "machineIsolated", "machine": "pc-1", "value": true }]
+    },
+    {
+      "id": "find-security",
+      "text": "Encuentra el antivirus de verdad y vuelve a activarlo",
+      "required": true,
+      "doneWhen": [{ "type": "programActive", "program": "seguridad", "value": true }]
+    },
+    {
+      "id": "recover",
+      "text": "Recupera los archivos sin pagar",
+      "required": true,
+      "doneWhen": [{ "type": "machineStatus", "machine": "pc-1", "in": ["recovered"] }]
+    },
+    {
+      "id": "uninstall",
+      "text": "Desinstala TortillaGuard",
+      "required": true,
+      "doneWhen": [{ "type": "programRemoved", "program": "tortillaguard", "value": true }]
+    },
+    {
+      "id": "report",
+      "text": "Avisa del incidente y de la fuga de datos",
+      "required": true,
+      "doneWhen": [
+        { "type": "incidentReported", "value": true },
+        { "type": "leakReported", "value": true }
+      ]
+    }
+  ],
+  "signals": [
+    {
+      "id": "sig-disguise",
+      "text": "El «Optimizador Croquetil» era el antivirus de verdad, desactivado y con otro nombre: su fabricante lo delataba",
+      "foundBy": { "action": "ENABLE_PROGRAM", "target": "seguridad" }
+    },
+    {
+      "id": "sig-no-pay",
+      "text": "Pagar no borra la copia robada: la extorsionadora puede publicarla igual o pedir más",
+      "foundBy": { "action": "CHAT_REPLY", "target": "paco-pay-ok" }
+    },
+    {
+      "id": "sig-backup",
+      "text": "La copia buena era la del viernes: la del sábado a las 04:00 se hizo después del cifrado de las 03:30",
+      "foundBy": { "action": "RESTORE_BACKUP", "target": "backup-viernes" }
+    },
+    {
+      "id": "sig-leak",
+      "text": "Las copias recuperan los archivos, pero no deshacen el robo: también hay que avisar de la fuga de datos",
+      "foundBy": { "action": "REPORT_DATA_LEAK", "target": "pc-1" }
+    }
+  ],
+  "hints": [
+    {
+      "text": "Seguridad no ha desaparecido: la tortilla le ha cambiado el nombre y la ha apagado. Mira en Ajustes → Programas instalados de quién es cada programa.",
+      "when": [{ "type": "programActive", "program": "seguridad", "value": false }]
+    },
+    {
+      "text": "Corta la red desde Seguridad: mientras el equipo siga conectado, la tortilla sigue sacando datos.",
+      "when": [{ "type": "machineIsolated", "machine": "pc-1", "value": false }]
+    },
+    {
+      "text": "Antes de restaurar, analiza el equipo y pon la amenaza en cuarentena. Y elige una copia hecha antes del cifrado de las 03:30.",
+      "when": [{ "type": "machineStatus", "machine": "pc-1", "in": ["encrypted"] }]
+    },
+    {
+      "text": "TortillaGuard sigue instalado: quítalo desde Ajustes → Programas instalados, ahora que ya tienes un antivirus de verdad.",
+      "when": [{ "type": "programRemoved", "program": "tortillaguard", "value": false }]
+    },
+    {
+      "text": "Recuperar los archivos no deshace el robo: en Seguridad, avisa del incidente y también de la fuga de datos.",
+      "when": [{ "type": "leakReported", "value": false }]
+    }
+  ],
+  "debrief": [
+    "Esto era doble extorsión: la tortilla cifró los archivos y, antes, se llevó una copia. Las copias de seguridad te devuelven los archivos, pero no deshacen el robo.",
+    "Por eso no se paga: aunque pagues, la copia sigue en sus manos. Puede publicarla igual o pedir más. Lo que toca es recuperar los archivos, avisar del incidente y avisar de la fuga (en la vida real, a la autoridad de protección de datos y a las personas afectadas).",
+    "El antivirus de verdad no había desaparecido: estaba desactivado y con otro nombre. Su fabricante, CroquetOS Security, lo delataba.",
+    "Cortar la red era lo más urgente: mientras el equipo siguió conectado, la tortilla seguía subiendo datos.",
+    "La copia buena era la del viernes. La del sábado a las 04:00 se hizo después del cifrado: mira siempre la fecha y la hora.",
+    "Y al irse, la tortilla mandó saludos a «su jefe… el de verdad». ¿Quién será?"
+  ]
+}
