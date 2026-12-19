@@ -74,6 +74,7 @@
           "id": "movil-bien",
           "text": "Sí pasa: aprobaste la entrada de otra persona. Un aviso que no has pedido se rechaza y se avisa a informática. Te bloqueo la cuenta, te la devuelvo con contraseña nueva y lo hablamos con Paco.",
           "ok": true,
+          "effects": [{ "effect": "COMPLETE_OBJECTIVE", "objective": "obj-rastro" }],
           "answer": "Vale, vale… Pero que conste que yo estaba durmiendo, ¿eh? Yo no he sido. 😇"
         }
       ]
@@ -154,6 +155,7 @@
   "files": [],
   "threats": [],
   "rules": [
+    { "when": { "action": "FLAG_EVENT", "target": "e-mfa" }, "then": [{ "effect": "COMPLETE_OBJECTIVE", "objective": "obj-rastro" }] },
     {
       "when": { "action": "BLOCK_ACCOUNT", "target": "soporte2" },
       "then": [
@@ -191,12 +193,12 @@
       "doneWhen": [{ "type": "ticketClosed", "ticket": "diego-movil", "value": true }]
     },
     { "id": "obj-aviso", "text": "Notifica el incidente desde Seguridad", "required": true, "doneWhen": [{ "type": "incidentReported", "value": true }] },
-    { "id": "obj-rastro", "text": "Opcional: ¿desde dónde se aprobó la entrada?", "required": false, "doneWhen": [{ "type": "eventFlagged", "event": "e-mfa", "value": true }] }
+    { "id": "obj-rastro", "text": "Opcional: ¿desde dónde se aprobó la entrada?", "required": false }
   ],
   "signals": [
     { "id": "sig-entrada", "text": "Entraron por la VPN con la cuenta de dsanz desde 203.0.113.80", "foundBy": { "action": "BLOCK_ADDRESS", "target": "hongos" } },
     { "id": "sig-soporte2", "text": "Crearon una cuenta nueva de administrador para moverse sin usar la de Diego", "foundBy": { "action": "BLOCK_ACCOUNT", "target": "soporte2" } },
-    { "id": "sig-movil", "text": "La entrada se aprobó desde el móvil de Diego, a las 03:12", "foundBy": { "action": "FLAG_EVENT", "target": "e-mfa" } },
+    { "id": "sig-movil", "text": "La entrada se aprobó desde el móvil de Diego, a las 03:12", "foundBy": { "action": "TICKET_REPLY", "target": "movil-bien" } },
     { "id": "sig-aviso", "text": "Un aviso de verificación que no has pedido se rechaza", "foundBy": { "action": "TICKET_REPLY", "target": "movil-bien" } }
   ],
   "hints": [

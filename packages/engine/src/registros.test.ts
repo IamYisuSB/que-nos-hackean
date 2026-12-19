@@ -54,6 +54,15 @@ describe("caso 16: los registros no mienten", () => {
     expect(result.ok && result.score).toBe(1200);
   });
 
+  test("el rastro del móvil cuenta marcando el evento o contestando bien a Diego", () => {
+    const flagged = state(["FLAG_EVENT", "e-mfa"], ["TICK"]);
+    expect(flagged.objectivesDone).toContain("obj-rastro");
+    const chat = state(["TICK", undefined, DIEGO], ["TICKET_REPLY", "movil-bien"], ["TICK"]);
+    expect(chat.objectivesDone).toContain("obj-rastro");
+    expect(chat.signalsFound).toContain("sig-movil");
+    expect(state(["TICK", undefined, DIEGO]).objectivesDone).not.toContain("obj-rastro");
+  });
+
   test("las tarjetas de la intrusión están en el registro en el mismo orden que su paso", () => {
     const events = siemEvents(caseData, state(["TICK"]));
     const at = (id: string) => events.find((e) => e.id === id)!.atMs;
