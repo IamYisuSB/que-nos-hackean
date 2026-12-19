@@ -53,7 +53,7 @@ function FinaleQuemada({ closeLabel, onClose }: { closeLabel: string; onClose: (
         preload="auto"
         onEnded={() => setPhase("end")}
         onError={() => setPhase("end")}
-        aria-label="La croqueta hacker ve un error en su portátil, se llena de chispas y explota. Solo queda una mancha con los ojos en cruz."
+        aria-label="La croqueta hacker, negra por su relleno de tinta de calamar, ve un error en su portátil, se llena de chispas y explota. Solo queda una mancha con los ojos en cruz."
         className={`absolute inset-0 size-full object-contain transition-opacity duration-700 ${phase === "playing" ? "" : "opacity-30"}`}
       />
 
@@ -85,6 +85,7 @@ function FinaleQuemada({ closeLabel, onClose }: { closeLabel: string; onClose: (
           <p className="text-balance text-white/85">
             No la ha vencido un superordenador. La has vencido tú: mirando bien los correos, guardando copias, actualizando los equipos y llamando antes de pagar.
           </p>
+          <p className="text-balance text-white/85">Era una croqueta de tinta de calamar: por eso era negra y todos la llamaban «Croqueta Quemada». Ahora sí que lo está. 🦑🔥</p>
           <p className="font-semibold">La receta secreta está a salvo. 🥐</p>
           <div className="flex flex-col items-center gap-3 pt-2">
             <button type="button" autoFocus onClick={onClose} className="play-button">

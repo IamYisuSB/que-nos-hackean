@@ -163,17 +163,20 @@ function DesktopIcon({ appId, selected, onSelect }: { appId: AppId; selected: bo
   );
 }
 
-/** Cuando salta la alarma de TortillaGuard, su ventana se abre sola, como hace el scareware de verdad. */
-/** Nivel 12: al desinstalar TortillaGuard, su ventana se cierra (y su icono ya no sale). */
+/** Nivel 12: al desinstalar TortillaGuard, su ventana se cierra (y su icono ya no sale); al recuperar los archivos, se va la nota de rescate. */
 function useCloseRemovedApps() {
   const visible = useGame((g) => desktopApps(g.caseData, g.state).join(","));
+  const recovered = useGame((g) => g.caseData?.ransomNote !== undefined && g.state?.machines[g.caseData.playerMachine]?.status === "recovered");
   useEffect(() => {
     const os = useOs.getState();
     for (const win of os.wm.windows) {
       if (win.appId === "antivirus" && !visible.split(",").includes("antivirus")) os.closeWindow(win.id);
+      if (win.appId === "ransom" && recovered) os.closeWindow(win.id);
     }
-  }, [visible]);
+  }, [visible, recovered]);
 }
+
+/** Cuando salta la alarma de TortillaGuard, su ventana se abre sola, como hace el scareware de verdad. */
 
 function useAlarmOpensAntivirus() {
   const alarmOn = useAlarmOn();

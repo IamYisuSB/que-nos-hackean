@@ -5,6 +5,7 @@ import { Avatar } from "../game/Avatar.tsx";
 import { Sticker } from "../game/Sticker.tsx";
 import { shuffled } from "../game/shuffle.ts";
 import { useGame } from "../game/store.ts";
+import { villainStyle } from "../game/villains.ts";
 import { useSettings } from "../os/settings.ts";
 import { TypedText } from "../game/TypedText.tsx";
 import { QrPhoto } from "./QrPhoto.tsx";
@@ -444,16 +445,17 @@ function Bubble({
 }) {
   // Lo que escribe el jugador va a la derecha y en verde, en el grupo y en el chat privado.
   const mine = id === PLAYER;
+  const villain = villainStyle(id);
   return (
     <li className={`flex max-w-[90%] gap-2 ${mine ? "self-end" : "self-start"}`}>
       {group && !mine && <Avatar id={id} name={name} className="size-8 text-xs" />}
       <div className="min-w-0">
         <div
           className={`animate-pop-in w-fit whitespace-pre-line rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
-            mine ? "rounded-tr-sm bg-os-accent/25" : "rounded-tl-sm bg-os-surface-2"
+            mine ? "rounded-tr-sm bg-os-accent/25" : `rounded-tl-sm ${villain?.bubble ?? "bg-os-surface-2"}`
           }`}
         >
-          <span className={showName ? `block text-xs font-semibold ${id === "hacker" ? "text-os-danger" : "text-os-muted"}` : "sr-only"}>{name}: </span>
+          <span className={showName ? (villain ? `block text-sm font-black tracking-wide uppercase ${villain.name}` : "block text-xs font-semibold text-os-muted") : "sr-only"}>{name}: </span>
           {children}
         </div>
         {sticker && <Sticker id={sticker} className="sticker-in mt-2 w-44" />}

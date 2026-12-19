@@ -2,6 +2,7 @@ import alexUrl from "../assets/alex.webp";
 import boletusUrl from "../assets/croqueta-boletus.webp";
 import diegoUrl from "../assets/diego.webp";
 import hackerUrl from "../assets/favicon.png";
+import { villainStyle } from "./villains.ts";
 import luciaUrl from "../assets/lucia.webp";
 import martaUrl from "../assets/marta.webp";
 import pacoUrl from "../assets/paco.webp";
@@ -19,7 +20,7 @@ const initials = (name: string) =>
 
 export function Avatar({ id, name, className = "size-12" }: { id: string; name: string; className?: string }) {
   const photo = PHOTOS[id];
-  if (photo) return <img src={photo} alt="" draggable={false} className={`shrink-0 rounded-full object-cover ring-2 ring-os-accent/60 ${className}`} />;
+  if (photo) return <img src={photo} alt="" draggable={false} className={`shrink-0 rounded-full object-cover ring-2 ${villainStyle(id)?.ring ?? "ring-os-accent/60"} ${className}`} />;
   return (
     <div className={`grid shrink-0 place-items-center rounded-full bg-os-accent font-bold text-os-accent-fg ${className}`} aria-hidden="true">
       {initials(name)}

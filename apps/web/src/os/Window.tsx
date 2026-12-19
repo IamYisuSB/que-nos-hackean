@@ -1,12 +1,29 @@
-import { type KeyboardEvent, type PointerEvent, useEffect, useRef } from "react";
+import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { APP_REGISTRY } from "../apps/registry.tsx";
-import { useGame } from "../game/store.ts";
+import { useGame, usePlayerMachine } from "../game/store.ts";
 import { useAppTitle } from "../game/programs.ts";
 import { CloseIcon, MaximizeIcon, MinimizeIcon } from "./icons.tsx";
 import { useOs } from "./store.ts";
 import type { WindowState } from "./windowManager.ts";
 
 const KEYBOARD_MOVE_STEP = 24;
+
+/** Lo que contesta la nota de rescate del nivel 12 cuando intentas cerrarla. */
+const RANSOM_STUCK = [
+  "No puedes cerrarme: tus archivos siguen cifrados. 😈",
+  "Cerrar la nota no descifra nada. Si quieres librarte de mí, recupera tus archivos.",
+  "Sigue intentándolo… 🥔",
+];
+
+/**
+ * La nota de rescate del nivel 12 no se deja cerrar mientras el PC siga cifrado (sí minimizar).
+ * Es solo la ventana del PC simulado: el botón para salir del juego sigue a la vista.
+ */
+function useStubbornRansom(appId: string) {
+  const status = usePlayerMachine()?.status;
+  const hasNote = useGame((g) => g.caseData?.ransomNote !== undefined);
+  return appId === "ransom" && hasNote && status === "encrypted";
+}
 
 export const windowDomId = (id: string) => `window-${id}`;
 
@@ -23,6 +40,8 @@ export function Window({ win, isMobile }: { win: WindowState; isMobile: boolean 
   const meta = { title: useAppTitle(win.appId) };
   const { Icon, Component } = APP_REGISTRY[win.appId];
   const fullscreen = isMobile || win.maximized;
+  const stubborn = useStubbornRansom(win.appId);
+  const [stuck, setStuck] = useState(0);
 
   // Al abrirse, la ventana recibe el foco del teclado y deja de estar señalada por el jefe.
   useEffect(() => {
@@ -93,11 +112,16 @@ export function Window({ win, isMobile }: { win: WindowState; isMobile: boolean 
               <MaximizeIcon className="size-4" restore={win.maximized} />
             </TitleButton>
           )}
-          <TitleButton label={`Cerrar ${meta.title}`} onClick={() => closeWindow(win.id)} danger>
+          <TitleButton label={`Cerrar ${meta.title}`} onClick={() => (stubborn ? setStuck((n) => n + 1) : closeWindow(win.id))} danger>
             <CloseIcon className="size-4" />
           </TitleButton>
         </div>
       </div>
+      {stubborn && stuck > 0 && (
+        <p key={stuck} role="alert" className="animate-pop-in shrink-0 border-b border-os-danger/40 bg-os-danger/15 px-3 py-2 text-sm font-semibold text-os-danger">
+          🔒 {RANSOM_STUCK[(stuck - 1) % RANSOM_STUCK.length]}
+        </p>
+      )}
       {/* El contenido ocupa exactamente el hueco de la ventana: cada app decide qué parte se desplaza. */}
       <div className="relative min-h-0 flex-1 select-text">
         {/* En móvil el aviso sale abajo: la app se encoge mientras dura, para que no tape ningún botón. */}

@@ -198,7 +198,7 @@
       "then": [
         { "effect": "MESSAGE", "from": "tortilla", "group": true, "text": "Vale, vale, me voy de vuestro PC… 🥔 Pero esto no acaba aquí. Yo solo era la pinche. Saludos a mi jefe… el de verdad. 😈" },
         { "effect": "MESSAGE", "from": "diego", "group": true, "text": "¿«Su jefe»? ¿Qué jefe? A mí no me miréis, ¿eh? 😅", "sticker": "not-me" },
-        { "effect": "MESSAGE", "from": "boletus", "group": true, "text": "Jejeje… ¿Me echabais de menos? 🍄 ¿Os acordáis de la Croqueta Quemada? Pues ya no estoy quemada: ahora soy de BOLETUS. Nos vemos muy pronto, Croquetas Digitales." }
+        { "effect": "MESSAGE", "from": "boletus", "group": true, "text": "Jejeje… ¿Os acordáis de mí? La croqueta de tinta de calamar que hicisteis explotar. 🦑 Me dejasteis quemada de verdad, sí… pero me he vuelto a rellenar: ahora soy de BOLETUS. 🍄 Nos vemos muy pronto, Croquetas Digitales." }
       ]
     },
     {

@@ -3,6 +3,7 @@ import { Avatar } from "../game/Avatar.tsx";
 import { useGameTime } from "../game/useGameClock.ts";
 import { PHOTO_URLS } from "../game/photos.ts";
 import { Sticker } from "../game/Sticker.tsx";
+import { villainStyle } from "../game/villains.ts";
 import { playChime } from "./chime.ts";
 import { formatTime, useIsMobile } from "./hooks.ts";
 import { BellIcon, CloseIcon } from "./icons.tsx";
@@ -77,7 +78,7 @@ function Toast({ notification }: { notification: OsNotification }) {
         <BellIcon className="mt-0.5 size-5 shrink-0 text-os-accent" />
       )}
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold">{notification.title}</p>
+        <p className={`text-sm ${villainStyle(notification.from?.id) ? `font-black uppercase ${villainStyle(notification.from?.id)?.name}` : "font-semibold"}`}>{notification.title}</p>
         <p className="line-clamp-3 text-sm text-os-muted sm:line-clamp-none">{notification.body}</p>
         {notification.from && notification.sticker && <Sticker id={notification.sticker} className="mt-2 w-20" />}
         {notification.photo && <img src={PHOTO_URLS[notification.photo]} alt="Foto adjunta" className="mt-2 h-24 w-auto rounded-lg" draggable={false} />}
