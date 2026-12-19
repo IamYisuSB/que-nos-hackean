@@ -4,6 +4,11 @@ import { useSettings } from "../os/settings.ts";
 import { SCARE_MEDIA, SCARE_VOLUME, useActiveScare, useScareWarningPending } from "./scares.ts";
 import { useGame } from "./store.ts";
 
+/** El sonido de cierre trae medio segundo de silencio al principio: se lo salta. */
+const CLOSE_SOUND_SKIP_S = 0.5;
+/** Y arranca un poco antes de que se cierre la ventana, lo que tarda el navegador en empezar a sonar. */
+const CLOSE_SOUND_LEAD_MS = 120;
+
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /** Lo que contesta el reproductor si intentas cerrarlo o pararlo. */
@@ -41,17 +46,38 @@ export function ScareOverlay() {
     });
     const keepPlaying = () => void video.play().catch(() => {});
     video.addEventListener("pause", keepPlaying);
+
+    // Se cierra de golpe… con un ruidito, sincronizado con el cierre. El reloj del juego avanza a saltos de un segundo,
+    // así que el cierre y el sonido van con su propio temporizador: el sonido se carga antes, se salta su silencio
+    // inicial y arranca un poquito antes, y justo al acabar se adelanta el reloj para que la ventana se cierre ya.
+    const timers: number[] = [];
+    if (endsAt !== undefined && closeSound) {
+      const audio = new Audio(closeSound);
+      audio.preload = "auto";
+      audio.volume = SCARE_VOLUME;
+      audio.load();
+      const g = useGame.getState();
+      const remaining = endsAt - (performance.now() - g.startedAt);
+      const stillOn = () => {
+        const s = useGame.getState();
+        return s.running && s.state?.status === "playing";
+      };
+      timers.push(
+        window.setTimeout(() => {
+          const s = useGame.getState();
+          if (!stillOn() || s.scareMode === "muted" || !useSettings.getState().sound) return;
+          audio.currentTime = CLOSE_SOUND_SKIP_S;
+          audio.play().catch(() => {});
+        }, Math.max(0, remaining - CLOSE_SOUND_LEAD_MS)),
+        window.setTimeout(() => {
+          if (stillOn()) useGame.getState().dispatch("TICK");
+        }, Math.max(0, remaining + 20)),
+      );
+    }
     return () => {
+      timers.forEach((t) => clearTimeout(t));
       video.removeEventListener("pause", keepPlaying);
       video.pause();
-      // Se cierra de golpe… con un ruidito. Solo si se ha cerrado por tiempo (no al salir del escritorio) y con sonido.
-      const g = useGame.getState();
-      const finished = g.state?.status === "playing" && endsAt !== undefined && g.state.elapsedMs >= endsAt;
-      if (finished && closeSound && g.scareMode !== "muted" && useSettings.getState().sound) {
-        const audio = new Audio(closeSound);
-        audio.volume = SCARE_VOLUME;
-        audio.play().catch(() => {});
-      }
     };
   }, [startedAt, endsAt, closeSound]);
 
