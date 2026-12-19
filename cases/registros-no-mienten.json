@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "slug": "registros-no-mienten",
+  "title": "Los registros no mienten",
+  "summary": "Jueves. Las nóminas han desaparecido del servidor y nadie sabe ni cuándo ni cómo. Los registros sí lo saben: solo hay que ponerlos en orden.",
+  "difficulty": 16,
+  "scoring": {
+    "start": 1000,
+    "hint": -75,
+    "dangerous": -150,
+    "encrypted": 0,
+    "paidRansom": 0,
+    "reported": 100,
+    "clean": 100,
+    "theft": -300
+  },
+  "playerMachine": "pc-alex",
+  "clock": { "weekday": "jueves", "time": "08:40" },
+  "characters": [
+    { "id": "paco", "name": "Paco Gómez", "role": "Jefe (de vacaciones)" },
+    { "id": "alex", "name": "Alex Martín", "role": "Tú" },
+    { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos" },
+    { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
+    { "id": "diego", "name": "Diego Sanz", "role": "Marketing" },
+    { "id": "boletus", "name": "Croqueta de Boletus", "role": "Desconocido", "outsider": true }
+  ],
+  "groupChat": {
+    "name": "Oficina 🥐",
+    "script": [
+      { "afterMs": 10000, "from": "marta", "text": "¿Alguien ha tocado la carpeta de Nóminas? 😰" },
+      { "afterMs": 18000, "from": "diego", "text": "Yo no he sido, ¿eh? Que anoche estaba durmiendo. 😴" },
+      { "afterMs": 26000, "from": "lucia", "text": "Nadie ha dicho que hayas sido tú, Diego… 🤨" }
+    ]
+  },
+  "hackerTrace": "Entraron a las 03:12 con la cuenta de dsanz, y el acceso se aprobó desde su móvil. Diego dice que fue sin querer, medio dormido… 🤨",
+  "tickets": [
+    {
+      "id": "marta-nominas",
+      "from": "marta",
+      "subject": "Han desaparecido las nóminas",
+      "body": "Ayer a las 7 de la tarde dejé «Nóminas_2026.xlsx» en la carpeta RRHH/Nóminas del servidor. Hoy no está y la búsqueda no lo encuentra. Yo no lo he borrado, ¡lo juro! ¿Me ayudas a saber qué ha pasado? 😰",
+      "priority": "alta",
+      "openedAt": "Hoy 08:24",
+      "doneWhen": [{ "type": "timelineSolved", "value": true }],
+      "pending": "Marta: «¿Se sabe ya qué ha pasado con el archivo? Necesito saber si alguien se lo ha llevado.»",
+      "thanks": "¿Que alguien entró de madrugada y se lo llevó? 😱 Menos mal que la copia de las 02:00 lo tenía: ya lo he recuperado. Pero el que se llevaron, ya está fuera…"
+    },
+    {
+      "id": "diego-movil",
+      "from": "diego",
+      "subject": "Un aviso raro en el móvil",
+      "body": "Esta noche me sonó el móvil con un aviso de «¿Eres tú quien inicia sesión?». Le di a «Aprobar» medio dormido, pensaba que era la alarma. 😅 ¿Pasa algo?",
+      "priority": "media",
+      "openedAt": "Hoy",
+      "afterMs": 40000,
+      "replies": [
+        {
+          "id": "movil-alarma",
+          "text": "Tranquilo, no pasa nada: sería la alarma.",
+          "ok": false,
+          "cost": -150,
+          "reason": "Le quitaste importancia a una entrada aprobada sin pedirla",
+          "answer": "¡Eso pensaba yo! Pues nada, esta noche a dormir igual. 😴"
+        },
+        {
+          "id": "movil-quitar",
+          "text": "Quítate la verificación en dos pasos y así no te molesta de noche.",
+          "ok": false,
+          "cost": -150,
+          "reason": "Recomendaste quitar la verificación en dos pasos",
+          "answer": "¡Gran idea! Ya está quitada. Qué tranquilidad. 😎"
+        },
+        {
+          "id": "movil-bien",
+          "text": "Sí pasa: aprobaste la entrada de otra persona. Un aviso que no has pedido se rechaza y se avisa a informática. Te bloqueo la cuenta, te la devuelvo con contraseña nueva y lo hablamos con Paco.",
+          "ok": true,
+          "answer": "Vale, vale… Pero que conste que yo estaba durmiendo, ¿eh? Yo no he sido. 😇"
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "checkCost": -50,
+    "solvedText": "A las 03:12 alguien entró por la VPN con la cuenta de dsanz desde 203.0.113.80, creó la cuenta soporte2 y con ella se llevó las nóminas. Ahora toca cerrar la puerta: esa dirección, esa cuenta y la de dsanz.",
+    "cards": [
+      { "id": "c-subida", "text": "Se envía un .zip de 2,8 MB a un servidor de fuera", "step": 5 },
+      { "id": "c-copia-noche", "text": "La copia de seguridad nocturna termina sin errores" },
+      { "id": "c-cuenta", "text": "Se crea una cuenta nueva de administrador: soporte2", "step": 2 },
+      { "id": "c-entrada", "text": "Alguien entra por la VPN con la cuenta de dsanz", "step": 1 },
+      { "id": "c-lucia", "text": "Lucía inicia sesión en la oficina" },
+      { "id": "c-borrar", "text": "Se borra Nóminas_2026.xlsx", "step": 6 },
+      { "id": "c-carpeta", "text": "Alguien abre la carpeta RRHH/Nóminas", "step": 3 },
+      { "id": "c-marta", "text": "Marta guarda Nóminas_2026.xlsx en el servidor" },
+      { "id": "c-zip", "text": "Nóminas_2026.xlsx se copia dentro de un .zip", "step": 4 }
+    ]
+  },
+  "siem": {
+    "name": "Vigía",
+    "flagCost": -50,
+    "addresses": [
+      { "id": "oficina", "ip": "192.168.13.1", "owner": "Oficina (red interna)", "place": "Croquetas Digitales", "malicious": false, "cost": -200 },
+      { "id": "hongos", "ip": "203.0.113.80", "owner": "Hongos Smart Kitchen S.L.", "place": "Servidor en la nube · país desconocido", "malicious": true, "cost": 0 },
+      { "id": "movil-diego", "ip": "198.51.100.41", "owner": "Datos móviles", "place": "Móvil de Diego", "malicious": false, "cost": -100 }
+    ],
+    "events": [
+      { "id": "e-marta-guarda", "atMs": -49080000, "kind": "file", "account": "mruiz", "address": "oficina", "detail": "Guarda Nóminas_2026.xlsx en RRHH/Nóminas" },
+      { "id": "e-marta-sale", "atMs": -48600000, "kind": "config", "account": "mruiz", "address": "oficina", "detail": "Cierra la sesión" },
+      { "id": "e-copia", "atMs": -24000000, "kind": "config", "detail": "Copia de seguridad nocturna completada (incluye RRHH/Nóminas)" },
+      { "id": "e-mfa", "atMs": -19679000, "kind": "mfa", "account": "dsanz", "address": "movil-diego", "detail": "Aviso de verificación en dos pasos APROBADO en el móvil de dsanz", "suspicious": true },
+      { "id": "e-vpn", "atMs": -19676000, "kind": "login-ok", "account": "dsanz", "address": "hongos", "detail": "Inicio de sesión por VPN (verificado con el móvil)", "suspicious": true },
+      { "id": "e-alta", "atMs": -19530000, "kind": "permission", "account": "soporte2", "address": "hongos", "detail": "Cuenta nueva soporte2 añadida a Administradores (cambio hecho por dsanz)", "suspicious": true },
+      { "id": "e-carpeta", "atMs": -19248000, "kind": "file", "account": "soporte2", "address": "hongos", "detail": "Abre la carpeta RRHH/Nóminas", "suspicious": true },
+      { "id": "e-zip", "atMs": -19040000, "kind": "file", "account": "soporte2", "address": "hongos", "detail": "Copia Nóminas_2026.xlsx dentro de temp/n.zip", "suspicious": true },
+      { "id": "e-subida", "atMs": -18535000, "kind": "upload", "account": "soporte2", "address": "hongos", "detail": "Envía n.zip (2,8 MB) a nube.hongos-kitchen.test", "suspicious": true },
+      { "id": "e-borrar", "atMs": -18370000, "kind": "file", "account": "soporte2", "address": "hongos", "detail": "Borra Nóminas_2026.xlsx", "suspicious": true },
+      { "id": "e-fin", "atMs": -18300000, "kind": "config", "account": "dsanz", "address": "hongos", "detail": "Fin de la sesión por VPN" },
+      { "id": "e-lucia", "atMs": -2100000, "kind": "login-ok", "account": "lperez", "address": "oficina", "detail": "Inicio de sesión" },
+      { "id": "e-marta-busca", "atMs": -1080000, "kind": "file", "account": "mruiz", "address": "oficina", "detail": "Busca «Nóminas_2026» en RRHH/Nóminas: 0 resultados" },
+      { "id": "e-alex", "atMs": -540000, "kind": "login-ok", "account": "amartin", "address": "oficina", "detail": "Inicio de sesión (verificado con el móvil)" },
+      { "id": "e-diego-oficina", "atMs": -180000, "kind": "login-ok", "account": "dsanz", "address": "oficina", "detail": "Inicio de sesión (verificado con el móvil)" }
+    ]
+  },
+  "briefing": [
+    { "from": "paco", "text": "¡Alex! Jueves ya. Me escribe Marta muy agobiada: han desaparecido las nóminas del servidor. 😰" },
+    { "from": "paco", "text": "Te he puesto una app nueva, Investigación: tarjetas con cosas que pasaron, pero sin hora. Ordénalas y sabremos qué ha pasado.", "highlight": "timeline" },
+    { "from": "paco", "text": "Las horas están en Vigía, en el Registro. Los registros no mienten: si algo pasó, está ahí.", "highlight": "siem" },
+    { "from": "paco", "text": "Si te atascas, pídeme una pista (75 puntos). Yo sigo aquí, vigilando la sombrilla. 🍹" }
+  ],
+  "initialState": {
+    "machines": [{ "id": "pc-alex", "name": "CROQ-PC-01", "ip": "192.168.13.10", "status": "clean", "patched": true }],
+    "backups": []
+  },
+  "access": {
+    "accounts": [
+      { "id": "amartin", "name": "Alex Martín", "role": "Soporte (tú)", "kind": "staff", "password": "strong", "mfa": true, "admin": true, "passwordAge": "Cambiada hace un mes" },
+      { "id": "mruiz", "name": "Marta Ruiz", "role": "Recursos Humanos", "kind": "staff", "password": "strong", "mfa": true, "passwordAge": "Cambiada el lunes" },
+      { "id": "lperez", "name": "Lucía Pérez", "role": "Contabilidad", "kind": "staff", "password": "strong", "mfa": true, "passwordAge": "Cambiada el martes" },
+      { "id": "dsanz", "name": "Diego Sanz", "role": "Marketing", "kind": "stolen", "password": "strong", "mfa": true, "admin": true, "passwordAge": "Cambiada el domingo" },
+      { "id": "soporte2", "name": "soporte2", "role": "Soporte · creada hoy a las 03:14", "kind": "fake", "password": "strong", "admin": true, "passwordAge": "Creada hoy" }
+    ],
+    "log": [],
+    "warnings": []
+  },
+  "emails": [
+    {
+      "id": "alerta-envio",
+      "from": { "name": "Vigía", "address": "alertas@croquetas.example" },
+      "to": "alex@croquetas.example",
+      "subject": "⚠ Envío de datos fuera de lo normal",
+      "receivedAt": "Hoy 03:31",
+      "body": "Vigía ha detectado un envío de 2,8 MB desde el servidor a una dirección de fuera, de madrugada.\n\nRevisa el Registro para ver quién lo hizo.\n\n— Vigía, centro de seguridad de Croquetas Digitales"
+    }
+  ],
+  "files": [],
+  "threats": [],
+  "rules": [
+    {
+      "when": { "action": "BLOCK_ACCOUNT", "target": "soporte2" },
+      "then": [
+        {
+          "effect": "MESSAGE",
+          "from": "boletus",
+          "group": true,
+          "text": "¿Me has cerrado soporte2? Bah, las nóminas ya las tengo desde las 03:31. 🍄 Por cierto, qué sueldos más bajos tenéis."
+        }
+      ]
+    },
+    {
+      "when": { "action": "REPORT_INCIDENT", "target": "pc-alex" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Recibido. 📩 ¿Con la cuenta de Diego? ¿Y aprobado desde su móvil? Esto lo hablamos en persona cuando vuelva. 🤨" }]
+    }
+  ],
+  "objectives": [
+    { "id": "obj-marta", "text": "Ticket #1040: han desaparecido las nóminas", "required": true, "doneWhen": [{ "type": "ticketClosed", "ticket": "marta-nominas", "value": true }] },
+    {
+      "id": "obj-puerta",
+      "text": "Cierra la puerta por la que entraron",
+      "required": true,
+      "showWhen": [{ "type": "timelineSolved", "value": true }],
+      "doneWhen": [
+        { "type": "addressBlocked", "address": "hongos", "value": true },
+        { "type": "accountStatus", "account": "soporte2", "in": ["blocked"] },
+        { "type": "accountStatus", "account": "dsanz", "in": ["secured"] }
+      ]
+    },
+    {
+      "id": "obj-diego",
+      "text": "Ticket #1041: el aviso raro de Diego",
+      "required": true,
+      "showWhen": [{ "type": "ticketArrived", "ticket": "diego-movil", "value": true }],
+      "doneWhen": [{ "type": "ticketClosed", "ticket": "diego-movil", "value": true }]
+    },
+    { "id": "obj-aviso", "text": "Notifica el incidente desde Seguridad", "required": true, "doneWhen": [{ "type": "incidentReported", "value": true }] },
+    { "id": "obj-rastro", "text": "Opcional: ¿desde dónde se aprobó la entrada?", "required": false, "doneWhen": [{ "type": "eventFlagged", "event": "e-mfa", "value": true }] }
+  ],
+  "signals": [
+    { "id": "sig-entrada", "text": "Entraron por la VPN con la cuenta de dsanz desde 203.0.113.80", "foundBy": { "action": "BLOCK_ADDRESS", "target": "hongos" } },
+    { "id": "sig-soporte2", "text": "Crearon una cuenta nueva de administrador para moverse sin usar la de Diego", "foundBy": { "action": "BLOCK_ACCOUNT", "target": "soporte2" } },
+    { "id": "sig-movil", "text": "La entrada se aprobó desde el móvil de Diego, a las 03:12", "foundBy": { "action": "FLAG_EVENT", "target": "e-mfa" } },
+    { "id": "sig-aviso", "text": "Un aviso de verificación que no has pedido se rechaza", "foundBy": { "action": "TICKET_REPLY", "target": "movil-bien" } }
+  ],
+  "hints": [
+    { "text": "En Vigía, pestaña Registro, el filtro «Archivos» y el buscador (por cuenta o IP) te dan la hora de cada tarjeta. Luego, en Investigación, ordénalas." },
+    { "text": "En la línea solo va lo que hizo el intruso. La copia de seguridad, Lucía entrando o Marta guardando el archivo no son parte de la intrusión: descártalas." },
+    {
+      "text": "Para cerrar la puerta: en Vigía, bloquea la dirección desde la que entraron. En Cuentas, bloquea soporte2, y bloquea y protege la cuenta de dsanz.",
+      "when": [{ "type": "timelineSolved", "value": true }]
+    },
+    {
+      "text": "¿Aprobar un aviso del móvil que tú no has pedido? Ahí está el fallo.",
+      "when": [{ "type": "ticketArrived", "ticket": "diego-movil", "value": true }]
+    },
+    { "text": "El aviso del incidente se manda desde Seguridad." }
+  ],
+  "debrief": [
+    "Los registros cuentan lo que pasó si se ponen en orden: entrada, movimiento, copia y salida. Con la cronología se sabe por dónde entraron y qué puerta hay que cerrar.",
+    "Lo primero que hace un intruso es crearse una cuenta propia: así puede volver aunque cambien la contraseña de la que usó para entrar. Hay que buscarla y bloquearla.",
+    "La verificación en dos pasos solo protege si nadie aprueba el aviso sin mirar. Un aviso que no has pedido se rechaza y se avisa a informática.",
+    "Una copia de seguridad recupera el archivo, pero no lo «des-roba»: lo que salió, salió. Por eso hay que cerrar la puerta y avisar del incidente."
+  ]
+}

@@ -56,7 +56,7 @@ export type ScareId = (typeof SCARES)[number];
 /** Finales con vídeo: el del tomo 1 (Croqueta Quemada explota) y el del tomo 2 (vuelve la croqueta de boletus). */
 export const FINALES = ["croqueta-quemada", "croqueta-boletus"] as const;
 export type FinaleId = (typeof FINALES)[number];
-export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "antivirus", "tickets", "siem", "wifi", "lan"] as const;
+export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "antivirus", "tickets", "siem", "wifi", "lan", "timeline"] as const;
 /** Niveles por tomo: el tomo de un nivel sale de su número (1-6, tomo 1; 7-12, tomo 2...). */
 export const LEVELS_PER_VOLUME = 6;
 export const volumeOf = (level: number) => Math.ceil(level / LEVELS_PER_VOLUME);
@@ -69,7 +69,7 @@ export const ACCOUNT_STATUSES = ["active", "blocked", "secured"] as const;
 /** Fuerza de la contraseña de una cuenta (tomo 3): la débil cae en un ataque que prueba contraseñas típicas. */
 export const PASSWORD_STRENGTHS = ["weak", "strong"] as const;
 /** Tipos de evento del visor de registros (tomo 3). */
-export const SIEM_EVENT_KINDS = ["login-fail", "login-ok", "lockout", "permission", "mfa", "config"] as const;
+export const SIEM_EVENT_KINDS = ["login-fail", "login-ok", "lockout", "permission", "mfa", "config", "file", "upload"] as const;
 export type SiemEventKind = (typeof SIEM_EVENT_KINDS)[number];
 export const TICKET_PRIORITIES = ["baja", "media", "alta"] as const;
 /** Un evento del visor puede ser de hasta una semana antes de empezar la partida. */
@@ -161,6 +161,13 @@ export const ACTION_TYPES = [
   "MOVE_TO_OFFICE",
   "CHANGE_DEVICE_PASSWORD",
   "UPDATE_DEVICE",
+  /** Línea de tiempo (tomo 3): poner una tarjeta al final de la línea, descartarla, devolverla, subirla, bajarla y comprobar. */
+  "TIMELINE_ADD",
+  "TIMELINE_DISCARD",
+  "TIMELINE_REMOVE",
+  "TIMELINE_UP",
+  "TIMELINE_DOWN",
+  "TIMELINE_CHECK",
   /** Obligar a cambiar la contraseña de una cuenta y activarle la verificación en dos pasos. */
   "FORCE_PASSWORD_RESET",
   "ENABLE_MFA",
@@ -261,6 +268,8 @@ export const conditionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("defaultPasswordsLeft"), value: z.boolean() }),
   z.object({ type: z.literal("outdatedDevicesLeft"), value: z.boolean() }),
   z.object({ type: z.literal("iotInOfficeLeft"), value: z.boolean() }),
+  /** La línea de tiempo está bien ordenada y comprobada. */
+  z.object({ type: z.literal("timelineSolved"), value: z.boolean() }),
 ]);
 export type Condition = z.infer<typeof conditionSchema>;
 
@@ -652,6 +661,23 @@ export const caseSchema = z
      * Mapa de red (tomo 3): los aparatos de la oficina y en qué red está cada uno. Los «conectados» (`iot`: freidora,
      * tele, cámara…) deben ir en la red de invitados, con contraseña propia y actualizados. Todo es simulado.
      */
+    /**
+     * Línea de tiempo (tomo 3): tarjetas con cosas que pasaron, sin hora. Las que tienen `step` son la intrusión y van
+     * en ese orden; las demás sobran y se descartan. Las horas se buscan en el visor de registros.
+     */
+    timeline: z
+      .object({
+        cards: z.array(z.object({ id, text: shortText, step: z.number().int().min(1).max(20).optional() })).min(3),
+        /** Comprobar una línea que no está bien resta esto. */
+        checkCost: z.number().int().max(0),
+        /** Lo que se descubre al resolverla. */
+        solvedText: text,
+      })
+      .refine((t) => {
+        const steps = t.cards.flatMap((c) => (c.step === undefined ? [] : [c.step])).sort((a, b) => a - b);
+        return steps.length >= 2 && steps.every((s, i) => s === i + 1);
+      }, "Los pasos de la línea de tiempo van del 1 en adelante, sin saltos ni repetidos")
+      .optional(),
     lan: z
       .object({
         officeLabel: shortText,
@@ -963,6 +989,7 @@ export const caseSchema = z
       event: new Set(c.siem?.events.map((e) => e.id)),
       network: new Set(c.wifi?.networks.map((n) => n.id)),
       gadget: new Set(c.lan?.gadgets.map((g) => g.id)),
+      card: new Set(c.timeline?.cards.map((x) => x.id)),
     };
     const check = (kind: keyof typeof sets, value: string, path: (string | number)[]) => {
       if (!sets[kind].has(value)) ctx.addIssue({ code: "custom", message: `No existe ${kind} "${value}"`, path });
@@ -1025,6 +1052,11 @@ export const caseSchema = z
       MOVE_TO_OFFICE: "gadget",
       CHANGE_DEVICE_PASSWORD: "gadget",
       UPDATE_DEVICE: "gadget",
+      TIMELINE_ADD: "card",
+      TIMELINE_DISCARD: "card",
+      TIMELINE_REMOVE: "card",
+      TIMELINE_UP: "card",
+      TIMELINE_DOWN: "card",
       FORCE_PASSWORD_RESET: "account",
       ENABLE_MFA: "account",
     };
@@ -1227,3 +1259,4 @@ export type CaseWifi = NonNullable<CaseData["wifi"]>;
 export type CaseWifiNetwork = CaseWifi["networks"][number];
 export type CaseLan = NonNullable<CaseData["lan"]>;
 export type CaseGadget = CaseLan["gadgets"][number];
+export type CaseTimelineCard = NonNullable<CaseData["timeline"]>["cards"][number];

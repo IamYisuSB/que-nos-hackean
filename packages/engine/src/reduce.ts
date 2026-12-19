@@ -7,6 +7,7 @@
 import { type CaseData, type Condition, type Effect, type GameAction, type PhotoId, type StickerId, scriptLinks } from "@hle/shared";
 import { isAccountStolen, isIntruderInside } from "./access.ts";
 import { portalPending, wifiState } from "./wifi.ts";
+import { timelineMistakes, unplacedCards } from "./timeline.ts";
 import { gadgetsWithDefaultPassword, gadgetZone, hasDefaultPassword, iotInOffice, isOutdated, outdatedGadgets } from "./lan.ts";
 import { accountLock, accountsWithoutMfa, hasMfa, hasWeakPassword, isAddressBlocked, lockedAccounts, weakAccounts } from "./siem.ts";
 import { joinIssues, safetyIssues } from "./safety.ts";
@@ -677,6 +678,60 @@ function applyAction(ctx: Ctx, action: GameAction) {
       return;
     }
 
+    case "TIMELINE_CHECK": {
+      const tl = need(c.timeline, "La línea de tiempo");
+      const t = s.timeline ?? reject("La línea de tiempo no está.");
+      if (t.solved) reject("Ya está resuelta.");
+      const left = unplacedCards(c, s).length;
+      if (left > 0) reject(`Te ${left === 1 ? "queda 1 tarjeta" : `quedan ${left} tarjetas`} sin colocar: ponla en la línea o descártala.`);
+      const wrong = timelineMistakes(c, s);
+      if (wrong > 0) {
+        addScore(ctx, "Comprobaste una línea de tiempo que no cuadraba", tl.checkCost);
+        ctx.effects.push({ type: "NOTIFY", title: "La cronología no cuadra", text: `${wrong === 1 ? "Hay 1 tarjeta" : `Hay ${wrong} tarjetas`} fuera de sitio. Mira las horas en el registro.` });
+        return;
+      }
+      t.solved = true;
+      ctx.effects.push({ type: "NOTIFY", title: "🕵 Cronología resuelta", text: tl.solvedText });
+      return;
+    }
+
+    case "TIMELINE_ADD":
+    case "TIMELINE_DISCARD":
+    case "TIMELINE_REMOVE":
+    case "TIMELINE_UP":
+    case "TIMELINE_DOWN": {
+      const tl = need(c.timeline, "La línea de tiempo");
+      const t = s.timeline ?? reject("La línea de tiempo no está.");
+      const card = need(
+        tl.cards.find((x) => x.id === target),
+        "La tarjeta",
+      );
+      if (t.solved) reject("La línea ya está resuelta: no hace falta tocarla.");
+      const at = t.order.indexOf(card.id);
+      const without = () => {
+        t.order = t.order.filter((x) => x !== card.id);
+        t.discarded = t.discarded.filter((x) => x !== card.id);
+      };
+      if (action.type === "TIMELINE_ADD") {
+        if (at >= 0) reject("Ya está en la línea.");
+        without();
+        t.order.push(card.id);
+      } else if (action.type === "TIMELINE_DISCARD") {
+        if (t.discarded.includes(card.id)) reject("Ya está descartada.");
+        without();
+        t.discarded.push(card.id);
+      } else if (action.type === "TIMELINE_REMOVE") {
+        if (at < 0 && !t.discarded.includes(card.id)) reject("Esa tarjeta aún no está colocada.");
+        without();
+      } else {
+        if (at < 0) reject("Esa tarjeta no está en la línea.");
+        const to = action.type === "TIMELINE_UP" ? at - 1 : at + 1;
+        if (to < 0 || to >= t.order.length) reject(action.type === "TIMELINE_UP" ? "Ya es la primera." : "Ya es la última.");
+        [t.order[at], t.order[to]] = [t.order[to]!, t.order[at]!];
+      }
+      return;
+    }
+
     case "INSPECT_DEVICE":
     case "MOVE_TO_GUEST":
     case "MOVE_TO_OFFICE":
@@ -982,6 +1037,8 @@ function conditionsHold(ctx: Ctx, conditions: Condition[]): boolean {
         return outdatedGadgets(ctx.c, s).length > 0 === cond.value;
       case "iotInOfficeLeft":
         return iotInOffice(ctx.c, s).length > 0 === cond.value;
+      case "timelineSolved":
+        return (s.timeline?.solved ?? false) === cond.value;
       case "wifiConnected":
         return (wifiState(s).on === cond.network) === cond.value;
       case "vpnOn":

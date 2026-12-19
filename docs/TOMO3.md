@@ -69,6 +69,7 @@ En los tomos 1 y 2 casi todo pasaba por el chat: alguien contaba algo y el jugad
 - **Amenaza:** una intrusión que hay que reconstruir.
 - **Qué hace el jugador:** el nivel con más que tocar del tomo. Filtra los registros y **ordena los eventos en una línea de tiempo** arrastrándolos: entrada, movimiento, copia, salida. Con la cronología bien hecha, cierra la puerta por la que entró.
 - **Pieza nueva:** la línea de tiempo de eventos.
+- **Cómo quedó:** jueves a las 08:40 (no lunes: el tomo es una semana y el lunes fue el nivel 13). App nueva **Investigación** con nueve tarjetas sin hora: seis de la intrusión y tres de relleno (la copia nocturna, Lucía entrando y Marta guardando el archivo la tarde anterior). Las horas están en el Registro de Vigía, que estrena los eventos «Archivo» y «Envío fuera» y su filtro. Las tarjetas se arrastran (soltarlas encima de otra las pone delante) o se mueven con botones. Comprobar una línea mal hecha resta 50 y solo dice cuántas fallan. Al resolverla se descubre la entrada y aparece el objetivo de cerrar la puerta: la IP de «Hongos Smart Kitchen» (la nube de la air fryer del nivel 15), la cuenta falsa soporte2 y la de dsanz. La pista de Diego, muy visible: el acceso de las 03:12 se aprobó desde su móvil, y en su ticket dice que fue sin querer y suelta su «yo no he sido». **Hecho.**
 
 ### Nivel 17: Videollamada desde la playa
 

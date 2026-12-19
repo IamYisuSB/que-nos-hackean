@@ -480,3 +480,18 @@ export function LanIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function TimelineIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <rect x="3" y="5" width="42" height="38" rx="10" fill="oklch(0.3 0.05 300)" />
+      <path d="M12 12v24" stroke="oklch(0.85 0.05 300)" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="12" cy="15" r="3" fill="oklch(0.78 0.17 150)" />
+      <circle cx="12" cy="24" r="3" fill="oklch(0.82 0.15 70)" />
+      <circle cx="12" cy="33" r="3" fill="oklch(0.65 0.2 25)" />
+      <rect x="18" y="12" width="20" height="6" rx="2" fill="oklch(0.92 0.02 300)" />
+      <rect x="18" y="21" width="16" height="6" rx="2" fill="oklch(0.92 0.02 300)" />
+      <rect x="18" y="30" width="19" height="6" rx="2" fill="oklch(0.92 0.02 300)" />
+    </svg>
+  );
+}

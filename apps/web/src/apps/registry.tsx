@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 import { useGame } from "../game/store.ts";
 import type { AppId } from "../os/appMeta.ts";
 import { useSecurityDisguise, useTortillaUnmasked } from "../game/programs.ts";
-import { AccountsIcon, BankIcon, ChatIcon, FolderIcon, LockIcon, MailIcon, NetworkMapIcon, NotesIcon, OptimizerIcon, PhoneIcon, ReportIcon, SettingsIcon, ShieldIcon, SiemIcon, TerminalIcon, TicketIcon, TortillaGuardIcon, LanIcon, TrashIcon, WifiIcon } from "../os/icons.tsx";
+import { AccountsIcon, BankIcon, ChatIcon, FolderIcon, LockIcon, MailIcon, NetworkMapIcon, NotesIcon, OptimizerIcon, PhoneIcon, ReportIcon, SettingsIcon, ShieldIcon, SiemIcon, TerminalIcon, TicketIcon, TortillaGuardIcon, LanIcon, TimelineIcon, TrashIcon, WifiIcon } from "../os/icons.tsx";
 import { AntivirusApp } from "./AntivirusApp.tsx";
 import { useOs } from "../os/store.ts";
 import { AccountsApp } from "./AccountsApp.tsx";
@@ -19,6 +19,7 @@ import { SecurityApp } from "./SecurityApp.tsx";
 import { SettingsApp } from "./SettingsApp.tsx";
 import { SiemApp } from "./SiemApp.tsx";
 import { LanApp } from "./LanApp.tsx";
+import { TimelineApp } from "./TimelineApp.tsx";
 import { WifiApp } from "./WifiApp.tsx";
 import { TicketsApp } from "./TicketsApp.tsx";
 import { TerminalApp } from "./TerminalApp.tsx";
@@ -90,6 +91,7 @@ export const APP_REGISTRY: Record<AppId, { Icon: IconComponent; Component: Compo
   siem: { Icon: SiemIcon, Component: SiemApp },
   wifi: { Icon: WifiIcon, Component: WifiApp },
   lan: { Icon: LanIcon, Component: LanApp },
+  timeline: { Icon: TimelineIcon, Component: TimelineApp },
   bank: { Icon: BankIcon, Component: BankApp },
   phone: { Icon: PhoneIcon, Component: PhoneApp },
   notes: { Icon: NotesIcon, Component: NotesApp },

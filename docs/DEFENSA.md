@@ -647,3 +647,17 @@ Que no todo lo que tiene wifi debe ver los ordenadores. Si alguien controla la a
 **3. ¿Por qué el nivel tiene un correo del fabricante que dice que no cambies la contraseña?**
 
 Porque es un engaño típico: «déjala así para que soporte pueda entrar». La contraseña de fábrica la conoce cualquiera, porque viene en el manual y en Internet, así que dejarla es dejar la puerta abierta a todo el mundo, no solo a soporte. El correo llega de madrugada, a las 03:12, la hora de siempre del villano, y es una pista más de quién está detrás.
+
+## Nivel 16: Los registros no mienten (tomo 3)
+
+**1. ¿Por qué las tarjetas de la línea de tiempo no llevan la hora?**
+
+Porque entonces ordenar sería trivial y no se aprendería a leer registros. La hora está en Vigía: el jugador tiene que buscar cada tarjeta en el registro, con el filtro de archivos o buscando por cuenta o IP, y así descubre por sí mismo qué pasó y en qué orden. Además hay tarjetas de relleno que sí pasaron pero no son de la intrusión, como la copia de seguridad, para que tenga que pensar qué es parte del ataque.
+
+**2. ¿Cómo encaja arrastrar una tarjeta a cualquier puesto con un motor que solo guarda acciones sencillas?**
+
+El motor solo conoce acciones de un paso: añadir al final, descartar, devolver, subir y bajar. Cuando el jugador suelta una tarjeta encima de otra, la app calcula cuántos puestos tiene que subir o bajar y manda esas acciones una tras otra. Así el servidor puede repetir la partida y comprobar la puntuación sin saber nada de ratones, y quien juega con teclado usa los mismos botones de subir y bajar.
+
+**3. ¿Por qué al comprobar una línea mal hecha solo se dice cuántas tarjetas fallan?**
+
+Si dijera cuáles, bastaría con probar y corregir sin mirar los registros. Diciendo solo cuántas, el jugador sabe si va cerca, pero tiene que volver a Vigía a comprobar las horas. Y cada comprobación fallida resta un poco, para que no compense probar al azar.

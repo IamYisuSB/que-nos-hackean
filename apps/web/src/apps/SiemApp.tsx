@@ -10,7 +10,7 @@ import { useGame } from "../game/store.ts";
  */
 
 type Tab = "addresses" | "locks" | "log";
-type KindFilter = "all" | "fail" | "ok" | "changes";
+type KindFilter = "all" | "fail" | "ok" | "changes" | "files";
 
 const KIND: Record<SiemEventKind, { label: string; icon: string; className: string }> = {
   "login-fail": { label: "Fallo de acceso", icon: "✖", className: "text-os-danger" },
@@ -19,6 +19,8 @@ const KIND: Record<SiemEventKind, { label: string; icon: string; className: stri
   permission: { label: "Cambio de permisos", icon: "🔑", className: "text-amber-300" },
   mfa: { label: "Verificación", icon: "📱", className: "text-sky-300" },
   config: { label: "Configuración", icon: "⚙", className: "text-os-muted" },
+  file: { label: "Archivo", icon: "📄", className: "text-sky-300" },
+  upload: { label: "Envío fuera", icon: "📤", className: "text-os-danger" },
 };
 
 const FILTERS: { id: KindFilter; label: string; kinds: SiemEventKind[] }[] = [
@@ -26,6 +28,7 @@ const FILTERS: { id: KindFilter; label: string; kinds: SiemEventKind[] }[] = [
   { id: "fail", label: "Fallos", kinds: ["login-fail", "lockout"] },
   { id: "ok", label: "Accesos correctos", kinds: ["login-ok"] },
   { id: "changes", label: "Cambios", kinds: ["permission", "mfa", "config"] },
+  { id: "files", label: "Archivos", kinds: ["file", "upload"] },
 ];
 
 /** Cuántas filas se pintan como mucho: el ataque genera muchas. */
@@ -66,9 +69,11 @@ export function SiemApp() {
         <TabButton active={tab === "addresses"} onClick={() => go("addresses")}>
           Direcciones
         </TabButton>
-        <TabButton active={tab === "locks"} onClick={() => go("locks")}>
-          Cuentas bloqueadas{locks.length > 0 && <span className="ml-1.5 rounded-full bg-os-danger px-1.5 text-[11px] text-white">{locks.length}</span>}
-        </TabButton>
+        {caseData.siem.lockouts && (
+          <TabButton active={tab === "locks"} onClick={() => go("locks")}>
+            Cuentas bloqueadas{locks.length > 0 && <span className="ml-1.5 rounded-full bg-os-danger px-1.5 text-[11px] text-white">{locks.length}</span>}
+          </TabButton>
+        )}
         <TabButton active={tab === "log"} onClick={() => go("log")}>
           Registro
         </TabButton>
@@ -119,7 +124,7 @@ function Overview({ caseData, state, events, blocked, locked }: { caseData: Case
     <div className="grid shrink-0 gap-2 border-b border-sky-300/15 p-2.5 sm:grid-cols-[auto_1fr]">
       <dl className="grid grid-cols-3 gap-2 sm:w-72">
         <Tile label="Fallos (15 min)" value={recent.length} alert={recent.length > 20} />
-        <Tile label="Cuentas bloqueadas" value={locked} alert={locked > 0} />
+        {caseData.siem!.lockouts && <Tile label="Cuentas bloqueadas" value={locked} alert={locked > 0} />}
         <Tile label="IP bloqueadas" value={blocked} />
       </dl>
       <figure className="flex min-w-0 flex-col rounded-lg bg-black/25 px-2.5 pt-1.5 pb-1">
