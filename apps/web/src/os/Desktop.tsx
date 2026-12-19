@@ -3,11 +3,12 @@ import { APP_REGISTRY } from "../apps/registry.tsx";
 import { CallScreen, GameCallScreen } from "../game/CallScreen.tsx";
 import { FakePopups } from "../game/FakePopups.tsx";
 import { Finale } from "../game/Finale.tsx";
+import { useAppTitle } from "../game/programs.ts";
 import { useActiveScare, useAlarmOn, useScareWarningPending } from "../game/scares.ts";
 import { AlarmCountdowns, ScareOverlay, ScareWarning } from "../game/Scares.tsx";
 import { Unmask } from "../game/Unmask.tsx";
 import { useGame, usePcInfo, usePlayerMachine } from "../game/store.ts";
-import { APP_META, type AppId, desktopApps } from "./appMeta.ts";
+import { type AppId, desktopApps } from "./appMeta.ts";
 import { useIsMobile } from "./hooks.ts";
 import { NotificationCenter, Toasts } from "./Notifications.tsx";
 import { useWallpaper, WALLPAPERS } from "./settings.ts";
@@ -24,6 +25,7 @@ export function Desktop() {
   const [selected, setSelected] = useState<AppId | null>(null);
   const machineStatus = usePlayerMachine()?.status;
   const caseData = useGame((g) => g.caseData);
+  const gameState = useGame((g) => g.state);
   const inCall = useGame((g) => g.inCall);
   const gameCallId = useGame((g) => (g.state?.status === "playing" ? g.state.call?.id : undefined));
   const finale = useGame((g) => g.finale);
@@ -33,6 +35,7 @@ export function Desktop() {
   // Con una llamada, el vídeo, un susto o un aviso en pantalla, lo de detrás no se puede usar.
   const covered = inCall || gameCallId !== undefined || finale || unmask || scare !== undefined || soundWarning;
   useAlarmOpensAntivirus();
+  useCloseRemovedApps();
   const alarmOn = useAlarmOn();
   const infected = machineStatus === "infected";
   const encrypted = machineStatus === "encrypted" || machineStatus === "lost";
@@ -75,7 +78,7 @@ export function Desktop() {
       {alarmOn && <AlarmCountdowns />}
       {inCall && <CallScreen />}
       {gameCallId && <GameCallScreen key={gameCallId} />}
-      {finale && <Finale closeLabel="Ver mi informe" onClose={() => useGame.getState().endFinale()} />}
+      {finale && <Finale id={caseData?.finale} closeLabel="Ver mi informe" onClose={() => useGame.getState().endFinale()} />}
       {unmask && <Unmask />}
       <ScareOverlay />
       <ScareWarning />
@@ -85,7 +88,7 @@ export function Desktop() {
           className="flex h-full flex-col flex-wrap content-start gap-2 p-3"
           onPointerDown={(e) => e.target === e.currentTarget && setSelected(null)}
         >
-          {desktopApps(caseData).map((appId) => (
+          {desktopApps(caseData, gameState).map((appId) => (
             <li key={appId}>
               <DesktopIcon appId={appId} selected={selected === appId} onSelect={() => setSelected(appId)} />
             </li>
@@ -119,7 +122,7 @@ function DesktopIcon({ appId, selected, onSelect }: { appId: AppId; selected: bo
   const busyWallpaper = WALLPAPERS[useWallpaper(usePcInfo().userId)].busy;
   const pointerType = useRef("mouse");
   const { Icon } = APP_REGISTRY[appId];
-  const title = APP_META[appId].title;
+  const title = useAppTitle(appId);
   const open = () => {
     useGame.getState().clearHighlight(appId);
     openApp(appId);
@@ -161,6 +164,17 @@ function DesktopIcon({ appId, selected, onSelect }: { appId: AppId; selected: bo
 }
 
 /** Cuando salta la alarma de TortillaGuard, su ventana se abre sola, como hace el scareware de verdad. */
+/** Nivel 12: al desinstalar TortillaGuard, su ventana se cierra (y su icono ya no sale). */
+function useCloseRemovedApps() {
+  const visible = useGame((g) => desktopApps(g.caseData, g.state).join(","));
+  useEffect(() => {
+    const os = useOs.getState();
+    for (const win of os.wm.windows) {
+      if (win.appId === "antivirus" && !visible.split(",").includes("antivirus")) os.closeWindow(win.id);
+    }
+  }, [visible]);
+}
+
 function useAlarmOpensAntivirus() {
   const alarmOn = useAlarmOn();
   useEffect(() => {

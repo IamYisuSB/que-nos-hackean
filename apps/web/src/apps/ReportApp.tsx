@@ -86,7 +86,7 @@ export function ReportApp() {
             🎬 Ver el final otra vez
           </button>
         )}
-        {replayFinale && createPortal(<Finale closeLabel="Volver al informe" onClose={() => setReplayFinale(false)} />, document.body)}
+        {replayFinale && createPortal(<Finale id={caseData.finale} closeLabel="Volver al informe" onClose={() => setReplayFinale(false)} />, document.body)}
       </header>
 
       <section>

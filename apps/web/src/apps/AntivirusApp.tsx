@@ -56,8 +56,8 @@ export function AntivirusApp() {
   const gameTime = (at: number) => clockTime(toGameTime(new Date(startedAt.getTime() + at), caseData.clock, startedAt));
   const scanning = progress !== null;
   const lastScan = [...state.avLog].reverse().find((e) => e.text.startsWith("Análisis"));
-  // Nivel 11: denunciado, TortillaGuard deja de disimular. Cambia de colores, de mascota y de frases.
-  const hacker = state.programDenounced;
+  // Nivel 11: denunciado, TortillaGuard deja de disimular (en el 12 ya empieza así). Cambia de colores, de mascota y de frases.
+  const hacker = state.programDenounced || av.unmasked === true;
   const blocked = state.avScans * av.scan.found + state.avLog.filter((e) => e.text.includes("bloqueada")).length;
   // El contador sube cada vez más deprisa: queda llamativo… y poco creíble.
   const counted = scanning ? Math.round(av.scan.found * progress * progress) : 0;
@@ -268,7 +268,7 @@ function ThreatsPanel({ scanning, onScan }: { scanning: boolean; onScan: () => v
             </h3>
             {threats.length === 0 ? (
               <p className="mt-1 text-sm text-[oklch(0.85_0.04_80)]">
-                {machine.scanned ? (state.programDenounced ? "Nada que ver… salvo yo. 😈" : "No hay nada que tengas que ver. ¡Todo jugosito! 💛") : "Todavía no se ha analizado."}
+                {machine.scanned ? (state.programDenounced || caseData.antivirus?.unmasked ? "Nada que ver… salvo yo. 😈" : "No hay nada que tengas que ver. ¡Todo jugosito! 💛") : "Todavía no se ha analizado."}
               </p>
             ) : (
               <ul className="mt-3 space-y-2">

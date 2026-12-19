@@ -1,7 +1,8 @@
 import type { ComponentType } from "react";
 import { useGame } from "../game/store.ts";
 import type { AppId } from "../os/appMeta.ts";
-import { AccountsIcon, BankIcon, ChatIcon, FolderIcon, LockIcon, MailIcon, NetworkMapIcon, NotesIcon, PhoneIcon, ReportIcon, SettingsIcon, ShieldIcon, TerminalIcon, TortillaGuardIcon, TrashIcon } from "../os/icons.tsx";
+import { useSecurityDisguise, useTortillaUnmasked } from "../game/programs.ts";
+import { AccountsIcon, BankIcon, ChatIcon, FolderIcon, LockIcon, MailIcon, NetworkMapIcon, NotesIcon, OptimizerIcon, PhoneIcon, ReportIcon, SettingsIcon, ShieldIcon, TerminalIcon, TortillaGuardIcon, TrashIcon } from "../os/icons.tsx";
 import { AntivirusApp } from "./AntivirusApp.tsx";
 import { useOs } from "../os/store.ts";
 import { AccountsApp } from "./AccountsApp.tsx";
@@ -27,10 +28,16 @@ function TrashAppIcon(props: { className?: string }) {
   return <TrashIcon {...props} full={full} />;
 }
 
-/** TortillaGuard cambia de cara al quitarse el disfraz (nivel 11). */
+/** TortillaGuard cambia de cara al quitarse el disfraz (nivel 11) o si ya empieza sin él (nivel 12). */
 function TortillaAppIcon(props: { className?: string }) {
-  const hacker = useGame((g) => g.state?.programDenounced === true);
+  const hacker = useTortillaUnmasked();
   return <TortillaGuardIcon {...props} hacker={hacker} />;
+}
+
+/** Seguridad, o su disfraz mientras la tortilla la tenga escondida (nivel 12). */
+function SecurityAppIcon(props: { className?: string }) {
+  const disguised = useSecurityDisguise() !== undefined;
+  return disguised ? <OptimizerIcon {...props} /> : <ShieldIcon {...props} />;
 }
 
 /** El icono de Mensajes muestra cuántos mensajes hay sin leer. */
@@ -53,7 +60,7 @@ function ChatAppIcon({ className }: { className?: string }) {
 export const APP_REGISTRY: Record<AppId, { Icon: IconComponent; Component: ComponentType }> = {
   mail: { Icon: MailIcon, Component: MailApp },
   files: { Icon: FolderIcon, Component: FilesApp },
-  security: { Icon: ShieldIcon, Component: SecurityApp },
+  security: { Icon: SecurityAppIcon, Component: SecurityApp },
   antivirus: { Icon: TortillaAppIcon, Component: AntivirusApp },
   chat: { Icon: ChatAppIcon, Component: ChatApp },
   terminal: { Icon: TerminalIcon, Component: TerminalApp },

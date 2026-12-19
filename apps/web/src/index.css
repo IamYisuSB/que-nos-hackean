@@ -558,3 +558,9 @@ body {
     radial-gradient(ellipse at center, transparent 55%, oklch(0 0 0 / 0.35));
   backdrop-filter: saturate(0.6);
 }
+
+/* Final del tomo 2: el texto de «se va la luz» aparece despacio. */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

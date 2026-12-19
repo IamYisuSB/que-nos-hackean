@@ -1,5 +1,6 @@
 import type { CaseProgram } from "@hle/shared";
 import { useState } from "react";
+import { programState } from "../game/programs.ts";
 import { shuffled } from "../game/shuffle.ts";
 import { useGame, usePcInfo } from "../game/store.ts";
 import { type Theme, useSettings, useWallpaper, WALLPAPERS, type WallpaperId } from "../os/settings.ts";
@@ -97,17 +98,44 @@ function InstalledPrograms() {
 
 function ProgramRow({ program }: { program: CaseProgram }) {
   const dispatch = useGame((g) => g.dispatch);
+  const playing = useGame((g) => g.state?.status === "playing");
+  const { active, removed } = useGame((g) => programState(g.caseData, g.state, program.id));
+  // Solo en los casos donde se puede reactivar algo (nivel 12); y entonces en todos, para no señalar cuál es.
+  const canEnable = useGame((g) => g.caseData?.programs?.some((p) => p.app !== undefined) ?? false);
   const [open, setOpen] = useState(false);
+  /** Por qué no se ha podido activar o desinstalar (lo dice el motor). */
+  const [feedback, setFeedback] = useState<string | null>(null);
   const details = `program-${program.id}`;
+  // Disfrazado, sale con el nombre falso hasta que se activa (nivel 12).
+  const name = !active && program.disguise ? program.disguise : program.name;
+  const act = (type: "ENABLE_PROGRAM" | "UNINSTALL_PROGRAM") => {
+    const rejected = dispatch(type, program.id).find((e) => e.type === "REJECTED");
+    setFeedback(rejected && rejected.type === "REJECTED" ? rejected.reason : null);
+  };
+  if (removed)
+    return (
+      <li className="p-3 text-sm text-os-muted">
+        <span className="line-through">{name}</span> <span className="text-xs">· Desinstalado</span>
+      </li>
+    );
   return (
     <li className="p-3 text-sm">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span>
-          <span className="font-medium">{program.name}</span>
-          <span className={`ml-2 text-xs ${program.active ? "text-os-muted" : "font-semibold text-os-danger"}`}>
-            {program.active ? "Activo" : "⚠ Desactivado"}
-          </span>
+          <span className="font-medium">{name}</span>
+          <span className={`ml-2 text-xs ${active ? "text-os-muted" : "font-semibold text-os-danger"}`}>{active ? "Activo" : "⚠ Desactivado"}</span>
         </span>
+        <span className="flex gap-1.5">
+          {!active && canEnable && (
+            <button type="button" disabled={!playing} onClick={() => act("ENABLE_PROGRAM")} className="rounded-md bg-os-accent px-3 py-1 text-xs font-semibold text-os-accent-fg hover:brightness-110 disabled:opacity-50">
+              Activar
+            </button>
+          )}
+          {program.removable && (
+            <button type="button" disabled={!playing} onClick={() => act("UNINSTALL_PROGRAM")} className="rounded-md border border-os-danger/60 px-3 py-1 text-xs font-semibold text-os-danger hover:bg-os-danger/10 disabled:opacity-50">
+              Desinstalar
+            </button>
+          )}
         <button
           type="button"
           aria-expanded={open}
@@ -120,7 +148,14 @@ function ProgramRow({ program }: { program: CaseProgram }) {
         >
           {open ? "Ocultar" : "Detalles"}
         </button>
+        </span>
       </div>
+      {feedback && (
+        <p role="alert" className="mt-2 rounded-md border border-os-danger/60 bg-os-danger/10 p-2 text-xs">
+          <span aria-hidden="true">✖ </span>
+          {feedback}
+        </p>
+      )}
       {open && (
         <dl id={details} className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 rounded-md bg-os-surface-2 p-2 text-xs">
           <dt className="text-os-muted">Fabricante</dt>

@@ -1,3 +1,4 @@
+import type { FinaleId } from "@hle/shared";
 import { type CaseSummary, type RankingOverview, type Run, volumeOf } from "@hle/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { clearSavedRun, readSavedRun } from "../game/savedRun.ts";
@@ -38,7 +39,9 @@ export function useLobby() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const finaleSeen = useSettings((s) => s.finaleSeen);
-  const [finale, setFinale] = useState(false);
+  const finale2Seen = useSettings((s) => s.finale2Seen);
+  /** Final que se está viendo desde la portada. */
+  const [finale, setFinale] = useState<FinaleId | null>(null);
   const { name, asked, progress, resetProgress } = usePlayer();
   /** Ventana abierta. En «name», `pendingSlug` es el nivel que se empieza al cerrarla (si se pidió al jugar). */
   const [dialog, setDialog] = useState<"name" | "ranking" | "reset" | null>(null);
@@ -138,7 +141,7 @@ export function useLobby() {
   /** Final y ventanas de la portada (nombre, ranking, empezar de cero). Cada portada los pinta tal cual. */
   const overlays = (
     <>
-      {finale && <Finale closeLabel="Volver a la portada" onClose={() => setFinale(false)} />}
+      {finale && <Finale id={finale} closeLabel="Volver a la portada" onClose={() => setFinale(null)} />}
       <NameDialog
         open={dialog === "name"}
         starting={pendingSlug !== null}
@@ -189,7 +192,8 @@ export function useLobby() {
     devUnlock,
     toggleDevUnlock,
     finaleSeen,
-    showFinale: () => setFinale(true),
+    finale2Seen,
+    showFinale: (id: FinaleId = "croqueta-quemada") => setFinale(id),
     openDialog: setDialog,
     requestPlay,
     resume,

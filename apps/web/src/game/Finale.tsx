@@ -1,7 +1,9 @@
+import type { FinaleId } from "@hle/shared";
 import { useEffect, useRef, useState } from "react";
 import finaleUrl from "../assets/final-croqueta.mp4";
 import { useMediaQuery } from "../os/hooks.ts";
 import { useSettings } from "../os/settings.ts";
+import { FinaleBoletus } from "./FinaleBoletus.tsx";
 
 type Phase = "ask" | "playing" | "end";
 
@@ -9,13 +11,18 @@ type Phase = "ask" | "playing" | "end";
  * Final del juego: el vídeo de la croqueta y los créditos. Se puede saltar siempre (botón o Escape).
  * Con «reducir movimiento», el vídeo no empieza solo.
  */
-export function Finale({ closeLabel, onClose }: { closeLabel: string; onClose: () => void }) {
+export function Finale({ id = "croqueta-quemada", closeLabel, onClose }: { id?: FinaleId | undefined; closeLabel: string; onClose: () => void }) {
+  return id === "croqueta-boletus" ? <FinaleBoletus closeLabel={closeLabel} onClose={onClose} /> : <FinaleQuemada closeLabel={closeLabel} onClose={onClose} />;
+}
+
+/** Final del tomo 1: Croqueta Quemada explota. */
+function FinaleQuemada({ closeLabel, onClose }: { closeLabel: string; onClose: () => void }) {
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const sound = useSettings((s) => s.sound);
   const [phase, setPhase] = useState<Phase>(reducedMotion ? "ask" : "playing");
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  useEffect(() => useSettings.getState().setFinaleSeen(), []);
+  useEffect(() => useSettings.getState().setFinaleSeen("croqueta-quemada"), []);
 
   useEffect(() => {
     const video = videoRef.current;

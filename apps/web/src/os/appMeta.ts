@@ -1,3 +1,4 @@
+import type { GameState } from "@hle/engine";
 import type { CaseData } from "@hle/shared";
 import type { Size } from "./windowManager.ts";
 
@@ -33,13 +34,17 @@ export const APP_META: Record<AppId, AppMeta> = {
 /** Orden de los iconos en el escritorio y en el menú de inicio. */
 const DESKTOP_APPS: AppId[] = ["mail", "files", "security", "antivirus", "chat", "terminal", "network", "accounts", "bank", "phone", "notes", "trash", "settings"];
 /** Algunas apps solo están instaladas en los casos que las necesitan. */
-export const desktopApps = (caseData: CaseData | null) =>
+export const desktopApps = (caseData: CaseData | null, state: GameState | null = null) =>
   DESKTOP_APPS.filter((app) => {
     if (app === "terminal" || app === "network") return caseData?.network !== undefined;
     if (app === "accounts") return caseData?.access !== undefined;
     if (app === "bank") return caseData?.payments !== undefined;
     if (app === "phone") return caseData?.contacts !== undefined || caseData?.sms !== undefined || caseData?.mfa !== undefined;
-    if (app === "antivirus") return caseData?.antivirus !== undefined;
+    if (app === "antivirus") {
+      // Nivel 12: al desinstalarlo, desaparece.
+      const program = caseData?.programs?.find((p) => p.app === "antivirus");
+      return caseData?.antivirus !== undefined && !(program && state?.programs?.[program.id]?.removed);
+    }
     // En el tomo 2, TortillaGuard se queda con las funciones de Seguridad y esta desaparece.
     if (app === "security") return !caseData?.antivirus?.takesOverSecurity;
     return true;

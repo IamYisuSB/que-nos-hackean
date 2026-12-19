@@ -1,7 +1,7 @@
 import { APP_REGISTRY } from "../apps/registry.tsx";
 import { useGameNow } from "../game/useGameClock.ts";
-import { usePlayerMachine } from "../game/store.ts";
-import { APP_META } from "./appMeta.ts";
+import { useGame, usePlayerMachine } from "../game/store.ts";
+import { appTitle } from "../game/programs.ts";
 import { formatDate, formatTime, useNetworkStatus } from "./hooks.ts";
 import { BellIcon, CroquetaLogo, HomeIcon, NetworkIcon, SpeakerIcon } from "./icons.tsx";
 import { useSettings } from "./settings.ts";
@@ -22,6 +22,8 @@ export function Taskbar({ isMobile }: { isMobile: boolean }) {
   const isolated = usePlayerMachine()?.isolated ?? false;
   const network = isolated ? "offline" : serverStatus;
   const now = useGameNow();
+  const caseData = useGame((g) => g.caseData);
+  const gameState = useGame((g) => g.state);
 
   return (
     <nav
@@ -51,7 +53,7 @@ export function Taskbar({ isMobile }: { isMobile: boolean }) {
         {windows.map((win) => {
           const { Icon } = APP_REGISTRY[win.appId];
           const active = win.id === focusedId && !win.minimized;
-          const title = APP_META[win.appId].title;
+          const title = appTitle(win.appId, caseData, gameState);
           return (
             <li key={win.id}>
               <button

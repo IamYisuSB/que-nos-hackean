@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { APP_REGISTRY } from "../apps/registry.tsx";
 import { Avatar } from "../game/Avatar.tsx";
 import { useGame, usePcInfo } from "../game/store.ts";
+import { appTitle } from "../game/programs.ts";
 import { APP_META, desktopApps } from "./appMeta.ts";
 import { LogoutIcon, PowerIcon } from "./icons.tsx";
 import { useOs } from "./store.ts";
@@ -10,6 +11,7 @@ export function StartMenu() {
   const open = useOs((s) => s.startMenuOpen);
   const { setStartMenuOpen, openApp, logout, shutdown } = useOs.getState();
   const caseData = useGame((g) => g.caseData);
+  const gameState = useGame((g) => g.state);
   const { user, userId } = usePcInfo();
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -49,7 +51,7 @@ export function StartMenu() {
 
         <p className="px-4 pt-3 text-xs font-semibold tracking-wider text-os-muted uppercase">Aplicaciones</p>
         <ul className="p-2">
-          {desktopApps(caseData).map((appId) => {
+          {desktopApps(caseData, gameState).map((appId) => {
             const { Icon } = APP_REGISTRY[appId];
             const meta = APP_META[appId];
             return (
@@ -61,7 +63,7 @@ export function StartMenu() {
                 >
                   <Icon className="size-8" />
                   <span>
-                    <span className="block text-sm font-medium">{meta.title}</span>
+                    <span className="block text-sm font-medium">{appTitle(appId, caseData, gameState)}</span>
                     <span className="block text-xs text-os-muted">{meta.description}</span>
                   </span>
                 </button>

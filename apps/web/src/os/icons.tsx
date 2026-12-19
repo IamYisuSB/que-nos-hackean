@@ -169,6 +169,19 @@ export function ShieldIcon({ className }: IconProps) {
   );
 }
 
+/** «Optimizador Croquetil» (nivel 12): un velocímetro de colorines. Es la app Seguridad disfrazada por la tortilla. */
+export function OptimizerIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <circle cx="24" cy="26" r="18" fill="oklch(0.62 0.2 330)" />
+      <path d="M10 30a14 14 0 0 1 28 0" fill="none" stroke="oklch(0.95 0.1 95)" strokeWidth="4" strokeLinecap="round" />
+      <path d="M24 30l9-10" stroke="oklch(0.98 0.02 95)" strokeWidth="3.5" strokeLinecap="round" />
+      <circle cx="24" cy="30" r="3" fill="oklch(0.98 0.02 95)" />
+      <path d="M34 6l2 4 4 1-4 2-2 4-2-4-4-2 4-1z" fill="oklch(0.92 0.17 95)" />
+    </svg>
+  );
+}
+
 /** Icono de TortillaGuard: la mascota tortilla, sin marco (como las demás fotos de la app, CroquetaLogo incluida). */
 export function TortillaGuardIcon({ className = "", hacker = false }: IconProps & { hacker?: boolean }) {
   return <img src={hacker ? tortillaHackerUrl : tortillaUrl} alt="" aria-hidden="true" draggable={false} className={`object-contain ${className}`} />;

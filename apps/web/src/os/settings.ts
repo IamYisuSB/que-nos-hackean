@@ -1,3 +1,4 @@
+import type { FinaleId } from "@hle/shared";
 import { create } from "zustand";
 import luciaWallpaperUrl from "../assets/fondo-lucia.webp";
 import { persist } from "zustand/middleware";
@@ -41,9 +42,10 @@ interface SettingsState {
   notes: string;
   /** Como en un PC real, por defecto se ocultan las extensiones de archivo (y por eso engaña «factura.pdf.exe»). */
   showExtensions: boolean;
-  /** Ya ha visto el final: la portada deja repetirlo. */
+  /** Ya ha visto el final del tomo 1 (o el del tomo 2): la portada deja repetirlo. */
   finaleSeen: boolean;
-  setFinaleSeen: () => void;
+  finale2Seen: boolean;
+  setFinaleSeen: (id: FinaleId) => void;
   /** Sonidos del juego: tono de las llamadas y vídeo final. */
   sound: boolean;
   setSound: (sound: boolean) => void;
@@ -72,7 +74,8 @@ export const useSettings = create<SettingsState>()(
       sound: true,
       objectivesFolded: false,
       finaleSeen: false,
-      setFinaleSeen: () => set({ finaleSeen: true }),
+      finale2Seen: false,
+      setFinaleSeen: (id) => set(id === "croqueta-boletus" ? { finale2Seen: true } : { finaleSeen: true }),
       setSound: (sound) => set({ sound }),
       setObjectivesFolded: (objectivesFolded) => set({ objectivesFolded }),
       setTheme: (theme) => set({ theme }),
@@ -84,7 +87,7 @@ export const useSettings = create<SettingsState>()(
     {
       name: "hle-settings",
       version: 1,
-      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, ownerWallpapers: s.ownerWallpapers, notes: s.notes, showExtensions: s.showExtensions, sound: s.sound, objectivesFolded: s.objectivesFolded, finaleSeen: s.finaleSeen }),
+      partialize: (s) => ({ theme: s.theme, wallpaper: s.wallpaper, ownerWallpapers: s.ownerWallpapers, notes: s.notes, showExtensions: s.showExtensions, sound: s.sound, objectivesFolded: s.objectivesFolded, finaleSeen: s.finaleSeen, finale2Seen: s.finale2Seen }),
     },
   ),
 );

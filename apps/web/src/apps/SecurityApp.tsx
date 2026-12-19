@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSecurityDisguise } from "../game/programs.ts";
 import { useGame } from "../game/store.ts";
 
 const SCAN_MS = 3000;
@@ -22,7 +23,9 @@ export function SecurityApp() {
   }, [scanning, caseData, dispatch]);
 
   const model = useSecurityModel();
+  const disguise = useSecurityDisguise();
   if (!model) return <p className="p-4 text-sm text-os-muted">Sin datos.</p>;
+  if (disguise) return <DisguisedSecurity name={disguise} />;
   const { state, machineId, machineDef, machine, threats, activeDetected, backups, playing, rescueSteps, rescuing, currentStep } = model;
 
   const status = (() => {
@@ -140,6 +143,21 @@ export function SecurityApp() {
         </ul>
       </Card>
 
+      {model.caseData.ransomNote?.leak && (
+        <Card title="Avisar de la fuga de datos">
+          {state.leakReported ? (
+            <p className="text-sm text-os-accent">✔ Fuga de datos notificada: ya saben que se han llevado información.</p>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="max-w-sm text-sm text-os-muted">Si se han llevado datos, las copias no lo arreglan: hay que avisar de la fuga, aunque los archivos ya estén recuperados.</p>
+              <button type="button" disabled={!playing} onClick={() => dispatch("REPORT_DATA_LEAK", machineId)} className={secondaryButton}>
+                Notificar fuga de datos
+              </button>
+            </div>
+          )}
+        </Card>
+      )}
+
       <Card title="Avisar del incidente" guided={currentStep === "report"}>
         {state.incidentReported ? (
           <p className="text-sm text-os-accent">✔ Incidente notificado al equipo de seguridad.</p>
@@ -152,6 +170,26 @@ export function SecurityApp() {
           </div>
         )}
       </Card>
+    </div>
+  );
+}
+
+/**
+ * La app Seguridad escondida por la tortilla (nivel 12): otro nombre, otra cara y ninguna función.
+ * La pista está en el pie: el servicio está detenido. Se vuelve a activar desde Ajustes → Programas instalados.
+ */
+function DisguisedSecurity({ name }: { name: string }) {
+  return (
+    <div className="flex min-h-full flex-col items-center justify-center gap-3 bg-[linear-gradient(160deg,oklch(0.45_0.2_330),oklch(0.3_0.15_300))] p-6 text-center text-white">
+      <p className="text-5xl" aria-hidden="true">
+        ⚡
+      </p>
+      <h3 className="text-2xl font-black">{name}</h3>
+      <p className="max-w-xs text-sm text-white/85">¡Tu PC va un 300 % más rápido! No hace falta que toques nada: nosotros nos encargamos de todo. 😈</p>
+      <div className="h-2 w-48 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
+        <div className="h-full w-full bg-[oklch(0.9_0.17_95)]" />
+      </div>
+      <p className="mt-4 rounded-md bg-black/30 px-3 py-1 font-mono text-xs text-white/70">Estado del servicio: detenido</p>
     </div>
   );
 }

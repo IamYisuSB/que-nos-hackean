@@ -1,7 +1,7 @@
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef } from "react";
 import { APP_REGISTRY } from "../apps/registry.tsx";
 import { useGame } from "../game/store.ts";
-import { APP_META } from "./appMeta.ts";
+import { useAppTitle } from "../game/programs.ts";
 import { CloseIcon, MaximizeIcon, MinimizeIcon } from "./icons.tsx";
 import { useOs } from "./store.ts";
 import type { WindowState } from "./windowManager.ts";
@@ -20,7 +20,7 @@ export function Window({ win, isMobile }: { win: WindowState; isMobile: boolean 
   const { focusWindow, closeWindow, minimizeWindow, toggleMaximize, moveWindow } = useOs.getState();
   const ref = useRef<HTMLElement>(null);
   const drag = useRef<{ dx: number; dy: number } | null>(null);
-  const meta = APP_META[win.appId];
+  const meta = { title: useAppTitle(win.appId) };
   const { Icon, Component } = APP_REGISTRY[win.appId];
   const fullscreen = isMobile || win.maximized;
 

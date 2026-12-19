@@ -31,6 +31,7 @@ export function LobbyScreen() {
     devUnlock,
     toggleDevUnlock,
     finaleSeen,
+    finale2Seen,
     showFinale,
     openDialog: setDialog,
     requestPlay,
@@ -56,9 +57,15 @@ export function LobbyScreen() {
             <span>Ranking</span>
           </button>
           {finaleSeen && (
-            <button type="button" className="lobby-rail-item" onClick={showFinale}>
+            <button type="button" className="lobby-rail-item" onClick={() => showFinale("croqueta-quemada")}>
               <FilmIcon />
-              <span>Ver el final</span>
+              <span>{finale2Seen ? "Final del tomo 1" : "Ver el final"}</span>
+            </button>
+          )}
+          {finale2Seen && (
+            <button type="button" className="lobby-rail-item" onClick={() => showFinale("croqueta-boletus")}>
+              <FilmIcon />
+              <span>Final del tomo 2</span>
             </button>
           )}
           {import.meta.env.DEV && (
@@ -287,6 +294,11 @@ const LEVEL_ART: Record<string, { background: string; Icon: (props: { className?
   "usb-aparcamiento": { background: "radial-gradient(circle at 50% 40%, oklch(0.45 0.03 250), oklch(0.22 0.02 250))", Icon: UsbIcon },
   "qr-cafeteria": { background: "radial-gradient(circle at 50% 40%, oklch(0.50 0.08 55), oklch(0.25 0.04 40))", Icon: QrIcon },
   "licencia-premium": { background: "repeating-linear-gradient(-45deg, oklch(0.40 0.16 27) 0 16px, oklch(0.30 0.12 27) 16px 32px)", Icon: TortillaGuardIcon },
+  // Nivel 12: la tortilla ya sin disfraz, sobre verde de terminal.
+  "tortilla-al-descubierto": {
+    background: "repeating-linear-gradient(0deg, oklch(0.8 0.2 145 / 0.08) 0 2px, transparent 2px 6px), radial-gradient(circle at 50% 40%, oklch(0.40 0.14 148), oklch(0.14 0.04 150))",
+    Icon: (props: { className?: string }) => <TortillaGuardIcon {...props} hacker />,
+  },
   "eres-tu": { background: "radial-gradient(circle at 50% 40%, oklch(0.45 0.10 20), oklch(0.22 0.05 15))", Icon: MfaIcon },
 };
 const DEFAULT_ART = { background: "radial-gradient(circle, oklch(0.50 0.10 70), oklch(0.28 0.06 60))", Icon: CroquetaLogo };
