@@ -80,6 +80,13 @@ describe("el correo con el código", () => {
     expect(mail.text).toContain("123456");
     expect(mail.text).toContain(`${OTP_MINUTES} minutos`);
     expect(mail.text).toContain("nunca le digas este código a nadie");
+    expect(mail.html).toContain("123456");
+    expect(mail.html).toContain("Nunca le digas este código a nadie");
+    expect(mail.html).not.toMatch(/<(script|img|a)\b/);
+  });
+
+  test("en el HTML solo puede ir un código de cifras", () => {
+    expect(() => otpMail("<b>1</b>")).toThrow();
   });
 });
 

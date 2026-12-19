@@ -568,7 +568,7 @@ No. Esa regla es para los enlaces de dentro del juego, como los de los correos, 
 
 **1. ¿Por qué el correo con el aviso va solo en texto y no en HTML?**
 
-Porque lo escribe cualquiera. Si el mensaje se metiera en un correo HTML, alguien podría colar enlaces disfrazados, imágenes que avisan de cuándo se abre el correo o código. En texto plano, lo que llega es exactamente lo que se escribió. Además, el asunto se deja en una sola línea: así nadie puede meter saltos de línea para intentar añadir cabeceras al correo.
+Porque lo escribe cualquiera. Si el mensaje se metiera en un correo HTML, alguien podría colar enlaces disfrazados, imágenes que avisan de cuándo se abre el correo o código. En texto plano, lo que llega es exactamente lo que se escribió. Además, el asunto se deja en una sola línea: así nadie puede meter saltos de línea para intentar añadir cabeceras al correo. El correo del código de las cuentas sí lleva HTML, porque no tiene nada escrito por el jugador: lo único que cambia son las 6 cifras, y se comprueba que solo sean cifras antes de meterlas.
 
 **2. ¿Cómo se evita que un bot llene el correo de basura?**
 

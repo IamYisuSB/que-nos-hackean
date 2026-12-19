@@ -160,7 +160,7 @@ web ─► GET /api/feedback   ¿está activado? (si no hay FEEDBACK_TO, la ruta
 ```
 
 - `apps/api/src/feedback.ts`: valida con `feedbackSchema` (10 a 2000 caracteres, correo opcional), descarta en silencio a los bots que rellenan el campo trampa `website` y limita a 5 avisos por IP y hora y 50 al día en total, para no gastar el plan gratuito de Resend (100 correos al día).
-- `apps/api/src/mailer.ts`: llama a la API de Resend con `fetch`, sin su librería. El correo va **solo en texto**: lo que escribe el jugador nunca se convierte en HTML. El asunto se deja en una sola línea. Sin `RESEND_API_KEY`, el correo se escribe en la consola del servidor y no sale a ningún sitio (así se prueba en local).
+- `apps/api/src/mailer.ts`: llama a la API de Resend con `fetch`, sin su librería. Los avisos del botón van **solo en texto**: lo que escribe el jugador nunca se convierte en HTML. El correo del código de las cuentas lleva además una versión HTML sencilla (estilos en línea, sin imágenes ni enlaces), porque lo escribe entero el servidor y lo único que cambia son las cifras, que se comprueban antes. El asunto se deja en una sola línea. Sin `RESEND_API_KEY`, el correo se escribe en la consola del servidor y no sale a ningún sitio (así se prueba en local).
 - Se añade el nivel en el que está el jugador (si está jugando) y el navegador, para poder reproducir el fallo. Si deja su correo, va como `reply_to`, para contestarle con «Responder».
 - `apps/web/src/account/FeedbackDialog.tsx`: el formulario, en una ventana de la web (`<dialog>`), no del PC simulado.
 

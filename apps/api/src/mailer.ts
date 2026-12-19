@@ -1,12 +1,15 @@
 /**
  * Envío de correos con Resend, con una llamada directa a su API (sin su librería).
  * Sin clave (en desarrollo o en los tests), el correo se escribe en la consola del servidor y no sale a ningún sitio.
- * Los correos van solo en texto: lo que escribe el jugador nunca se convierte en HTML.
+ * Todos llevan versión en texto. Solo los que escribe entero el servidor (el del código) llevan además HTML:
+ * lo que escribe el jugador (el botón 🐞) va siempre solo en texto.
  */
 export interface Mail {
   to: string;
   subject: string;
   text: string;
+  /** Solo para correos que escribe entero el servidor, nunca con texto del jugador. */
+  html?: string;
   /** A quién se contesta al darle a «Responder». */
   replyTo?: string;
 }
@@ -35,7 +38,7 @@ export function createMailer({
     const res = await doFetch(RESEND_URL, {
       method: "POST",
       headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-      body: JSON.stringify({ from, to: [mail.to], subject: mail.subject, text: mail.text, ...(mail.replyTo ? { reply_to: mail.replyTo } : {}) }),
+      body: JSON.stringify({ from, to: [mail.to], subject: mail.subject, text: mail.text, ...(mail.html ? { html: mail.html } : {}), ...(mail.replyTo ? { reply_to: mail.replyTo } : {}) }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) throw new Error(`Resend respondió ${res.status}`);

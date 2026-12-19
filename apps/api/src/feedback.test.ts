@@ -99,6 +99,8 @@ describe("envío con Resend", () => {
     const body = JSON.parse(String(calls[0]!.init.body));
     expect(body).toEqual({ from: "Juego <no-reply@correo.example>", to: ["autor@example.com"], subject: "Hola", text: "<b>no es html</b>", reply_to: "j@example.com" });
     expect(body.html).toBeUndefined();
+    await send({ to: "a@example.com", subject: "s", text: "t", html: "<p>t</p>" });
+    expect(JSON.parse(String(calls[1]!.init.body)).html).toBe("<p>t</p>");
   });
 
   test("si Resend responde con error, falla", async () => {
