@@ -1,4 +1,4 @@
-import { type GameState, visibleAccessLog } from "@hle/engine";
+import { type GameState, hasMfa, hasWeakPassword, visibleAccessLog } from "@hle/engine";
 import type { AccountStatus, CaseAccount, CaseData } from "@hle/shared";
 import { useId, useRef, useState } from "react";
 import { useGame } from "../game/store.ts";
@@ -18,6 +18,8 @@ export function AccountsApp() {
   const [view, setView] = useState<View>("log");
 
   if (!caseData?.access || !state) return <p className="p-4 text-sm text-os-muted">Sin información de cuentas.</p>;
+  // En el tomo 3 los accesos están en Vigía: aquí solo se gestionan las cuentas.
+  if (caseData.access.log.length === 0) return <AccountList caseData={caseData} accounts={caseData.access.accounts} state={state} />;
 
   return (
     <div className="flex h-full flex-col">
@@ -29,7 +31,7 @@ export function AccountsApp() {
           Cuentas
         </ViewButton>
       </div>
-      {view === "log" ? <AccessLog caseData={caseData} state={state} /> : <AccountList accounts={caseData.access.accounts} state={state} />}
+      {view === "log" ? <AccessLog caseData={caseData} state={state} /> : <AccountList caseData={caseData} accounts={caseData.access.accounts} state={state} />}
     </div>
   );
 }
@@ -118,20 +120,60 @@ function AccessLog({ caseData, state }: { caseData: CaseData; state: GameState }
 /** Líneas que llegan durante la partida. */
 const isLive = (e: { afterMs?: number | undefined; afterBlocked?: string | undefined }) => e.afterMs !== undefined || e.afterBlocked !== undefined;
 
-function AccountList({ accounts, state }: { accounts: CaseAccount[]; state: GameState }) {
+function AccountList({ caseData, accounts, state }: { caseData: CaseData; accounts: CaseAccount[]; state: GameState }) {
+  const hardening = accounts.some((a) => a.password !== undefined);
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-3">
-      <p className="mb-3 text-sm text-os-muted">Bloquear cierra la sesión y nadie puede entrar. Proteger pone una contraseña nueva y un código en el móvil.</p>
+      <p className="mb-3 text-sm text-os-muted">
+        Bloquear cierra la sesión y nadie puede entrar. Proteger pone una contraseña nueva y un código en el móvil.
+        {hardening && " «Forzar cambio» obliga a poner otra contraseña al entrar; no echa a quien ya esté dentro."}
+      </p>
       <ul className="space-y-2">
         {accounts.map((a) => (
-          <AccountRow key={a.id} account={a} status={state.accounts[a.id]!.status} playing={state.status === "playing"} />
+          <AccountRow key={a.id} caseData={caseData} state={state} account={a} status={state.accounts[a.id]!.status} playing={state.status === "playing"} />
         ))}
       </ul>
     </div>
   );
 }
 
-function AccountRow({ account, status, playing }: { account: CaseAccount; status: AccountStatus; playing: boolean }) {
+/** Tomo 3: cómo de protegida está la cuenta. Rojo con icono y texto si está mal. */
+function Hardening({ caseData, state, account, playing }: { caseData: CaseData; state: GameState; account: CaseAccount; playing: boolean }) {
+  const dispatch = useGame((g) => g.dispatch);
+  if (account.password === undefined) return null;
+  const weak = hasWeakPassword(caseData, state, account.id);
+  const changed = state.passwordsReset.includes(account.id);
+  const mfa = hasMfa(state, account.id);
+  const blocked = state.accounts[account.id]!.status === "blocked";
+  return (
+    <div className="flex w-full flex-wrap items-center gap-1.5 border-t border-os-border/60 pt-2 text-xs">
+      {account.admin && <span className="rounded-full bg-amber-400/15 px-2 py-0.5 font-semibold text-amber-300 ring-1 ring-amber-400/40">🔑 Administrador</span>}
+      <span className={`rounded-full px-2 py-0.5 font-semibold ring-1 ${weak ? "bg-os-danger/15 text-os-danger ring-os-danger/50" : "bg-os-accent/10 text-os-accent ring-os-accent/40"}`}>
+        {weak ? "⚠ Contraseña débil" : changed ? "✔ Contraseña nueva" : "✔ Contraseña fuerte"}
+      </span>
+      <span className={`rounded-full px-2 py-0.5 font-semibold ring-1 ${mfa ? "bg-os-accent/10 text-os-accent ring-os-accent/40" : "bg-os-danger/15 text-os-danger ring-os-danger/50"}`}>
+        {mfa ? "✔ Verificación en dos pasos" : "✖ Sin verificación en dos pasos"}
+      </span>
+      {account.passwordAge && !changed && <span className="text-os-muted">· {account.passwordAge}</span>}
+      {!blocked && account.kind !== "fake" && (
+        <span className="ml-auto flex gap-1.5">
+          {!changed && (
+            <button type="button" disabled={!playing} onClick={() => dispatch("FORCE_PASSWORD_RESET", account.id)} className={secondaryButton}>
+              Forzar cambio
+            </button>
+          )}
+          {!mfa && (
+            <button type="button" disabled={!playing} onClick={() => dispatch("ENABLE_MFA", account.id)} className={secondaryButton}>
+              Activar dos pasos
+            </button>
+          )}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function AccountRow({ caseData, state, account, status, playing }: { caseData: CaseData; state: GameState; account: CaseAccount; status: AccountStatus; playing: boolean }) {
   const dispatch = useGame((g) => g.dispatch);
   const [confirming, setConfirming] = useState(false);
   const row = useRef<HTMLLIElement>(null);
@@ -180,6 +222,7 @@ function AccountRow({ account, status, playing }: { account: CaseAccount; status
           Bloquear
         </button>
       )}
+      <Hardening caseData={caseData} state={state} account={account} playing={playing} />
     </li>
   );
 }

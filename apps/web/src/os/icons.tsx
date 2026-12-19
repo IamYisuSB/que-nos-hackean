@@ -431,3 +431,28 @@ export function MfaIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+/** Tickets de soporte (tomo 3): un ticket con muescas y una etiqueta de prioridad. */
+export function TicketIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <path d="M6 13a3 3 0 0 1 3-3h30a3 3 0 0 1 3 3v6a5 5 0 0 0 0 10v6a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-6a5 5 0 0 0 0-10z" fill="oklch(0.78 0.13 75)" />
+      <path d="M31 12v24" stroke="oklch(0.55 0.1 65)" strokeWidth="2" strokeDasharray="3 3" />
+      <path d="M12 19h13M12 24.5h10M12 30h12" stroke="oklch(0.42 0.08 60)" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="37" cy="24" r="3" fill="oklch(0.62 0.21 27)" />
+    </svg>
+  );
+}
+
+/** Vigía (tomo 3): un ojo con el barrido de un radar. */
+export function SiemIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <rect x="3" y="7" width="42" height="34" rx="8" fill="oklch(0.25 0.05 240)" />
+      <path d="M8 24c4.5-7 9.8-10.5 16-10.5S35.5 17 40 24c-4.5 7-9.8 10.5-16 10.5S12.5 31 8 24z" fill="oklch(0.82 0.1 220)" />
+      <circle cx="24" cy="24" r="7.5" fill="oklch(0.3 0.08 240)" />
+      <path d="M24 24 30.5 20.3A7.5 7.5 0 0 0 24 16.5z" fill="oklch(0.78 0.17 150)" />
+      <circle cx="24" cy="24" r="2" fill="oklch(0.95 0.02 220)" />
+    </svg>
+  );
+}

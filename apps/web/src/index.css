@@ -916,3 +916,8 @@ body {
 }
 .footer-link:hover { color: white; border-color: oklch(0.75 0.17 155 / 0.6); background: oklch(0.75 0.17 155 / 0.12); }
 .footer-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Vigía: el punto de «En directo» late despacio. */
+.siem-live { animation: siem-live 2s ease-in-out infinite; }
+@keyframes siem-live { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .siem-live { animation: none; } }
