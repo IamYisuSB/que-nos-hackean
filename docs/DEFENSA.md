@@ -633,3 +633,17 @@ Porque el juego no debe pedir contraseñas, ni de mentira: un jugador podría es
 **3. ¿Por qué cambiar de red apaga la VPN?**
 
 Porque una VPN de verdad va unida a la conexión: si cambias de red, se corta y hay que volver a conectarla. Así el jugador aprende a comprobar la VPN cada vez que cambia de red y no a darla por hecha. Además, el juego no deja activarla en una red que tiene pendiente su página de inicio de sesión, que es lo que pasa en la realidad con los portales de los wifis públicos.
+
+## Nivel 15: La freidora conectada (tomo 3)
+
+**1. ¿Por qué los aparatos se pueden mover arrastrando y también con un botón?**
+
+Arrastrar es lo natural en un mapa y es lo que pedía el plan del tomo, pero no sirve a quien usa teclado ni funciona bien con el dedo en el móvil. Por eso cada aparato es un botón que abre su ficha, y en la ficha está «Mover a la red de invitados». Las dos formas mandan la misma acción al motor, así que el resultado y la puntuación son idénticos.
+
+**2. ¿Qué enseña separar la red de la oficina y la de invitados?**
+
+Que no todo lo que tiene wifi debe ver los ordenadores. Si alguien controla la freidora y está en la red de invitados, solo sale a Internet: no llega al servidor. Por eso el juego no castiga que la freidora tenga un fallo, sino que siga en la red de la oficina: ahí es donde entra en el servidor. También hay una trampa al revés: pasar a invitados la impresora o el servidor resta, porque la gente se queda sin poder trabajar.
+
+**3. ¿Por qué el nivel tiene un correo del fabricante que dice que no cambies la contraseña?**
+
+Porque es un engaño típico: «déjala así para que soporte pueda entrar». La contraseña de fábrica la conoce cualquiera, porque viene en el manual y en Internet, así que dejarla es dejar la puerta abierta a todo el mundo, no solo a soporte. El correo llega de madrugada, a las 03:12, la hora de siempre del villano, y es una pista más de quién está detrás.

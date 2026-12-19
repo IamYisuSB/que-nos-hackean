@@ -11,6 +11,7 @@ export { type GameEffect, reduce, type ReduceResult, visibleObjectives } from ".
 export * from "./safety.ts";
 export * from "./siem.ts";
 export * from "./wifi.ts";
+export * from "./lan.ts";
 export * from "./access.ts";
 export * from "./calls.ts";
 export * from "./network.ts";

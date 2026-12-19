@@ -468,3 +468,15 @@ export function WifiIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function LanIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <rect x="3" y="5" width="42" height="38" rx="10" fill="oklch(0.3 0.06 200)" />
+      <path d="M24 14v8M14 30v-4h20v4M24 22v4" fill="none" stroke="oklch(0.85 0.06 200)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="17" y="9" width="14" height="7" rx="2" fill="oklch(0.78 0.17 150)" />
+      <rect x="8" y="30" width="12" height="8" rx="2" fill="oklch(0.9 0.03 200)" />
+      <rect x="28" y="30" width="12" height="8" rx="2" fill="oklch(0.82 0.15 70)" />
+    </svg>
+  );
+}

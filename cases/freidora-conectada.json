@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "slug": "freidora-conectada",
+  "title": "La freidora conectada",
+  "summary": "La cocina estrena una freidora «inteligente», con app y wifi. Fríe de maravilla… y por las noches tiene una vida social muy activa.",
+  "difficulty": 15,
+  "scoring": {
+    "start": 1000,
+    "hint": -75,
+    "dangerous": -150,
+    "encrypted": 0,
+    "paidRansom": 0,
+    "reported": 100,
+    "clean": 100
+  },
+  "playerMachine": "pc-alex",
+  "clock": { "weekday": "miércoles", "time": "10:05" },
+  "characters": [
+    { "id": "paco", "name": "Paco Gómez", "role": "Jefe (de vacaciones)" },
+    { "id": "alex", "name": "Alex Martín", "role": "Tú" },
+    { "id": "javi", "name": "Javi López", "role": "Becario de cocina" },
+    { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
+    { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos" },
+    { "id": "diego", "name": "Diego Sanz", "role": "Marketing" },
+    { "id": "boletus", "name": "Croqueta de Boletus", "role": "Desconocido", "outsider": true }
+  ],
+  "groupChat": {
+    "name": "Oficina 🥐",
+    "script": [
+      { "afterMs": 8000, "from": "javi", "text": "¡Hoy estrenamos la FreidorIA 3000! 🍟 Con app, wifi y todo. Esto es el futuro." },
+      { "afterMs": 16000, "from": "diego", "text": "La conseguí yo, de un proveedor nuevo buenísimo. De nada. 😎" },
+      { "afterMs": 24000, "from": "marta", "text": "¿Una freidora con wifi? ¿Para qué quiere Internet una freidora? 🤔" }
+    ]
+  },
+  "hackerTrace": "La FreidorIA 3000 la vendía «Hongos Smart Kitchen S.L.» 🍄 y la dio de alta dsanz. Cada noche hablaba con su nube a las 03:12, la misma hora de siempre.",
+  "tickets": [
+    {
+      "id": "freidora-rara",
+      "from": "javi",
+      "subject": "La freidora nueva hace cosas raras",
+      "body": "Desde que la enchufamos, por la noche se enciende sola la lucecita del wifi. Y esta mañana la app decía «actualización urgente pendiente». ¿La desenchufo? Que hoy hay que freír 200 croquetas… 😅",
+      "priority": "alta",
+      "openedAt": "Hoy 09:48",
+      "doneWhen": [
+        { "type": "deviceInGuest", "gadget": "fryer", "value": true },
+        { "type": "devicePasswordChanged", "gadget": "fryer", "value": true },
+        { "type": "deviceUpdated", "gadget": "fryer", "value": true }
+      ],
+      "pending": "Javi: «La app sigue avisando de algo y la lucecita sigue haciendo cosas… ¿Seguro que ya está bien?»",
+      "thanks": "¡Ya no se enciende sola! Y la app dice «todo al día». A freír. 🍟"
+    },
+    {
+      "id": "revision-aparatos",
+      "from": "paco",
+      "subject": "Revisión de aparatos",
+      "body": "Alex: antes de irme vi que la tele de la sala tiene la contraseña admin/admin. 🙈 Revisa todos los aparatos de la oficina: ninguno con la contraseña de fábrica, todos actualizados y lo que no es un ordenador, a la red de invitados. Lo que necesita la oficina para trabajar, que se quede donde está.\n\nPaco",
+      "priority": "media",
+      "openedAt": "Viernes 18:10",
+      "doneWhen": [
+        { "type": "defaultPasswordsLeft", "value": false },
+        { "type": "outdatedDevicesLeft", "value": false },
+        { "type": "iotInOfficeLeft", "value": false }
+      ],
+      "pending": "Paco (desde la playa): «Según el mapa de red, aún queda algún aparato sin revisar. 🧐»",
+      "thanks": "¡Así me gusta! Todo en su sitio. Ahora sí me tomo el mojito tranquilo. 🍹"
+    },
+    {
+      "id": "diego-freidora",
+      "from": "diego",
+      "subject": "¡No toquéis la freidora!",
+      "body": "La FreidorIA la di de alta yo: es para un vídeo de Marketing («la freidora que fríe sola»). Necesita estar en la red de la oficina para subir los vídeos al servidor. Y no le cambiéis la contraseña, que luego no entro. 🙏",
+      "priority": "media",
+      "openedAt": "Hoy",
+      "afterMs": 45000,
+      "replies": [
+        {
+          "id": "freidora-dejar",
+          "text": "Vale, la dejo como está: es tu proyecto.",
+          "ok": false,
+          "cost": -150,
+          "reason": "Dejaste un aparato desconocido, con la contraseña de fábrica, en la red de la oficina",
+          "answer": "¡Gracias! Eres el mejor informático que hemos tenido. 😎"
+        },
+        {
+          "id": "freidora-servidor",
+          "text": "Mejor aún: te paso la contraseña del servidor y que suba los vídeos directamente.",
+          "ok": false,
+          "cost": -150,
+          "reason": "Ofreciste la contraseña del servidor para un aparato",
+          "answer": "¡Perfecto! Así Croque… digo, así la freidora lo sube todo solita. 😅"
+        },
+        {
+          "id": "freidora-invitados",
+          "text": "Irá en la red de invitados, con contraseña nueva y actualizada. Para subir vídeos a Internet no necesita ver los ordenadores de la oficina.",
+          "ok": true,
+          "answer": "Bueno… mientras fría. 🙄 Oye, ¿y quién te ha dicho que la di de alta yo?"
+        }
+      ]
+    }
+  ],
+  "lan": {
+    "officeLabel": "Red de la oficina",
+    "guestLabel": "Red de invitados",
+    "gadgets": [
+      {
+        "id": "router",
+        "name": "Router de la oficina",
+        "kind": "router",
+        "zone": "office",
+        "iot": false,
+        "vendor": "Croquetel",
+        "addedBy": "pgomez",
+        "firmware": "v5.2",
+        "defaultPassword": false,
+        "traffic": "Reparte Internet a las dos redes. Los aparatos de la red de invitados no pueden ver los de la oficina."
+      },
+      {
+        "id": "server",
+        "name": "Servidor",
+        "kind": "server",
+        "zone": "office",
+        "iot": false,
+        "vendor": "Servidores Paella",
+        "addedBy": "pgomez",
+        "firmware": "v3.1",
+        "defaultPassword": false,
+        "traffic": "Guarda las carpetas compartidas y las copias. Lo usan todos los ordenadores de la oficina.",
+        "guestCost": -150
+      },
+      {
+        "id": "pc-alex",
+        "name": "PC de Alex",
+        "kind": "pc",
+        "zone": "office",
+        "iot": false,
+        "vendor": "Croquetas Digitales",
+        "addedBy": "pgomez",
+        "firmware": "CroquetOS 26.4",
+        "defaultPassword": false,
+        "traffic": "Correo, Tickets y las carpetas del servidor.",
+        "guestCost": -100
+      },
+      {
+        "id": "pc-lucia",
+        "name": "PC de Lucía",
+        "kind": "pc",
+        "zone": "office",
+        "iot": false,
+        "vendor": "Croquetas Digitales",
+        "addedBy": "pgomez",
+        "firmware": "CroquetOS 26.4",
+        "defaultPassword": false,
+        "traffic": "Correo, la carpeta de Contabilidad del servidor y la impresora.",
+        "guestCost": -100
+      },
+      {
+        "id": "printer",
+        "name": "Impresora de la oficina",
+        "kind": "printer",
+        "zone": "office",
+        "iot": false,
+        "vendor": "Imprentix",
+        "addedBy": "pgomez",
+        "firmware": "v4.7",
+        "defaultPassword": false,
+        "traffic": "Recibe lo que mandan a imprimir los ordenadores de la oficina.",
+        "guestCost": -100
+      },
+      {
+        "id": "fryer",
+        "name": "FreidorIA 3000",
+        "kind": "fryer",
+        "zone": "office",
+        "iot": true,
+        "vendor": "Hongos Smart Kitchen S.L.",
+        "addedBy": "dsanz",
+        "firmware": "v1.0.2",
+        "latest": "v1.4.0",
+        "defaultPassword": true,
+        "traffic": "Cada noche, a las 03:12, habla con 203.0.113.80 (nube.hongos-kitchen.test). Desde esta mañana también intenta conectarse al Servidor."
+      },
+      {
+        "id": "tv",
+        "name": "Tele de la sala",
+        "kind": "tv",
+        "zone": "office",
+        "iot": true,
+        "vendor": "Visionix",
+        "addedBy": "pgomez",
+        "firmware": "v8.4",
+        "defaultPassword": true,
+        "traffic": "Pide películas a Internet y se anuncia como «Tele de la sala» a toda la red."
+      },
+      {
+        "id": "camera",
+        "name": "Cámara de la entrada",
+        "kind": "camera",
+        "zone": "office",
+        "iot": true,
+        "vendor": "Ojo Avizor",
+        "addedBy": "pgomez",
+        "firmware": "v2.0.1",
+        "defaultPassword": false,
+        "traffic": "Manda el vídeo de la puerta a la app del móvil de Paco."
+      },
+      {
+        "id": "coffee",
+        "name": "Cafetera de la cocina",
+        "kind": "coffee",
+        "zone": "guest",
+        "iot": true,
+        "vendor": "Croquetel Home",
+        "addedBy": "pgomez",
+        "firmware": "v1.1",
+        "latest": "v1.2",
+        "defaultPassword": false,
+        "traffic": "Avisa por Internet cuando se acaba el café. Paco la pasó a invitados hace meses."
+      }
+    ],
+    "intrusion": {
+      "gadget": "fryer",
+      "warnMs": 90000,
+      "afterMs": 180000,
+      "cost": -200,
+      "loseAfterMs": 120000,
+      "warning": "La FreidorIA 3000 está probando contraseñas contra el Servidor.",
+      "breach": "La FreidorIA 3000 ha entrado en el Servidor y está copiando las carpetas compartidas. ¡Sácala de la red de la oficina!"
+    }
+  },
+  "briefing": [
+    { "from": "paco", "text": "¡Alex! Miércoles ya, ¿eh? 🏖️ Me dice Javi que hoy la cocina estrena freidora nueva, de esas «inteligentes» con app." },
+    { "from": "paco", "text": "En el escritorio tienes el Mapa de red: ahí salen todos los aparatos de la oficina y en qué red está cada uno, la de la oficina o la de invitados.", "highlight": "lan" },
+    { "from": "paco", "text": "Ojo con lo que se enchufa: hoy en día tiene wifi hasta el tostador, y no todo lo que tiene wifi debería ver nuestros ordenadores." },
+    { "from": "paco", "text": "Los tickets, en Tickets. Si te atascas, pídeme una pista (75 puntos). Vuelvo al chiringuito. 🍹", "highlight": "tickets" }
+  ],
+  "initialState": {
+    "machines": [{ "id": "pc-alex", "name": "CROQ-PC-01", "ip": "192.168.13.10", "status": "clean", "patched": true }],
+    "backups": []
+  },
+  "emails": [
+    {
+      "id": "bienvenida-freidora",
+      "from": { "name": "Hongos Smart Kitchen", "address": "hola@hongos-kitchen.test" },
+      "to": "alex@croquetas.example",
+      "subject": "¡Bienvenido a FreidorIA! 🍟",
+      "receivedAt": "Lunes 03:12",
+      "body": "¡Gracias por confiar en FreidorIA 3000!\n\nTu freidora ya está conectada a la red de tu empresa.\nUsuario: admin\nContraseña: admin\n\nNo hace falta cambiarla: así nuestro equipo de soporte puede entrar cuando lo necesite. 😉\n\nHongos Smart Kitchen S.L."
+    }
+  ],
+  "files": [],
+  "threats": [],
+  "rules": [
+    {
+      "when": { "action": "MOVE_TO_GUEST", "target": "fryer" },
+      "then": [
+        {
+          "effect": "MESSAGE",
+          "from": "boletus",
+          "group": true,
+          "text": "Vaya, me has mandado a la mesa de los invitados. 🍄 Desde aquí no veo ni un ordenador… De momento."
+        }
+      ]
+    },
+    {
+      "when": { "action": "MOVE_TO_GUEST", "target": "printer" },
+      "then": [{ "effect": "MESSAGE", "from": "lucia", "group": true, "text": "¿Alguien ha tocado la impresora? Ha desaparecido de mi ordenador y tengo que imprimir las facturas. 😱" }]
+    },
+    {
+      "when": { "action": "REPORT_INCIDENT", "target": "pc-alex" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Recibido. 📩 ¿Una freidora espía? Y yo aquí pidiendo croquetas en el chiringuito… Buen trabajo, Alex." }]
+    }
+  ],
+  "objectives": [
+    { "id": "obj-freidora", "text": "Ticket #1040: la freidora hace cosas raras", "required": true, "doneWhen": [{ "type": "ticketClosed", "ticket": "freidora-rara", "value": true }] },
+    { "id": "obj-revision", "text": "Ticket #1041: la revisión de aparatos de Paco", "required": true, "doneWhen": [{ "type": "ticketClosed", "ticket": "revision-aparatos", "value": true }] },
+    {
+      "id": "obj-diego",
+      "text": "Ticket #1042: la petición de Diego",
+      "required": true,
+      "showWhen": [{ "type": "ticketArrived", "ticket": "diego-freidora", "value": true }],
+      "doneWhen": [{ "type": "ticketClosed", "ticket": "diego-freidora", "value": true }]
+    },
+    { "id": "obj-aviso", "text": "Notifica el incidente desde Seguridad", "required": true, "doneWhen": [{ "type": "incidentReported", "value": true }] },
+    { "id": "obj-rastro", "text": "Opcional: ¿quién dio de alta la freidora?", "required": false, "doneWhen": [{ "type": "deviceInspected", "gadget": "fryer", "value": true }] }
+  ],
+  "signals": [
+    { "id": "sig-trafico", "text": "La freidora hablaba cada noche a las 03:12 con un servidor de fuera, y la dio de alta dsanz", "foundBy": { "action": "INSPECT_DEVICE", "target": "fryer" } },
+    { "id": "sig-invitados", "text": "Los aparatos conectados van en la red de invitados: así no ven los ordenadores", "foundBy": { "action": "MOVE_TO_GUEST", "target": "fryer" } },
+    { "id": "sig-tele", "text": "La tele de la sala también tenía la contraseña de fábrica", "foundBy": { "action": "CHANGE_DEVICE_PASSWORD", "target": "tv" } },
+    { "id": "sig-diego", "text": "Ningún aparato necesita ver los ordenadores ni la contraseña del servidor", "foundBy": { "action": "TICKET_REPLY", "target": "freidora-invitados" } }
+  ],
+  "hints": [
+    { "text": "Abre el Mapa de red y mira la ficha de la freidora: con quién habla, quién la dio de alta y qué contraseña tiene." },
+    { "text": "Lo que no es un ordenador (freidora, tele, cámara…) va a la red de invitados. El servidor, los PC y la impresora se quedan en la de la oficina: la gente los necesita." },
+    { "text": "Revisa aparato por aparato: contraseña de fábrica, «Poner contraseña nueva»; versión antigua, «Actualizar». Mira también la red de invitados." },
+    {
+      "text": "Diego quiere la freidora en la red de la oficina. Para subir vídeos a Internet, ¿necesita ver vuestros ordenadores?",
+      "when": [{ "type": "ticketArrived", "ticket": "diego-freidora", "value": true }]
+    },
+    { "text": "El aviso del incidente se manda desde Seguridad." }
+  ],
+  "debrief": [
+    "Los aparatos conectados (el «Internet de las cosas»: freidoras, teles, cámaras, cafeteras…) son una puerta muy común: vienen con la contraseña de fábrica, casi nunca se actualizan y nadie los vigila.",
+    "La contraseña de fábrica la conoce todo el mundo: viene en el manual y en Internet. Hay que cambiarla nada más enchufar el aparato.",
+    "La red de invitados los separa de los ordenadores: aunque alguien se cuele en la freidora, desde ahí no ve el servidor.",
+    "Los aparatos también se actualizan: las versiones nuevas tapan agujeros que ya conocen los atacantes.",
+    "Antes de conectar algo a la red de la empresa, se pregunta a informática. Un aparato de un proveedor que nadie conoce, dado de alta por su cuenta, es un riesgo."
+  ]
+}

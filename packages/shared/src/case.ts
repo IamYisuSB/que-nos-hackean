@@ -56,7 +56,7 @@ export type ScareId = (typeof SCARES)[number];
 /** Finales con vídeo: el del tomo 1 (Croqueta Quemada explota) y el del tomo 2 (vuelve la croqueta de boletus). */
 export const FINALES = ["croqueta-quemada", "croqueta-boletus"] as const;
 export type FinaleId = (typeof FINALES)[number];
-export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "antivirus", "tickets", "siem", "wifi"] as const;
+export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "antivirus", "tickets", "siem", "wifi", "lan"] as const;
 /** Niveles por tomo: el tomo de un nivel sale de su número (1-6, tomo 1; 7-12, tomo 2...). */
 export const LEVELS_PER_VOLUME = 6;
 export const volumeOf = (level: number) => Math.ceil(level / LEVELS_PER_VOLUME);
@@ -155,6 +155,12 @@ export const ACTION_TYPES = [
   "PORTAL_LOGIN",
   "VPN_ON",
   "VPN_OFF",
+  /** Mapa de red (tomo 3): ver la ficha de un aparato, moverlo de red, cambiarle la contraseña de fábrica y actualizarlo. */
+  "INSPECT_DEVICE",
+  "MOVE_TO_GUEST",
+  "MOVE_TO_OFFICE",
+  "CHANGE_DEVICE_PASSWORD",
+  "UPDATE_DEVICE",
   /** Obligar a cambiar la contraseña de una cuenta y activarle la verificación en dos pasos. */
   "FORCE_PASSWORD_RESET",
   "ENABLE_MFA",
@@ -245,6 +251,16 @@ export const conditionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("vpnOn"), value: z.boolean() }),
   /** Se ha avisado de que esa red es falsa. */
   z.object({ type: z.literal("networkReported"), network: id, value: z.boolean() }),
+  /** El aparato del mapa de red está en la red de invitados. */
+  z.object({ type: z.literal("deviceInGuest"), gadget: id, value: z.boolean() }),
+  /** Ya no tiene la contraseña de fábrica / ya está actualizado / se ha mirado su ficha. */
+  z.object({ type: z.literal("devicePasswordChanged"), gadget: id, value: z.boolean() }),
+  z.object({ type: z.literal("deviceUpdated"), gadget: id, value: z.boolean() }),
+  z.object({ type: z.literal("deviceInspected"), gadget: id, value: z.boolean() }),
+  /** Queda algún aparato con la contraseña de fábrica, sin actualizar o, si es «conectado» (IoT), en la red de la oficina. */
+  z.object({ type: z.literal("defaultPasswordsLeft"), value: z.boolean() }),
+  z.object({ type: z.literal("outdatedDevicesLeft"), value: z.boolean() }),
+  z.object({ type: z.literal("iotInOfficeLeft"), value: z.boolean() }),
 ]);
 export type Condition = z.infer<typeof conditionSchema>;
 
@@ -632,6 +648,44 @@ export const caseSchema = z
      * Wifi y VPN (tomo 3): las redes que ve el portátil. La falsa (`legit: false`) suele ser abierta, con más señal
      * y con un portal que pide la cuenta del trabajo. Todo es simulado: no se escribe ninguna contraseña.
      */
+    /**
+     * Mapa de red (tomo 3): los aparatos de la oficina y en qué red está cada uno. Los «conectados» (`iot`: freidora,
+     * tele, cámara…) deben ir en la red de invitados, con contraseña propia y actualizados. Todo es simulado.
+     */
+    lan: z
+      .object({
+        officeLabel: shortText,
+        guestLabel: shortText,
+        gadgets: z
+          .array(
+            z.object({
+              id,
+              name: shortText,
+              kind: z.enum(["router", "server", "pc", "printer", "fryer", "tv", "camera", "coffee"]),
+              zone: z.enum(["office", "guest"]),
+              iot: z.boolean(),
+              vendor: shortText,
+              addedBy: shortText,
+              /** Versión instalada y, si hay una nueva, cuál. */
+              firmware: shortText,
+              latest: shortText.optional(),
+              defaultPassword: z.boolean(),
+              /** Con qué habla por la red, como sale en su ficha. */
+              traffic: text,
+              /** Moverlo a invitados resta (lo necesita la oficina), con lo que dice quien se queda sin él. */
+              guestCost: z.number().int().max(0).optional(),
+            }),
+          )
+          .min(2),
+        /**
+         * El aparato `gadget` está controlado por el atacante: a `warnMs` avisa de tráfico raro y a `afterMs` entra en el
+         * servidor (resta `cost`). Si sigue en la red de la oficina `loseAfterMs` después, se pierde.
+         */
+        intrusion: z
+          .object({ gadget: id, warnMs: z.number().int().min(1000).max(MAX_GAME_MS), afterMs: z.number().int().min(1000).max(MAX_GAME_MS), cost: z.number().int().max(0), loseAfterMs: z.number().int().min(1000).max(MAX_GAME_MS), warning: text, breach: text })
+          .optional(),
+      })
+      .optional(),
     wifi: z
       .object({
         /** Red a la que está conectado al empezar (si falta, a ninguna). */
@@ -908,6 +962,7 @@ export const caseSchema = z
       address: new Set(c.siem?.addresses.map((a) => a.id)),
       event: new Set(c.siem?.events.map((e) => e.id)),
       network: new Set(c.wifi?.networks.map((n) => n.id)),
+      gadget: new Set(c.lan?.gadgets.map((g) => g.id)),
     };
     const check = (kind: keyof typeof sets, value: string, path: (string | number)[]) => {
       if (!sets[kind].has(value)) ctx.addIssue({ code: "custom", message: `No existe ${kind} "${value}"`, path });
@@ -965,6 +1020,11 @@ export const caseSchema = z
       WIFI_CONNECT: "network",
       REPORT_NETWORK: "network",
       PORTAL_LOGIN: "network",
+      INSPECT_DEVICE: "gadget",
+      MOVE_TO_GUEST: "gadget",
+      MOVE_TO_OFFICE: "gadget",
+      CHANGE_DEVICE_PASSWORD: "gadget",
+      UPDATE_DEVICE: "gadget",
       FORCE_PASSWORD_RESET: "account",
       ENABLE_MFA: "account",
     };
@@ -979,6 +1039,7 @@ export const caseSchema = z
       if ("device" in cond) check("device", cond.device, path);
       if ("account" in cond) check("account", cond.account, path);
       if ("network" in cond) check("network", cond.network, path);
+      if ("gadget" in cond) check("gadget", cond.gadget, path);
       if ("payment" in cond) check("payment", cond.payment, path);
       if ("call" in cond) check("call", cond.call, path);
       if ("sms" in cond) check("sms", cond.sms, path);
@@ -1006,6 +1067,17 @@ export const caseSchema = z
       t.replies?.forEach((r) => r.effects?.forEach((e) => checkEffect(e, ["tickets", i, "replies"])));
       if (t.replies && t.replies.filter((r) => r.ok).length !== 1) ctx.addIssue({ code: "custom", message: "Cada ticket con respuestas necesita una sola buena", path: ["tickets", i] });
     });
+    if (c.lan) {
+      const intrusion = c.lan.intrusion;
+      if (intrusion) {
+        check("gadget", intrusion.gadget, ["lan", "intrusion"]);
+        if (intrusion.warnMs >= intrusion.afterMs) ctx.addIssue({ code: "custom", message: "El aviso va antes de la intrusión", path: ["lan", "intrusion"] });
+      }
+      c.lan.gadgets.forEach((g, i) => {
+        if (g.kind === "router" && g.zone !== "office") ctx.addIssue({ code: "custom", message: "El router está en la red de la oficina", path: ["lan", "gadgets", i] });
+        if (g.iot && g.guestCost !== undefined) ctx.addIssue({ code: "custom", message: "Un aparato conectado no resta al pasarlo a invitados", path: ["lan", "gadgets", i] });
+      });
+    }
     if (c.wifi) {
       if (c.wifi.startOn) check("network", c.wifi.startOn, ["wifi", "startOn"]);
       c.wifi.networks.forEach((n, i) => {
@@ -1153,3 +1225,5 @@ export type CaseSiem = NonNullable<CaseData["siem"]>;
 export type CaseSiemAddress = CaseSiem["addresses"][number];
 export type CaseWifi = NonNullable<CaseData["wifi"]>;
 export type CaseWifiNetwork = CaseWifi["networks"][number];
+export type CaseLan = NonNullable<CaseData["lan"]>;
+export type CaseGadget = CaseLan["gadgets"][number];

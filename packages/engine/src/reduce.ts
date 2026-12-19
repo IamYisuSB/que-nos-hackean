@@ -7,6 +7,7 @@
 import { type CaseData, type Condition, type Effect, type GameAction, type PhotoId, type StickerId, scriptLinks } from "@hle/shared";
 import { isAccountStolen, isIntruderInside } from "./access.ts";
 import { portalPending, wifiState } from "./wifi.ts";
+import { gadgetsWithDefaultPassword, gadgetZone, hasDefaultPassword, iotInOffice, isOutdated, outdatedGadgets } from "./lan.ts";
 import { accountLock, accountsWithoutMfa, hasMfa, hasWeakPassword, isAddressBlocked, lockedAccounts, weakAccounts } from "./siem.ts";
 import { joinIssues, safetyIssues } from "./safety.ts";
 import { pendingReplies } from "./calls.ts";
@@ -210,8 +211,34 @@ function advanceLeak(ctx: Ctx) {
   ctx.effects.push({ type: "NOTIFY", title: "⚠ Inicio de sesión nuevo", text: `Alguien ha entrado en la cuenta de ${name} desde fuera de la oficina.` });
 }
 
+/**
+ * El aparato del atacante (mapa de red): mientras siga en la red de la oficina, avisa de tráfico raro, luego entra en el
+ * servidor y, si aún no se ha sacado de ahí, se lleva los datos.
+ */
+function advanceIntrusion(ctx: Ctx) {
+  const { c, s, at } = ctx;
+  const intrusion = c.lan?.intrusion;
+  const l = s.lan;
+  if (!intrusion || !l) return;
+  const g = c.lan!.gadgets.find((x) => x.id === intrusion.gadget)!;
+  if (gadgetZone(s, g) !== "office") return;
+  if (!l.warned && at >= intrusion.warnMs) {
+    l.warned = true;
+    ctx.effects.push({ type: "NOTIFY", title: "⚠ Tráfico raro en la red", text: intrusion.warning });
+  }
+  if (l.breachedAt === null && at >= intrusion.afterMs) {
+    l.breachedAt = intrusion.afterMs;
+    ctx.effects.push({ type: "NOTIFY", title: `⚠ ${g.name} ha entrado en el servidor`, text: intrusion.breach });
+    addScore(ctx, `${g.name} entró en el servidor desde la red de la oficina`, intrusion.cost);
+  }
+  if (l.breachedAt !== null && at >= l.breachedAt + intrusion.loseAfterMs) {
+    s.failReason ??= `${g.name} siguió en la red de la oficina y se llevó los datos del servidor`;
+  }
+}
+
 function advanceTime(ctx: Ctx) {
   advanceStolenAccounts(ctx);
+  advanceIntrusion(ctx);
   advanceBreaches(ctx);
   advanceLeak(ctx);
   advanceSms(ctx);
@@ -650,6 +677,41 @@ function applyAction(ctx: Ctx, action: GameAction) {
       return;
     }
 
+    case "INSPECT_DEVICE":
+    case "MOVE_TO_GUEST":
+    case "MOVE_TO_OFFICE":
+    case "CHANGE_DEVICE_PASSWORD":
+    case "UPDATE_DEVICE": {
+      const lan = need(c.lan, "El mapa de red");
+      const l = s.lan ?? reject("El mapa de red no está.");
+      const g = need(
+        lan.gadgets.find((x) => x.id === target),
+        "El aparato",
+      );
+      switch (action.type) {
+        case "INSPECT_DEVICE":
+          if (!l.inspected.includes(g.id)) l.inspected.push(g.id);
+          return;
+        case "MOVE_TO_GUEST":
+        case "MOVE_TO_OFFICE": {
+          if (g.kind === "router") reject("El router es el que crea las dos redes: no se puede mover.");
+          const to = action.type === "MOVE_TO_GUEST" ? "guest" : "office";
+          if (gadgetZone(s, g) === to) reject(to === "guest" ? "Ya está en la red de invitados." : "Ya está en la red de la oficina.");
+          l.zones[g.id] = to;
+          if (to === "guest" && g.guestCost) addScore(ctx, `Pasaste a invitados un aparato que necesita la oficina: ${g.name}`, g.guestCost);
+          return;
+        }
+        case "CHANGE_DEVICE_PASSWORD":
+          if (!hasDefaultPassword(s, g)) reject(g.defaultPassword ? "Ya tiene una contraseña nueva." : "Ya tiene una contraseña propia, no la de fábrica.");
+          l.passwords.push(g.id);
+          return;
+        default:
+          if (!isOutdated(s, g)) reject("Ya tiene la última versión.");
+          l.updated.push(g.id);
+          return;
+      }
+    }
+
     case "INSPECT_NETWORK":
     case "WIFI_CONNECT":
     case "WIFI_DISCONNECT":
@@ -900,6 +962,26 @@ function conditionsHold(ctx: Ctx, conditions: Condition[]): boolean {
         return (accountLock(ctx.c, s, cond.account) !== undefined) === cond.value;
       case "lockedAccountsLeft":
         return lockedAccounts(ctx.c, s).length > 0 === cond.value;
+      case "deviceInGuest": {
+        const g = ctx.c.lan?.gadgets.find((x) => x.id === cond.gadget);
+        return (!!g && gadgetZone(s, g) === "guest") === cond.value;
+      }
+      case "devicePasswordChanged": {
+        const g = ctx.c.lan?.gadgets.find((x) => x.id === cond.gadget);
+        return (!!g && !hasDefaultPassword(s, g)) === cond.value;
+      }
+      case "deviceUpdated": {
+        const g = ctx.c.lan?.gadgets.find((x) => x.id === cond.gadget);
+        return (!!g && !isOutdated(s, g)) === cond.value;
+      }
+      case "deviceInspected":
+        return (s.lan?.inspected.includes(cond.gadget) ?? false) === cond.value;
+      case "defaultPasswordsLeft":
+        return gadgetsWithDefaultPassword(ctx.c, s).length > 0 === cond.value;
+      case "outdatedDevicesLeft":
+        return outdatedGadgets(ctx.c, s).length > 0 === cond.value;
+      case "iotInOfficeLeft":
+        return iotInOffice(ctx.c, s).length > 0 === cond.value;
       case "wifiConnected":
         return (wifiState(s).on === cond.network) === cond.value;
       case "vpnOn":

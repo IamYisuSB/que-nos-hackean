@@ -7,6 +7,7 @@ import { isAccountOk, isAccountStolen } from "./access.ts";
 import { ipStatus } from "./network.ts";
 import { lockedAccounts } from "./siem.ts";
 import { connectedNetwork, wifiState } from "./wifi.ts";
+import { gadgetsWithDefaultPassword, iotInOffice, officeInGuest, outdatedGadgets } from "./lan.ts";
 import { type GameState, SAFE_STATUSES } from "./state.ts";
 
 export function safetyIssues(c: CaseData, s: GameState): string[] {
@@ -31,6 +32,12 @@ export function safetyIssues(c: CaseData, s: GameState): string[] {
     const blocked = s.addressesBlocked?.[address.id] !== undefined;
     if (address.malicious && !blocked) issues.push(`la dirección ${address.ip} sigue atacando`);
     if (!address.malicious && blocked) issues.push(`${address.owner} (${address.ip}) sigue bloqueada en el cortafuegos`);
+  }
+  if (c.lan) {
+    for (const g of iotInOffice(c, s)) issues.push(`${g.name} sigue en la red de la oficina`);
+    for (const g of officeInGuest(c, s)) issues.push(`${g.name} está en la red de invitados y la oficina no llega a ella`);
+    for (const g of gadgetsWithDefaultPassword(c, s)) issues.push(`${g.name} sigue con la contraseña de fábrica`);
+    for (const g of outdatedGadgets(c, s)) issues.push(`${g.name} sigue sin actualizar`);
   }
   if (c.wifi) {
     const net = connectedNetwork(c, s);

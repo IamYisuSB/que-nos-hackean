@@ -61,6 +61,7 @@ En los tomos 1 y 2 casi todo pasaba por el chat: alguien contaba algo y el jugad
 - **Amenaza:** aparatos conectados con la contraseña de fábrica y sin actualizar (IoT).
 - **Qué hace el jugador:** encuentra el aparato en el mapa, le cambia la contraseña de fábrica, lo actualiza y lo pasa a la red de invitados para que no vea los ordenadores de la oficina.
 - **Pieza nueva:** el mapa de red con aparatos que se arrastran entre redes.
+- **Cómo quedó:** miércoles a las 10:05. App nueva **Mapa de red**: arriba el router y, debajo, la red de la oficina (servidor, dos PC, impresora, freidora, tele y cámara) y la de invitados (la cafetera). Los aparatos se arrastran con el ratón o se mueven desde su ficha (teclado y móvil). La ficha enseña fabricante, quién lo dio de alta, versión, contraseña y conexiones, con botones para poner contraseña nueva, actualizar y mover. La **FreidorIA 3000** es de «Hongos Smart Kitchen S.L.», la dio de alta **dsanz**, tiene la contraseña de fábrica y habla cada noche a las 03:12 con su nube. Si sigue en la red de la oficina, a los 90 s avisa de tráfico raro, a los 3 min entra en el servidor (−200) y 2 min después se pierde. Tickets: Javi (la freidora hace cosas raras), Paco (revisar todos los aparatos) y Diego (¡no toquéis la freidora!), donde se le escapa «así Croque… digo, la freidora». La impresora es la trampa: pasarla a invitados resta y Lucía se queja. Un correo de bienvenida de la freidora dice que no cambies la contraseña «para que soporte pueda entrar». **Hecho.**
 
 ### Nivel 16: Los registros no mienten
 

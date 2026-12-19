@@ -152,6 +152,8 @@ export interface GameState {
   /** Cuentas a las que se ha quitado el bloqueo por intentos, y cuándo. Opcional: las partidas guardadas antes no lo tienen. */
   accountsUnlocked?: Record<string, number>;
   /** Wifi (tomo 3): red a la que está conectado el portátil, la VPN y qué redes se han mirado, usado o denunciado. */
+  /** Mapa de red (tomo 3): en qué red está cada aparato, cuáles tienen contraseña nueva, cuáles se han actualizado y mirado. */
+  lan?: { zones: Record<string, "office" | "guest">; passwords: string[]; updated: string[]; inspected: string[]; warned: boolean; breachedAt: number | null };
   wifi?: { on: string | null; vpn: boolean; inspected: string[]; reported: string[]; joined: string[]; portalLogins: string[]; leakUsed: boolean };
 }
 
@@ -216,6 +218,7 @@ export function createInitialState(caseData: CaseData): GameState {
     eventsFlagged: [],
     breaches: [],
     accountsUnlocked: {},
+    ...(caseData.lan ? { lan: { zones: Object.fromEntries(caseData.lan.gadgets.map((g) => [g.id, g.zone])), passwords: [], updated: [], inspected: [], warned: false, breachedAt: null } } : {}),
     ...(caseData.wifi ? { wifi: { on: caseData.wifi.startOn ?? null, vpn: false, inspected: [], reported: [], joined: caseData.wifi.startOn ? [caseData.wifi.startOn] : [], portalLogins: [], leakUsed: false } } : {}),
   };
   for (const inf of caseData.initialState.infections ?? []) {
