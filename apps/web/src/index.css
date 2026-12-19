@@ -376,24 +376,54 @@ body {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.7rem;
+  padding: 0.55rem;
   border-radius: 9999px;
-  background: oklch(0.68 0.17 25);
+  background: oklch(0.6 0.16 155);
   color: white;
   font-weight: 700;
   font-size: 0.875rem;
   box-shadow: 0 8px 24px oklch(0 0 0 / 0.45);
-  transition: transform 150ms ease, background 150ms ease;
+  overflow: hidden;
+  isolation: isolate;
+  animation: kofi-glow 3s ease-in-out infinite;
+  transition: transform 200ms ease, background 200ms ease;
 }
-.kofi-float:hover { background: oklch(0.62 0.18 25); transform: translateY(-2px); }
+/* Brillo que cruza el botón de vez en cuando. */
+.kofi-float::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 35%, oklch(1 0 0 / 0.35) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: kofi-shine 4.5s ease-in-out infinite;
+}
+.kofi-float svg { transform-origin: 50% 85%; transition: transform 250ms ease; }
+.kofi-float:hover { background: oklch(0.55 0.16 155); transform: translateY(-3px) scale(1.04); }
+.kofi-float:hover svg { animation: kofi-wiggle 600ms ease-in-out; }
+@keyframes kofi-glow {
+  0%, 100% { box-shadow: 0 8px 24px oklch(0 0 0 / 0.45), 0 0 0 0 oklch(0.7 0.17 155 / 0.55); }
+  50% { box-shadow: 0 8px 24px oklch(0 0 0 / 0.45), 0 0 0 10px oklch(0.7 0.17 155 / 0); }
+}
+@keyframes kofi-shine {
+  0%, 60% { transform: translateX(-120%); }
+  85%, 100% { transform: translateX(120%); }
+}
+@keyframes kofi-wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-12deg); }
+  50% { transform: rotate(9deg); }
+  75% { transform: rotate(-5deg); }
+}
 .kofi-float:focus-visible { outline: 3px solid white; outline-offset: 3px; }
 .kofi-float-text { display: none; }
 @media (min-width: 64rem) {
-  .kofi-float { right: 1.25rem; bottom: 1.25rem; padding: 0.65rem 1.1rem; }
+  .kofi-float { right: 1.25rem; bottom: 1.25rem; padding: 0.5rem 1.1rem 0.5rem 0.75rem; }
   .kofi-float-text { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kofi-float, .kofi-float:hover { transition: none; transform: none; }
+  .kofi-float, .kofi-float:hover, .kofi-float::after, .kofi-float:hover svg { animation: none; transition: none; transform: none; }
+  .kofi-float::after { display: none; }
 }
 .lobby-rail-item {
   display: flex;

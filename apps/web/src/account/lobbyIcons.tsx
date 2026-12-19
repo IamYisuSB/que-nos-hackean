@@ -65,3 +65,12 @@ export const WrenchIcon = ({ className }: P) => (
     <path d="M14.5 6.5a4 4 0 0 0 5 5l-8 8a2.1 2.1 0 0 1-3-3l8-8a4 4 0 0 0-2-2Z" />
   </Line>
 );
+/** Logo de Ko-fi dibujado a mano: taza blanca con corazón rojo y un poco de vapor de café. */
+export const KofiIcon = ({ className }: P) => (
+  <svg viewBox="0 0 32 32" className={className} aria-hidden="true" focusable="false">
+    <path d="M11 2.5c-1.2 1.3 1.2 2.4 0 3.8M16 2c-1.2 1.3 1.2 2.4 0 3.8M21 2.5c-1.2 1.3 1.2 2.4 0 3.8" fill="none" stroke="white" strokeWidth="1.4" strokeLinecap="round" opacity="0.85" />
+    <path d="M4 9.5h19.5v10.5a7 7 0 0 1-7 7H11a7 7 0 0 1-7-7Z" fill="white" />
+    <path d="M23.5 11.5h1.8a4.2 4.2 0 0 1 0 8.4h-1.8v-2.6h1.6a1.6 1.6 0 0 0 0-3.2h-1.6Z" fill="white" />
+    <path d="M13.8 23.2 9.6 19.3a2.7 2.7 0 0 1 3.9-3.7l.3.3.3-.3a2.7 2.7 0 0 1 3.9 3.7Z" fill="#ff5e5b" />
+  </svg>
+);

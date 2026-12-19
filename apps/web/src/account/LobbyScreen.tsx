@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { AccountsIcon, CroquetaLogo, KeyIcon, LockIcon, MailIcon, MaskIcon, MfaIcon, PhoneIcon, PrinterIcon, QrIcon, SmsIcon, UsbIcon, WormIcon } from "../os/icons.tsx";
 import { KOFI_URL } from "../lib/links.ts";
-import { BugIcon, CheckIcon, LockSmallIcon, PlayIcon, RepeatIcon, TrophyIcon, UserIcon, WrenchIcon } from "./lobbyIcons.tsx";
+import { BugIcon, KofiIcon, CheckIcon, LockSmallIcon, PlayIcon, RepeatIcon, TrophyIcon, UserIcon, WrenchIcon } from "./lobbyIcons.tsx";
 import type { LevelResult } from "./player.ts";
 import { TOMES, useLobby } from "./useLobby.tsx";
 import { GameLogo, WebFrame } from "./WebFrame.tsx";
@@ -49,7 +49,7 @@ export function LobbyScreen() {
 
       {/* Ko-fi: botón flotante abajo a la derecha, fuera de la barra de opciones. Enlace normal del autor, en otra pestaña. */}
       <a href={KOFI_URL} target="_blank" rel="noopener noreferrer" className="kofi-float" aria-label="Invítame a una croqueta en Ko-fi (se abre en otra pestaña)">
-        <span aria-hidden="true" className="text-lg leading-none">☕</span>
+        <KofiIcon className="size-7 shrink-0" />
         <span className="kofi-float-text">Invítame a una croqueta</span>
       </a>
 
