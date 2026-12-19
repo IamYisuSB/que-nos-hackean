@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { Button } from "@/components/ui/button";
 import { ApiError, api } from "./api.ts";
 import { BugIcon } from "./lobbyIcons.tsx";
+import { callout, dangerBox, field, hint, label } from "./formStyles.ts";
 import { Modal } from "./PlayerDialogs.tsx";
 
 /** Si el servidor tiene el botón 🐞 activado. Se pregunta una sola vez. */
@@ -63,13 +64,12 @@ export function FeedbackDialog({ open, onClose, level }: { open: boolean; onClos
   };
 
   const placeholder = KINDS.find((k) => k.id === kind)!.placeholder;
-  const input = "rounded-md border border-border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
   return (
-    <Modal open={open} onClose={onClose} title="Fallos y sugerencias">
+    <Modal open={open} onClose={onClose} title="Fallos y sugerencias" subtitle="Lo lee el autor del juego" icon={<BugIcon className="size-5" />}>
       {status === "sent" ? (
-        <div className="grid gap-3 text-center text-sm" role="status">
-          <BugIcon className="mx-auto size-10 text-primary" />
+        <div className={`grid gap-3 text-center ${callout}`} role="status">
+          <span className="mx-auto grid size-14 place-items-center rounded-full bg-primary/20 text-3xl">💚</span>
           <p className="text-base font-bold">¡Gracias! Ya lo tengo.</p>
           <p className="text-muted-foreground">Lo leo todo. {email ? "Si hace falta, te contesto a tu correo." : ""}</p>
           <Button type="button" autoFocus onClick={onClose} className="mx-auto font-bold">
@@ -79,12 +79,12 @@ export function FeedbackDialog({ open, onClose, level }: { open: boolean; onClos
       ) : (
         <form onSubmit={submit} className="grid gap-3 text-sm" noValidate>
           <fieldset className="grid grid-cols-2 gap-2">
-            <legend className="mb-2 font-semibold">¿Qué quieres contarme?</legend>
+            <legend className={`mb-2 ${label}`}>¿Qué quieres contarme?</legend>
             {KINDS.map((k) => (
               <label
                 key={k.id}
-                className={`cursor-pointer rounded-md border px-3 py-2 text-center font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary ${
-                  kind === k.id ? "border-primary bg-primary/15" : "border-border hover:bg-foreground/5"
+                className={`cursor-pointer rounded-xl border px-3 py-2.5 text-center font-bold transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-primary/30 ${
+                  kind === k.id ? "border-primary bg-primary/15 text-foreground" : "border-border bg-background/40 text-muted-foreground hover:border-primary/50 hover:text-foreground"
                 }`}
               >
                 <input type="radio" name="feedback-kind" value={k.id} checked={kind === k.id} onChange={() => setKind(k.id)} className="sr-only" />
@@ -93,7 +93,7 @@ export function FeedbackDialog({ open, onClose, level }: { open: boolean; onClos
             ))}
           </fieldset>
 
-          <label htmlFor="feedback-message" className="font-semibold">
+          <label htmlFor="feedback-message" className={label}>
             Cuéntamelo
           </label>
           <textarea
@@ -105,13 +105,13 @@ export function FeedbackDialog({ open, onClose, level }: { open: boolean; onClos
             placeholder={placeholder}
             aria-describedby="feedback-count"
             autoFocus
-            className={`${input} resize-y`}
+            className={`${field} resize-y`}
           />
           <p id="feedback-count" className="-mt-2 text-right text-xs text-muted-foreground tabular-nums">
             {message.length} / {FEEDBACK_MAX_LENGTH}
           </p>
 
-          <label htmlFor="feedback-email" className="font-semibold">
+          <label htmlFor="feedback-email" className={label}>
             Tu correo <span className="font-normal text-muted-foreground">(opcional)</span>
           </label>
           <input
@@ -122,7 +122,7 @@ export function FeedbackDialog({ open, onClose, level }: { open: boolean; onClos
             maxLength={200}
             autoComplete="email"
             placeholder="Solo si quieres que te conteste"
-            className={input}
+            className={field}
           />
 
           {/* Campo trampa: está oculto para las personas; los bots lo rellenan y así se descartan. */}
@@ -131,12 +131,12 @@ export function FeedbackDialog({ open, onClose, level }: { open: boolean; onClos
             <input id="feedback-website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
           </div>
 
-          <p className="text-xs text-muted-foreground">
+          <p className={hint}>
             {level ? "Se envía también el nivel en el que estás y tu navegador, " : "Se envía también tu navegador, "}
             para poder reproducir el fallo. Nada más.
           </p>
           {error && (
-            <p role="alert" className="font-medium text-destructive">
+            <p role="alert" className={`${dangerBox} font-medium text-destructive`}>
               ✖ {error}
             </p>
           )}

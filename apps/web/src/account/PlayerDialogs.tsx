@@ -1,13 +1,32 @@
 import { aliasSchema, type CaseSummary, type RankingOverview } from "@hle/shared";
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { usePlayer } from "./player.ts";
+import { callout, dangerBox, field, hint, label } from "./formStyles.ts";
+import { RepeatIcon, TrophyIcon, UserIcon } from "./lobbyIcons.tsx";
+import { type LevelResult, usePlayer } from "./player.ts";
 
 /**
  * Ventana emergente con <dialog> del navegador: atrapa el foco, se cierra con Escape y oscurece el fondo.
- * No bloquea la pestaña: es una ventana de la web, como cualquier otra.
+ * No bloquea la pestaña: es una ventana de la web, como cualquier otra. Siempre oscura, como la portada.
  */
-export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  children,
+  wide,
+  icon,
+  subtitle,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+  wide?: boolean;
+  /** Icono a la izquierda del título. */
+  icon?: ReactNode;
+  subtitle?: string;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -24,14 +43,23 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
       onClose={onClose}
       // Un clic en el fondo (fuera de la caja) también cierra.
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className={`m-auto max-h-[90dvh] w-[calc(100%-2rem)] rounded-xl border border-border bg-card p-0 text-card-foreground shadow-2xl backdrop:bg-black/70 ${wide ? "max-w-2xl" : "max-w-md"}`}
+      className={`web-modal force-dark m-auto max-h-[90dvh] w-[calc(100%-2rem)] overflow-hidden rounded-2xl border border-primary/25 bg-card p-0 text-card-foreground shadow-[0_24px_70px_-12px_rgb(0_0_0/0.85)] ${wide ? "max-w-2xl" : "max-w-md"}`}
     >
       <div className="flex max-h-[90dvh] flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
-          <h2 id={titleId} className="text-lg font-black tracking-tight">
-            {title}
-          </h2>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="rounded-md px-2 py-1 text-xl leading-none text-muted-foreground hover:bg-foreground/10 hover:text-foreground">
+        <header className="relative flex items-center gap-3 border-b border-border bg-gradient-to-b from-primary/15 to-transparent px-5 py-4">
+          {icon && <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/30">{icon}</span>}
+          <div className="min-w-0 flex-1">
+            <h2 id={titleId} className="text-lg leading-tight font-black tracking-tight">
+              {title}
+            </h2>
+            {subtitle && <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p>}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="grid size-8 shrink-0 place-items-center rounded-full text-xl leading-none text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+          >
             ×
           </button>
         </header>
@@ -82,20 +110,26 @@ export function NameDialog({
   };
 
   return (
-    <Modal open={open} onClose={onClose} title={starting ? "Antes de empezar" : "Tu nombre en el ranking"}>
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={starting ? "Antes de empezar" : "Tu nombre en el ranking"}
+      subtitle={starting ? "Elige cómo quieres jugar" : "Así te verán los demás"}
+      icon={<UserIcon className="size-5" />}
+    >
       {onCreateAccount && (
-        <div className="mb-4 grid gap-2 rounded-md border border-primary/50 bg-primary/10 p-3 text-sm">
+        <div className={`mb-5 grid gap-2.5 ${callout}`}>
           <p>
             <strong>Recomendado: crea una cuenta.</strong> Tu progreso se guarda y lo sigues en cualquier dispositivo. Sin contraseña: solo tu correo.
           </p>
           <Button type="button" className="justify-self-start font-bold" onClick={onCreateAccount}>
             Crear cuenta
           </Button>
-          <p className="text-xs text-muted-foreground">O sigue sin cuenta: lo que juegues se queda solo en este navegador.</p>
+          <p className={hint}>O sigue sin cuenta: lo que juegues se queda solo en este navegador.</p>
         </div>
       )}
       <form onSubmit={submit} className="grid gap-3 text-sm">
-        <label htmlFor="player-name" className="font-semibold">
+        <label htmlFor="player-name" className={label}>
           ¿Cómo quieres salir en el ranking?
         </label>
         <input
@@ -108,13 +142,13 @@ export function NameDialog({
           aria-describedby="player-name-help"
           aria-invalid={error ? true : undefined}
           autoFocus
-          className="rounded-md border border-border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className={field}
         />
-        <p id="player-name-help" className="text-xs text-muted-foreground">
+        <p id="player-name-help" className={hint}>
           Es opcional. Se verá en público: mejor un apodo que tu nombre completo. No se guarda nada más de ti.
         </p>
         {error && (
-          <p role="alert" className="font-medium text-destructive">
+          <p role="alert" className={`${dangerBox} font-medium text-destructive`}>
             ✖ {error}
           </p>
         )}
@@ -131,32 +165,154 @@ export function NameDialog({
   );
 }
 
-const MEDALS = ["🥇", "🥈", "🥉"];
-const place = (i: number) => MEDALS[i] ?? `${i + 1}.`;
+const MEDAL_STYLES = [
+  { medal: "🥇", ring: "ring-[oklch(0.82_0.15_85)]", bar: "from-[oklch(0.82_0.15_85/0.55)] to-[oklch(0.82_0.15_85/0.12)]", height: "h-16" },
+  { medal: "🥈", ring: "ring-[oklch(0.80_0.02_250)]", bar: "from-[oklch(0.80_0.02_250/0.5)] to-[oklch(0.80_0.02_250/0.1)]", height: "h-11" },
+  { medal: "🥉", ring: "ring-[oklch(0.68_0.12_55)]", bar: "from-[oklch(0.68_0.12_55/0.5)] to-[oklch(0.68_0.12_55/0.1)]", height: "h-8" },
+];
+const same = (a: string, b: string) => a.trim().toLocaleLowerCase("es") === b.trim().toLocaleLowerCase("es") && a.trim() !== "";
 
-/** Ranking completo: general (suma de los mejores de cada nivel) y por nivel, con la media de todos. */
-export function RankingDialog({ open, onClose, overview, cases }: { open: boolean; onClose: () => void; overview: RankingOverview | null; cases: CaseSummary[] }) {
+interface Row {
+  key: string;
+  alias: string;
+  score: number;
+  detail?: string;
+}
+
+/** Los tres primeros en un podio (2.º, 1.º, 3.º) y el resto en lista. Tu nombre sale destacado. */
+function Leaderboard({ rows, me, empty }: { rows: Row[]; me: string; empty: string }) {
+  if (rows.length === 0)
+    return (
+      <div className="grid place-items-center gap-2 rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+        <TrophyIcon className="size-8 opacity-50" />
+        {empty}
+      </div>
+    );
+  const podium = rows.slice(0, 3);
+  const order = [1, 0, 2].filter((i) => podium[i]);
+  return (
+    <div className="grid gap-4">
+      <ol className="grid grid-cols-3 items-end gap-2" aria-label="Podio">
+        {order.map((i) => {
+          const r = podium[i]!;
+          const s = MEDAL_STYLES[i]!;
+          const mine = same(r.alias, me);
+          return (
+            <li key={r.key} className="flex min-w-0 flex-col items-center gap-1.5 text-center" style={{ gridColumn: i === 0 ? 2 : i === 1 ? 1 : 3, gridRow: 1 }}>
+              <span className={`grid size-11 place-items-center rounded-full bg-background text-2xl ring-2 ${s.ring}`} aria-hidden="true">
+                {s.medal}
+              </span>
+              <span className={`w-full truncate text-sm font-bold ${mine ? "text-primary" : ""}`}>
+                <span className="sr-only">Puesto {i + 1}: </span>
+                {r.alias}
+                {mine && <span className="sr-only"> (tú)</span>}
+              </span>
+              <span className="text-lg leading-none font-black tabular-nums">{r.score}</span>
+              {r.detail && <span className="text-[11px] text-muted-foreground">{r.detail}</span>}
+              <span
+                aria-hidden="true"
+                className={`podium-step w-full rounded-t-lg bg-gradient-to-b ${s.bar} ${s.height} grid place-items-start justify-center pt-1.5 text-xl font-black text-foreground/70`}
+                style={{ animationDelay: `${i * 90}ms` }}
+              >
+                {i + 1}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      {rows.length > 3 && (
+        <ol start={4} className="grid gap-1.5">
+          {rows.slice(3).map((r, n) => {
+            const mine = same(r.alias, me);
+            return (
+              <li
+                key={r.key}
+                className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-sm ${mine ? "border-primary/60 bg-primary/10" : "border-border bg-background/40"}`}
+              >
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-foreground/10 text-xs font-bold tabular-nums">{n + 4}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">
+                    {r.alias}
+                    {mine && <span className="ml-2 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">TÚ</span>}
+                  </span>
+                  {r.detail && <span className="block text-xs text-muted-foreground">{r.detail}</span>}
+                </span>
+                <span className="font-black tabular-nums">{r.score}</span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div className="rounded-xl border border-border bg-background/40 px-3 py-2 text-center">
+      <div className="text-lg leading-tight font-black tabular-nums">{value}</div>
+      <div className="text-[11px] tracking-wide text-muted-foreground uppercase">{label}</div>
+    </div>
+  );
+}
+
+/**
+ * Ranking: general (suma de los mejores de cada nivel) y por nivel, con podio, media y tu mejor puntuación.
+ * `focus`: si se abre desde la tarjeta de un nivel, va directo a ese nivel.
+ */
+export function RankingDialog({
+  open,
+  onClose,
+  overview,
+  cases,
+  focus = null,
+  me = "",
+  progress = {},
+}: {
+  open: boolean;
+  onClose: () => void;
+  overview: RankingOverview | null;
+  cases: CaseSummary[];
+  focus?: string | null;
+  me?: string;
+  progress?: Record<string, LevelResult>;
+}) {
   const [tab, setTab] = useState<"general" | "levels">("general");
-  const title = (slug: string) => cases.find((c) => c.slug === slug);
+  const ordered = [...cases].sort((a, b) => a.difficulty - b.difficulty);
+  const [slug, setSlug] = useState<string | null>(null);
+  const chips = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    setTab(focus ? "levels" : "general");
+    setSlug(focus ?? ordered[0]?.slug ?? null);
+  }, [open, focus]);
+  // El nivel elegido se ve en la fila de niveles aunque esté al final.
+  useEffect(() => {
+    chips.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [slug, tab]);
+
+  const level = overview?.levels.find((l) => l.caseSlug === slug);
+  const info = ordered.find((c) => c.slug === slug);
+  const mine = slug ? progress[slug] : undefined;
 
   return (
-    <Modal open={open} onClose={onClose} title="🏆 Ranking" wide>
-      <div role="tablist" aria-label="Tipo de ranking" className="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-background p-1 text-sm">
+    <Modal open={open} onClose={onClose} title="Ranking" subtitle="Los mejores de Croquetas Digitales" icon={<TrophyIcon className="size-5 text-[oklch(0.82_0.15_85)]" />} wide>
+      <div role="tablist" aria-label="Tipo de ranking" className="mb-5 grid grid-cols-2 gap-1 rounded-xl border border-border bg-background/60 p-1 text-sm">
         {(
           [
             ["general", "General"],
             ["levels", "Por nivel"],
           ] as const
-        ).map(([id, label]) => (
+        ).map(([id, text]) => (
           <button
             key={id}
             type="button"
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`rounded-md px-3 py-1.5 font-semibold ${tab === id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            className={`rounded-lg px-3 py-2 font-bold transition-colors ${tab === id ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"}`}
           >
-            {label}
+            {text}
           </button>
         ))}
       </div>
@@ -164,77 +320,54 @@ export function RankingDialog({ open, onClose, overview, cases }: { open: boolea
       {!overview && <p role="status">Cargando el ranking…</p>}
 
       {overview && tab === "general" && (
-        <section role="tabpanel" aria-label="General">
-          <p className="mb-3 text-xs text-muted-foreground">Se suma tu mejor puntuación de cada nivel. Repetir un nivel solo cuenta si mejoras.</p>
-          {overview.players.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Todavía no hay nadie. ¡Puedes ser el primero!</p>
-          ) : (
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs text-muted-foreground">
-                  <th scope="col" className="w-10 py-1 font-normal">
-                    <span className="sr-only">Puesto</span>
-                  </th>
-                  <th scope="col" className="py-1 font-normal">
-                    Nombre
-                  </th>
-                  <th scope="col" className="py-1 text-right font-normal">
-                    Niveles
-                  </th>
-                  <th scope="col" className="py-1 text-right font-normal">
-                    Media
-                  </th>
-                  <th scope="col" className="py-1 text-right font-normal">
-                    Total
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {overview.players.map((p, i) => (
-                  <tr key={`${i}-${p.alias}`} className="border-t border-border">
-                    <td className="py-1.5 text-muted-foreground tabular-nums">{place(i)}</td>
-                    <td className="max-w-0 truncate py-1.5">{p.alias}</td>
-                    <td className="py-1.5 text-right tabular-nums">
-                      {p.levels}/{cases.length}
-                    </td>
-                    <td className="py-1.5 text-right tabular-nums">{p.average}</td>
-                    <td className="py-1.5 text-right font-bold tabular-nums">{p.total}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+        <section role="tabpanel" aria-label="General" className="grid gap-3">
+          <p className={hint}>Se suma tu mejor puntuación de cada nivel. Repetir un nivel solo cuenta si mejoras.</p>
+          <Leaderboard
+            me={me}
+            empty="Todavía no hay nadie. ¡Puedes ser el primero!"
+            rows={overview.players.map((p, i) => ({ key: `${i}-${p.alias}`, alias: p.alias, score: p.total, detail: `${p.levels}/${cases.length} niveles · media ${p.average}` }))}
+          />
         </section>
       )}
 
       {overview && tab === "levels" && (
         <section role="tabpanel" aria-label="Por nivel" className="grid gap-4">
-          {overview.levels.map((level) => {
-            const info = title(level.caseSlug);
-            return (
-              <article key={level.caseSlug} className="rounded-lg border border-border p-3">
-                <h3 className="font-black">
-                  {info ? `${info.difficulty}. ${info.title}` : level.caseSlug}
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  {level.players === 0
-                    ? "Nadie en el ranking todavía"
-                    : `${level.players} ${level.players === 1 ? "jugador" : "jugadores"} · media ${level.average} puntos`}
-                </p>
-                {level.entries.length > 0 && (
-                  <ol className="mt-2 text-sm">
-                    {level.entries.map((e, i) => (
-                      <li key={`${e.finishedAt}-${e.alias}`} className="flex gap-3 border-t border-border py-1">
-                        <span className="w-6 text-right text-muted-foreground tabular-nums">{place(i)}</span>
-                        <span className="min-w-0 flex-1 truncate">{e.alias}</span>
-                        <span className="font-semibold tabular-nums">{e.score}</span>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </article>
-            );
-          })}
+          <div ref={chips} className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label="Elige un nivel">
+            {ordered.map((c) => (
+              <button
+                key={c.slug}
+                type="button"
+                aria-pressed={c.slug === slug}
+                aria-label={`Nivel ${c.difficulty}: ${c.title}`}
+                title={c.title}
+                onClick={() => setSlug(c.slug)}
+                className={`grid size-10 shrink-0 place-items-center rounded-xl border text-sm font-black tabular-nums transition-colors ${
+                  c.slug === slug ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background/50 hover:border-primary/60"
+                } ${progress[c.slug]?.won && c.slug !== slug ? "text-primary" : ""}`}
+              >
+                {c.difficulty}
+              </button>
+            ))}
+          </div>
+          {info && (
+            <div className="grid gap-3">
+              <h3 className="text-lg leading-tight font-black">
+                <span className="mr-2 text-primary">Nivel {info.difficulty}</span>
+                {info.title}
+              </h3>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <Stat label="Jugadores" value={level?.players ?? 0} />
+                <Stat label="Media" value={level && level.players > 0 ? level.average : "—"} />
+                <Stat label="Récord" value={level?.entries[0]?.score ?? "—"} />
+                <Stat label="Tu mejor" value={mine ? mine.best : "—"} />
+              </div>
+              <Leaderboard
+                me={me}
+                empty="Nadie en el ranking de este nivel todavía."
+                rows={(level?.entries ?? []).map((e) => ({ key: `${e.finishedAt}-${e.alias}`, alias: e.alias, score: e.score }))}
+              />
+            </div>
+          )}
         </section>
       )}
     </Modal>
@@ -244,8 +377,8 @@ export function RankingDialog({ open, onClose, overview, cases }: { open: boolea
 /** Confirma antes de borrar las marcas de niveles superados de este navegador. */
 export function ResetDialog({ open, onClose, onConfirm }: { open: boolean; onClose: () => void; onConfirm: () => void }) {
   return (
-    <Modal open={open} onClose={onClose} title="¿Empezar todo de cero?">
-      <p className="text-sm">
+    <Modal open={open} onClose={onClose} title="¿Empezar todo de cero?" icon={<RepeatIcon className="size-5 text-destructive" />}>
+      <p className={dangerBox}>
         Se borran de este navegador las marcas de niveles superados y la partida a medias, si la hay. Tu nombre y el ranking no cambian: lo que ya
         ganaste sigue ahí.
       </p>
@@ -264,8 +397,8 @@ export function ResetDialog({ open, onClose, onConfirm }: { open: boolean; onClo
 /** Antes de empezar de cero un nivel a medias: lo que llevabas se pierde. */
 export function RestartLevelDialog({ title, onClose, onConfirm }: { title: string | null; onClose: () => void; onConfirm: () => void }) {
   return (
-    <Modal open={title !== null} onClose={onClose} title="¿Empezar este nivel de cero?">
-      <p className="text-sm">
+    <Modal open={title !== null} onClose={onClose} title="¿Empezar este nivel de cero?" icon={<RepeatIcon className="size-5 text-destructive" />}>
+      <p className={dangerBox}>
         Vas a reiniciar <strong>{title}</strong>. Se pierde lo que llevabas en esta partida: pistas, puntos y pasos hechos. Tus niveles superados no cambian.
       </p>
       <div className="mt-4 flex flex-wrap justify-end gap-2">

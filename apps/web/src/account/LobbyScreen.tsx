@@ -1,4 +1,4 @@
-import { type CaseSummary, type RankingLevel, volumeOf } from "@hle/shared";
+import { type CaseSummary, volumeOf } from "@hle/shared";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { AccountsIcon, CroquetaLogo, KeyIcon, LockIcon, MailIcon, MaskIcon, MfaIcon, PhoneIcon, PrinterIcon, QrIcon, SmsIcon, UsbIcon, WormIcon } from "../os/icons.tsx";
@@ -19,7 +19,6 @@ export function LobbyScreen() {
     next,
     allWon,
     anyProgress,
-    levels,
     wonCount,
     byVolume,
     unlocked,
@@ -34,6 +33,7 @@ export function LobbyScreen() {
     finale2Seen,
     showFinale,
     openDialog: setDialog,
+    openRanking,
     feedbackEnabled,
     account,
     accountsEnabled,
@@ -71,7 +71,7 @@ export function LobbyScreen() {
               </button>
             </>
           )}
-          <button type="button" className="lobby-rail-item" onClick={() => setDialog("ranking")} disabled={!data}>
+          <button type="button" className="lobby-rail-item" onClick={() => openRanking()} disabled={!data}>
             <TrophyIcon />
             <span>Ranking</span>
           </button>
@@ -185,7 +185,6 @@ export function LobbyScreen() {
                               <LevelCard
                                 key={c.slug}
                                 level={c}
-                                ranking={levels.get(c.slug) ?? null}
                                 result={progress[c.slug] ?? null}
                                 inProgress={active?.case.slug === c.slug}
                                 recommended={!active && next?.slug === c.slug}
@@ -195,6 +194,7 @@ export function LobbyScreen() {
                                 onPlay={() => requestPlay(c.slug)}
                                 onResume={resume}
                                 onRestart={() => requestRestart(c.slug)}
+                                onRanking={() => openRanking(c.slug)}
                               />
                             ))}
                             {/* Un tomo a medio hacer avisa de que vienen más niveles. */}
@@ -345,7 +345,6 @@ const DEFAULT_ART = { background: "radial-gradient(circle, oklch(0.50 0.10 70), 
 
 function LevelCard({
   level,
-  ranking,
   result,
   inProgress,
   recommended,
@@ -355,9 +354,9 @@ function LevelCard({
   onPlay,
   onResume,
   onRestart,
+  onRanking,
 }: {
   level: CaseSummary;
-  ranking: RankingLevel | null;
   result: LevelResult | null;
   inProgress: boolean;
   /** Es el siguiente nivel por jugar: su botón destaca. */
@@ -370,6 +369,8 @@ function LevelCard({
   onResume: () => void;
   /** Empezar de cero un nivel a medias: pregunta antes. */
   onRestart: () => void;
+  /** Abre el ranking de este nivel. */
+  onRanking: () => void;
 }) {
   const { background, Icon } = LEVEL_ART[level.slug] ?? DEFAULT_ART;
   const name = `el nivel ${level.difficulty}: ${level.title}`;
@@ -431,21 +432,24 @@ function LevelCard({
               {recommended && <PlayIcon />} Jugar
             </Button>
           )}
-          {result && <span className="text-xs text-muted-foreground">Tu mejor: <strong className="text-foreground tabular-nums">{result.best}</strong></span>}
+          <Button
+            variant="outline"
+            size="icon"
+            className="level-trophy size-9 lg:size-8"
+            aria-label={`Ranking de ${name}`}
+            title="Ranking de este nivel"
+            onClick={onRanking}
+          >
+            <TrophyIcon />
+          </Button>
         </div>
-        <RankingLine ranking={ranking} />
+        {result && (
+          <p className="text-xs text-muted-foreground">
+            Tu mejor: <strong className="text-foreground tabular-nums">{result.best}</strong>
+          </p>
+        )}
       </div>
     </article>
   );
 }
 
-/** Récord y media del nivel. El ranking completo está en la ventana «Ranking». */
-function RankingLine({ ranking }: { ranking: RankingLevel | null }) {
-  const best = ranking?.entries[0];
-  if (!ranking || !best) return <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><TrophyIcon className="size-3.5" /> Nadie en el ranking todavía</p>;
-  return (
-    <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-      <TrophyIcon className="size-3.5" /> Récord: <strong className="text-foreground tabular-nums">{best.score}</strong> de {best.alias} · media <span className="tabular-nums">{ranking.average}</span>
-    </p>
-  );
-}

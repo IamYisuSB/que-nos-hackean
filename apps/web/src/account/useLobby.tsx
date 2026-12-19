@@ -49,6 +49,8 @@ export function useLobby() {
   /** Ventana abierta. En «name», `pendingSlug` es el nivel que se empieza al cerrarla (si se pidió al jugar). */
   const [dialog, setDialog] = useState<"name" | "ranking" | "reset" | "feedback" | "account" | null>(null);
   const [accountMode, setAccountMode] = useState<AccountMode>("signup");
+  /** Nivel que se enseña al abrir el ranking desde su tarjeta (null: el ranking general). */
+  const [rankingFocus, setRankingFocus] = useState<string | null>(null);
   const account = useAccount();
   /** Las cuentas existen en este servidor (si no, se juega solo sin cuenta, como siempre). */
   const accountsEnabled = account.status === "guest" || account.status === "user";
@@ -96,6 +98,10 @@ export function useLobby() {
     if (asked) return void startNew(slug);
     setPendingSlug(slug);
     setDialog("name");
+  };
+  const openRanking = (slug?: string) => {
+    setRankingFocus(slug ?? null);
+    setDialog("ranking");
   };
   const openAccount = (mode: AccountMode) => {
     setAccountMode(mode);
@@ -179,7 +185,15 @@ export function useLobby() {
           setPendingSlug(null);
         }}
       />
-      <RankingDialog open={dialog === "ranking"} onClose={() => setDialog(null)} overview={data?.overview ?? null} cases={data?.cases ?? []} />
+      <RankingDialog
+        open={dialog === "ranking"}
+        onClose={() => setDialog(null)}
+        overview={data?.overview ?? null}
+        cases={data?.cases ?? []}
+        focus={rankingFocus}
+        me={name}
+        progress={progress}
+      />
       <ResetDialog open={dialog === "reset"} onClose={() => setDialog(null)} onConfirm={resetAll} />
       <FeedbackDialog open={dialog === "feedback"} onClose={() => setDialog(null)} />
       <AccountDialog
@@ -228,6 +242,7 @@ export function useLobby() {
     finale2Seen,
     showFinale: (id: FinaleId = "croqueta-quemada") => setFinale(id),
     openDialog: setDialog,
+    openRanking,
     feedbackEnabled,
     account,
     accountsEnabled,

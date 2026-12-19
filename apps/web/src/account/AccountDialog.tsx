@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { deleteAccount, loadAccount, signOut, useAccount } from "./account.ts";
 import { ApiError, api } from "./api.ts";
 import { authClient, authErrorMessage } from "./auth.ts";
+import { callout, dangerBox, field, hint, label } from "./formStyles.ts";
+import { UserIcon } from "./lobbyIcons.tsx";
 import { Modal } from "./PlayerDialogs.tsx";
 import { usePlayer } from "./player.ts";
 
@@ -11,12 +13,11 @@ export type AccountMode = "signup" | "signin";
 
 const isCode = (code: string) => /^\d{6}$/.test(code);
 
-const input = "rounded-md border border-border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 /** Qué se guarda y para qué. Sale al crear la cuenta y dentro de «Mi cuenta». */
 function PrivacyNote() {
   return (
-    <p className="text-xs text-muted-foreground">
+    <p className={hint}>
       Guardamos tu correo, tu nombre de usuario y los niveles que superas. Solo sirven para que entres y para el ranking: no hay publicidad ni se
       comparten con nadie. Puedes borrar la cuenta cuando quieras.
     </p>
@@ -98,23 +99,25 @@ export function AccountDialog({ open, onClose, mode: initialMode }: { open: bool
 
   if (status === "user" && user) {
     return (
-      <Modal open={open} onClose={onClose} title="Mi cuenta">
+      <Modal open={open} onClose={onClose} title="Mi cuenta" subtitle={user.email} icon={<UserIcon className="size-5" />}>
         <div className="grid gap-3 text-sm">
-          <p>
-            Has entrado como <strong className="text-base">{user.username}</strong>
-            <br />
-            <span className="text-muted-foreground">{user.email}</span>
-          </p>
-          <p className="rounded-md border border-primary/40 bg-primary/10 p-3">✔ Tu progreso se guarda en tu cuenta: puedes seguir en cualquier dispositivo.</p>
+          <div className="flex items-center gap-3 rounded-xl border border-border bg-background/40 p-3">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-xl font-black text-primary-foreground">{user.username.slice(0, 1).toUpperCase()}</span>
+            <p className="min-w-0">
+              <span className="block text-xs text-muted-foreground">Has entrado como</span>
+              <strong className="block truncate text-lg">{user.username}</strong>
+            </p>
+          </div>
+          <p className={callout}>✔ Tu progreso se guarda en tu cuenta: puedes seguir en cualquier dispositivo.</p>
           <PrivacyNote />
           {error && (
-            <p role="alert" className="font-medium text-destructive">
+            <p role="alert" className={`${dangerBox} font-medium text-destructive`}>
               ✖ {error}
             </p>
           )}
           {confirmDelete ? (
-            <div className="grid gap-2 rounded-md border border-destructive/60 bg-destructive/10 p-3" role="alert">
-              <p className="font-semibold">¿Seguro? Se borran tu cuenta, tu progreso guardado y tu nombre del ranking. No se puede deshacer.</p>
+            <div className={`grid gap-2 ${dangerBox}`} role="alert">
+              <p className={label}>¿Seguro? Se borran tu cuenta, tu progreso guardado y tu nombre del ranking. No se puede deshacer.</p>
               <div className="flex flex-wrap justify-end gap-2">
                 <Button type="button" variant="ghost" onClick={() => setConfirmDelete(false)} disabled={busy}>
                   No, mejor no
@@ -141,22 +144,28 @@ export function AccountDialog({ open, onClose, mode: initialMode }: { open: bool
 
   const signup = mode === "signup";
   return (
-    <Modal open={open} onClose={onClose} title={signup ? "Crear cuenta" : "Entrar en tu cuenta"}>
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={signup ? "Crear cuenta" : "Entrar en tu cuenta"}
+      subtitle={step === "code" ? "Paso 2 de 2: el código" : "Paso 1 de 2: tu correo · sin contraseña"}
+      icon={<UserIcon className="size-5" />}
+    >
       {step === "form" ? (
         <form onSubmit={sendCode} className="grid gap-3 text-sm" noValidate>
           {signup && (
-            <p className="rounded-md border border-primary/40 bg-primary/10 p-3">
+            <p className={callout}>
               <strong>Recomendado:</strong> tu progreso se guarda en tu cuenta y puedes seguir en cualquier dispositivo. Sin contraseña: te mandamos un
               código al correo.
             </p>
           )}
-          <label htmlFor="account-email" className="font-semibold">
+          <label htmlFor="account-email" className={label}>
             Tu correo
           </label>
-          <input id="account-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" autoFocus maxLength={200} className={input} />
+          <input id="account-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" autoFocus maxLength={200} className={field} />
           {signup && (
             <>
-              <label htmlFor="account-username" className="font-semibold">
+              <label htmlFor="account-username" className={label}>
                 Nombre de usuario
               </label>
               <input
@@ -166,16 +175,16 @@ export function AccountDialog({ open, onClose, mode: initialMode }: { open: bool
                 autoComplete="nickname"
                 maxLength={20}
                 aria-describedby="account-username-help"
-                className={input}
+                className={field}
               />
-              <p id="account-username-help" className="-mt-2 text-xs text-muted-foreground">
+              <p id="account-username-help" className={`-mt-1.5 ${hint}`}>
                 Es el que sale en el ranking: mejor un apodo que tu nombre completo.
               </p>
               <PrivacyNote />
             </>
           )}
           {error && (
-            <p role="alert" className="font-medium text-destructive">
+            <p role="alert" className={`${dangerBox} font-medium text-destructive`}>
               ✖ {error}
             </p>
           )}
@@ -193,7 +202,7 @@ export function AccountDialog({ open, onClose, mode: initialMode }: { open: bool
           <p>
             Te hemos mandado un código de 6 cifras a <strong>{email}</strong>. Caduca en 10 minutos. Si no lo ves, mira en «Spam».
           </p>
-          <label htmlFor="account-code" className="font-semibold">
+          <label htmlFor="account-code" className={label}>
             Código
           </label>
           <input
@@ -203,11 +212,11 @@ export function AccountDialog({ open, onClose, mode: initialMode }: { open: bool
             inputMode="numeric"
             autoComplete="one-time-code"
             autoFocus
-            className={`${input} text-center font-mono text-2xl tracking-[0.5em]`}
+            className={`${field} text-center font-mono text-3xl font-black tracking-[0.5em]`}
           />
-          <p className="text-xs text-muted-foreground">🔒 Nunca le des este código a nadie: ni el juego ni nadie de soporte te lo va a pedir.</p>
+          <p className={hint}>🔒 Nunca le des este código a nadie: ni el juego ni nadie de soporte te lo va a pedir.</p>
           {error && (
-            <p role="alert" className="font-medium text-destructive">
+            <p role="alert" className={`${dangerBox} font-medium text-destructive`}>
               ✖ {error}
             </p>
           )}
