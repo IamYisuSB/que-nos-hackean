@@ -11,6 +11,7 @@ import {
   type RankingOverview,
   rankingOverviewSchema,
   rankingSchema,
+  type Feedback,
   type Run,
   runSchema,
 } from "@hle/shared";
@@ -69,5 +70,17 @@ export const api = {
     finishRunResultSchema.parse(await request("POST", `/runs/${id}/finish`, { actions }, token)),
   setAlias: async (id: string, token: string, alias: string, playerId: string): Promise<void> => {
     await request("PUT", `/runs/${id}/alias`, { alias, playerId }, token);
+  },
+  /** ¿Está el botón 🐞 disponible en este servidor? (Sin correo de destino configurado, no.) */
+  feedbackEnabled: async (): Promise<boolean> => {
+    try {
+      await request("GET", "/feedback");
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  sendFeedback: async (feedback: Feedback): Promise<void> => {
+    await request("POST", "/feedback", feedback);
   },
 };

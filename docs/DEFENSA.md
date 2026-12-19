@@ -563,3 +563,17 @@ El programa existe siempre, pero apagado y con otro nombre: «Optimizador Croque
 **3. ¿El enlace a Ko-fi del final no rompe la regla de no salir del navegador simulado?**
 
 No. Esa regla es para los enlaces de dentro del juego, como los de los correos, que nunca salen del PC simulado. El Ko-fi está en los créditos, fuera de la simulación: es un enlace normal del autor, que solo se abre si el jugador lo pulsa, en otra pestaña y con `rel="noopener noreferrer"`. El juego no manda nada ni guarda nada al pulsarlo.
+
+## Fase 9A: Fallos y sugerencias (botón 🐞)
+
+**1. ¿Por qué el correo con el aviso va solo en texto y no en HTML?**
+
+Porque lo escribe cualquiera. Si el mensaje se metiera en un correo HTML, alguien podría colar enlaces disfrazados, imágenes que avisan de cuándo se abre el correo o código. En texto plano, lo que llega es exactamente lo que se escribió. Además, el asunto se deja en una sola línea: así nadie puede meter saltos de línea para intentar añadir cabeceras al correo.
+
+**2. ¿Cómo se evita que un bot llene el correo de basura?**
+
+Con tres barreras. El formulario tiene un campo trampa escondido para las personas: los bots rellenan todos los campos, así que si llega relleno se le responde que todo ha ido bien, pero no se envía nada. Además, cada IP puede mandar 5 avisos por hora y hay un tope de 50 al día en total, que deja sitio en el plan gratuito de Resend (100 correos al día) para otros correos. Y el esquema limita el tamaño: entre 10 y 2000 caracteres.
+
+**3. ¿Por qué llamar a Resend con `fetch` y no instalar su librería?**
+
+Solo hace falta una llamada: enviar un correo. Con `fetch` son unas pocas líneas, sin una dependencia más que mantener y revisar. Además, el envío está detrás de una función (`mailer`) que se le pasa a la ruta: en los tests se usa una falsa y no se manda nada, y en local, sin clave de Resend, el correo se escribe en la consola del servidor.

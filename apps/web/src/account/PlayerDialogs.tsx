@@ -7,7 +7,7 @@ import { usePlayer } from "./player.ts";
  * Ventana emergente con <dialog> del navegador: atrapa el foco, se cierra con Escape y oscurece el fondo.
  * No bloquea la pestaña: es una ventana de la web, como cualquier otra.
  */
-function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
+export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {

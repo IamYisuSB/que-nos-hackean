@@ -129,6 +129,20 @@ portada ─► GET /api/ranking/overview   ranking general, media y mejores de c
 
 Al arrancar, la API aplica las migraciones pendientes y carga los casos de `cases/`. Cada 6 horas borra las partidas sin terminar, o terminadas sin nombre, que llevan una semana sin tocarse.
 
+## Fallos y sugerencias (botón 🐞)
+
+Desde la portada («Fallos e ideas») y desde la barra de tareas del PC simulado se abre un formulario para avisar de un fallo o mandar una sugerencia. Llega por correo al autor.
+
+```text
+formulario ─► POST /api/feedback { kind, message, email?, level?, website } ─► mailer ─► Resend ─► correo del autor
+web ─► GET /api/feedback   ¿está activado? (si no hay FEEDBACK_TO, la ruta no existe y el botón no sale)
+```
+
+- `apps/api/src/feedback.ts`: valida con `feedbackSchema` (10 a 2000 caracteres, correo opcional), descarta en silencio a los bots que rellenan el campo trampa `website` y limita a 5 avisos por IP y hora y 50 al día en total, para no gastar el plan gratuito de Resend (100 correos al día).
+- `apps/api/src/mailer.ts`: llama a la API de Resend con `fetch`, sin su librería. El correo va **solo en texto**: lo que escribe el jugador nunca se convierte en HTML. El asunto se deja en una sola línea. Sin `RESEND_API_KEY`, el correo se escribe en la consola del servidor y no sale a ningún sitio (así se prueba en local).
+- Se añade el nivel en el que está el jugador (si está jugando) y el navegador, para poder reproducir el fallo. Si deja su correo, va como `reply_to`, para contestarle con «Responder».
+- `apps/web/src/account/FeedbackDialog.tsx`: el formulario, en una ventana de la web (`<dialog>`), no del PC simulado.
+
 ## Aplicación instalable (PWA)
 
 El juego se puede instalar en el móvil o el ordenador (icono propio y ventana sin barra del navegador). Lo hace `vite-plugin-pwa` en `apps/web/vite.config.ts`:
@@ -142,7 +156,7 @@ El juego se puede instalar en el móvil o el ordenador (icono propio y ventana s
 
 ## Pendiente para el despliegue
 
-- Solo hace falta `DATABASE_URL`.
+- Hace falta `DATABASE_URL`. Opcionales: `RESEND_API_KEY` y `MAIL_FROM` (remitente de un dominio verificado en Resend) y `FEEDBACK_TO` (quién recibe los avisos del botón 🐞; sin ella, el botón no sale).
 - La IP del jugador se lee de `X-Forwarded-For` y solo se usa si trae una única IP, que es lo que pone el proxy de Coolify. Si se pone otro proxy delante (por ejemplo, Cloudflare), hay que revisarlo.
 
 ## Seguridad

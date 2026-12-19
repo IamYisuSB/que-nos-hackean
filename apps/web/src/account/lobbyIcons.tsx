@@ -19,6 +19,14 @@ export const PlayIcon = ({ className }: P) => (
     <path d="M7 4.5v15l12-7.5-12-7.5Z" fill="currentColor" />
   </Line>
 );
+/** Bicho: botón de avisar de fallos y mandar sugerencias. */
+export const BugIcon = ({ className }: P) => (
+  <Line className={className}>
+    <path d="M9 7.5V6a3 3 0 0 1 6 0v1.5" />
+    <rect x="7" y="7.5" width="10" height="12" rx="5" />
+    <path d="M12 11v8.5M3 13h4m10 0h4M4 7l3.2 2.2M20 7l-3.2 2.2M4 19.5l3.3-2M20 19.5l-3.3-2" />
+  </Line>
+);
 export const TrophyIcon = ({ className }: P) => (
   <Line className={className}>
     <path d="M8 3h8v7a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 3v6m-4 0h8" />

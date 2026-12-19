@@ -380,6 +380,10 @@ Ideas de casos para los próximos tomos (todo simulado, como siempre):
 | Ransomware que además amenaza con publicar los datos (doble extorsión) | Por qué copias y avisar no bastan solos |
 | Alguien entra detrás de ti por la puerta de la oficina (tailgating) | La seguridad también es física |
 
+### Fase 9: Correo, fallos y sugerencias, y cuentas opcionales [PORTFOLIO]
+- **9A (hecha):** botón 🐞 en la portada y en la barra de tareas con un formulario de fallos y sugerencias que llega por correo al autor, enviado con Resend.
+- **9B (pendiente de aprobar):** cuentas opcionales y recomendadas. Registro con correo y nombre de usuario; se entra sin contraseña, con un código que llega al correo. Se sigue pudiendo jugar sin cuenta.
+
 ### Fuera del producto
 IA, multijugador, pagos, varias empresas, login social y editor visual de mapas. No los programes ni prepares código "por si acaso".
 
@@ -400,6 +404,10 @@ Variables de entorno:
 NODE_ENV=production
 PORT=3000
 DATABASE_URL=
+# Opcionales: correo con Resend y botón de fallos y sugerencias
+RESEND_API_KEY=
+MAIL_FROM=¡Que nos hackean! <no-reply@correo.jesusgs.es>
+FEEDBACK_TO=
 ```
 
 ## 11. Primer mensaje para Claude Code

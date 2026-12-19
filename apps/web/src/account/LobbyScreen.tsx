@@ -2,7 +2,7 @@ import { type CaseSummary, type RankingLevel, volumeOf } from "@hle/shared";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { AccountsIcon, CroquetaLogo, LockIcon, MailIcon, MfaIcon, PhoneIcon, PrinterIcon, QrIcon, SmsIcon, TortillaGuardIcon, UsbIcon, WormIcon } from "../os/icons.tsx";
-import { CheckIcon, FilmIcon, LockSmallIcon, PlayIcon, RepeatIcon, TrophyIcon, UserIcon, WrenchIcon } from "./lobbyIcons.tsx";
+import { BugIcon, CheckIcon, FilmIcon, LockSmallIcon, PlayIcon, RepeatIcon, TrophyIcon, UserIcon, WrenchIcon } from "./lobbyIcons.tsx";
 import type { LevelResult } from "./player.ts";
 import { TOMES, useLobby } from "./useLobby.tsx";
 import { GameLogo, WebFrame } from "./WebFrame.tsx";
@@ -34,6 +34,7 @@ export function LobbyScreen() {
     finale2Seen,
     showFinale,
     openDialog: setDialog,
+    feedbackEnabled,
     requestPlay,
     resume,
     refresh,
@@ -66,6 +67,12 @@ export function LobbyScreen() {
             <button type="button" className="lobby-rail-item" onClick={() => showFinale("croqueta-boletus")}>
               <FilmIcon />
               <span>Final del tomo 2</span>
+            </button>
+          )}
+          {feedbackEnabled && (
+            <button type="button" className="lobby-rail-item" onClick={() => setDialog("feedback")} aria-label="Avisar de un fallo o mandar una sugerencia">
+              <BugIcon />
+              <span>Fallos e ideas</span>
             </button>
           )}
           {import.meta.env.DEV && (

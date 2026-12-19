@@ -1,6 +1,7 @@
 import { createApp } from "./app.ts";
 import { createDb } from "./db.ts";
 import { loadEnv } from "./env.ts";
+import { createMailer } from "./mailer.ts";
 import { syncCases } from "./seed.ts";
 import { createGameStore } from "./store.ts";
 
@@ -23,9 +24,13 @@ const purge = () =>
 await purge();
 const purgeTimer = setInterval(purge, 6 * 60 * 60 * 1000);
 
+const mailer = createMailer({ apiKey: env.RESEND_API_KEY, from: env.MAIL_FROM });
+if (!env.RESEND_API_KEY) console.log("Correo · sin RESEND_API_KEY: los correos se escriben aquí y no se envían");
+
 const app = createApp({
   pingDatabase: database.ping,
   game: { store },
+  ...(env.FEEDBACK_TO ? { feedback: { mailer, to: env.FEEDBACK_TO } } : {}),
   // En producción Hono sirve la web compilada desde el mismo dominio.
   ...(env.NODE_ENV === "production" ? { webDist: "../web/dist" } : {}),
 });

@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { FeedbackDialog, useFeedbackEnabled } from "../account/FeedbackDialog.tsx";
+import { BugIcon } from "../account/lobbyIcons.tsx";
 import { APP_REGISTRY } from "../apps/registry.tsx";
 import { useGameNow } from "../game/useGameClock.ts";
 import { useGame, usePlayerMachine } from "../game/store.ts";
@@ -24,6 +27,8 @@ export function Taskbar({ isMobile }: { isMobile: boolean }) {
   const now = useGameNow();
   const caseData = useGame((g) => g.caseData);
   const gameState = useGame((g) => g.state);
+  const feedbackEnabled = useFeedbackEnabled();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   return (
     <nav
@@ -88,6 +93,19 @@ export function Taskbar({ isMobile }: { isMobile: boolean }) {
           <NetworkIcon className="size-5" online={network !== "offline"} />
           <span className="sr-only">{isolated ? "Red: equipo aislado" : network === "online" ? "Red: conectado" : network === "offline" ? "Red: sin conexión" : "Red: comprobando"}</span>
         </span>
+        {/* Fuera de la historia: avisar al autor de un fallo del juego o mandarle una idea. */}
+        {feedbackEnabled && (
+          <button
+            type="button"
+            aria-label="Avisar de un fallo del juego o mandar una sugerencia"
+            title="Fallos e ideas (para el autor del juego)"
+            onClick={() => setFeedbackOpen(true)}
+            className="grid size-9 place-items-center rounded-lg hover:bg-os-text/10"
+          >
+            <BugIcon className="size-5" />
+          </button>
+        )}
+        <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} level={caseData?.slug} />
         {/* Altavoz: silencia o activa los sonidos (avisos, tono de llamada y vídeo final). Es el mismo ajuste que en Ajustes. */}
         <button
           type="button"

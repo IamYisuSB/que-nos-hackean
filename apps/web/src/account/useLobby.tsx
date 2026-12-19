@@ -7,6 +7,7 @@ import { Finale } from "../game/Finale.tsx";
 import { useSettings } from "../os/settings.ts";
 import { useOs } from "../os/store.ts";
 import { ApiError, api } from "./api.ts";
+import { FeedbackDialog, useFeedbackEnabled } from "./FeedbackDialog.tsx";
 import { NameDialog, RankingDialog, ResetDialog, RestartLevelDialog } from "./PlayerDialogs.tsx";
 import { usePlayer } from "./player.ts";
 
@@ -44,7 +45,8 @@ export function useLobby() {
   const [finale, setFinale] = useState<FinaleId | null>(null);
   const { name, asked, progress, resetProgress } = usePlayer();
   /** Ventana abierta. En «name», `pendingSlug` es el nivel que se empieza al cerrarla (si se pidió al jugar). */
-  const [dialog, setDialog] = useState<"name" | "ranking" | "reset" | null>(null);
+  const [dialog, setDialog] = useState<"name" | "ranking" | "reset" | "feedback" | null>(null);
+  const feedbackEnabled = useFeedbackEnabled();
   const [pendingSlug, setPendingSlug] = useState<string | null>(null);
   /** Nivel a medias que el jugador quiere empezar de cero: antes se le pregunta. */
   const [restartSlug, setRestartSlug] = useState<string | null>(null);
@@ -157,6 +159,7 @@ export function useLobby() {
       />
       <RankingDialog open={dialog === "ranking"} onClose={() => setDialog(null)} overview={data?.overview ?? null} cases={data?.cases ?? []} />
       <ResetDialog open={dialog === "reset"} onClose={() => setDialog(null)} onConfirm={resetAll} />
+      <FeedbackDialog open={dialog === "feedback"} onClose={() => setDialog(null)} />
       <RestartLevelDialog
         title={data?.cases.find((c) => c.slug === restartSlug)?.title ?? null}
         onClose={() => setRestartSlug(null)}
@@ -195,6 +198,7 @@ export function useLobby() {
     finale2Seen,
     showFinale: (id: FinaleId = "croqueta-quemada") => setFinale(id),
     openDialog: setDialog,
+    feedbackEnabled,
     requestPlay,
     resume,
     refresh: () => void refresh(),

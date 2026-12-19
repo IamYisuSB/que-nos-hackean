@@ -127,3 +127,22 @@ export type RankingLevel = z.infer<typeof rankingLevelSchema>;
 /** GET /api/ranking/overview */
 export const rankingOverviewSchema = z.object({ players: z.array(rankingPlayerSchema), levels: z.array(rankingLevelSchema) });
 export type RankingOverview = z.infer<typeof rankingOverviewSchema>;
+
+/** POST /api/feedback: avisar de un fallo o mandar una sugerencia. */
+export const FEEDBACK_KINDS = ["bug", "idea"] as const;
+export const FEEDBACK_MAX_LENGTH = 2000;
+export const feedbackSchema = z.object({
+  kind: z.enum(FEEDBACK_KINDS),
+  message: z
+    .string()
+    .trim()
+    .min(10, "Cuéntalo con un poco más de detalle (al menos 10 caracteres).")
+    .max(FEEDBACK_MAX_LENGTH, `Como mucho ${FEEDBACK_MAX_LENGTH} caracteres.`),
+  /** Opcional: solo para poder contestar. */
+  email: z.union([z.literal(""), z.email("Ese correo no parece válido.").max(200)]).optional(),
+  /** Nivel en el que estaba el jugador, si estaba jugando. */
+  level: z.string().max(100).optional(),
+  /** Campo trampa: la persona no lo ve; si llega relleno, es un bot. */
+  website: z.string().max(200).optional(),
+});
+export type Feedback = z.infer<typeof feedbackSchema>;
