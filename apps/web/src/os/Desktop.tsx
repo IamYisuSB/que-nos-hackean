@@ -3,8 +3,8 @@ import { APP_REGISTRY } from "../apps/registry.tsx";
 import { CallScreen, GameCallScreen } from "../game/CallScreen.tsx";
 import { FakePopups } from "../game/FakePopups.tsx";
 import { Finale } from "../game/Finale.tsx";
-import { useActiveScare, useScareWarningPending } from "../game/scares.ts";
-import { ScareOverlay, ScareWarning } from "../game/Scares.tsx";
+import { useActiveScare, useAlarmOn, useScareWarningPending } from "../game/scares.ts";
+import { AlarmCountdowns, ScareOverlay, ScareWarning } from "../game/Scares.tsx";
 import { Unmask } from "../game/Unmask.tsx";
 import { useGame, usePcInfo, usePlayerMachine } from "../game/store.ts";
 import { APP_META, type AppId, desktopApps } from "./appMeta.ts";
@@ -33,6 +33,7 @@ export function Desktop() {
   // Con una llamada, el vídeo, un susto o un aviso en pantalla, lo de detrás no se puede usar.
   const covered = inCall || gameCallId !== undefined || finale || unmask || scare !== undefined || soundWarning;
   useAlarmOpensAntivirus();
+  const alarmOn = useAlarmOn();
   const infected = machineStatus === "infected";
   const encrypted = machineStatus === "encrypted" || machineStatus === "lost";
 
@@ -62,7 +63,7 @@ export function Desktop() {
   }, [setViewport]);
 
   return (
-    <div className={`fixed inset-0 overflow-hidden select-none ${encrypted ? "ransom-wallpaper" : "wallpaper"} ${infected ? "cursor-progress" : ""}`}>
+    <div className={`fixed inset-0 overflow-hidden select-none ${encrypted ? "ransom-wallpaper" : alarmOn ? "alarm-wallpaper" : "wallpaper"} ${infected ? "cursor-progress" : ""}`}>
       {/* Síntoma visible del ransomware: el fondo cambia por un aviso. Siempre indica que es una simulación. */}
       {encrypted && (
         <p aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/3 text-center font-black tracking-tight text-white/15 select-none">
@@ -70,6 +71,8 @@ export function Desktop() {
           <span className="block text-lg sm:text-2xl">CroqLocker · simulación</span>
         </p>
       )}
+      {/* Nivel 11: con la alarma del antivirus falso, el fondo se llena de cuentas atrás (detrás de iconos y ventanas). */}
+      {alarmOn && <AlarmCountdowns />}
       {inCall && <CallScreen />}
       {gameCallId && <GameCallScreen key={gameCallId} />}
       {finale && <Finale closeLabel="Ver mi informe" onClose={() => useGame.getState().endFinale()} />}
@@ -159,10 +162,7 @@ function DesktopIcon({ appId, selected, onSelect }: { appId: AppId; selected: bo
 
 /** Cuando salta la alarma de TortillaGuard, su ventana se abre sola, como hace el scareware de verdad. */
 function useAlarmOpensAntivirus() {
-  const alarmOn = useGame((g) => {
-    const alarm = g.caseData?.antivirus?.alarm;
-    return alarm !== undefined && g.state?.status === "playing" && !g.state.programDenounced && g.state.elapsedMs >= alarm.afterMs;
-  });
+  const alarmOn = useAlarmOn();
   useEffect(() => {
     if (alarmOn) useOs.getState().openApp("antivirus");
   }, [alarmOn]);

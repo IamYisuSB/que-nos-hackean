@@ -26,6 +26,8 @@ export function ScareOverlay() {
 
   // Empieza solo; si se recarga a mitad, sigue desde donde iba. Si algo lo pausa, vuelve a sonar.
   const startedAt = scare?.afterMs;
+  const endsAt = scare ? scare.afterMs + scare.durationMs : undefined;
+  const closeSound = scare ? SCARE_MEDIA[scare.scare].closeSound : undefined;
   useEffect(() => {
     const video = videoRef.current;
     if (startedAt === undefined || !video) return;
@@ -42,8 +44,16 @@ export function ScareOverlay() {
     return () => {
       video.removeEventListener("pause", keepPlaying);
       video.pause();
+      // Se cierra de golpe… con un ruidito. Solo si se ha cerrado por tiempo (no al salir del escritorio) y con sonido.
+      const g = useGame.getState();
+      const finished = g.state?.status === "playing" && endsAt !== undefined && g.state.elapsedMs >= endsAt;
+      if (finished && closeSound && g.scareMode !== "muted" && useSettings.getState().sound) {
+        const audio = new Audio(closeSound);
+        audio.volume = SCARE_VOLUME;
+        audio.play().catch(() => {});
+      }
     };
-  }, [startedAt]);
+  }, [startedAt, endsAt, closeSound]);
 
   if (!scare) return null;
   const media = SCARE_MEDIA[scare.scare];
@@ -108,6 +118,7 @@ export function ScareOverlay() {
           </span>
           <span aria-hidden="true">{soundOn ? "🔊" : "🔇"}</span>
         </div>
+        <p className="truncate border-t border-os-border px-3 py-1 text-[11px] text-os-muted">{media.credit}</p>
         <p role="status" className="min-h-7 border-t border-os-border px-3 py-1.5 text-xs font-semibold text-os-danger">
           {stuck > 0 && (
             <>
@@ -193,6 +204,51 @@ export function ScareWarning() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Cuentas atrás falsas repartidas por el fondo: cada una con su ritmo y, al llegar a cero, vuelven a empezar. */
+const COUNTDOWNS = [
+  { text: "Tu PC morirá en", period: 1, place: "top-[7%] left-[34%]", mobile: true },
+  { text: "Borrando la receta de las croquetas en", period: 0.75, place: "top-[12%] right-[4%]", mobile: false },
+  { text: "Tarjeta de la empresa bloqueada en", period: 0.5, place: "top-[52%] left-[26%]", mobile: false },
+  { text: "Último día de garantía en", period: 1.5, place: "top-[60%] right-[8%]", mobile: true },
+];
+
+const clock = (ms: number) => {
+  const s = Math.ceil(ms / 1000);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+};
+
+/**
+ * Nivel 11: con la alarma sonando, el fondo se pone rojo y salen cuentas atrás que no llevan a nada.
+ * Están detrás de iconos y ventanas, no se pueden tocar y solo laten despacio (nada de destellos).
+ */
+export function AlarmCountdowns() {
+  const alarm = useGame((g) => g.caseData?.antivirus?.alarm);
+  const elapsed = useGame((g) => g.state?.elapsedMs ?? 0);
+  if (!alarm) return null;
+  const since = Math.max(0, elapsed - alarm.afterMs);
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 bottom-12">
+      {COUNTDOWNS.map((c) => {
+        const period = alarm.countdownMs * c.period;
+        const left = period - (since % period);
+        return (
+          <div
+            key={c.text}
+            className={`alarm-throb absolute w-44 rounded-xl border-2 border-[oklch(0.65_0.22_27)] bg-[oklch(0.18_0.08_27/0.85)] px-3 py-2 text-white shadow-xl sm:w-56 ${c.place} ${c.mobile ? "" : "hidden sm:block"}`}
+          >
+            <p className="text-xs font-bold">
+              <span className="text-[oklch(0.80_0.16_85)]">⚠ </span>
+              {c.text}
+            </p>
+            <p className="font-mono text-2xl font-black tabular-nums sm:text-3xl">{clock(left)}</p>
+            <p className="text-[10px] text-white/60">TortillaGuard · simulación</p>
+          </div>
+        );
+      })}
     </div>
   );
 }

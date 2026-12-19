@@ -138,6 +138,20 @@ body {
     repeating-linear-gradient(45deg, oklch(0.25 0.10 27) 0 24px, oklch(0.22 0.09 27) 24px 48px);
 }
 
+/* Nivel 11: fondo en rojo mientras suena la alarma del antivirus falso. */
+.alarm-wallpaper {
+  background:
+    radial-gradient(ellipse at center, oklch(0.36 0.15 27), oklch(0.2 0.1 27) 75%),
+    oklch(0.25 0.12 27);
+}
+/* Las cuentas atrás del fondo «laten» despacio (una vez cada 2 s): sin destellos. */
+@keyframes alarm-throb {
+  50% { box-shadow: 0 0 0 6px oklch(0.65 0.22 27 / 0.35); }
+}
+.alarm-throb {
+  animation: alarm-throb 2s ease-in-out infinite;
+}
+
 /* Parpadeo LENTO de las ventanas falsas del virus (menos de 1 vez por segundo: sin destellos peligrosos). */
 @keyframes slow-blink {
   0%, 100% { opacity: 1; }
