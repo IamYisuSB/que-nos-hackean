@@ -194,7 +194,7 @@ function advanceTime(ctx: Ctx) {
       const skip = sym.whileConnected && s.machines[t.machine]?.isolated;
       if (skip) {
         // El equipo está aislado: este síntoma ya no tiene sentido.
-      } else if (sym.from) say(ctx, sym.from, sym.text, sym.sticker);
+      } else if (sym.from) say(ctx, sym.from, sym.text, sym.sticker, sym.group);
       else ctx.effects.push({ type: "NOTIFY", title: sym.title ?? def.name, text: sym.text });
       t.symptomsShown++;
     }

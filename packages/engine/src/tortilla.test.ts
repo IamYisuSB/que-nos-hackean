@@ -106,6 +106,11 @@ describe("caso 12: la tortilla al descubierto", () => {
     expect(safe.failReason).toBeNull();
   });
 
+  test("la queja de Marta por la red lenta llega al grupo, no al chat de Paco", () => {
+    const marta = state(["TICK", undefined, 30_000]).messages.find((m) => m.from === "marta" && m.text.includes("pedales"));
+    expect(marta?.group).toBe(true);
+  });
+
   test("solo se puede avisar una vez de la fuga", () => {
     const { effects } = play(["REPORT_DATA_LEAK", "pc-1"], ["REPORT_DATA_LEAK", "pc-1"]);
     expect(effects).toContainEqual({ type: "REJECTED", reason: "Ya has avisado de la fuga de datos." });

@@ -172,7 +172,7 @@
         "loseReason": "el equipo siguió conectado y la tortilla se llevó también las nóminas y los clientes"
       },
       "symptoms": [
-        { "afterMs": 30000, "from": "marta", "text": "¿Alguien está subiendo algo? La red de la oficina va a pedales. 🐢", "whileConnected": true },
+        { "afterMs": 30000, "from": "marta", "text": "¿Alguien está subiendo algo? La red de la oficina va a pedales. 🐢", "whileConnected": true, "group": true },
         { "afterMs": 60000, "title": "Subida de datos en curso", "text": "tortillaguard_core.exe está enviando 4,2 GB a croquetas-filtradas.test.", "whileConnected": true },
         { "afterMs": 105000, "from": "paco", "text": "¡Alex! Ese PC sigue mandando cosas fuera. ¡Córtale la red ya!", "whileConnected": true }
       ]

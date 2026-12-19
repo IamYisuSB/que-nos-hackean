@@ -660,9 +660,12 @@ export const caseSchema = z
                 sticker: z.enum(STICKERS).optional(),
                 /** Solo sale si el equipo sigue conectado a la red. */
                 whileConnected: z.boolean().optional(),
+                /** El mensaje va al grupo de la oficina, no al chat del jefe. */
+                group: z.boolean().optional(),
               })
               .refine((s) => (s.title === undefined) !== (s.from === undefined), "Indica title o from, no los dos")
-              .refine((s) => s.sticker === undefined || s.from !== undefined, "Un sticker necesita un personaje (from)"),
+              .refine((s) => s.sticker === undefined || s.from !== undefined, "Un sticker necesita un personaje (from)")
+              .refine((s) => !s.group || s.from !== undefined, "Un mensaje al grupo necesita un personaje (from)"),
           )
           .optional(),
       }),
