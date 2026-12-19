@@ -2,7 +2,8 @@ import { type CaseSummary, volumeOf } from "@hle/shared";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { AccountsIcon, CroquetaLogo, KeyIcon, LockIcon, MailIcon, MaskIcon, MfaIcon, PhoneIcon, PrinterIcon, QrIcon, SmsIcon, UsbIcon, WormIcon } from "../os/icons.tsx";
-import { BugIcon, CheckIcon, FilmIcon, LockSmallIcon, PlayIcon, RepeatIcon, TrophyIcon, UserIcon, WrenchIcon } from "./lobbyIcons.tsx";
+import { KOFI_URL } from "../lib/links.ts";
+import { BugIcon, CheckIcon, LockSmallIcon, PlayIcon, RepeatIcon, TrophyIcon, UserIcon, WrenchIcon } from "./lobbyIcons.tsx";
 import type { LevelResult } from "./player.ts";
 import { TOMES, useLobby } from "./useLobby.tsx";
 import { GameLogo, WebFrame } from "./WebFrame.tsx";
@@ -29,9 +30,6 @@ export function LobbyScreen() {
     setTome,
     devUnlock,
     toggleDevUnlock,
-    finaleSeen,
-    finale2Seen,
-    showFinale,
     openDialog: setDialog,
     openRanking,
     feedbackEnabled,
@@ -48,6 +46,12 @@ export function LobbyScreen() {
   return (
     <WebFrame>
       {overlays}
+
+      {/* Ko-fi: botón flotante abajo a la derecha, fuera de la barra de opciones. Enlace normal del autor, en otra pestaña. */}
+      <a href={KOFI_URL} target="_blank" rel="noopener noreferrer" className="kofi-float" aria-label="Invítame a una croqueta en Ko-fi (se abre en otra pestaña)">
+        <span aria-hidden="true" className="text-lg leading-none">☕</span>
+        <span className="kofi-float-text">Invítame a una croqueta</span>
+      </a>
 
       <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 p-4 pb-28 sm:p-5 sm:pb-28 lg:px-8 lg:pr-28 lg:pb-5">
         {/* Barra de opciones, como la de una app: a la derecha en PC y abajo en el móvil. */}
@@ -75,18 +79,6 @@ export function LobbyScreen() {
             <TrophyIcon />
             <span>Ranking</span>
           </button>
-          {finaleSeen && (
-            <button type="button" className="lobby-rail-item" onClick={() => showFinale("croqueta-quemada")}>
-              <FilmIcon />
-              <span>{finale2Seen ? "Final del tomo 1" : "Ver el final"}</span>
-            </button>
-          )}
-          {finale2Seen && (
-            <button type="button" className="lobby-rail-item" onClick={() => showFinale("croqueta-boletus")}>
-              <FilmIcon />
-              <span>Final del tomo 2</span>
-            </button>
-          )}
           {feedbackEnabled && (
             <button type="button" className="lobby-rail-item" onClick={() => setDialog("feedback")} aria-label="Avisar de un fallo o mandar una sugerencia">
               <BugIcon />

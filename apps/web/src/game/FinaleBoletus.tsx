@@ -4,7 +4,7 @@ import { useMediaQuery } from "../os/hooks.ts";
 import { useSettings } from "../os/settings.ts";
 
 /** Ko-fi del autor: se abre en otra pestaña. */
-const KOFI_URL = "https://ko-fi.com/jesusgs";
+import { KOFI_URL } from "../lib/links.ts";
 /** Cuándo sale el «¡HE VUELTO!» encima del vídeo (s): cuando la croqueta mira a cámara. */
 const BACK_AT_S = 2.4;
 

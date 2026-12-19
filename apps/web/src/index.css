@@ -367,6 +367,34 @@ body {
     transform: translateY(-50%);
   }
 }
+/* Botón flotante de Ko-fi: abajo a la derecha, fuera de la barra. En el móvil, encima de ella y solo con el icono. */
+.kofi-float {
+  position: fixed;
+  z-index: 21;
+  right: 0.75rem;
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem;
+  border-radius: 9999px;
+  background: oklch(0.68 0.17 25);
+  color: white;
+  font-weight: 700;
+  font-size: 0.875rem;
+  box-shadow: 0 8px 24px oklch(0 0 0 / 0.45);
+  transition: transform 150ms ease, background 150ms ease;
+}
+.kofi-float:hover { background: oklch(0.62 0.18 25); transform: translateY(-2px); }
+.kofi-float:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.kofi-float-text { display: none; }
+@media (min-width: 64rem) {
+  .kofi-float { right: 1.25rem; bottom: 1.25rem; padding: 0.65rem 1.1rem; }
+  .kofi-float-text { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kofi-float, .kofi-float:hover { transition: none; transform: none; }
+}
 .lobby-rail-item {
   display: flex;
   min-width: 4.25rem;
