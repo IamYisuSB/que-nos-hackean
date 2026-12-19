@@ -4,7 +4,7 @@
  * Es una función pura: no conoce React, la red ni el reloj. El tiempo llega dentro de cada acción (`at`).
  * Con los mismos datos devuelve siempre lo mismo; por eso el servidor puede repetir la partida y comprobar la puntuación.
  */
-import { type CaseData, type Condition, type Effect, type GameAction, type PhotoId, type StickerId, scriptLinks } from "@hle/shared";
+import { type CaseData, type Condition, type Effect, type GameAction, type PhotoId, type StickerId, type VoiceId, scriptLinks } from "@hle/shared";
 import { isAccountStolen, isIntruderInside } from "./access.ts";
 import { portalPending, wifiState } from "./wifi.ts";
 import { timelineMistakes, unplacedCards } from "./timeline.ts";
@@ -18,7 +18,7 @@ import { nextWormTarget } from "./worm.ts";
 
 export type GameEffect =
   | { type: "NOTIFY"; title: string; text: string }
-  | { type: "MESSAGE"; from: string; text: string; sticker?: StickerId; group?: true; photo?: PhotoId }
+  | { type: "MESSAGE"; from: string; text: string; sticker?: StickerId; group?: true; photo?: PhotoId; thread?: string; voice?: VoiceId }
   | { type: "INFECTED"; machine: string }
   | { type: "ENCRYPTED"; machine: string }
   | { type: "SCAN_RESULT"; machine: string; threats: string[] }
@@ -98,7 +98,7 @@ function advanceGroupChat(ctx: Ctx) {
   const script = ctx.c.groupChat?.script ?? [];
   while (ctx.s.groupScriptShown < script.length && script[ctx.s.groupScriptShown]!.afterMs <= ctx.at) {
     const m = script[ctx.s.groupScriptShown]!;
-    say(ctx, m.from, m.text, m.sticker, true, m.photo?.image);
+    say(ctx, m.from, m.text, m.sticker, true, { photo: m.photo?.image, voice: m.voice });
     ctx.s.groupScriptShown++;
   }
 }
@@ -161,8 +161,15 @@ function advancePrompts(ctx: Ctx) {
     const state = ctx.s.prompts[p.id];
     if (!p.deadline || !state || state.done || state.expired || ctx.at - state.openedAt < p.deadline.afterMs) continue;
     state.expired = true;
-    for (const line of p.deadline.lines) say(ctx, line.from, line.text, line.sticker, p.group);
+    for (const line of p.deadline.lines) sayInPrompt(ctx, p, line);
     for (const effect of p.deadline.effects) applyEffect(ctx, effect);
+  }
+  // Si siguen sin contestar, insisten una vez.
+  for (const p of ctx.c.chatPrompts ?? []) {
+    const state = ctx.s.prompts[p.id];
+    if (!p.nudge || !state || state.done || state.expired || state.nudged || ctx.at - state.openedAt < p.nudge.afterMs) continue;
+    state.nudged = true;
+    for (const line of p.nudge.lines) sayInPrompt(ctx, p, line);
   }
 }
 
@@ -362,6 +369,22 @@ function applyAction(ctx: Ctx, action: GameAction) {
       return;
     }
 
+    case "BLOCK_CHAT": {
+      const who = need(
+        c.characters.find((ch) => ch.id === target && ch.number !== undefined),
+        "El número",
+      );
+      const blocked = s.chatsBlocked ?? reject("Aquí no hay números que bloquear.");
+      if (blocked.includes(who.id)) reject("Ese número ya está bloqueado.");
+      blocked.push(who.id);
+      // Lo que quedaba por contestar en ese chat se cierra: ya no puede escribirte.
+      for (const p of c.chatPrompts ?? []) {
+        const state = s.prompts[p.id];
+        if (p.thread === who.id && state && !state.done) state.expired = true;
+      }
+      return;
+    }
+
     case "CHAT_REPLY": {
       const prompt = c.chatPrompts?.find((p) => p.replies.some((r) => r.id === target));
       const state = prompt ? s.prompts[prompt.id] : undefined;
@@ -369,8 +392,8 @@ function applyAction(ctx: Ctx, action: GameAction) {
       const reply = prompt!.replies.find((r) => r.id === target)!;
       if (state!.replies.includes(reply.id)) reject("Eso ya lo has dicho.");
       state!.replies.push(reply.id);
-      say(ctx, PLAYER, reply.text, undefined, prompt!.group);
-      for (const line of reply.lines) say(ctx, line.from, line.text, line.sticker, prompt!.group);
+      sayInPrompt(ctx, prompt!, { from: PLAYER, text: reply.text });
+      for (const line of reply.lines) sayInPrompt(ctx, prompt!, line);
       if (reply.ok) state!.done = true;
       else addScore(ctx, reply.reason ?? "Respuesta equivocada", reply.cost ?? 0);
       if (!reply.ok && reply.ends) state!.expired = true;
@@ -1039,6 +1062,10 @@ function conditionsHold(ctx: Ctx, conditions: Condition[]): boolean {
         return iotInOffice(ctx.c, s).length > 0 === cond.value;
       case "timelineSolved":
         return (s.timeline?.solved ?? false) === cond.value;
+      case "chatBlocked":
+        return (s.chatsBlocked ?? []).includes(cond.thread) === cond.value;
+      case "promptArrived":
+        return (s.prompts[cond.prompt] !== undefined) === cond.value;
       case "wifiConnected":
         return (wifiState(s).on === cond.network) === cond.value;
       case "vpnOn":
@@ -1080,7 +1107,7 @@ function applyEffect(ctx: Ctx, effect: Effect) {
       ctx.effects.push({ type: "NOTIFY", title: effect.title, text: effect.text });
       return;
     case "MESSAGE":
-      say(ctx, effect.from, effect.text, effect.sticker, effect.group);
+      say(ctx, effect.from, effect.text, effect.sticker, effect.group, { photo: effect.photo?.image, thread: effect.thread, voice: effect.voice });
       return;
     case "LOSE":
       s.failReason ??= effect.reason;
@@ -1170,8 +1197,11 @@ function openPrompts(ctx: Ctx) {
   const { c, s, at } = ctx;
   for (const p of c.chatPrompts ?? []) {
     if (s.prompts[p.id] || at < (p.afterMs ?? 0) || !conditionsHold(ctx, p.when ?? [])) continue;
-    s.prompts[p.id] = { openedAt: at, replies: [], done: false, expired: false };
-    for (const line of p.lines) say(ctx, line.from, line.text, line.sticker, p.group);
+    // Un número bloqueado ya no puede escribir: su pregunta llega cerrada y sin mensajes.
+    const blocked = p.thread !== undefined && (s.chatsBlocked ?? []).includes(p.thread);
+    s.prompts[p.id] = { openedAt: at, replies: [], done: false, expired: blocked };
+    if (blocked) continue;
+    for (const line of p.lines) sayInPrompt(ctx, p, line);
   }
 }
 
@@ -1238,10 +1268,25 @@ function inGroup(c: CaseData) {
   return c.briefingStyle === "group";
 }
 
-function say(ctx: Ctx, from: string, text: string, sticker?: StickerId, group = false, photo?: PhotoId) {
-  const message = { from, text, ...(sticker ? { sticker } : {}), ...(group ? { group: true as const } : {}), ...(photo ? { photo } : {}) };
+function say(ctx: Ctx, from: string, text: string, sticker?: StickerId, group = false, extra: { photo?: PhotoId | undefined; thread?: string | undefined; voice?: VoiceId | undefined } = {}) {
+  const { photo, thread, voice } = extra;
+  if (thread && (ctx.s.chatsBlocked ?? []).includes(thread)) return;
+  const message = {
+    from,
+    text,
+    ...(sticker ? { sticker } : {}),
+    ...(group ? { group: true as const } : {}),
+    ...(photo ? { photo } : {}),
+    ...(thread ? { thread } : {}),
+    ...(voice ? { voice } : {}),
+  };
   ctx.s.messages.push({ ...message, at: ctx.at });
   ctx.effects.push({ type: "MESSAGE", ...message });
+}
+
+/** Lo que se dice en una pregunta del chat va a su conversación: el grupo, el jefe o un número desconocido. */
+function sayInPrompt(ctx: Ctx, p: NonNullable<CaseData["chatPrompts"]>[number], line: { from: string; text: string; sticker?: StickerId | undefined; voice?: VoiceId | undefined }) {
+  say(ctx, line.from, line.text, line.sticker, p.group, { thread: p.thread, voice: line.voice });
 }
 
 function markReported(ctx: Ctx) {

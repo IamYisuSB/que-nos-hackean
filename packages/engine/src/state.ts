@@ -1,4 +1,4 @@
-import type { AccountStatus, CaseData, MachineStatus, PaymentStatus, PhotoId, StickerId } from "@hle/shared";
+import type { AccountStatus, CaseData, MachineStatus, PaymentStatus, PhotoId, StickerId, VoiceId } from "@hle/shared";
 
 export interface MachineState {
   status: MachineStatus;
@@ -35,8 +35,12 @@ export interface ChatMessage {
   sticker?: StickerId;
   /** Va al grupo de la oficina, no al chat con el jefe. */
   group?: true;
-  /** Foto adjunta (del guion del grupo). */
+  /** Foto adjunta. */
   photo?: PhotoId;
+  /** Va al chat con un número desconocido (el id de ese personaje). */
+  thread?: string;
+  /** Nota de voz; `text` es su transcripción. */
+  voice?: VoiceId;
 }
 
 /** Llamada en curso. */
@@ -59,6 +63,8 @@ export interface PromptState {
   done: boolean;
   /** Se acabó el tiempo sin contestar bien. */
   expired: boolean;
+  /** Ya insistieron una vez (`nudge`). */
+  nudged?: boolean;
 }
 
 export type GameStatus = "playing" | "won" | "lost";
@@ -154,6 +160,8 @@ export interface GameState {
   /** Wifi (tomo 3): red a la que está conectado el portátil, la VPN y qué redes se han mirado, usado o denunciado. */
   /** Línea de tiempo (tomo 3): tarjetas puestas en la línea (en orden), descartadas y si ya está resuelta. */
   timeline?: { order: string[]; discarded: string[]; solved: boolean };
+  /** Números desconocidos bloqueados en Mensajes (nivel 17). */
+  chatsBlocked?: string[];
   /** Mapa de red (tomo 3): en qué red está cada aparato, cuáles tienen contraseña nueva, cuáles se han actualizado y mirado. */
   lan?: { zones: Record<string, "office" | "guest">; passwords: string[]; updated: string[]; inspected: string[]; warned: boolean; breachedAt: number | null };
   wifi?: { on: string | null; vpn: boolean; inspected: string[]; reported: string[]; joined: string[]; portalLogins: string[]; leakUsed: boolean };
@@ -221,6 +229,7 @@ export function createInitialState(caseData: CaseData): GameState {
     breaches: [],
     accountsUnlocked: {},
     ...(caseData.timeline ? { timeline: { order: [], discarded: [], solved: false } } : {}),
+    ...(caseData.characters.some((ch) => ch.number !== undefined) ? { chatsBlocked: [] } : {}),
     ...(caseData.lan ? { lan: { zones: Object.fromEntries(caseData.lan.gadgets.map((g) => [g.id, g.zone])), passwords: [], updated: [], inspected: [], warned: false, breachedAt: null } } : {}),
     ...(caseData.wifi ? { wifi: { on: caseData.wifi.startOn ?? null, vpn: false, inspected: [], reported: [], joined: caseData.wifi.startOn ? [caseData.wifi.startOn] : [], portalLogins: [], leakUsed: false } } : {}),
   };

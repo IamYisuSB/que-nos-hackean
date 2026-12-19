@@ -12,12 +12,15 @@ import tortillaUrl from "../assets/tortilla-hacker.webp";
 /** Fotos de perfil por id de personaje. «voice» es el falso Paco del nivel 6: a propósito, se ve igual que el auténtico. Quien no tenga foto sale con sus iniciales. */
 const PHOTOS: Record<string, string> = { alex: alexUrl, paco: pacoUrl, lucia: luciaUrl, marta: martaUrl, diego: diegoUrl, hacker: hackerUrl, voice: pacoUrl, tortilla: tortillaUrl, boletus: boletusUrl, javi: javiUrl };
 
+/** Un número de teléfono (alguien que no está en la agenda) no tiene iniciales: sale un interrogante. */
 const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((p) => p[0])
-    .join("")
-    .slice(0, 2);
+  /^\d/.test(name)
+    ? "?"
+    : name
+        .split(" ")
+        .map((p) => p[0])
+        .join("")
+        .slice(0, 2);
 
 export function Avatar({ id, name, className = "size-12" }: { id: string; name: string; className?: string }) {
   const photo = PHOTOS[id];

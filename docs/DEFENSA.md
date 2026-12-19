@@ -661,3 +661,17 @@ El motor solo conoce acciones de un paso: añadir al final, descartar, devolver,
 **3. ¿Por qué al comprobar una línea mal hecha solo se dice cuántas tarjetas fallan?**
 
 Si dijera cuáles, bastaría con probar y corregir sin mirar los registros. Diciendo solo cuántas, el jugador sabe si va cerca, pero tiene que volver a Vigía a comprobar las horas. Y cada comprobación fallida resta un poco, para que no compense probar al azar.
+
+## Nivel 17: Desde el chiringuito (tomo 3)
+
+**1. ¿Por qué notas de voz y no una videollamada, como decía el plan?**
+
+Porque el nivel 6 ya era una llamada de «Paco» pidiendo un pago urgente, en secreto y sin que le llamaras. Una videollamada con la misma petición habría sido el mismo nivel con otra imagen. Con notas de voz desde un número nuevo se enseña otro timo muy real («se me ha roto el móvil, este es mi número nuevo»), y la petición también cambia: ya no es dinero, sino que soporte le quite la verificación en dos pasos al jefe. Además, los generadores de vídeo gratuitos solo daban clips de pocos segundos y bloqueaban el guion por parecer una estafa de verdad.
+
+**2. Si el audio suena igual que Paco, ¿cómo se supone que el jugador lo descubre?**
+
+Precisamente no se descubre por la voz: esa es la lección. Las pistas son el número desconocido (el chat avisa de que no está en tus contactos), que pida no llamarle al de siempre, la prisa y que pida quitar una protección. La forma segura es comprobarlo por otro camino: llamar al número de Contactos. Pedir la palabra clave también sirve: el falso se escaquea. Y como cada nota tiene su transcripción, se puede jugar igual sin sonido.
+
+**3. ¿Cómo se añadió una tercera conversación al chat sin romper los niveles anteriores?**
+
+Antes un mensaje solo podía ir al chat del jefe o al grupo. Ahora puede llevar además el id de un personaje con número propio, y la web enseña una pestaña por cada número que ha escrito. Todo lo que ya existía (preguntas del chat, mensajes que mandan las reglas) acepta ese campo de forma opcional, así que los casos viejos siguen igual. Bloquear el número es una acción del motor como cualquier otra, de modo que el servidor puede repetir la partida y comprobar la puntuación.

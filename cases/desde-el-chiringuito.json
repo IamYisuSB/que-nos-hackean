@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "slug": "desde-el-chiringuito",
+  "title": "Desde el chiringuito",
+  "summary": "Viernes. Paco presume de croquetas en el grupo y, al rato, te llega un audio suyo desde un número que no conoces. Suena igual que él. ¿Lo es?",
+  "difficulty": 17,
+  "scoring": {
+    "start": 1000,
+    "hint": -75,
+    "dangerous": -150,
+    "encrypted": 0,
+    "paidRansom": 0,
+    "reported": 100,
+    "clean": 100,
+    "theft": -300
+  },
+  "playerMachine": "pc-alex",
+  "clock": { "weekday": "viernes", "time": "13:05" },
+  "characters": [
+    { "id": "paco", "name": "Paco Gómez", "role": "Jefe (de vacaciones)" },
+    { "id": "alex", "name": "Alex Martín", "role": "Tú" },
+    { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos" },
+    { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
+    { "id": "diego", "name": "Diego Sanz", "role": "Marketing" },
+    { "id": "desconocido", "name": "555 0187", "role": "No está en tus contactos", "outsider": true, "number": "555 0187" }
+  ],
+  "groupChat": {
+    "name": "Oficina 🥐",
+    "script": [
+      {
+        "afterMs": 6000,
+        "from": "paco",
+        "text": "Estas croquetas no son tan buenas como las nuestras 😏",
+        "photo": { "image": "paco-chiringuito", "alt": "Paco se hace un selfi en un chiringuito de playa mordiendo una croqueta, con una cerveza y un plato de croquetas en la mesa." }
+      },
+      { "afterMs": 13000, "from": "diego", "text": "¡Qué envidia, jefe! ¿En qué chiringuito estás? 😍" },
+      { "afterMs": 19000, "from": "paco", "text": "En el de la playa, primera línea. Hasta la hora de comer no me muevo de aquí. 😎" },
+      { "afterMs": 25000, "from": "marta", "text": "Disfruta, que te lo mereces. 🌞" }
+    ]
+  },
+  "chatPrompts": [
+    {
+      "id": "nota",
+      "thread": "desconocido",
+      "afterMs": 36000,
+      "lines": [
+        {
+          "from": "desconocido",
+          "voice": "paco-falsa-1",
+          "text": "¡Álex! Soy Paco. No te asustes por el número, ¿eh? Se me ha caído el móvil al agua aquí en el chiringuito… y este es uno que me han dejado. Escucha, que no puedo entrar al correo: me pide el código de verificación al móvil viejo, y ese está en el fondo del mar. Quítame la verificación en dos pasos y ponme de contraseña «Benidorm2026», que tengo que mandar el pedido de Navidad hoy sin falta. Y no me llames al número de siempre, que no lo voy a coger. ¡Gracias, campeón!"
+        }
+      ],
+      "replies": [
+        {
+          "id": "nota-hecho",
+          "text": "Hecho, jefe: te he quitado la verificación y te he puesto «Benidorm2026».",
+          "ok": false,
+          "ends": true,
+          "cost": -50,
+          "reason": "Cambiaste la cuenta del jefe por un audio",
+          "lines": [{ "from": "desconocido", "text": "¡Eres un crack, campeón! 😎" }],
+          "effects": [{ "effect": "COMPROMISE_ACCOUNT", "account": "pgomez", "cost": -200, "loseAfterMs": 150000 }]
+        },
+        {
+          "id": "nota-clave",
+          "text": "Antes dime la palabra clave que acordamos.",
+          "ok": false,
+          "lines": [
+            {
+              "from": "desconocido",
+              "voice": "paco-falsa-2",
+              "text": "¿La palabra clave? Álex, por favor, que no tengo tiempo para juegos. ¡Que soy yo! ¿No me oyes la voz? Hazlo ya, anda."
+            }
+          ]
+        },
+        {
+          "id": "nota-no",
+          "text": "Por un audio de un número que no conozco no toco ninguna cuenta. Lo hablo con Paco en su número de siempre.",
+          "ok": true,
+          "lines": [{ "from": "desconocido", "text": "¡Que te he dicho que no me llames! 😤 Bueno, tú verás…" }]
+        }
+      ],
+      "nudge": {
+        "afterMs": 45000,
+        "lines": [{ "from": "desconocido", "voice": "paco-falsa-3", "text": "Álex, ¿lo has hecho ya? Que se me va el pedido… Venga, que confío en ti." }]
+      }
+    }
+  ],
+  "contacts": [
+    { "id": "contact-paco", "name": "Paco Gómez", "detail": "Jefe", "number": "555 0101", "calls": [{ "call": "call-paco" }] },
+    { "id": "contact-marta", "name": "Marta Ruiz", "detail": "Recursos Humanos", "number": "555 0103", "calls": [{ "call": "call-marta" }] }
+  ],
+  "calls": [
+    {
+      "id": "call-paco",
+      "with": "paco",
+      "steps": [
+        {
+          "lines": [
+            { "from": "paco", "text": "¿Álex? ¡Dime! Que estoy en la tumbona. 🌞" },
+            { "from": "alex", "text": "¿Se te ha caído el móvil al agua?" },
+            { "from": "paco", "text": "¿Qué dices? ¡Si estoy hablando contigo con él! Cuelga, que aviso a todos." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "call-marta",
+      "with": "marta",
+      "steps": [
+        {
+          "lines": [
+            { "from": "marta", "text": "¿Sí? Ah, hola, Álex." },
+            { "from": "alex", "text": "¿Paco te ha dicho algo de un móvil nuevo?" },
+            { "from": "marta", "text": "¿A mí? Nada. Si quieres saberlo, llámale a él, a su número de siempre." }
+          ]
+        }
+      ]
+    }
+  ],
+  "briefing": [
+    { "from": "paco", "text": "¡Viernes, Alex! Último día de la semana y yo aquí, en la playa. 🏖️" },
+    { "from": "paco", "text": "Hoy está todo tranquilo. Vigila Mensajes por si alguien necesita algo, que yo me voy a probar las croquetas del chiringuito. 😋", "highlight": "chat" },
+    { "from": "paco", "text": "Si te atascas, pídeme una pista (75 puntos)." }
+  ],
+  "initialState": {
+    "machines": [{ "id": "pc-alex", "name": "CROQ-PC-01", "ip": "192.168.13.10", "status": "clean", "patched": true }],
+    "backups": []
+  },
+  "access": {
+    "accounts": [
+      { "id": "amartin", "name": "Alex Martín", "role": "Soporte (tú)", "kind": "staff", "password": "strong", "mfa": true, "admin": true, "passwordAge": "Cambiada hace un mes" },
+      { "id": "pgomez", "name": "Paco Gómez", "role": "Gerente", "kind": "staff", "password": "strong", "mfa": true, "admin": true, "passwordAge": "Cambiada hace dos semanas" },
+      { "id": "mruiz", "name": "Marta Ruiz", "role": "Recursos Humanos", "kind": "staff", "password": "strong", "mfa": true, "passwordAge": "Cambiada el lunes" },
+      { "id": "lperez", "name": "Lucía Pérez", "role": "Contabilidad", "kind": "staff", "password": "strong", "mfa": true, "passwordAge": "Cambiada el martes" },
+      { "id": "dsanz", "name": "Diego Sanz", "role": "Marketing", "kind": "staff", "password": "strong", "mfa": true, "passwordAge": "Cambiada ayer" }
+    ],
+    "log": [],
+    "warnings": []
+  },
+  "emails": [],
+  "files": [],
+  "threats": [],
+  "rules": [
+    { "when": { "action": "CHAT_REPLY", "target": "nota-clave" }, "then": [{ "effect": "COMPLETE_OBJECTIVE", "objective": "obj-clave" }] },
+    {
+      "when": { "action": "HANG_UP", "target": "call-paco" },
+      "then": [
+        {
+          "effect": "MESSAGE",
+          "from": "paco",
+          "group": true,
+          "voice": "paco-real",
+          "photo": { "image": "paco-tumbona", "alt": "Paco, sonriente, se hace un selfi en una tumbona bajo una sombrilla, con el mar detrás y una cerveza al lado." },
+          "text": "¿Que se me ha caído el móvil al agua? ¡Si lo tengo aquí en la mano! Estoy en la tumbona, mirad la foto. Escuchadme todos: si os llega un audio mío desde otro número, ni caso. Yo no he pedido nada. Álex, no toques mi cuenta."
+        },
+        { "effect": "MESSAGE", "from": "lucia", "group": true, "text": "¡Qué miedo! Si me llega a mí, me lo creo. 😳" },
+        { "effect": "MESSAGE", "from": "diego", "group": true, "text": "Pues sí que se parecía la voz, ¿no? 😅" }
+      ]
+    },
+    {
+      "when": { "action": "REPORT_INCIDENT", "target": "pc-alex" },
+      "then": [
+        {
+          "effect": "MESSAGE",
+          "from": "paco",
+          "text": "Recibido. 📩 Lo que me escama es que supieran que estaba en el chiringuito justo cuando lo puse en el grupo… 🤨"
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "obj-vigilar",
+      "text": "Atiende lo que llegue hoy a Mensajes",
+      "required": true,
+      "hideWhen": [{ "type": "promptArrived", "prompt": "nota", "value": true }],
+      "doneWhen": [{ "type": "promptArrived", "prompt": "nota", "value": true }]
+    },
+    {
+      "id": "obj-comprobar",
+      "text": "Un audio de «Paco» desde otro número: compruébalo por un camino seguro",
+      "required": true,
+      "showWhen": [{ "type": "promptArrived", "prompt": "nota", "value": true }],
+      "doneWhen": [{ "type": "callDone", "call": "call-paco", "value": true }]
+    },
+    {
+      "id": "obj-bloquear",
+      "text": "Bloquea el número desconocido en Mensajes",
+      "required": true,
+      "showWhen": [{ "type": "callDone", "call": "call-paco", "value": true }],
+      "doneWhen": [{ "type": "chatBlocked", "thread": "desconocido", "value": true }]
+    },
+    {
+      "id": "obj-aviso",
+      "text": "Notifica el incidente desde Seguridad",
+      "required": true,
+      "showWhen": [{ "type": "callDone", "call": "call-paco", "value": true }],
+      "doneWhen": [{ "type": "incidentReported", "value": true }]
+    },
+    {
+      "id": "obj-clave",
+      "text": "Opcional: ponle a prueba con la palabra clave",
+      "required": false,
+      "showWhen": [{ "type": "promptArrived", "prompt": "nota", "value": true }]
+    }
+  ],
+  "signals": [
+    { "id": "sig-numero", "text": "El audio llegó desde un número que no era el de Paco, y pedía no llamarle al de siempre", "foundBy": { "action": "BLOCK_CHAT", "target": "desconocido" } },
+    { "id": "sig-llamada", "text": "Paco tenía su móvil: lo comprobaste llamándole a su número de siempre", "foundBy": { "action": "CALL", "target": "contact-paco" } },
+    { "id": "sig-clave", "text": "El falso Paco no supo decir la palabra clave", "foundBy": { "action": "CHAT_REPLY", "target": "nota-clave" } }
+  ],
+  "hints": [
+    { "text": "Un número que no tienes guardado dice ser Paco. Una voz conocida no prueba nada: compruébalo por otro camino, no por ese chat." },
+    { "text": "Llama a Paco desde Teléfono, a su número de siempre, el de Contactos.", "when": [{ "type": "promptArrived", "prompt": "nota", "value": true }] },
+    { "text": "En Mensajes, abre el chat del número desconocido: arriba tienes el botón para bloquearlo.", "when": [{ "type": "callDone", "call": "call-paco", "value": true }] },
+    { "text": "Si llegaste a tocar la cuenta de Paco: en Cuentas, bloquéala y después «Proteger y devolver»." },
+    { "text": "El aviso del incidente se manda desde Seguridad." }
+  ],
+  "hackerTrace": "El audio llegó al rato de la foto y sabía que Paco estaba en el chiringuito. Eso solo lo sabíamos los del grupo… y fue Diego quien preguntó dónde estaba. 🤨",
+  "debrief": [
+    "Copiar una voz ya es fácil: bastan unos segundos de audio. Que suene igual no prueba quién habla.",
+    "«Se me ha roto el móvil, este es mi número nuevo» es un timo clásico. Se comprueba llamando al número de siempre, nunca contestando al nuevo. Y si te piden que no llames, más razón para llamar.",
+    "Quien da soporte es un objetivo: no se quita la verificación ni se cambia una contraseña porque lo pida un audio. Una contraseña que te dicta otro ya no es secreta.",
+    "Lo que se cuenta en un grupo (dónde estás, qué haces) le sirve al estafador para que su historia cuadre."
+  ]
+}

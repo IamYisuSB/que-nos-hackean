@@ -71,12 +71,13 @@ En los tomos 1 y 2 casi todo pasaba por el chat: alguien contaba algo y el jugad
 - **Pieza nueva:** la línea de tiempo de eventos.
 - **Cómo quedó:** jueves a las 08:40 (no lunes: el tomo es una semana y el lunes fue el nivel 13). App nueva **Investigación** con nueve tarjetas sin hora: seis de la intrusión y tres de relleno (la copia nocturna, Lucía entrando y Marta guardando el archivo la tarde anterior). Las horas están en el Registro de Vigía, que estrena los eventos «Archivo» y «Envío fuera» y su filtro. Las tarjetas se arrastran (soltarlas encima de otra las pone delante) o se mueven con botones. Comprobar una línea mal hecha resta 50 y solo dice cuántas fallan. Al resolverla se descubre la entrada y aparece el objetivo de cerrar la puerta: la IP de «Hongos Smart Kitchen» (la nube de la air fryer del nivel 15), la cuenta falsa soporte2 y la de dsanz. La pista de Diego, muy visible: el acceso de las 03:12 se aprobó desde su móvil, y en su ticket dice que fue sin querer y suelta su «yo no he sido». **Hecho.**
 
-### Nivel 17: Videollamada desde la playa
+### Nivel 17: Desde el chiringuito
 
 - **Historia:** «Paco» llama por videollamada desde Benidorm. La imagen se corta un poco y la voz suena rara. Tiene prisa: necesita que Alex le dé acceso al servidor «para una cosa del banco».
 - **Amenaza:** videollamada falsa hecha con IA (*deepfake*).
 - **Qué hace el jugador:** no da nada por la llamada. Pide la palabra clave del nivel 13 o llama a Paco por otro canal, cuelga y avisa del intento.
 - **Pieza nueva:** la videollamada en la app Móvil. Se reutiliza la llamada del nivel 6, ahora con imagen.
+- **Cómo quedó:** la videollamada se cambió por **notas de voz**, porque el nivel 6 ya era una llamada de «Paco» pidiendo un pago urgente y en secreto, y repetirlo era el mismo nivel con otra foto. Viernes a las 13:05. Paco manda al grupo un selfi en el chiringuito («Estas croquetas no son tan buenas como las nuestras 😏») y Diego le pregunta en qué chiringuito está. Al rato llega a Mensajes un **chat nuevo desde un número que no está en la agenda** (555 0187) con una nota de voz con la voz de Paco: se le ha caído el móvil al agua y pide a Alex, que es el de soporte, que le quite la verificación en dos pasos y le ponga una contraseña que él dicta. No pide dinero: va a por la cuenta del jefe. Cada nota tiene reproductor y transcripción. Se contesta eligiendo: hacerle caso entrega la cuenta (hay que bloquearla y protegerla en Cuentas antes de que se lleve datos); pedir la palabra clave da otra nota en la que se escaquea; negarse cierra la conversación. Si no contestas, insiste con una tercera nota. Lo bueno es llamar a Paco desde el Móvil a su número de siempre: lo coge, y al colgar manda al grupo su nota de voz de verdad con un selfi en la tumbona. Después se bloquea el número desconocido desde su chat y se avisa del incidente. Los audios se hicieron con ElevenLabs y las fotos las aportó el autor.
 
 ### Nivel 18: Croquetas a la plancha (final del tomo y de la historia)
 
@@ -95,7 +96,7 @@ Ya muy visibles: es el tomo en el que se descubre. **Cada nivel deja al menos un
 | 14 | Diego dice en el grupo: «Yo siempre me conecto a la _Free, va mejor», y la red falsa emite desde un aparato con el nombre «DS-Hotspot» | Media |
 | 15 | La air fryer «inteligente» la pidió Marketing a un proveedor que nadie conoce, y la dio de alta en la red «dsanz» | Media |
 | 16 | En los registros, «dsanz» entra desde fuera a las 3:12, la misma hora del nivel 4 | Alta |
-| 17 | El vídeo falso usa una foto de Paco que solo estaba en las carpetas de Marketing | Alta |
+| 17 | El audio falso llega al rato de la foto del grupo y sabe que Paco está en el chiringuito: solo lo sabían los del grupo, y fue Diego quien preguntó dónde estaba | Alta |
 | 18 | Se descubre todo | Final |
 
 ## Piezas técnicas, en el orden en que se necesitan
@@ -107,7 +108,7 @@ Ya muy visibles: es el tomo en el que se descubre. **Cada nivel deja al menos un
 5. **Wifi y VPN** (nivel 14).
 6. **Mapa de red con aparatos** que se arrastran entre redes (nivel 15). Se parte de la app Red actual.
 7. **Línea de tiempo** (nivel 16).
-8. **Videollamada** (nivel 17).
+8. **Notas de voz y chat con un número desconocido** (nivel 17). Sustituyen a la videollamada.
 9. **Panel de frentes, cortafuegos y copias 3-2-1**, y el final (nivel 18).
 
 Cada pieza se hace dentro del primer nivel que la necesita, con sus tests, igual que en los tomos anteriores. Todo lo que se arrastra tiene también una forma de hacerlo con teclado.

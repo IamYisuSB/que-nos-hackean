@@ -49,7 +49,10 @@ export const FOLDERS = ["Documentos", "Descargas", "Escritorio"] as const;
 export const STICKERS = ["suspicious", "trap", "under-control", "croquetonks", "reported", "press-f", "ola-ke-ase", "not-me"] as const;
 export type StickerId = (typeof STICKERS)[number];
 /** Fotos que puede traer un caso. La imagen está en la web (apps/PhoneApp.tsx): un caso nunca trae URL de imágenes. */
-export const PHOTOS = ["cartel-cafeteria", "usb-aparcamiento", "croquetas-bar", "air-fryer"] as const;
+export const PHOTOS = ["cartel-cafeteria", "usb-aparcamiento", "croquetas-bar", "air-fryer", "paco-chiringuito", "paco-tumbona"] as const;
+/** Notas de voz que puede traer un caso (nivel 17). El audio está en la web; el caso trae siempre la transcripción en `text`. */
+export const VOICE_NOTES = ["paco-falsa-1", "paco-falsa-2", "paco-falsa-3", "paco-real"] as const;
+export type VoiceId = (typeof VOICE_NOTES)[number];
 /** Sustos que puede traer un caso (nivel 11): un vídeo que se reproduce solo. Está en la web: el caso solo elige uno. */
 export const SCARES = ["oiia"] as const;
 export type ScareId = (typeof SCARES)[number];
@@ -168,6 +171,8 @@ export const ACTION_TYPES = [
   "TIMELINE_UP",
   "TIMELINE_DOWN",
   "TIMELINE_CHECK",
+  // Chat con un número desconocido (nivel 17)
+  "BLOCK_CHAT",
   /** Obligar a cambiar la contraseña de una cuenta y activarle la verificación en dos pasos. */
   "FORCE_PASSWORD_RESET",
   "ENABLE_MFA",
@@ -270,8 +275,32 @@ export const conditionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("iotInOfficeLeft"), value: z.boolean() }),
   /** La línea de tiempo está bien ordenada y comprobada. */
   z.object({ type: z.literal("timelineSolved"), value: z.boolean() }),
+  /** Chat con un número desconocido: bloqueado, y pregunta del chat que ya ha llegado. */
+  z.object({ type: z.literal("chatBlocked"), thread: id, value: z.boolean() }),
+  z.object({ type: z.literal("promptArrived"), prompt: id, value: z.boolean() }),
 ]);
 export type Condition = z.infer<typeof conditionSchema>;
+
+/** Porcentaje de una foto, para situar algo en ella. */
+const percent = z.number().min(0).max(100);
+
+/**
+ * Enlace de un SMS o de un QR. `page`: lo que se ve al abrirlo (simulado). `blocked`: el antivirus no deja abrirlo.
+ * `av`: lo que dice el antivirus si se le pide analizarlo (puede equivocarse: es parte de la historia).
+ */
+const linkSchema = z.object({ id, text: shortText, href: fictionalUrl, page: text.optional(), blocked: z.boolean().optional(), av: shortText.optional() });
+
+/**
+ * Foto que manda alguien al chat. `image` sale de una lista cerrada (`PHOTOS`): el caso nunca trae la dirección de una imagen.
+ * Con `qrs`, cada QR se puede tocar para ver a dónde lleva. `box`: dónde está, en % de la foto.
+ */
+const photoSchema = z.object({
+  image: z.enum(PHOTOS),
+  alt: text,
+  qrs: z
+    .array(z.object({ label: shortText, box: z.object({ x: percent, y: percent, w: percent, h: percent }), link: linkSchema }))
+    .optional(),
+});
 
 export const effectSchema = z.discriminatedUnion("effect", [
   z.object({ effect: z.literal("INFECT"), threat: id, machine: id }),
@@ -281,7 +310,18 @@ export const effectSchema = z.discriminatedUnion("effect", [
   z.object({ effect: z.literal("STOP_PAYMENTS") }),
   z.object({ effect: z.literal("NOTIFY"), title: shortText, text }),
   /** Mensaje de un personaje: por privado o, con `group`, en el chat de la oficina. */
-  z.object({ effect: z.literal("MESSAGE"), from: id, text, sticker: z.enum(STICKERS).optional(), group: z.boolean().optional() }),
+  z.object({
+    effect: z.literal("MESSAGE"),
+    from: id,
+    text,
+    sticker: z.enum(STICKERS).optional(),
+    group: z.boolean().optional(),
+    /** Chat con un número desconocido (un personaje con `number`), en vez del grupo o del jefe. */
+    thread: id.optional(),
+    photo: photoSchema.optional(),
+    /** Nota de voz: `text` es su transcripción. */
+    voice: z.enum(VOICE_NOTES).optional(),
+  }),
   /** La partida se pierde. `reason` sale en el informe: «Caso perdido: …». */
   z.object({ effect: z.literal("LOSE"), reason: shortText }),
   /** Apunte en el historial del antivirus del caso. */
@@ -334,28 +374,7 @@ const callSchema = z.object({
 });
 export type CaseCall = z.infer<typeof callSchema>;
 
-/** Porcentaje de una foto, para situar algo en ella. */
-const percent = z.number().min(0).max(100);
-
-/**
- * Enlace de un SMS o de un QR. `page`: lo que se ve al abrirlo (simulado). `blocked`: el antivirus no deja abrirlo.
- * `av`: lo que dice el antivirus si se le pide analizarlo (puede equivocarse: es parte de la historia).
- */
-const linkSchema = z.object({ id, text: shortText, href: fictionalUrl, page: text.optional(), blocked: z.boolean().optional(), av: shortText.optional() });
-
-/**
- * Foto que manda alguien al chat. `image` sale de una lista cerrada (`PHOTOS`): el caso nunca trae la dirección de una imagen.
- * Con `qrs`, cada QR se puede tocar para ver a dónde lleva. `box`: dónde está, en % de la foto.
- */
-const photoSchema = z.object({
-  image: z.enum(PHOTOS),
-  alt: text,
-  qrs: z
-    .array(z.object({ label: shortText, box: z.object({ x: percent, y: percent, w: percent, h: percent }), link: linkSchema }))
-    .optional(),
-});
-
-const chatLineSchema = z.object({ from: id, text, sticker: z.enum(STICKERS).optional() });
+const chatLineSchema = z.object({ from: id, text, sticker: z.enum(STICKERS).optional(), voice: z.enum(VOICE_NOTES).optional() });
 
 /**
  * Pregunta en el chat que el jugador contesta eligiendo una respuesta (como en las llamadas).
@@ -366,6 +385,10 @@ const chatPromptSchema = z.object({
   id,
   /** En el grupo de la oficina; si no, en el chat del jefe. */
   group: z.boolean().optional(),
+  /** En el chat con un número desconocido (un personaje con `number`). */
+  thread: id.optional(),
+  /** Si sigue sin contestar pasado `afterMs` desde que llegó, insisten una vez. */
+  nudge: z.object({ afterMs: z.number().int().min(1000).max(MAX_GAME_MS), lines: z.array(chatLineSchema).min(1) }).optional(),
   afterMs: z.number().int().min(0).max(MAX_GAME_MS).optional(),
   when: z.array(conditionSchema).optional(),
   /** Lo que se dice al aparecer la pregunta. */
@@ -422,7 +445,18 @@ export const caseSchema = z
     /** Dueño del PC donde se juega. Si falta, es el de Alex. */
     user: z.object({ name: shortText, role: shortText, address: fictionalEmail }).optional(),
     /** El primero es quien explica los objetivos y da las pistas. `outsider`: no está en el grupo de la oficina. */
-    characters: z.array(z.object({ id, name: shortText, role: shortText, outsider: z.boolean().optional() })).min(1),
+    characters: z
+      .array(
+        z.object({
+          id,
+          name: shortText,
+          role: shortText,
+          outsider: z.boolean().optional(),
+          /** Escribe desde un número que no está en la agenda: tiene su propio chat en Mensajes y se puede bloquear. */
+          number: z.string().regex(/^555 \d{4}$/, "Solo números ficticios 555").optional(),
+        }),
+      )
+      .min(1),
     /**
      * Cómo llega la introducción: chat con el jefe (por defecto), una llamada transcrita o el grupo de la oficina.
      * En la llamada y en el grupo, el tiempo no corre hasta que termina.
@@ -435,7 +469,9 @@ export const caseSchema = z
         locked: text.optional(),
         /** Conversación que llega sola con el paso del tiempo. Ordenada por `afterMs`. */
         script: z
-          .array(z.object({ afterMs: z.number().int().min(0), from: id, text, sticker: z.enum(STICKERS).optional(), photo: photoSchema.optional() }))
+          .array(
+            z.object({ afterMs: z.number().int().min(0), from: id, text, sticker: z.enum(STICKERS).optional(), photo: photoSchema.optional(), voice: z.enum(VOICE_NOTES).optional() }),
+          )
           .optional(),
       })
       .refine((g) => g.locked === undefined || g.script === undefined, "Un grupo bloqueado no puede tener conversación")
@@ -990,6 +1026,7 @@ export const caseSchema = z
       network: new Set(c.wifi?.networks.map((n) => n.id)),
       gadget: new Set(c.lan?.gadgets.map((g) => g.id)),
       card: new Set(c.timeline?.cards.map((x) => x.id)),
+      thread: new Set(c.characters.filter((ch) => ch.number !== undefined).map((ch) => ch.id)),
     };
     const check = (kind: keyof typeof sets, value: string, path: (string | number)[]) => {
       if (!sets[kind].has(value)) ctx.addIssue({ code: "custom", message: `No existe ${kind} "${value}"`, path });
@@ -1042,6 +1079,7 @@ export const caseSchema = z
       BLOCK_ADDRESS: "address",
       UNBLOCK_ADDRESS: "address",
       FLAG_EVENT: "event",
+      BLOCK_CHAT: "thread",
       UNLOCK_ACCOUNT: "account",
       INSPECT_NETWORK: "network",
       WIFI_CONNECT: "network",
@@ -1081,6 +1119,7 @@ export const caseSchema = z
       if ("ticket" in cond) check("ticket", cond.ticket, path);
       if ("address" in cond) check("address", cond.address, path);
       if ("event" in cond) check("event", cond.event, path);
+      if ("thread" in cond) check("thread", cond.thread, path);
     };
     const checkEffect = (e: Effect, path: (string | number)[]) => {
       if (e.effect === "INFECT") {
@@ -1088,7 +1127,11 @@ export const caseSchema = z
         check("machine", e.machine, path);
       }
       if (e.effect === "COMPLETE_OBJECTIVE") check("objective", e.objective, path);
-      if (e.effect === "MESSAGE") check("character", e.from, path);
+      if (e.effect === "MESSAGE") {
+        check("character", e.from, path);
+        if (e.thread !== undefined) check("thread", e.thread, path);
+        if (e.thread !== undefined && e.group) ctx.addIssue({ code: "custom", message: "Un mensaje va al grupo o a un número, no a los dos", path });
+      }
       if (e.effect === "COMPROMISE_ACCOUNT") check("account", e.account, path);
     };
 
@@ -1182,7 +1225,9 @@ export const caseSchema = z
     c.chatPrompts?.forEach((p, i) => {
       check("character", "alex", ["characters"]);
       p.when?.forEach((cond) => checkCondition(cond, ["chatPrompts", i, "when"]));
-      const lines = [...p.lines, ...p.replies.flatMap((r) => r.lines), ...(p.deadline?.lines ?? [])];
+      const lines = [...p.lines, ...p.replies.flatMap((r) => r.lines), ...(p.deadline?.lines ?? []), ...(p.nudge?.lines ?? [])];
+      if (p.thread !== undefined) check("thread", p.thread, ["chatPrompts", i, "thread"]);
+      if (p.thread !== undefined && p.group) ctx.addIssue({ code: "custom", message: "Una pregunta va al grupo o a un número, no a los dos", path: ["chatPrompts", i] });
       for (const line of lines) check("character", line.from, ["chatPrompts", i]);
       [...p.replies.flatMap((r) => r.effects ?? []), ...(p.deadline?.effects ?? [])].forEach((e) => checkEffect(e, ["chatPrompts", i]));
       if (p.replies.filter((r) => r.ok).length !== 1) ctx.addIssue({ code: "custom", message: "Cada pregunta necesita una sola respuesta buena", path: ["chatPrompts", i] });

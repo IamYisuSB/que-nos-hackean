@@ -1,5 +1,5 @@
 import { computeScore, type GameState, joinIssues, safetyIssues, visibleObjectives } from "@hle/engine";
-import type { CaseData, StickerId } from "@hle/shared";
+import type { CaseData, CasePhoto, PhotoId, StickerId, VoiceId } from "@hle/shared";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Avatar } from "../game/Avatar.tsx";
 import { Sticker } from "../game/Sticker.tsx";
@@ -8,6 +8,7 @@ import { useGame } from "../game/store.ts";
 import { villainStyle } from "../game/villains.ts";
 import { useSettings } from "../os/settings.ts";
 import { TypedText } from "../game/TypedText.tsx";
+import { VOICE_URLS } from "../game/voices.ts";
 import { QrPhoto } from "./QrPhoto.tsx";
 
 /** El jugador es Alex: en el grupo, sus mensajes salen a la derecha. */
@@ -25,10 +26,13 @@ export function ChatApp() {
   if (!caseData || !state) return <p className="p-4 text-sm text-os-muted">No hay ninguna partida en curso.</p>;
 
   const group = caseData.groupChat;
+  const stranger = caseData.characters.find((c) => c.id === view && c.number !== undefined);
   return (
     <div className="flex h-full flex-col">
-      <ChatTabs caseData={caseData} />
-      {view === "boss" ? (
+      <ChatTabs caseData={caseData} state={state} />
+      {stranger ? (
+        <StrangerChat caseData={caseData} state={state} id={stranger.id} />
+      ) : view === "boss" ? (
         <BossChat caseData={caseData} state={state} />
       ) : !group || group.locked !== undefined ? (
         <LockedGroup reason={group?.locked ?? "Todavía no hay conversaciones."} />
@@ -39,7 +43,15 @@ export function ChatApp() {
   );
 }
 
-function ChatTabs({ caseData }: { caseData: CaseData }) {
+/** Conversación en la que sale un mensaje o una pregunta: un número desconocido, el grupo o el jefe. */
+const channelOf = (m: { group?: boolean | undefined; thread?: string | undefined }) => m.thread ?? (m.group ? "group" : "boss");
+
+/** Números desconocidos que ya han escrito: cada uno tiene su conversación. */
+function strangers(caseData: CaseData, state: GameState) {
+  return caseData.characters.filter((c) => c.number !== undefined && state.messages.some((m) => m.thread === c.id));
+}
+
+function ChatTabs({ caseData, state }: { caseData: CaseData; state: GameState }) {
   const view = useGame((g) => g.chatView);
   const unread = useGame((g) => g.unread);
   const openChat = useGame((g) => g.openChat);
@@ -48,10 +60,10 @@ function ChatTabs({ caseData }: { caseData: CaseData }) {
 
   return (
     <div role="group" aria-label="Conversaciones" className="flex shrink-0 gap-1 border-b border-os-border p-2">
-      <ChatTab active={view === "boss"} unread={unread.boss} onClick={() => openChat("boss")}>
+      <ChatTab active={view === "boss"} unread={unread.boss ?? 0} onClick={() => openChat("boss")}>
         {caseData.characters[0]!.name.split(" ")[0]}
       </ChatTab>
-      <ChatTab active={view === "group"} unread={unread.group} onClick={() => openChat("group")}>
+      <ChatTab active={view === "group"} unread={unread.group ?? 0} onClick={() => openChat("group")}>
         {locked && (
           <>
             <span aria-hidden="true">🔒 </span>
@@ -60,6 +72,12 @@ function ChatTabs({ caseData }: { caseData: CaseData }) {
         )}
         {group?.name ?? "Oficina 🥐"}
       </ChatTab>
+      {strangers(caseData, state).map((c) => (
+        <ChatTab key={c.id} active={view === c.id} unread={unread[c.id] ?? 0} onClick={() => openChat(c.id)}>
+          <span aria-hidden="true">❔ </span>
+          {c.name}
+        </ChatTab>
+      ))}
     </div>
   );
 }
@@ -115,12 +133,12 @@ function BossChat({ caseData, state }: { caseData: CaseData; state: GameState })
         </div>
         {briefingHere && <Points caseData={caseData} state={state} />}
       </header>
-      <MessageList caseData={caseData} state={state} group={false}>
+      <MessageList caseData={caseData} state={state} channel="boss">
         <li className="text-center text-xs text-os-muted">Caso: {caseData.title}</li>
         {callHere && <li className="text-center text-xs text-os-muted">📞 Llamada transcrita</li>}
         {!briefingHere && <li className="text-center text-xs text-os-muted">{boss.name} te ha añadido al grupo «{caseData.groupChat?.name}»</li>}
       </MessageList>
-      <QuickReplies caseData={caseData} state={state} group={false} />
+      <QuickReplies caseData={caseData} state={state} channel="boss" />
       <footer className="shrink-0 border-t border-os-border p-3">
         {!briefingHere ? (
           // El caso transcurre en el grupo: allí están los objetivos y las pistas.
@@ -150,12 +168,12 @@ function GroupChat({ caseData, state }: { caseData: CaseData; state: GameState }
         <p className="min-w-0 flex-1 truncate text-xs text-os-muted">{members.join(", ")} y tú</p>
         {leadsHere && <Points caseData={caseData} state={state} />}
       </header>
-      <MessageList caseData={caseData} state={state} group>
+      <MessageList caseData={caseData} state={state} channel="group">
         <li className="text-center text-xs text-os-muted">
           {caseData.briefingStyle === "group" ? `${caseData.characters[0]!.name} te ha añadido al grupo` : "Grupo de la oficina"}
         </li>
       </MessageList>
-      <QuickReplies caseData={caseData} state={state} group />
+      <QuickReplies caseData={caseData} state={state} channel="group" />
       <footer className="shrink-0 border-t border-os-border p-3">
         {leadsHere && !briefingDone && state.status === "playing" ? (
           <BriefingControls />
@@ -171,13 +189,155 @@ function GroupChat({ caseData, state }: { caseData: CaseData; state: GameState }
   );
 }
 
-/** Preguntas abiertas en esta conversación: el jugador contesta eligiendo una respuesta. */
-function QuickReplies({ caseData, state, group }: { caseData: CaseData; state: GameState; group: boolean }) {
+/**
+ * Chat con un número que no está en la agenda (nivel 17). Arriba avisa de que no es un contacto
+ * y deja bloquearlo; bloqueado, ya no puede escribir y lo que quedaba por contestar se cierra.
+ */
+function StrangerChat({ caseData, state, id }: { caseData: CaseData; state: GameState; id: string }) {
   const dispatch = useGame((g) => g.dispatch);
-  const { writing } = useReveal(state, group);
+  const openChat = useGame((g) => g.openChat);
+  const [confirm, setConfirm] = useState(false);
+  const who = caseData.characters.find((c) => c.id === id)!;
+  const blocked = (state.chatsBlocked ?? []).includes(id);
+  const playing = state.status === "playing";
+
+  return (
+    <>
+      <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-os-border px-4 py-2.5">
+        <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-os-surface-2 text-lg">
+          ❔
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold tabular-nums">{who.name}</p>
+          <p className="text-xs text-amber-300">⚠ {who.role}</p>
+        </div>
+        {blocked ? (
+          <span className="rounded-full bg-os-danger/20 px-2.5 py-1 text-xs font-semibold text-os-danger">⛔ Bloqueado</span>
+        ) : confirm ? (
+          <span className="flex items-center gap-1.5">
+            <button
+              type="button"
+              autoFocus
+              onClick={() => {
+                setConfirm(false);
+                dispatch("BLOCK_CHAT", id);
+              }}
+              className="rounded-lg bg-os-danger px-2.5 py-1 text-xs font-semibold text-white"
+            >
+              Sí, bloquear
+            </button>
+            <button type="button" onClick={() => setConfirm(false)} className="rounded-lg border border-os-border px-2.5 py-1 text-xs hover:bg-os-text/10">
+              Cancelar
+            </button>
+          </span>
+        ) : (
+          <button
+            type="button"
+            disabled={!playing}
+            onClick={() => setConfirm(true)}
+            aria-label={`Bloquear el número ${who.name}`}
+            className="rounded-lg border border-os-danger/60 px-2.5 py-1 text-xs font-semibold text-os-danger hover:bg-os-danger/10 disabled:opacity-50"
+          >
+            ⛔ Bloquear número
+          </button>
+        )}
+      </header>
+      <MessageList caseData={caseData} state={state} channel={id}>
+        <li className="mx-auto max-w-xs rounded-lg bg-amber-400/10 px-3 py-1.5 text-center text-xs text-amber-200">Este número no está en tus contactos.</li>
+      </MessageList>
+      {!blocked && <QuickReplies caseData={caseData} state={state} channel={id} />}
+      <footer className="shrink-0 border-t border-os-border p-3">
+        {blocked && <p className="mb-2 text-center text-xs text-os-muted">Has bloqueado este número: ya no puede escribirte.</p>}
+        <button type="button" onClick={() => openChat(caseData.briefingStyle === "group" ? "group" : "boss")} className="w-full rounded-lg border border-os-border px-3 py-2 text-sm hover:bg-os-text/10">
+          Ver objetivos y pistas
+        </button>
+      </footer>
+    </>
+  );
+}
+
+/** Foto de un mensaje: del guion del grupo o de un mensaje que manda una regla. */
+function findPhoto(caseData: CaseData, image: PhotoId): CasePhoto | undefined {
+  const fromScript = caseData.groupChat?.script?.find((line) => line.photo?.image === image)?.photo;
+  if (fromScript) return fromScript;
+  for (const rule of caseData.rules) {
+    for (const effect of [...rule.then, ...(rule.else ?? [])]) {
+      if (effect.effect === "MESSAGE" && effect.photo?.image === image) return effect.photo;
+    }
+  }
+  return undefined;
+}
+
+const formatSeconds = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+/**
+ * Nota de voz: botón de reproducir, barra de progreso y duración. Debajo va siempre la transcripción,
+ * para quien juega sin sonido o no puede oírla. No suena sola: solo al pulsar.
+ */
+function VoiceNote({ voice, transcript }: { voice: VoiceId; transcript: string }) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const progress = duration > 0 ? Math.min(100, (time / duration) * 100) : 0;
+
+  useEffect(() => () => audioRef.current?.pause(), []);
+
+  const toggle = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) audio.play().catch(() => setPlaying(false));
+    else audio.pause();
+  };
+
+  return (
+    <span className="block w-64 max-w-full">
+      <span className="flex items-center gap-2.5 py-1">
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={playing ? "Pausar la nota de voz" : "Escuchar la nota de voz"}
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-os-accent text-os-accent-fg hover:brightness-110"
+        >
+          <span aria-hidden="true">{playing ? "❚❚" : "▶"}</span>
+        </button>
+        <span className="min-w-0 flex-1">
+          <span className="block h-1.5 overflow-hidden rounded-full bg-os-text/15" aria-hidden="true">
+            <span className="block h-full rounded-full bg-os-accent" style={{ width: `${progress}%` }} />
+          </span>
+          <span className="mt-1 flex justify-between text-[11px] text-os-muted tabular-nums">
+            <span>🎤 Nota de voz</span>
+            <span>{duration > 0 ? formatSeconds(playing || time > 0 ? time : duration) : "…"}</span>
+          </span>
+        </span>
+      </span>
+      <audio
+        ref={audioRef}
+        src={VOICE_URLS[voice]}
+        preload="metadata"
+        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => {
+          setPlaying(false);
+          setTime(0);
+        }}
+      />
+      <span className="mt-1 block border-t border-os-text/10 pt-1.5 text-xs leading-relaxed text-os-muted">
+        <span className="font-semibold">Transcripción: </span>«{transcript}»
+      </span>
+    </span>
+  );
+}
+
+/** Preguntas abiertas en esta conversación: el jugador contesta eligiendo una respuesta. */
+function QuickReplies({ caseData, state, channel }: { caseData: CaseData; state: GameState; channel: string }) {
+  const dispatch = useGame((g) => g.dispatch);
+  const { writing } = useReveal(state, channel);
   // Mientras alguien sigue escribiendo en este chat, aún no hay nada que contestar.
   if (state.status !== "playing" || writing) return null;
-  const open = (caseData.chatPrompts ?? []).filter((p) => (p.group ?? false) === group && state.prompts[p.id] && !state.prompts[p.id]!.done && !state.prompts[p.id]!.expired);
+  const open = (caseData.chatPrompts ?? []).filter((p) => channelOf(p) === channel && state.prompts[p.id] && !state.prompts[p.id]!.done && !state.prompts[p.id]!.expired);
   if (open.length === 0) return null;
   return (
     // Si no caben todas las respuestas, se desplazan ellas: la conversación nunca se queda en una línea.
@@ -211,7 +371,8 @@ function Points({ caseData, state }: { caseData: CaseData; state: GameState }) {
 }
 
 /** Mensajes de una conversación: la introducción, si llega aquí, y lo que se ha ido diciendo. */
-function MessageList({ caseData, state, group, children }: { caseData: CaseData; state: GameState; group: boolean; children: ReactNode }) {
+function MessageList({ caseData, state, channel, children }: { caseData: CaseData; state: GameState; channel: string; children: ReactNode }) {
+  const group = channel === "group";
   const briefingStep = useGame((g) => g.briefingStep);
   const briefingDone = useGame((g) => g.briefingDone);
   const typing = useGame((g) => g.briefingTyping);
@@ -220,16 +381,17 @@ function MessageList({ caseData, state, group, children }: { caseData: CaseData;
 
   const boss = caseData.characters[0]!;
   // Una llamada solo se guarda en el chat de quien llamó.
-  const briefingHere = caseData.briefingStyle === "group" ? group : !group && (caseData.briefingStyle !== "call" || caseData.briefing[0]!.from === boss.id);
+  const briefingHere = caseData.briefingStyle === "group" ? group : channel === "boss" && (caseData.briefingStyle !== "call" || caseData.briefing[0]!.from === boss.id);
   const briefing = briefingHere ? caseData.briefing.slice(0, briefingStep + 1) : [];
-  const { shown: messages, writer } = useReveal(state, group);
+  const { shown: messages, writer } = useReveal(state, channel);
   const nameOf = (id: string) => caseData.characters.find((c) => c.id === id)?.name ?? id;
-  const bubbleProps = (id: string) => ({ id, name: nameOf(id), group, showName: id !== PLAYER && (group || id !== boss.id) });
+  // En el chat con un número desconocido solo escribe él: no hace falta decir quién habla.
+  const bubbleProps = (id: string) => ({ id, name: nameOf(id), group, showName: id !== PLAYER && (group || (channel === "boss" && id !== boss.id)) });
 
   useEffect(() => {
-    markMessagesRead(group ? "group" : "boss");
+    markMessagesRead(channel);
     bottomRef.current?.scrollIntoView({ block: "end" });
-  }, [briefingStep, messages.length, typing, group, markMessagesRead, writer?.from]);
+  }, [briefingStep, messages.length, typing, channel, markMessagesRead, writer?.from]);
 
   return (
     // `relative`: los textos sr-only son absolutos; sin esto se salen de la lista y la ventana se puede bajar de más.
@@ -246,10 +408,10 @@ function MessageList({ caseData, state, group, children }: { caseData: CaseData;
         </Bubble>
       ))}
       {messages.map((m, i) => {
-        const photo = m.photo && caseData.groupChat?.script?.find((line) => line.photo?.image === m.photo)?.photo;
+        const photo = m.photo && findPhoto(caseData, m.photo);
         return (
           <Bubble key={`m${i}`} {...bubbleProps(m.from)} sticker={m.sticker}>
-            {m.text}
+            {m.voice ? <VoiceNote voice={m.voice} transcript={m.text} /> : m.text}
             {photo && <QrPhoto photo={photo} />}
           </Bubble>
         );
@@ -279,8 +441,8 @@ function revealTimes(messages: { from: string; text: string; at: number }[]): nu
  * Qué mensajes de esta conversación se ven ya. Cada mensaje de otra persona se ve después de
  * «escribirlo»; mientras, `writer` dice quién está escribiendo y `writing` que aún falta alguno.
  */
-function useReveal(state: GameState, group: boolean) {
-  const all = state.messages.filter((m) => (m.group ?? false) === group);
+function useReveal(state: GameState, channel: string) {
+  const all = state.messages.filter((m) => channelOf(m) === channel);
   const reveals = revealTimes(all);
   const playing = state.status === "playing";
   const elapsed = useGameElapsed(playing && (reveals.at(-1) ?? 0) > state.elapsedMs - 5_000);

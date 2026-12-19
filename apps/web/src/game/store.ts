@@ -17,8 +17,8 @@ const REPORT_DELAY_MS = 2500;
 const UNMASK_DELAY_MS = 1500;
 const CHAT_OPEN_DELAY_MS = 700;
 
-/** Las dos conversaciones de Mensajes: el jefe y el grupo de la oficina. */
-export type ChatView = "boss" | "group";
+/** Conversaciones de Mensajes: el jefe, el grupo de la oficina o el id de un número desconocido (nivel 17). */
+export type ChatView = "boss" | "group" | (string & {});
 
 interface GameStore {
   /** Partida elegida en la pantalla de casos. Sin partida no hay PC. */
@@ -48,7 +48,7 @@ interface GameStore {
   briefingTyping: boolean;
   /** Conversación abierta en Mensajes. */
   chatView: ChatView;
-  unread: Record<ChatView, number>;
+  unread: Record<string, number>;
   /** Hay una llamada en pantalla: el tiempo del caso no corre. */
   inCall: boolean;
   /** Se está viendo el vídeo final. */
@@ -271,7 +271,7 @@ export const useGame = create<GameStore>()((set, get) => ({
   openChat: (chatView) => set({ chatView }),
 
   markMessagesRead: (view) => {
-    if (get().unread[view] > 0) set((g) => ({ unread: { ...g.unread, [view]: 0 } }));
+    if ((get().unread[view] ?? 0) > 0) set((g) => ({ unread: { ...g.unread, [view]: 0 } }));
   },
 }));
 
@@ -348,11 +348,11 @@ function handleEffects(caseData: CaseData, effects: GameEffect[]) {
         os.notify(effect.title, effect.text);
         break;
       case "MESSAGE": {
-        const view = effect.group ? "group" : "boss";
+        const view = effect.thread ?? (effect.group ? "group" : "boss");
         if (reading(view)) break;
         const who = caseData.characters.find((c) => c.id === effect.from);
-        useGame.setState((g) => ({ unread: { ...g.unread, [view]: g.unread[view] + 1 } }));
-        os.notify(`${who?.name ?? "Mensaje"}${effect.group ? " · grupo" : ""}`, effect.text, {
+        useGame.setState((g) => ({ unread: { ...g.unread, [view]: (g.unread[view] ?? 0) + 1 } }));
+        os.notify(`${who?.name ?? "Mensaje"}${effect.group ? " · grupo" : ""}`, effect.voice ? "🎤 Nota de voz" : effect.text, {
           sticker: effect.sticker,
           from: { id: effect.from, name: who?.name ?? effect.from },
           photo: effect.photo,
