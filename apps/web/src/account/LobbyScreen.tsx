@@ -48,9 +48,9 @@ export function LobbyScreen() {
       {overlays}
 
       {/* Ko-fi: botón flotante abajo a la derecha, fuera de la barra de opciones. Enlace normal del autor, en otra pestaña. */}
-      <a href={KOFI_URL} target="_blank" rel="noopener noreferrer" className="kofi-float" aria-label="Invítame a una croqueta en Ko-fi (se abre en otra pestaña)">
+      <a href={KOFI_URL} target="_blank" rel="noopener noreferrer" className="kofi-float" aria-label="Invítame a un café en Ko-fi (se abre en otra pestaña)">
         <KofiIcon className="size-7 shrink-0" />
-        <span className="kofi-float-text">Invítame a una croqueta</span>
+        <span className="kofi-float-text">Invítame a un café</span>
       </a>
 
       <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 p-4 pb-28 sm:p-5 sm:pb-28 lg:px-8 lg:pr-28 lg:pb-5">
