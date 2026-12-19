@@ -6,6 +6,8 @@ import { flushSync, useGame } from "../game/store.ts";
 import { Finale } from "../game/Finale.tsx";
 import { useSettings } from "../os/settings.ts";
 import { useOs } from "../os/store.ts";
+import { loadAccount, useAccount } from "./account.ts";
+import { AccountDialog, type AccountMode } from "./AccountDialog.tsx";
 import { ApiError, api } from "./api.ts";
 import { FeedbackDialog, useFeedbackEnabled } from "./FeedbackDialog.tsx";
 import { NameDialog, RankingDialog, ResetDialog, RestartLevelDialog } from "./PlayerDialogs.tsx";
@@ -45,7 +47,14 @@ export function useLobby() {
   const [finale, setFinale] = useState<FinaleId | null>(null);
   const { name, asked, progress, resetProgress } = usePlayer();
   /** Ventana abierta. En «name», `pendingSlug` es el nivel que se empieza al cerrarla (si se pidió al jugar). */
-  const [dialog, setDialog] = useState<"name" | "ranking" | "reset" | "feedback" | null>(null);
+  const [dialog, setDialog] = useState<"name" | "ranking" | "reset" | "feedback" | "account" | null>(null);
+  const [accountMode, setAccountMode] = useState<AccountMode>("signup");
+  const account = useAccount();
+  /** Las cuentas existen en este servidor (si no, se juega solo sin cuenta, como siempre). */
+  const accountsEnabled = account.status === "guest" || account.status === "user";
+  useEffect(() => {
+    if (useAccount.getState().status === "unknown") void loadAccount();
+  }, []);
   const feedbackEnabled = useFeedbackEnabled();
   const [pendingSlug, setPendingSlug] = useState<string | null>(null);
   /** Nivel a medias que el jugador quiere empezar de cero: antes se le pregunta. */
@@ -88,6 +97,18 @@ export function useLobby() {
     setPendingSlug(slug);
     setDialog("name");
   };
+  const openAccount = (mode: AccountMode) => {
+    setAccountMode(mode);
+    setDialog("account");
+  };
+  // Si se creó la cuenta (o se entró) al ir a empezar un nivel, el nivel empieza solo.
+  useEffect(() => {
+    if (account.status !== "user" || dialog !== "account" || !pendingSlug) return;
+    const slug = pendingSlug;
+    setPendingSlug(null);
+    setDialog(null);
+    void startNew(slug);
+  }, [account.status]);
   const resume = () =>
     void run(async () => {
       const active = readSavedRun();
@@ -147,6 +168,7 @@ export function useLobby() {
       <NameDialog
         open={dialog === "name"}
         starting={pendingSlug !== null}
+        {...(account.status === "guest" ? { onCreateAccount: () => openAccount("signup") } : {})}
         onClose={() => {
           setDialog(null);
           setPendingSlug(null);
@@ -160,6 +182,14 @@ export function useLobby() {
       <RankingDialog open={dialog === "ranking"} onClose={() => setDialog(null)} overview={data?.overview ?? null} cases={data?.cases ?? []} />
       <ResetDialog open={dialog === "reset"} onClose={() => setDialog(null)} onConfirm={resetAll} />
       <FeedbackDialog open={dialog === "feedback"} onClose={() => setDialog(null)} />
+      <AccountDialog
+        open={dialog === "account"}
+        mode={accountMode}
+        onClose={() => {
+          // Si iba a empezar un nivel y no ha creado la cuenta, vuelve a la pregunta de antes.
+          setDialog(pendingSlug && useAccount.getState().status !== "user" ? "name" : null);
+        }}
+      />
       <RestartLevelDialog
         title={data?.cases.find((c) => c.slug === restartSlug)?.title ?? null}
         onClose={() => setRestartSlug(null)}
@@ -199,6 +229,9 @@ export function useLobby() {
     showFinale: (id: FinaleId = "croqueta-quemada") => setFinale(id),
     openDialog: setDialog,
     feedbackEnabled,
+    account,
+    accountsEnabled,
+    openAccount,
     requestPlay,
     resume,
     refresh: () => void refresh(),

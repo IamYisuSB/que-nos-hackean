@@ -8,7 +8,11 @@ const envSchema = z.object({
   /** Clave de Resend. Sin ella, los correos se escriben en la consola y no se envían. */
   RESEND_API_KEY: z.string().startsWith("re_").optional(),
   /** Remitente de los correos: tiene que ser de un dominio verificado en Resend. */
-  MAIL_FROM: z.string().min(3).default("¡Que nos hackean! <no-reply@correo.jesusgs.es>"),
+  MAIL_FROM: z.string().min(3).default("¡Que nos hackean! <no-reply@jesusgs.es>"),
+  /** Cuentas (opcionales). Sin estas dos, se juega solo sin cuenta. El secreto firma las cookies de sesión. */
+  BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET necesita al menos 32 caracteres").optional(),
+  /** Dirección pública de la web, por ejemplo https://que-nos-hackean.jesusgs.es */
+  BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }).optional(),
   /** Correo que recibe los avisos del botón 🐞. Sin él, el botón no se ofrece. */
   FEEDBACK_TO: z.email().optional(),
 });

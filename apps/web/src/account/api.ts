@@ -12,7 +12,12 @@ import {
   rankingOverviewSchema,
   rankingSchema,
   type Feedback,
+  type Me,
+  meSchema,
+  type Progress,
+  progressSchema,
   type Run,
+  usernameCheckSchema,
   runSchema,
 } from "@hle/shared";
 
@@ -82,5 +87,12 @@ export const api = {
   },
   sendFeedback: async (feedback: Feedback): Promise<void> => {
     await request("POST", "/feedback", feedback);
+  },
+  /** La cuenta con la que se ha entrado. Lanza ApiError 404 si el servidor no tiene cuentas. */
+  me: async (): Promise<Me> => meSchema.parse(await request("GET", "/me")),
+  usernameCheck: async (name: string) => usernameCheckSchema.parse(await request("GET", `/account/username?name=${encodeURIComponent(name)}`)),
+  saveProgress: async (progress: Progress): Promise<Progress> => progressSchema.parse(await request("PUT", "/me/progress", progress)),
+  deleteAccount: async (): Promise<void> => {
+    await request("DELETE", "/me");
   },
 };

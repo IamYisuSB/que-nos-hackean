@@ -35,6 +35,9 @@ export function LobbyScreen() {
     showFinale,
     openDialog: setDialog,
     feedbackEnabled,
+    account,
+    accountsEnabled,
+    openAccount,
     requestPlay,
     resume,
     refresh,
@@ -49,10 +52,25 @@ export function LobbyScreen() {
       <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 p-4 pb-28 sm:p-5 sm:pb-28 lg:px-8 lg:pr-28 lg:pb-5">
         {/* Barra de opciones, como la de una app: a la derecha en PC y abajo en el móvil. */}
         <nav aria-label="Opciones" className="lobby-rail">
-          <button type="button" className="lobby-rail-item" onClick={() => setDialog("name")} aria-label={name ? `Jugador: ${name}. Cambiar nombre` : "Ponerte un nombre"}>
-            <UserIcon />
-            <span>{name || "Tu nombre"}</span>
-          </button>
+          {account.status === "user" && account.user ? (
+            <button type="button" className="lobby-rail-item" onClick={() => openAccount("signin")} aria-label={`Mi cuenta: ${account.user.username}`}>
+              <UserIcon />
+              <span>{account.user.username}</span>
+            </button>
+          ) : (
+            <>
+              {accountsEnabled && (
+                <button type="button" className="lobby-rail-item lobby-rail-highlight" onClick={() => openAccount("signup")}>
+                  <UserIcon />
+                  <span>Crear cuenta</span>
+                </button>
+              )}
+              <button type="button" className="lobby-rail-item" onClick={() => setDialog("name")} aria-label={name ? `Jugador: ${name}. Cambiar nombre` : "Ponerte un nombre"}>
+                <UserIcon />
+                <span>{name || "Tu nombre"}</span>
+              </button>
+            </>
+          )}
           <button type="button" className="lobby-rail-item" onClick={() => setDialog("ranking")} disabled={!data}>
             <TrophyIcon />
             <span>Ranking</span>
@@ -107,6 +125,21 @@ export function LobbyScreen() {
                 <p className="text-sm text-foreground/70">
                   {active ? "A medias" : "Siguiente"}: nivel {(active?.case ?? next)!.difficulty} · {(active?.case ?? next)!.title}
                 </p>
+              )}
+              {account.status === "guest" && (
+                <div className="rounded-xl border border-primary/40 bg-primary/10 p-3 text-left text-sm">
+                  <p>
+                    <strong>💾 Crea una cuenta (recomendado).</strong> Sin ella, tu progreso solo está en este navegador.
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button type="button" className="rounded-md bg-primary px-3 py-1.5 font-bold text-primary-foreground hover:brightness-110" onClick={() => openAccount("signup")}>
+                      Crear cuenta
+                    </button>
+                    <button type="button" className="rounded-md px-3 py-1.5 font-semibold text-primary hover:bg-primary/10" onClick={() => openAccount("signin")}>
+                      Ya tengo cuenta
+                    </button>
+                  </div>
+                </div>
               )}
               {data && data.cases.length > 0 && <ProgressCard cases={data.cases} progress={progress} nextSlug={active?.case.slug ?? next?.slug} won={wonCount} />}
             </div>

@@ -23,7 +23,7 @@
 
 Los mensajes nuevos avisan arriba a la derecha con la foto de quien escribe y un sonido corto. El altavoz de la barra de tareas quita o pone los sonidos. En el chat se ve «… está escribiendo» antes de cada mensaje, y las respuestas aparecen cuando la otra persona termina.
 
-**Sin cuentas.** La partida a medias se guarda en tu navegador: si cierras la pestaña, puedes seguir al volver. La primera vez se te pregunta un nombre para el ranking, y es opcional. En la portada se marcan los niveles superados con tu mejor puntuación: puedes repetir uno, o «Empezar todo de cero» para borrar ese progreso de tu navegador. «🏆 Ver ranking» abre el ranking general y el de cada nivel, con su media.
+**Cuenta opcional.** Puedes crear una cuenta (recomendado) con tu correo y un nombre de usuario: no hay contraseña, te llega un código de 6 cifras al correo cada vez que entras, y tu progreso se guarda en ella para seguir en cualquier dispositivo. Desde «Mi cuenta» puedes cerrar sesión o borrarla. Sin cuenta también se puede jugar: la partida a medias se guarda en tu navegador: si cierras la pestaña, puedes seguir al volver. La primera vez se te pregunta un nombre para el ranking, y es opcional. En la portada se marcan los niveles superados con tu mejor puntuación: puedes repetir uno, o «Empezar todo de cero» para borrar ese progreso de tu navegador. «🏆 Ver ranking» abre el ranking general y el de cada nivel, con su media.
 
 **Todo es una simulación.** No hay virus reales, no se cifra nada y el juego no toca tus archivos.
 

@@ -81,7 +81,7 @@ Al acabar el último nivel, la historia tiene un final en vídeo. 🎬
 - **Un jefe que te guía.** Paco explica cada caso por chat o por teléfono, y tus compañeros comentan en el grupo de la oficina, con stickers incluidos.
 - **Una historia que une los niveles.** Croqueta Quemada deja su firma en cada caso hasta el enfrentamiento final.
 - **Un informe que enseña.** Al terminar ves tu puntuación paso a paso, qué señales viste, cuáles se te escaparon y qué hacer en un caso real.
-- **Ranking sin registro.** Juegas sin cuenta, con un nombre opcional. La portada marca los niveles superados y un ranking general suma tu mejor puntuación de cada nivel, con la media de cada uno.
+- **Cuenta opcional, sin contraseña.** Puedes jugar sin cuenta, con un nombre opcional, o crear una con tu correo: entras con un código que te llega al correo y tu progreso te sigue a cualquier dispositivo. La portada marca los niveles superados y un ranking general suma tu mejor puntuación de cada nivel, con la media de cada uno.
 - **Se instala como una app.** Es una PWA: en el móvil o el ordenador se puede añadir a la pantalla de inicio, con su icono y a pantalla completa.
 - **Accesible.** Se juega con teclado, respeta la opción de «reducir movimiento» y nunca usa el color como única señal de peligro.
 
@@ -100,7 +100,7 @@ flowchart LR
 - **Los niveles son datos, no código.** Cada caso es un JSON con correos, archivos, reglas, objetivos y puntuación, validado con Zod. Para crear un nivel nuevo no hace falta tocar el motor.
 - **Un motor puro y determinista.** `reduce(caso, estado, acción)` no usa React, ni red, ni reloj, ni azar. Con las mismas acciones da siempre el mismo resultado, incluido el gusano que salta solo.
 - **El servidor no se fía del navegador.** El navegador solo envía la lista de acciones. El servidor repite la partida con el mismo motor, calcula los puntos y rechaza tiempos imposibles. Inventarse una puntuación no sirve.
-- **Sin cuentas, sin contraseñas.** Cada partida tiene un código secreto aleatorio que solo conoce tu navegador. El servidor guarda únicamente su hash. Del jugador solo se guarda el nombre que elija, que pasa por un filtro de palabras ofensivas.
+- **Sin contraseñas.** Cada partida tiene un código secreto aleatorio que solo conoce tu navegador; el servidor guarda únicamente su hash. Las cuentas son opcionales y se entra con un código de un solo uso que llega al correo (también guardado con hash). Con cuenta se guardan solo el correo, el nombre de usuario y los niveles superados, y se puede borrar desde el juego.
 - **Una terminal que no ejecuta nada.** Es un intérprete propio con una lista cerrada de órdenes. Nada de `eval` ni de pasar texto a una shell.
 - **Protegido para publicarse.** Cabeceras CSP, límite de tamaño y de peticiones por IP y por partida, y contenedor Docker sin privilegios con comprobación de salud.
 - **Probado.** Más de 130 tests del motor, la API y la web, además de partidas completas en un navegador automático en tamaño PC y móvil.

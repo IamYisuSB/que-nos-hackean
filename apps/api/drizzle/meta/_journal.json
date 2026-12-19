@@ -29,6 +29,13 @@
       "when": 1797611239722,
       "tag": "0003_run_player_id",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797684578539,
+      "tag": "0004_optional_accounts",
+      "breakpoints": true
     }
   ]
 }

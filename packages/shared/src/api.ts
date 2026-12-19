@@ -146,3 +146,37 @@ export const feedbackSchema = z.object({
   website: z.string().max(200).optional(),
 });
 export type Feedback = z.infer<typeof feedbackSchema>;
+
+// ---------- Cuentas (opcionales) ----------
+
+/** Nombre de usuario: las mismas reglas que el nombre del ranking, porque es el que sale en él. */
+export const usernameSchema = aliasSchema;
+
+/** Niveles superados: { slug: { best, won } }. */
+export const levelProgressSchema = z.object({ best: z.number().int().min(0).max(100_000), won: z.boolean() });
+export const progressSchema = z
+  .record(z.string().min(1).max(100), levelProgressSchema)
+  .refine((p) => Object.keys(p).length <= 200, "Demasiados niveles.");
+export type Progress = z.infer<typeof progressSchema>;
+
+/** Junta dos progresos: de cada nivel, la mejor puntuación y si se superó en alguno de los dos. */
+export function mergeProgress(a: Progress, b: Progress): Progress {
+  const out: Progress = { ...a };
+  for (const [slug, level] of Object.entries(b)) {
+    const before = out[slug];
+    out[slug] = { best: Math.max(before?.best ?? 0, level.best), won: (before?.won ?? false) || level.won };
+  }
+  return out;
+}
+
+/** GET /api/me: la cuenta con la que se ha entrado, o null si se juega sin cuenta. */
+export const meSchema = z.object({
+  user: z.object({ username: z.string(), email: z.string(), playerId: z.string().nullable(), progress: progressSchema }).nullable(),
+});
+export type Me = z.infer<typeof meSchema>;
+
+/** GET /api/account/username?name=: si un nombre de usuario se puede usar. */
+export const usernameCheckSchema = z.object({ available: z.boolean(), error: z.string().optional() });
+
+/** Correo de la cuenta (y del formulario de fallos). */
+export const accountEmailSchema = z.email("Ese correo no parece válido.").max(200);

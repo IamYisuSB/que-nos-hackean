@@ -1,5 +1,6 @@
 /**
- * El jugador, sin cuentas: todo vive en este navegador (localStorage).
+ * El jugador: todo vive en este navegador (localStorage). Con cuenta (account.ts), el nombre, el código y el progreso
+ * vienen de ella y el progreso se sube al servidor.
  *
  * - `name`: nombre opcional para el ranking. Se pregunta una vez, al empezar a jugar.
  * - `id`: código al azar que separa en el ranking a dos jugadores con el mismo nombre. No dice nada de la persona.
@@ -32,7 +33,7 @@ interface PlayerState {
 }
 
 /** 16 bytes al azar en base64url: 22 caracteres, imposibles de adivinar. */
-function newPlayerId(): string {
+export function newPlayerId(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }

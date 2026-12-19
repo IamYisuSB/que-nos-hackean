@@ -388,6 +388,8 @@ body {
 .lobby-rail-item:hover:not(:disabled) svg { color: var(--os-accent); }
 .lobby-rail-item:disabled { opacity: 0.5; }
 .lobby-rail-dev { border-style: dashed; border-color: var(--os-border); }
+.lobby-rail-highlight { color: var(--primary); background: color-mix(in oklch, var(--primary) 14%, transparent); }
+.lobby-rail-highlight svg { color: var(--primary); }
 /* Cuadro de progreso: destaca bajo el botón grande. */
 .progress-card {
   padding: 1rem 1.1rem;

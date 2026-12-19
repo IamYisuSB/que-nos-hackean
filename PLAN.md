@@ -62,7 +62,7 @@ Criterio de elección: librerías maduras y muy usadas, con versión fija, para 
 | Interfaz | shadcn/ui y Tailwind CSS v4 | Login, panel, formularios y modales |
 | Estado del juego | Zustand | Ventanas y partida sin complicaciones |
 | Base de datos | PostgreSQL y Drizzle ORM | Esquema tipado y migraciones |
-| Partidas sin cuenta | Código secreto por partida y nombre al acabar | Sin registro: nadie se registra en un juego así. Se quitaron las cuentas (Better Auth); la versión anterior está en la etiqueta `con-cuentas` |
+| Cuentas opcionales | Better Auth con código por correo (sin contraseña) y Resend | Se puede jugar sin cuenta, con un nombre opcional, pero se recomienda la cuenta: el progreso se guarda y se sigue en cualquier dispositivo. Al principio había cuentas con contraseña; se quitaron (etiqueta `con-cuentas`) y volvieron en la fase 9 sin contraseña |
 | Validación | Zod | Mismos esquemas en cliente y servidor |
 | PWA [PORTFOLIO] | vite-plugin-pwa | Instalable y con modo sin conexión |
 | Tests | `bun test` y Playwright | Motor del juego y recorrido completo |
@@ -230,7 +230,7 @@ Las reglas usan una lista cerrada de acciones, condiciones y efectos validada co
 
 ## 6. Datos y API
 
-**No hay cuentas.** Al empezar una partida, el servidor le da un código secreto que solo guarda ese navegador. El nombre para el ranking es opcional: se pregunta una vez al empezar y va solo al ranking al acabar cada nivel. El navegador guarda los niveles superados y un código al azar del jugador, para no mezclar a dos personas con el mismo nombre.
+**Las cuentas son opcionales** (fase 9). Al empezar una partida, el servidor le da un código secreto que solo guarda ese navegador. El nombre para el ranking es opcional: se pregunta una vez al empezar y va solo al ranking al acabar cada nivel. El navegador guarda los niveles superados y un código al azar del jugador, para no mezclar a dos personas con el mismo nombre.
 
 **Tablas:**
 
@@ -254,7 +254,7 @@ Las reglas usan una lista cerrada de acciones, condiciones y efectos validada co
 
 En la entrega, los casos se cargan en la base de datos desde `cases/` con un script (`seed`).
 
-Seguridad mínima: validar todas las entradas, limitar peticiones y su tamaño, comprobar el código de la partida en el servidor y cabeceras de seguridad con CSP. El ranking solo guarda el nombre que pone el jugador, con un filtro de palabras ofensivas. No se guardan correos ni contraseñas.
+Seguridad mínima: validar todas las entradas, limitar peticiones y su tamaño, comprobar el código de la partida en el servidor y cabeceras de seguridad con CSP. El ranking solo guarda el nombre que pone el jugador, con un filtro de palabras ofensivas. No se guardan contraseñas. Con cuenta (opcional) se guardan el correo, el nombre de usuario y los niveles superados; la cuenta se puede borrar desde el juego.
 
 ## 7. Diseño y accesibilidad
 
@@ -310,7 +310,7 @@ Motor con tests, esquema de casos (con `initialState`, condiciones y `scoring`),
 **Hecho cuando:** el caso 1 se puede ganar, perder y recuperar. **Pruébalo con 3 personas antes de seguir.**
 
 ### Fase 3: Usuarios y partidas [ENTREGA]
-Guardado, puntuación validada en el servidor y ranking. **Se juega sin cuenta.** Al principio había cuentas opcionales (Better Auth), pero se quitaron: en un juego así casi nadie se registra. Ahora basta un nombre opcional, que se pregunta al empezar. La versión con cuentas está en la etiqueta `con-cuentas`.
+Guardado, puntuación validada en el servidor y ranking. **Se juega sin cuenta.** Al principio había cuentas opcionales (Better Auth), pero se quitaron: en un juego así casi nadie se registra. Ahora basta un nombre opcional, que se pregunta al empezar. La versión con cuentas está en la etiqueta `con-cuentas`. (En la fase 9 volvieron, opcionales y sin contraseña.)
 
 **Hecho cuando:** una partida se retoma al volver a la web y una puntuación inventada por el cliente no cuenta.
 
@@ -382,7 +382,7 @@ Ideas de casos para los próximos tomos (todo simulado, como siempre):
 
 ### Fase 9: Correo, fallos y sugerencias, y cuentas opcionales [PORTFOLIO]
 - **9A (hecha):** botón 🐞 en la portada y en la barra de tareas con un formulario de fallos y sugerencias que llega por correo al autor, enviado con Resend.
-- **9B (pendiente de aprobar):** cuentas opcionales y recomendadas. Registro con correo y nombre de usuario; se entra sin contraseña, con un código que llega al correo. Se sigue pudiendo jugar sin cuenta.
+- **9B (hecha):** cuentas opcionales y recomendadas, con Better Auth. Registro con correo y nombre de usuario; se entra sin contraseña, con un código de 6 cifras que llega al correo (10 minutos, 3 intentos, guardado con hash). El progreso se junta con el de la cuenta y se sigue en cualquier dispositivo. Se puede cerrar sesión y borrar la cuenta. Se sigue pudiendo jugar sin cuenta.
 
 ### Fuera del producto
 IA, multijugador, pagos, varias empresas, login social y editor visual de mapas. No los programes ni prepares código "por si acaso".
@@ -404,9 +404,12 @@ Variables de entorno:
 NODE_ENV=production
 PORT=3000
 DATABASE_URL=
-# Opcionales: correo con Resend y botón de fallos y sugerencias
+# Opcionales: cuentas (sin ellas, se juega solo sin cuenta)
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=https://que-nos-hackean.jesusgs.es
+# Opcionales: correo con Resend (códigos de las cuentas y botón de fallos y sugerencias)
 RESEND_API_KEY=
-MAIL_FROM=¡Que nos hackean! <no-reply@correo.jesusgs.es>
+MAIL_FROM=¡Que nos hackean! <no-reply@jesusgs.es>
 FEEDBACK_TO=
 ```
 

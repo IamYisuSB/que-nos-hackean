@@ -103,7 +103,7 @@ Solo aparece en los casos con `access`. No tiene que ver con las cuentas reales 
 
 ## Partidas y ranking
 
-No hay cuentas. Cada partida tiene un código secreto que solo conoce el navegador que la empezó.
+Las cuentas son opcionales (ver «Cuentas»). Cada partida tiene un código secreto que solo conoce el navegador que la empezó.
 
 ```text
 elegir caso ─► POST /api/runs ─► { partida, código } ─► PC simulado
@@ -128,6 +128,27 @@ portada ─► GET /api/ranking/overview   ranking general, media y mejores de c
 - `apps/web/src/game/sync.ts`: cola de guardado automático.
 
 Al arrancar, la API aplica las migraciones pendientes y carga los casos de `cases/`. Cada 6 horas borra las partidas sin terminar, o terminadas sin nombre, que llevan una semana sin tocarse.
+
+## Cuentas (opcionales, sin contraseña)
+
+Se puede jugar sin cuenta, como siempre, pero la portada recomienda crear una. Con Better Auth y su plugin de códigos por correo:
+
+```text
+crear cuenta ─► GET /api/account/username?name=   ¿nombre libre? (antes de gastar un código)
+            ─► POST /api/auth/email-otp/send-verification-otp { email }   ─► Resend ─► código de 6 cifras
+            ─► POST /api/auth/sign-in/email-otp { email, otp, name, playerId }   ─► cuenta + cookie de sesión
+entrar      ─► lo mismo, sin name (si el correo no tiene cuenta: «No hay ninguna cuenta con ese correo»)
+portada     ─► GET /api/me   cuenta y progreso · PUT /api/me/progress   juntar progreso · DELETE /api/me   borrar
+```
+
+- `apps/api/src/auth.ts`: el código caduca a los 10 minutos, admite 3 intentos y se guarda con hash. Límites en la base de datos (tabla `rate_limit`): 3 códigos y 5 intentos de entrar por minuto e IP. El correo con el código se envía sin esperar, para que la respuesta tarde lo mismo exista o no la cuenta. Al entrar con el código, el correo queda verificado.
+- El nombre de usuario sigue las reglas del nombre del ranking (`usernameSchema` = `aliasSchema`) y es único sin distinguir mayúsculas (índice sobre `lower(name)`). Se comprueba en un hook de Better Auth al crear la cuenta; el nombre y el código de jugador no se pueden cambiar después desde fuera.
+- `playerId`: la cuenta se queda con el código de jugador del navegador donde se creó. Al entrar desde otro dispositivo, ese navegador lo adopta: el ranking no se parte.
+- `progress` (tabla propia): niveles superados y mejor puntuación. Al entrar se junta con lo del navegador (`mergeProgress`, siempre lo mejor de los dos) y se sube cada vez que cambia.
+- Cerrar sesión hace que el navegador olvide la cuenta (por si es un ordenador compartido). Borrar la cuenta borra usuario, sesiones y progreso, y quita su nombre de las partidas del ranking.
+- `apps/api/src/account.ts`: las rutas propias. Solo conocen interfaces, así que se prueban sin base de datos; `accountStore.ts` las implementa con Drizzle. Migración `0004_optional_accounts`.
+- `apps/web/src/account/account.ts` (estado de la cuenta) y `AccountDialog.tsx` (crear cuenta, entrar y «Mi cuenta»).
+- Sin `BETTER_AUTH_SECRET` y `BETTER_AUTH_URL`, las rutas no existen y la web no ofrece cuentas.
 
 ## Fallos y sugerencias (botón 🐞)
 
@@ -156,7 +177,7 @@ El juego se puede instalar en el móvil o el ordenador (icono propio y ventana s
 
 ## Pendiente para el despliegue
 
-- Hace falta `DATABASE_URL`. Opcionales: `RESEND_API_KEY` y `MAIL_FROM` (remitente de un dominio verificado en Resend) y `FEEDBACK_TO` (quién recibe los avisos del botón 🐞; sin ella, el botón no sale).
+- Hace falta `DATABASE_URL`. Para las cuentas, `BETTER_AUTH_SECRET` (32 caracteres o más al azar) y `BETTER_AUTH_URL` (la dirección pública). Opcionales: `RESEND_API_KEY` y `MAIL_FROM` (remitente de un dominio verificado en Resend) y `FEEDBACK_TO` (quién recibe los avisos del botón 🐞; sin ella, el botón no sale).
 - La IP del jugador se lee de `X-Forwarded-For` y solo se usa si trae una única IP, que es lo que pone el proxy de Coolify. Si se pone otro proxy delante (por ejemplo, Cloudflare), hay que revisarlo.
 
 ## Seguridad

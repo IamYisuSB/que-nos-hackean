@@ -577,3 +577,17 @@ Con tres barreras. El formulario tiene un campo trampa escondido para las person
 **3. ¿Por qué llamar a Resend con `fetch` y no instalar su librería?**
 
 Solo hace falta una llamada: enviar un correo. Con `fetch` son unas pocas líneas, sin una dependencia más que mantener y revisar. Además, el envío está detrás de una función (`mailer`) que se le pasa a la ruta: en los tests se usa una falsa y no se manda nada, y en local, sin clave de Resend, el correo se escribe en la consola del servidor.
+
+## Fase 9B: Cuentas opcionales sin contraseña
+
+**1. ¿Por qué entrar con un código por correo y no con contraseña?**
+
+Porque no hay contraseña que robar, olvidar o repetir en otras webs. Para entrar hace falta tener acceso al correo en ese momento. El código es de un solo uso, caduca a los 10 minutos, admite 3 intentos y en la base de datos se guarda con hash: quien la leyera no podría usarlo. Además, hay un límite de 3 códigos y 5 intentos por minuto e IP, para que nadie pueda probar códigos a lo bestia. Y el correo con el código recuerda lo mismo que enseña el juego: no le des el código a nadie.
+
+**2. ¿Cómo se evita que alguien averigüe qué correos tienen cuenta?**
+
+Pedir un código responde siempre lo mismo, exista o no la cuenta, y el correo se envía sin esperar, para que la respuesta tarde igual en los dos casos. Solo quien mete un código correcto (es decir, quien tiene acceso a ese correo) se entera de si había cuenta. El nombre de usuario sí se comprueba antes de pedir el código, pero eso es público igualmente: sale en el ranking.
+
+**3. ¿Qué pasa con el progreso si alguien juega sin cuenta y luego la crea, o entra desde otro dispositivo?**
+
+No se pierde nada. Al entrar, el progreso del navegador se junta con el de la cuenta, nivel a nivel, quedándose con la mejor puntuación y con si se superó alguna vez. La cuenta guarda también el código de jugador del navegador donde se creó; al entrar desde otro dispositivo, ese navegador lo adopta, así que en el ranking sigue siendo la misma persona. Al cerrar sesión, el navegador olvida la cuenta por si es un ordenador compartido, pero todo sigue guardado en ella. Y quien no quiera cuenta puede seguir jugando como siempre.

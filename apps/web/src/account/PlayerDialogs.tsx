@@ -45,7 +45,20 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
  * Pregunta el nombre para el ranking. Es opcional: «Jugar sin nombre» sigue sin guardar nada.
  * `onDone` se llama al elegir cualquiera de las dos opciones.
  */
-export function NameDialog({ open, onClose, onDone, starting }: { open: boolean; onClose: () => void; onDone: () => void; starting: boolean }) {
+export function NameDialog({
+  open,
+  onClose,
+  onDone,
+  starting,
+  onCreateAccount,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onDone: () => void;
+  starting: boolean;
+  /** Si el servidor tiene cuentas: se recomienda crear una en vez de jugar solo con un nombre. */
+  onCreateAccount?: (() => void) | undefined;
+}) {
   const { name: saved, setName: saveName, playWithoutName } = usePlayer();
   const [name, setName] = useState(saved);
   const [error, setError] = useState<string | null>(null);
@@ -70,6 +83,17 @@ export function NameDialog({ open, onClose, onDone, starting }: { open: boolean;
 
   return (
     <Modal open={open} onClose={onClose} title={starting ? "Antes de empezar" : "Tu nombre en el ranking"}>
+      {onCreateAccount && (
+        <div className="mb-4 grid gap-2 rounded-md border border-primary/50 bg-primary/10 p-3 text-sm">
+          <p>
+            <strong>Recomendado: crea una cuenta.</strong> Tu progreso se guarda y lo sigues en cualquier dispositivo. Sin contraseña: solo tu correo.
+          </p>
+          <Button type="button" className="justify-self-start font-bold" onClick={onCreateAccount}>
+            Crear cuenta
+          </Button>
+          <p className="text-xs text-muted-foreground">O sigue sin cuenta: lo que juegues se queda solo en este navegador.</p>
+        </div>
+      )}
       <form onSubmit={submit} className="grid gap-3 text-sm">
         <label htmlFor="player-name" className="font-semibold">
           ¿Cómo quieres salir en el ranking?
