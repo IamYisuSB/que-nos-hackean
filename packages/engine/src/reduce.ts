@@ -357,6 +357,36 @@ function applyAction(ctx: Ctx, action: GameAction) {
       return;
     }
 
+    case "ENABLE_PROGRAM":
+    case "UNINSTALL_PROGRAM": {
+      const def = need(
+        c.programs?.find((p) => p.id === target),
+        "El programa",
+      );
+      // Partidas guardadas antes de que existieran los programas: se crean al vuelo.
+      s.programs ??= {};
+      const program = (s.programs[def.id] ??= { active: def.active, removed: false });
+      if (program.removed) reject(`${def.name} ya está desinstalado.`);
+      if (action.type === "ENABLE_PROGRAM") {
+        if (program.active) reject(`${def.name} ya está activo.`);
+        if (!def.app) reject(`${def.disguise ?? def.name}: no se puede activar.${def.note ? ` ${def.note}.` : ""}`);
+        program.active = true;
+        return;
+      }
+      if (!def.removable) reject(`${def.name} es parte del sistema: no se puede desinstalar.`);
+      if (def.uninstallRequires && !conditionsHold(ctx, def.uninstallRequires)) reject(def.uninstallRequiresText ?? `${def.name} no se deja desinstalar.`);
+      program.removed = true;
+      program.active = false;
+      return;
+    }
+
+    case "REPORT_DATA_LEAK":
+      need(s.machines[target ?? ""], "El equipo");
+      if (!c.ransomNote?.leak) reject("No hay ninguna fuga de datos de la que avisar.");
+      if (s.leakReported) reject("Ya has avisado de la fuga de datos.");
+      s.leakReported = true;
+      return;
+
     case "AV_SCAN": {
       const av = need(c.antivirus, "El antivirus");
       if (target !== c.playerMachine) reject("El antivirus solo analiza este equipo.");
@@ -648,8 +678,19 @@ function conditionsHold(ctx: Ctx, conditions: Condition[]): boolean {
         return s.paymentsArrived.includes(cond.payment) === cond.value;
       case "programDenounced":
         return s.programDenounced === cond.value;
+      case "programActive":
+        return programState(ctx, cond.program).active === cond.value;
+      case "programRemoved":
+        return programState(ctx, cond.program).removed === cond.value;
+      case "leakReported":
+        return (s.leakReported ?? false) === cond.value;
     }
   });
+}
+
+/** Estado de un programa; en partidas guardadas antes de que existiera, el de partida. */
+function programState(ctx: Ctx, id: string) {
+  return ctx.s.programs?.[id] ?? { active: ctx.c.programs?.find((p) => p.id === id)?.active ?? false, removed: false };
 }
 
 function applyEffect(ctx: Ctx, effect: Effect) {

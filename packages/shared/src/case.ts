@@ -53,6 +53,9 @@ export const PHOTOS = ["cartel-cafeteria", "usb-aparcamiento", "croquetas-bar"] 
 /** Sustos que puede traer un caso (nivel 11): un vídeo que se reproduce solo. Está en la web: el caso solo elige uno. */
 export const SCARES = ["oiia"] as const;
 export type ScareId = (typeof SCARES)[number];
+/** Finales con vídeo: el del tomo 1 (Croqueta Quemada explota) y el del tomo 2 (vuelve la croqueta de boletus). */
+export const FINALES = ["croqueta-quemada", "croqueta-boletus"] as const;
+export type FinaleId = (typeof FINALES)[number];
 export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "antivirus"] as const;
 /** Niveles por tomo: el tomo de un nivel sale de su número (1-6, tomo 1; 7-12, tomo 2...). */
 export const LEVELS_PER_VOLUME = 6;
@@ -119,6 +122,12 @@ export const ACTION_TYPES = [
   "MARK_EVIDENCE",
   /** Denunciar el programa sospechoso con las pruebas marcadas (`target`: el programa). */
   "DENOUNCE_PROGRAM",
+  /** Volver a activar un programa desactivado (Ajustes → Programas instalados). */
+  "ENABLE_PROGRAM",
+  /** Desinstalar un programa que se puede quitar. */
+  "UNINSTALL_PROGRAM",
+  /** Avisar de que se han llevado datos (fuga): además del aviso de incidente (`target`: el equipo). */
+  "REPORT_DATA_LEAK",
   "USE_HINT",
   "FINISH",
 ] as const;
@@ -174,6 +183,12 @@ export const conditionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("paymentArrived"), payment: id, value: z.boolean() }),
   /** El programa sospechoso ya se ha denunciado con pruebas y se ha quitado el disfraz. */
   z.object({ type: z.literal("programDenounced"), value: z.boolean() }),
+  /** El programa está activo (los desactivados se pueden volver a activar). */
+  z.object({ type: z.literal("programActive"), program: id, value: z.boolean() }),
+  /** El programa se ha desinstalado. */
+  z.object({ type: z.literal("programRemoved"), program: id, value: z.boolean() }),
+  /** Se ha avisado de la fuga de datos. */
+  z.object({ type: z.literal("leakReported"), value: z.boolean() }),
 ]);
 export type Condition = z.infer<typeof conditionSchema>;
 
@@ -346,8 +361,13 @@ export const caseSchema = z
       .optional(),
     /** Firma que el hacker deja en el caso. Sale en el informe y une la historia de los niveles. */
     hackerTrace: text.optional(),
-    /** Al ganar este caso se ve el vídeo final del juego. */
-    finale: z.boolean().optional(),
+    /** Al ganar este caso se ve el vídeo final de su tomo. */
+    finale: z.enum(FINALES).optional(),
+    /**
+     * Nota de rescate propia del caso (si no, la de CroqLocker). `publishMs`: cuenta atrás para «publicar» lo robado
+     * (solo mete prisa). Con `leak`, la app Seguridad deja avisar de la fuga de datos: es doble extorsión.
+     */
+    ransomNote: z.object({ by: shortText, amount: shortText, text, publishMs: z.number().int().min(10_000).max(MAX_GAME_MS).optional(), leak: z.boolean().optional() }).optional(),
     /** Pagos pendientes. Si el caso los trae, el PC tiene la app Banco. */
     payments: z
       .array(
@@ -399,6 +419,17 @@ export const caseSchema = z
           active: z.boolean(),
           /** Detalle que sale al mirar el programa (por ejemplo, cuándo se desactivó). */
           note: shortText.optional(),
+          /**
+           * App del escritorio que es este programa. Seguridad desactivada no funciona;
+           * el antivirus desinstalado desaparece del escritorio.
+           */
+          app: z.enum(["security", "antivirus"]).optional(),
+          /** Nombre falso con el que sale mientras está desactivado (la tortilla lo ha escondido). */
+          disguise: shortText.optional(),
+          /** Se puede desinstalar desde Ajustes, si se cumple `uninstallRequires` (si no, sale `uninstallRequiresText`). */
+          removable: z.boolean().optional(),
+          uninstallRequires: z.array(conditionSchema).optional(),
+          uninstallRequiresText: shortText.optional(),
         }),
       )
       .optional(),
@@ -448,6 +479,8 @@ export const caseSchema = z
          * y Seguridad no sale en el escritorio. Es la historia del tomo 2: la tortilla te quita el control.
          */
         takesOverSecurity: z.boolean().optional(),
+        /** Ya empieza sin disfraz, en modo hacker (nivel 12). */
+        unmasked: z.boolean().optional(),
         /**
          * Archivos que el antivirus ya ha metido en su cuarentena «por seguridad», con la excusa que da.
          * Son archivos buenos: es la pista de que el antivirus hace cosas raras. No se pueden sacar (es «Premium»).
@@ -731,6 +764,9 @@ export const caseSchema = z
       INSPECT_PROGRAM: "program",
       MARK_EVIDENCE: "evidence",
       DENOUNCE_PROGRAM: "program",
+      ENABLE_PROGRAM: "program",
+      UNINSTALL_PROGRAM: "program",
+      REPORT_DATA_LEAK: "machine",
     };
     const checkTarget = (action: ActionType, target: string, path: (string | number)[]) => {
       const kind = ACTION_TARGET[action];
@@ -747,6 +783,7 @@ export const caseSchema = z
       if ("sms" in cond) check("sms", cond.sms, path);
       if ("prompt" in cond) check("prompt", cond.prompt, path);
       if ("link" in cond) check("link", cond.link, path);
+      if ("program" in cond) check("program", cond.program, path);
     };
     const checkEffect = (e: Effect, path: (string | number)[]) => {
       if (e.effect === "INFECT") {
@@ -766,6 +803,13 @@ export const caseSchema = z
     });
     c.access?.warnings.forEach((w, i) => check("character", w.from, ["access", "warnings", i]));
     if (c.mfa) check("account", c.mfa.account, ["mfa", "account"]);
+    c.programs?.forEach((p, i) => {
+      p.uninstallRequires?.forEach((cond, j) => checkCondition(cond, ["programs", i, "uninstallRequires", j]));
+      if (p.disguise && p.active) ctx.addIssue({ code: "custom", message: "Un programa disfrazado tiene que empezar desactivado", path: ["programs", i] });
+    });
+    if ((c.programs?.filter((p) => p.app === "security").length ?? 0) > 1) ctx.addIssue({ code: "custom", message: "Solo un programa puede ser la app Seguridad", path: ["programs"] });
+    if (c.ransomNote && !c.threats.some((t) => t.type === "ransomware"))
+      ctx.addIssue({ code: "custom", message: "Una nota de rescate necesita un ransomware", path: ["ransomNote"] });
     if (c.evidence) {
       check("program", c.evidence.program, ["evidence", "program"]);
       c.evidence.requires?.forEach((cond, i) => checkCondition(cond, ["evidence", "requires", i]));

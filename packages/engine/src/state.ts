@@ -103,6 +103,10 @@ export interface GameState {
   evidenceMarked: string[];
   /** El programa sospechoso ya se ha denunciado: se ha quitado el disfraz. */
   programDenounced: boolean;
+  /** Programas instalados: si están activos y si se han desinstalado. */
+  programs: Record<string, { active: boolean; removed: boolean }>;
+  /** Se ha avisado de la fuga de datos (doble extorsión). */
+  leakReported: boolean;
   /** Se ha enviado dinero a un estafador en algún momento. */
   everScammed: boolean;
   call: CallState | null;
@@ -170,6 +174,8 @@ export function createInitialState(caseData: CaseData): GameState {
     mfa: { shown: 0, answered: 0, denied: 0 },
     evidenceMarked: [],
     programDenounced: false,
+    programs: Object.fromEntries((caseData.programs ?? []).map((p) => [p.id, { active: p.active, removed: false }])),
+    leakReported: false,
     everScammed: false,
     call: null,
     callsDone: [],
