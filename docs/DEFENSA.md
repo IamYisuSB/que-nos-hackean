@@ -591,3 +591,17 @@ Pedir un código responde siempre lo mismo, exista o no la cuenta, y el correo s
 **3. ¿Qué pasa con el progreso si alguien juega sin cuenta y luego la crea, o entra desde otro dispositivo?**
 
 No se pierde nada. Al entrar, el progreso del navegador se junta con el de la cuenta, nivel a nivel, quedándose con la mejor puntuación y con si se superó alguna vez. La cuenta guarda también el código de jugador del navegador donde se creó; al entrar desde otro dispositivo, ese navegador lo adopta, así que en el ranking sigue siendo la misma persona. Al cerrar sesión, el navegador olvida la cuenta por si es un ordenador compartido, pero todo sigue guardado en ella. Y quien no quiera cuenta puede seguir jugando como siempre.
+
+## Nivel 13: Paco en la playa (tomo 3)
+
+**1. ¿Por qué Vigía no guarda los cientos de intentos del ataque y los calcula cada vez?**
+
+Porque el motor es una función pura que el servidor repite para comprobar la puntuación. Guardar cientos de filas en el estado haría la partida más pesada y no aportaría nada: los intentos se deducen siempre igual de los datos del caso (cuándo empezó el ataque, cada cuánto prueba y qué cuentas) y del estado (cuándo se bloqueó la dirección). `siemEvents` los genera en el momento: con los mismos datos salen exactamente los mismos eventos, en el navegador y en el servidor.
+
+**2. ¿Por qué no deja «Forzar cambio» en la cuenta de Lucía y obliga a bloquearla antes?**
+
+Porque es lo que pasa de verdad: cambiar la contraseña no cierra la sesión que el atacante ya tiene abierta. Si el juego lo dejara, el jugador creería que ha echado al intruso y no sería así. Por eso el motor rechaza la acción y explica el motivo, y el camino correcto es el de siempre: bloquear la cuenta (se cierran todas las sesiones) y luego protegerla, que pone contraseña nueva y verificación en dos pasos.
+
+**3. ¿Por qué los tickets se cierran con condiciones y no con un botón que siempre funciona?**
+
+Para que el jugador tenga que arreglar el problema y no solo decir que lo ha arreglado, como en un soporte de verdad. Cada ticket lleva en el caso las condiciones que tienen que cumplirse (por ejemplo, dirección bloqueada y contraseña de Marta cambiada). Si no se cumplen, quien lo abrió contesta con lo que le sigue pasando, que hace de pista sin decir la solución. Los tickets que piden una decisión, como el de Diego, se contestan eligiendo respuesta, y el esquema no deja mezclar las dos formas en el mismo ticket.

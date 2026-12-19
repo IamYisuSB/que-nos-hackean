@@ -1,7 +1,7 @@
 import { type CaseSummary, volumeOf } from "@hle/shared";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { AccountsIcon, CroquetaLogo, KeyIcon, LockIcon, MailIcon, MaskIcon, MfaIcon, PhoneIcon, PrinterIcon, QrIcon, SmsIcon, UsbIcon, WormIcon } from "../os/icons.tsx";
+import { AccountsIcon, CroquetaLogo, KeyIcon, LockIcon, MailIcon, MaskIcon, MfaIcon, PhoneIcon, PrinterIcon, QrIcon, SmsIcon, TicketIcon, UsbIcon, WormIcon } from "../os/icons.tsx";
 import { GITHUB_URL, KOFI_URL, PORTFOLIO_URL } from "../lib/links.ts";
 import { BugIcon, GithubIcon, KofiIcon, PortfolioIcon, CheckIcon, LockSmallIcon, PlayIcon, RepeatIcon, TrophyIcon, UserIcon, WrenchIcon } from "./lobbyIcons.tsx";
 import type { LevelResult } from "./player.ts";
@@ -342,6 +342,8 @@ const LEVEL_ART: Record<string, { background: string; Icon: (props: { className?
     background: "repeating-linear-gradient(0deg, oklch(0.8 0.2 145 / 0.08) 0 2px, transparent 2px 6px), radial-gradient(circle at 50% 40%, oklch(0.40 0.14 148), oklch(0.14 0.04 150))",
     Icon: MaskIcon,
   },
+  // Nivel 13: arena y mar de Benidorm, con el ticket que le llega a Alex.
+  "paco-en-la-playa": { background: "linear-gradient(180deg, oklch(0.62 0.12 225) 0 55%, oklch(0.80 0.10 85) 55%)", Icon: TicketIcon },
   "eres-tu": { background: "radial-gradient(circle at 50% 40%, oklch(0.45 0.10 20), oklch(0.22 0.05 15))", Icon: MfaIcon },
 };
 const DEFAULT_ART = { background: "radial-gradient(circle, oklch(0.50 0.10 70), oklch(0.28 0.06 60))", Icon: CroquetaLogo };

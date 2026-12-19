@@ -44,7 +44,8 @@ En los tomos 1 y 2 casi todo pasaba por el chat: alguien contaba algo y el jugad
 - **Historia:** lunes. Paco se despide con una nota en el escritorio: se va a Benidorm, Alex se queda al mando y le deja una **palabra clave** para confirmar que es él si alguna vez le pide algo raro (se usa en el nivel 17). Llegan los primeros tickets. En los registros hay cientos de intentos de entrar en muchas cuentas a la vez con contraseñas facilitas, como «Croquetas2027».
 - **Amenaza:** probar contraseñas fáciles en muchas cuentas a la vez (*password spraying*).
 - **Qué hace el jugador:** abre los tickets, mira los registros, encuentra qué cuentas tienen contraseñas débiles y obliga a cambiarlas, activa la verificación en dos pasos y bloquea la dirección desde la que atacan.
-- **Piezas nuevas:** app **Tickets**, app **Registros** y, en Cuentas, la fuerza de la contraseña y la verificación en dos pasos de cada usuario.
+- **Piezas nuevas:** app **Tickets**, app **Vigía** (el centro de seguridad: eventos, direcciones y cortafuegos) y, en Cuentas, la fuerza de la contraseña, la verificación en dos pasos y quién es administrador.
+- **Cómo quedó:** lunes a las 08:30. Llegan cuatro tickets: Marta no puede entrar (cuenta bloqueada por «demasiados intentos»), la revisión de contraseñas que dejó Paco, Lucía con un inicio de sesión que no es suyo (a los 30 segundos) y Diego, que quiere instalar **CroqueBot** con acceso de administrador a todo (al minuto). En Vigía, desde las 08:12, la dirección 203.0.113.66 de «Hongos Hosting S.L.» prueba una contraseña típica en siete cuentas, una cada 7 segundos. La gráfica de fallos por minuto está en rojo y «Por dirección» la delata: 155 fallos en 7 cuentas. Hay direcciones legítimas que también fallan alguna vez (la oficina, el móvil de Marta, la casa de Lucía y la de Diego): bloquearlas resta. Lucía ya cayó a las 08:21: hay que bloquear su cuenta y protegerla, porque «Forzar cambio» no echa a quien ya está dentro (el juego lo explica si se intenta). Si la dirección sigue abierta a los 3 minutos y la cuenta de Paco sigue débil y sin verificación, el ataque la abre, y si no se protege en 2 minutos y medio, se pierde. Los tickets solo se cierran cuando está hecho de verdad; si no, quien lo abrió dice qué le sigue pasando. Al bloquear la dirección, la Croqueta de Boletus se cuela en el grupo: «me has cerrado una puerta… esta oficina tiene muchas más». **Hecho.**
 
 ### Nivel 14: El wifi del bar
 
@@ -83,12 +84,13 @@ En los tomos 1 y 2 casi todo pasaba por el chat: alguien contaba algo y el jugad
 
 ## Las pistas de Diego en el tomo 3
 
-Ya muy visibles: es el tomo en el que se descubre.
+Ya muy visibles: es el tomo en el que se descubre. **Cada nivel deja al menos un rastro de Diego**, siempre en las apps de trabajo (Vigía, Cuentas, Tickets, la red…), para que el jugador lo encuentre investigando y no porque se lo cuenten.
 
 | Nivel | Pista | Qué tan obvia |
 |---|---|---|
-| 13 | La única cuenta con permisos de administrador además de Alex es «dsanz» | Media |
-| 14 | Diego dice en el grupo: «Yo siempre me conecto a la _Free, va mejor» | Media |
+| 13 | En Vigía, «dsanz» se añadió a sí mismo al grupo Administradores un domingo a las 03:12 (se puede marcar como sospechoso). El ataque prueba todas las cuentas… menos la suya. En Cuentas sale como administrador, con la contraseña «cambiada el domingo». Y en su ticket de CroqueBot se le escapa: «no hace falta, que eso ya… digo, ¡gracias!» | Media |
+| 14 | Diego dice en el grupo: «Yo siempre me conecto a la _Free, va mejor», y la red falsa emite desde un aparato con el nombre «DS-Hotspot» | Media |
+| 15 | La freidora «inteligente» la pidió Marketing a un proveedor que nadie conoce, y la dio de alta en la red «dsanz» | Media |
 | 16 | En los registros, «dsanz» entra desde fuera a las 3:12, la misma hora del nivel 4 | Alta |
 | 17 | El vídeo falso usa una foto de Paco que solo estaba en las carpetas de Marketing | Alta |
 | 18 | Se descubre todo | Final |

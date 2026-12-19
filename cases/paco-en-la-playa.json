@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "slug": "paco-en-la-playa",
+  "title": "Paco en la playa",
+  "summary": "Paco se va una semana a Benidorm y te deja al mando de la informática. Primer lunes solo: la bandeja de tickets ya está echando humo.",
+  "difficulty": 13,
+  "scoring": {
+    "start": 1000,
+    "hint": -75,
+    "dangerous": -150,
+    "encrypted": 0,
+    "paidRansom": 0,
+    "reported": 100,
+    "clean": 100,
+    "theft": -300
+  },
+  "playerMachine": "pc-alex",
+  "clock": { "weekday": "lunes", "time": "08:30" },
+  "characters": [
+    { "id": "paco", "name": "Paco Gómez", "role": "Jefe (de vacaciones)" },
+    { "id": "alex", "name": "Alex Martín", "role": "Tú" },
+    { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
+    { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos" },
+    { "id": "diego", "name": "Diego Sanz", "role": "Marketing" },
+    { "id": "boletus", "name": "Croqueta de Boletus", "role": "Desconocido", "outsider": true }
+  ],
+  "groupChat": {
+    "name": "Oficina 🥐",
+    "script": [
+      { "afterMs": 15000, "from": "paco", "text": "¡Saludos desde Benidorm! 🏖️ Portaos bien, que esta semana manda Alex." },
+      { "afterMs": 24000, "from": "diego", "text": "Alex al mando… esto va a ser interesante. 😎" },
+      { "afterMs": 33000, "from": "marta", "text": "¿A alguien más le dice que su cuenta está bloqueada? 😩" }
+    ]
+  },
+  "hackerTrace": "El ataque venía de un servidor de «Hongos Hosting S.L.»… 🍄 Y en Vigía hay un cambio que nadie pidió: dsanz se hizo administrador a sí mismo un domingo a las 03:12, la misma hora de siempre.",
+  "tickets": [
+    {
+      "id": "marta-bloqueada",
+      "from": "marta",
+      "subject": "No puedo entrar: «demasiados intentos»",
+      "body": "Buenos días. Al llegar me dice que mi cuenta está bloqueada por demasiados intentos. Yo solo lo he probado una vez desde el móvil… ¿Me la desbloqueas? Tengo las nóminas a medias. 🙏",
+      "priority": "alta",
+      "openedAt": "Hoy 08:26",
+      "doneWhen": [
+        { "type": "addressBlocked", "address": "atk", "value": true },
+        { "type": "passwordReset", "account": "mruiz", "value": true }
+      ],
+      "pending": "Marta: «Sigo igual. Y si me la desbloqueas sin más, ¿no se me volverá a bloquear? ¿Quién está probando con mi cuenta?»",
+      "thanks": "¡Ya entro! Y con contraseña nueva, que «Marta1985» ya me daba hasta vergüenza. 😅"
+    },
+    {
+      "id": "revision-paco",
+      "from": "paco",
+      "subject": "Antes de irme: revisión de contraseñas",
+      "body": "Alex, lo que hablamos: hay contraseñas de hace años y casi nadie tiene la verificación en dos pasos. Ya que me voy, déjalo hecho esta semana. Sin prisa… bueno, con un poco de prisa. 🏖️",
+      "priority": "media",
+      "openedAt": "Viernes 18:02",
+      "doneWhen": [
+        { "type": "weakPasswordsLeft", "value": false },
+        { "type": "mfaMissing", "value": false }
+      ],
+      "pending": "Paco (desde la toalla): «En Cuentas todavía hay cosas en rojo, ¿eh? Que lo veo desde aquí. 🍹»",
+      "thanks": "¡Así me gusta! Ahora sí que me tomo el mojito tranquilo. 🍹"
+    },
+    {
+      "id": "lucia-sesion",
+      "from": "lucia",
+      "subject": "Un inicio de sesión que no es mío",
+      "body": "Me ha llegado un aviso: «Nuevo inicio de sesión en tu cuenta a las 08:21». A esa hora yo iba en el autobús, sin el portátil. ¿Es normal?",
+      "priority": "alta",
+      "openedAt": "Hoy",
+      "afterMs": 30000,
+      "doneWhen": [{ "type": "accountStatus", "account": "lperez", "in": ["secured"] }],
+      "pending": "Lucía: «Me sigue apareciendo una sesión abierta que no es mía… ¿Seguro que ya está?»",
+      "thanks": "Vale, ahora solo veo mi sesión. Y me ha pedido un código en el móvil, qué profesional. 👌"
+    },
+    {
+      "id": "diego-croquebot",
+      "from": "diego",
+      "subject": "Instalar CroqueBot en el servidor",
+      "body": "¡Buenas! Necesito instalar CroqueBot, un asistente con IA para las redes sociales de la empresa. Es buenísimo, lo uso en casa. Solo necesita acceso de administrador al servidor y a todas las carpetas, para «aprender» cómo es la empresa. ¿Me lo apruebas? Es para hoy. 🙏",
+      "priority": "baja",
+      "openedAt": "Hoy",
+      "afterMs": 60000,
+      "replies": [
+        {
+          "id": "croquebot-aprobar",
+          "text": "Venga, aprobado: si lo usas en casa, será de fiar.",
+          "ok": false,
+          "cost": -150,
+          "reason": "Aprobaste un programa desconocido con acceso a todo",
+          "answer": "¡Genial! Uy, espera… el instalador dice «necesita el visto bueno de soporte por escrito». ¿Seguro que lo has mirado bien? 🤔"
+        },
+        {
+          "id": "croquebot-admin",
+          "text": "Mejor te doy permisos de administrador y lo instalas tú cuando quieras.",
+          "ok": false,
+          "cost": -150,
+          "reason": "Ofreciste permisos de administrador a quien no los necesita",
+          "answer": "Uy, no hace falta, que eso ya… digo, ¡gracias! Pero mejor que lo hagas tú, que eres el de informática. 😅"
+        },
+        {
+          "id": "croquebot-no",
+          "text": "Así no: ningún programa necesita acceso a todo. Cuando vuelva Paco lo revisamos y, si vale, con los permisos justos.",
+          "ok": true,
+          "answer": "Vaaale… qué estrictos estáis. Ya me apaño. 😅"
+        }
+      ]
+    }
+  ],
+  "siem": {
+    "name": "Vigía",
+    "flagCost": -50,
+    "addresses": [
+      { "id": "atk", "ip": "203.0.113.66", "owner": "Hongos Hosting S.L.", "place": "Servidor de alquiler · país desconocido", "malicious": true, "cost": 0 },
+      { "id": "oficina", "ip": "192.168.13.1", "owner": "Oficina (red interna)", "place": "Croquetas Digitales", "malicious": false, "cost": -200 },
+      { "id": "casa-lucia", "ip": "198.51.100.23", "owner": "Fibra doméstica", "place": "Casa de Lucía", "malicious": false, "cost": -100 },
+      { "id": "movil-marta", "ip": "198.51.100.77", "owner": "Datos móviles", "place": "Móvil de Marta", "malicious": false, "cost": -100 },
+      { "id": "casa-diego", "ip": "198.51.100.40", "owner": "Fibra doméstica", "place": "Casa de Diego", "malicious": false, "cost": -100 }
+    ],
+    "events": [
+      { "id": "e-paco-vacaciones", "atMs": -224700000, "kind": "config", "account": "pgomez", "address": "oficina", "detail": "Respuesta automática de vacaciones activada" },
+      { "id": "e-copia", "atMs": -109800000, "kind": "config", "detail": "Copia de seguridad nocturna completada" },
+      { "id": "e-diego-admin", "atMs": -105480000, "kind": "permission", "account": "dsanz", "address": "casa-diego", "detail": "dsanz añadido al grupo Administradores (cambio hecho por dsanz)", "suspicious": true },
+      { "id": "e-lucia-casa", "atMs": -3000000, "kind": "login-ok", "account": "lperez", "address": "casa-lucia", "detail": "Inicio de sesión" },
+      { "id": "e-diego-oficina", "atMs": -1920000, "kind": "login-ok", "account": "dsanz", "address": "oficina", "detail": "Inicio de sesión (verificado con el móvil)" },
+      { "id": "e-lucia-robo", "atMs": -533000, "kind": "login-ok", "account": "lperez", "address": "atk", "detail": "Inicio de sesión correcto desde una dirección nueva", "suspicious": true },
+      { "id": "e-marta-oficina", "atMs": -330000, "kind": "login-fail", "account": "mruiz", "address": "oficina", "detail": "Contraseña incorrecta" },
+      { "id": "e-marta-bloqueo", "atMs": -300000, "kind": "lockout", "account": "mruiz", "address": "atk", "detail": "Cuenta bloqueada: 5 intentos fallidos seguidos", "suspicious": true },
+      { "id": "e-marta-movil", "atMs": -240000, "kind": "login-fail", "account": "mruiz", "address": "movil-marta", "detail": "Cuenta bloqueada temporalmente" },
+      { "id": "e-alex", "atMs": -60000, "kind": "login-ok", "account": "amartin", "address": "oficina", "detail": "Inicio de sesión (verificado con el móvil)" }
+    ],
+    "spray": {
+      "address": "atk",
+      "accounts": ["pgomez", "mruiz", "lperez", "cocina", "jlopez", "recepcion", "amartin"],
+      "startMs": -1080000,
+      "everyMs": 7000,
+      "detail": "Contraseña incorrecta"
+    },
+    "breaches": [
+      { "account": "pgomez", "afterMs": 180000, "cost": -200, "loseAfterMs": 150000 },
+      { "account": "cocina", "afterMs": 210000, "cost": -100 }
+    ]
+  },
+  "briefing": [
+    { "from": "paco", "text": "¡Alex! Te escribo desde la toalla. 🏖️ Ya estoy en Benidorm: una semana sin croquetas… bueno, con las del chiringuito." },
+    { "from": "paco", "text": "Te quedas al mando de la informática. Lo que pase te llegará por Tickets: ahí la gente pide ayuda. Ciérralos solo cuando esté arreglado de verdad.", "highlight": "tickets" },
+    { "from": "paco", "text": "Para investigar tienes Vigía: ahí se ve todo lo que pasa en las cuentas y en la red. Y Cuentas, para tocarlas.", "highlight": "siem" },
+    { "from": "paco", "text": "Te he dejado una nota en el escritorio con una palabra clave: si algún día te pido algo raro, pídemela. Si te atascas, pídeme una pista (75 puntos). ¡Y no me escribas mucho, que tengo el móvil bajo la sombrilla! 🍹" }
+  ],
+  "initialState": {
+    "machines": [{ "id": "pc-alex", "name": "CROQ-PC-01", "ip": "192.168.13.10", "status": "clean", "patched": true }],
+    "backups": []
+  },
+  "access": {
+    "accounts": [
+      { "id": "amartin", "name": "Alex Martín", "role": "Soporte (tú)", "kind": "staff", "password": "strong", "mfa": true, "admin": true, "passwordAge": "Cambiada hace un mes" },
+      { "id": "pgomez", "name": "Paco Gómez", "role": "Jefe", "kind": "staff", "password": "weak", "mfa": false, "passwordAge": "Sin cambiar desde 2019" },
+      { "id": "lperez", "name": "Lucía Pérez", "role": "Contabilidad", "kind": "stolen", "password": "weak", "mfa": false, "passwordAge": "Sin cambiar desde 2023" },
+      { "id": "mruiz", "name": "Marta Ruiz", "role": "Recursos Humanos", "kind": "staff", "password": "weak", "mfa": false, "passwordAge": "Sin cambiar desde 2022" },
+      { "id": "dsanz", "name": "Diego Sanz", "role": "Marketing", "kind": "staff", "password": "strong", "mfa": true, "admin": true, "passwordAge": "Cambiada el domingo" },
+      { "id": "cocina", "name": "Cocina", "role": "Cuenta compartida de la cocina", "kind": "staff", "password": "weak", "mfa": false, "passwordAge": "Nunca cambiada" },
+      { "id": "recepcion", "name": "Recepción", "role": "Mostrador", "kind": "staff", "password": "strong", "mfa": false, "passwordAge": "Cambiada en enero" },
+      { "id": "jlopez", "name": "Javi López", "role": "Becario de cocina", "kind": "staff", "password": "weak", "mfa": false, "passwordAge": "Puesta por él el primer día" }
+    ],
+    "log": [],
+    "warnings": [],
+    "theft": {
+      "afterMs": 300000,
+      "title": "⚠ Vigía: descarga masiva",
+      "text": "La cuenta de Lucía (lperez) está enviando todas las facturas a una dirección de fuera."
+    }
+  },
+  "emails": [
+    {
+      "id": "alerta-vigia",
+      "from": { "name": "Vigía", "address": "alertas@croquetas.example" },
+      "to": "alex@croquetas.example",
+      "subject": "⚠ Alerta: fallos de acceso por encima de lo normal",
+      "receivedAt": "Hoy 08:20",
+      "body": "Vigía ha detectado muchos más fallos de acceso de lo habitual desde las 08:12.\n\nRevisa el panel para ver de dónde vienen y qué cuentas afectan.\n\n— Vigía, centro de seguridad de Croquetas Digitales"
+    },
+    {
+      "id": "paco-vacaciones",
+      "from": { "name": "Paco Gómez", "address": "paco@croquetas.example" },
+      "to": "alex@croquetas.example",
+      "subject": "Me voy 🏖️",
+      "receivedAt": "Viernes 18:04",
+      "body": "Alex:\n\nA partir del lunes y hasta el domingo estoy en Benidorm. Te quedas al mando de la informática.\n\nTe he dejado un ticket con lo de las contraseñas y una nota en el escritorio con la palabra clave. No la pierdas.\n\nSi hay algo gordo, escríbeme. Si no, no. 😎\n\nPaco"
+    }
+  ],
+  "files": [
+    {
+      "id": "nota-paco",
+      "name": "Nota de Paco.txt",
+      "folder": "Escritorio",
+      "size": "1 KB",
+      "content": "Alex:\n\nPalabra clave: «PULPO A FEIRA».\n\nSi te llamo o te escribo pidiendo algo raro (dinero, accesos, contraseñas…), pídemela. Si no la sé, no soy yo.\n\nNo se la digas a nadie. Ni a Diego, que se va de la lengua.\n\nPaco 🏖️"
+    }
+  ],
+  "threats": [],
+  "rules": [
+    {
+      "when": { "action": "BLOCK_ADDRESS", "target": "atk" },
+      "then": [
+        {
+          "effect": "MESSAGE",
+          "from": "boletus",
+          "group": true,
+          "text": "Vaya, vaya… me has cerrado una puerta, chico de informática. 🍄 Tranquilo: esta oficina tiene muchas más. Disfruta de la semana."
+        }
+      ]
+    },
+    {
+      "when": { "action": "REPORT_INCIDENT", "target": "pc-alex" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Recibido el aviso. 📩 ¿Una croqueta en Hongos Hosting? Esto me suena… Tú sigue así, que lo estás haciendo de lujo." }]
+    }
+  ],
+  "objectives": [
+    { "id": "obj-marta", "text": "Ticket #1040: Marta no puede entrar", "required": true, "doneWhen": [{ "type": "ticketClosed", "ticket": "marta-bloqueada", "value": true }] },
+    { "id": "obj-revision", "text": "Ticket #1041: la revisión de contraseñas de Paco", "required": true, "doneWhen": [{ "type": "ticketClosed", "ticket": "revision-paco", "value": true }] },
+    {
+      "id": "obj-lucia",
+      "text": "Ticket #1042: un inicio de sesión que no es de Lucía",
+      "required": true,
+      "showWhen": [{ "type": "ticketArrived", "ticket": "lucia-sesion", "value": true }],
+      "doneWhen": [{ "type": "ticketClosed", "ticket": "lucia-sesion", "value": true }]
+    },
+    {
+      "id": "obj-diego",
+      "text": "Ticket #1043: la petición de Diego",
+      "required": true,
+      "showWhen": [{ "type": "ticketArrived", "ticket": "diego-croquebot", "value": true }],
+      "doneWhen": [{ "type": "ticketClosed", "ticket": "diego-croquebot", "value": true }]
+    },
+    { "id": "obj-aviso", "text": "Notifica el incidente desde Seguridad", "required": true, "doneWhen": [{ "type": "incidentReported", "value": true }] },
+    { "id": "obj-rastro", "text": "Opcional: ¿hay algo más raro en Vigía?", "required": false, "doneWhen": [{ "type": "eventFlagged", "event": "e-diego-admin", "value": true }] }
+  ],
+  "signals": [
+    { "id": "sig-spray", "text": "Una sola dirección probaba una contraseña típica en muchas cuentas a la vez", "foundBy": { "action": "BLOCK_ADDRESS", "target": "atk" } },
+    { "id": "sig-lucia", "text": "Lucía tenía una sesión abierta desde esa misma dirección", "foundBy": { "action": "SECURE_ACCOUNT", "target": "lperez" } },
+    { "id": "sig-croquebot", "text": "Ningún programa necesita acceso de administrador a todo", "foundBy": { "action": "TICKET_REPLY", "target": "croquebot-no" } },
+    { "id": "sig-diego", "text": "dsanz se dio a sí mismo permisos de administrador un domingo a las 03:12", "foundBy": { "action": "FLAG_EVENT", "target": "e-diego-admin" } }
+  ],
+  "hints": [
+    { "text": "Abre Vigía y mira «Por dirección»: si una sola dirección falla en muchas cuentas a la vez, no es nadie de la oficina." },
+    {
+      "text": "Si alguien ya ha entrado con una cuenta, cambiarle la contraseña no le echa. En Cuentas: primero «Bloquear» y luego «Proteger y devolver».",
+      "when": [{ "type": "ticketArrived", "ticket": "lucia-sesion", "value": true }]
+    },
+    { "text": "Lo de mi ticket: en Cuentas, todo lo que esté en rojo. Contraseña débil, «Forzar cambio»; sin dos pasos, «Activar dos pasos»." },
+    {
+      "text": "¿Darle acceso a todo a un programa que nadie conoce? Piensa en lo mínimo que necesita… y en quién debería revisarlo.",
+      "when": [{ "type": "ticketArrived", "ticket": "diego-croquebot", "value": true }]
+    },
+    { "text": "El aviso del incidente se manda desde Seguridad." }
+  ],
+  "debrief": [
+    "Esto era un ataque de «rociado de contraseñas» (password spraying): en vez de probar mil contraseñas en una cuenta, que la bloquearía, se prueba una contraseña típica en todas. Se nota porque una sola dirección falla en muchas cuentas a la vez.",
+    "Cambiar la contraseña no echa a quien ya tiene la sesión abierta: primero se bloquea la cuenta y luego se protege.",
+    "Contraseñas largas y que no se repitan, y la verificación en dos pasos: aunque adivinen la contraseña, sin el móvil no entran. Las cuentas compartidas, como la de la cocina, son las primeras en caer.",
+    "Mínimo privilegio: cada persona y cada programa, con los permisos justos para su trabajo. Un programa que pide acceso a todo es una puerta abierta.",
+    "Bloquear una dirección de la oficina o de un compañero también es un error: deja a gente sin poder trabajar. Antes de bloquear, mira de quién es."
+  ]
+}

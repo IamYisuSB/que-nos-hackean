@@ -27,7 +27,8 @@ export interface LobbyData {
 /** Tomos de la portada. */
 export const TOMES = [
   { name: "Tomo 1", title: "La croqueta hacker" },
-  { name: "Tomo 2", title: "Próximamente" },
+  { name: "Tomo 2", title: "El antivirus tortilla" },
+  { name: "Tomo 3", title: "Paco se va de vacaciones" },
 ] as const;
 
 const message = (err: unknown) => (err instanceof ApiError ? err.message : "Algo ha fallado. Inténtalo de nuevo.");
