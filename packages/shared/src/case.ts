@@ -56,7 +56,7 @@ export type ScareId = (typeof SCARES)[number];
 /** Finales con vídeo: el del tomo 1 (Croqueta Quemada explota) y el del tomo 2 (vuelve la croqueta de boletus). */
 export const FINALES = ["croqueta-quemada", "croqueta-boletus"] as const;
 export type FinaleId = (typeof FINALES)[number];
-export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "antivirus"] as const;
+export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "antivirus", "tickets", "siem"] as const;
 /** Niveles por tomo: el tomo de un nivel sale de su número (1-6, tomo 1; 7-12, tomo 2...). */
 export const LEVELS_PER_VOLUME = 6;
 export const volumeOf = (level: number) => Math.ceil(level / LEVELS_PER_VOLUME);
@@ -66,6 +66,14 @@ export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 /** Normal, robada por el intruso o creada por él. El jugador tiene que averiguar cuál es cuál. */
 export const ACCOUNT_KINDS = ["staff", "stolen", "fake"] as const;
 export const ACCOUNT_STATUSES = ["active", "blocked", "secured"] as const;
+/** Fuerza de la contraseña de una cuenta (tomo 3): la débil cae en un ataque que prueba contraseñas típicas. */
+export const PASSWORD_STRENGTHS = ["weak", "strong"] as const;
+/** Tipos de evento del visor de registros (tomo 3). */
+export const SIEM_EVENT_KINDS = ["login-fail", "login-ok", "lockout", "permission", "mfa", "config"] as const;
+export type SiemEventKind = (typeof SIEM_EVENT_KINDS)[number];
+export const TICKET_PRIORITIES = ["baja", "media", "alta"] as const;
+/** Un evento del visor puede ser de hasta una semana antes de empezar la partida. */
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
 export const DEVICE_KINDS = ["router", "server", "pc", "printer", "coffee"] as const;
 /** Situación de la dirección de un aparato: bien, repetida, libre pero no es la suya, o de otra red. */
@@ -128,6 +136,17 @@ export const ACTION_TYPES = [
   "UNINSTALL_PROGRAM",
   /** Avisar de que se han llevado datos (fuga): además del aviso de incidente (`target`: el equipo). */
   "REPORT_DATA_LEAK",
+  /** Tomo 3. Tickets: cerrar uno (`target`: el ticket) o contestar uno que pide una decisión (`target`: la respuesta). */
+  "CLOSE_TICKET",
+  "TICKET_REPLY",
+  /** Bloquear o desbloquear una dirección en el cortafuegos (`target`: la dirección del visor). */
+  "BLOCK_ADDRESS",
+  "UNBLOCK_ADDRESS",
+  /** Marcar un evento del visor como sospechoso. */
+  "FLAG_EVENT",
+  /** Obligar a cambiar la contraseña de una cuenta y activarle la verificación en dos pasos. */
+  "FORCE_PASSWORD_RESET",
+  "ENABLE_MFA",
   "USE_HINT",
   "FINISH",
 ] as const;
@@ -189,6 +208,22 @@ export const conditionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("programRemoved"), program: id, value: z.boolean() }),
   /** Se ha avisado de la fuga de datos. */
   z.object({ type: z.literal("leakReported"), value: z.boolean() }),
+  /** Tomo 3: un ticket ya ha llegado a la bandeja. */
+  z.object({ type: z.literal("ticketArrived"), ticket: id, value: z.boolean() }),
+  /** Un ticket está cerrado. */
+  z.object({ type: z.literal("ticketClosed"), ticket: id, value: z.boolean() }),
+  /** Una dirección está bloqueada en el cortafuegos. */
+  z.object({ type: z.literal("addressBlocked"), address: id, value: z.boolean() }),
+  /** Se ha cambiado la contraseña de la cuenta (con «Forzar cambio» o al protegerla). */
+  z.object({ type: z.literal("passwordReset"), account: id, value: z.boolean() }),
+  /** La cuenta tiene la verificación en dos pasos. */
+  z.object({ type: z.literal("mfaEnabled"), account: id, value: z.boolean() }),
+  /** Queda alguna cuenta con la contraseña débil sin cambiar. */
+  z.object({ type: z.literal("weakPasswordsLeft"), value: z.boolean() }),
+  /** Queda alguna cuenta sin verificación en dos pasos. */
+  z.object({ type: z.literal("mfaMissing"), value: z.boolean() }),
+  /** Un evento del visor está marcado como sospechoso. */
+  z.object({ type: z.literal("eventFlagged"), event: id, value: z.boolean() }),
 ]);
 export type Condition = z.infer<typeof conditionSchema>;
 
@@ -539,6 +574,72 @@ export const caseSchema = z
         items: z.array(z.object({ id, text: shortText, valid: z.boolean() })).min(2).max(12),
       })
       .optional(),
+    /**
+     * Tickets de soporte (tomo 3): el trabajo llega por aquí, no por el chat. Un ticket se cierra cuando se cumple
+     * `doneWhen` (si no, quien lo abrió dice `pending`), o eligiendo la respuesta buena si pide una decisión (`replies`).
+     */
+    tickets: z
+      .array(
+        z
+          .object({
+            id,
+            from: id,
+            subject: shortText,
+            body: text,
+            priority: z.enum(TICKET_PRIORITIES),
+            /** Cuándo se abrió, tal como sale en la lista («Viernes 18:02»). Sin `afterMs`, ya está al empezar. */
+            openedAt: shortText,
+            afterMs: z.number().int().min(0).max(MAX_GAME_MS).optional(),
+            doneWhen: z.array(conditionSchema).min(1).optional(),
+            pending: shortText.optional(),
+            replies: z
+              .array(z.object({ id, text, ok: z.boolean(), cost: z.number().int().max(0).optional(), reason: shortText.optional(), answer: text, effects: z.array(effectSchema).optional() }))
+              .min(2)
+              .optional(),
+            /** Lo que contesta quien lo abrió al cerrarlo. */
+            thanks: text.optional(),
+          })
+          .refine((t) => (t.doneWhen === undefined) !== (t.replies === undefined), "Un ticket se cierra con doneWhen o con replies, no con los dos")
+          .refine((t) => t.doneWhen === undefined || t.pending !== undefined, "Un ticket con doneWhen necesita pending"),
+      )
+      .optional(),
+    /**
+     * Visor de registros de seguridad (tomo 3): eventos de toda la oficina y el cortafuegos. Todo es simulado.
+     * `atMs`: cuándo pasó, en ms desde el inicio de la partida (negativo: antes de empezar). Los futuros aparecen al llegar su hora.
+     */
+    siem: z
+      .object({
+        name: shortText,
+        addresses: z
+          .array(z.object({ id, ip: fictionalIpSchema, owner: shortText, place: shortText, malicious: z.boolean(), cost: z.number().int().max(0) }))
+          .min(1),
+        events: z.array(
+          z.object({
+            id,
+            atMs: z.number().int().min(-WEEK_MS).max(MAX_GAME_MS),
+            kind: z.enum(SIEM_EVENT_KINDS),
+            account: id.optional(),
+            address: id.optional(),
+            detail: shortText,
+            /** Lo es de verdad: marcarlo cuenta como hallazgo. Marcar uno normal resta `flagCost`. */
+            suspicious: z.boolean().optional(),
+          }),
+        ),
+        flagCost: z.number().int().max(0),
+        /**
+         * Ataque que prueba una contraseña típica en muchas cuentas, una tras otra: un intento cada `everyMs`
+         * desde `startMs` (negativo: ya había empezado), hasta que se bloquea la dirección.
+         */
+        spray: z
+          .object({ address: id, accounts: z.array(id).min(1), startMs: z.number().int().min(-WEEK_MS).max(0), everyMs: z.number().int().min(1000).max(600_000), detail: shortText })
+          .optional(),
+        /**
+         * Cuentas que el ataque consigue abrir a `afterMs` si la dirección sigue sin bloquear y la cuenta sigue
+         * con la contraseña débil y sin verificación en dos pasos.
+         */
+        breaches: z.array(z.object({ account: id, afterMs: z.number().int().min(1000).max(MAX_GAME_MS), cost: z.number().int().max(0), loseAfterMs: z.number().int().min(1000).max(MAX_GAME_MS).optional() })).optional(),
+      })
+      .optional(),
     /** Lo que cuenta el jefe al empezar, paso a paso. `highlight` señala una app del escritorio. */
     briefing: z.array(z.object({ from: id, text, highlight: z.enum(GUIDE_APPS).optional(), sticker: z.enum(STICKERS).optional() })).min(1),
     initialState: z.object({
@@ -582,7 +683,21 @@ export const caseSchema = z
     /** Cuentas de la empresa y quién ha entrado con ellas. Si el caso las trae, el PC tiene la app Cuentas. */
     access: z
       .object({
-        accounts: z.array(z.object({ id, name: shortText, role: shortText, kind: z.enum(ACCOUNT_KINDS) })).min(1),
+        accounts: z
+          .array(
+            z.object({
+              id,
+              name: shortText,
+              role: shortText,
+              kind: z.enum(ACCOUNT_KINDS),
+              /** Tomo 3: fuerza de la contraseña, verificación en dos pasos, si es administradora y cuándo cambió la contraseña. */
+              password: z.enum(PASSWORD_STRENGTHS).optional(),
+              mfa: z.boolean().optional(),
+              admin: z.boolean().optional(),
+              passwordAge: shortText.optional(),
+            }),
+          )
+          .min(1),
         log: z.array(
           z.object({
             time: shortText,
@@ -723,6 +838,10 @@ export const caseSchema = z
       contact: new Set(c.contacts?.map((p) => p.id)),
       call: new Set(c.calls?.map((p) => p.id)),
       reply: new Set(c.calls?.flatMap((p) => p.steps.flatMap((s) => s.replies?.map((r) => r.id) ?? []))),
+      ticket: new Set(c.tickets?.map((t) => t.id)),
+      ticketReply: new Set(c.tickets?.flatMap((t) => t.replies?.map((r) => r.id) ?? [])),
+      address: new Set(c.siem?.addresses.map((a) => a.id)),
+      event: new Set(c.siem?.events.map((e) => e.id)),
     };
     const check = (kind: keyof typeof sets, value: string, path: (string | number)[]) => {
       if (!sets[kind].has(value)) ctx.addIssue({ code: "custom", message: `No existe ${kind} "${value}"`, path });
@@ -770,6 +889,13 @@ export const caseSchema = z
       ENABLE_PROGRAM: "program",
       UNINSTALL_PROGRAM: "program",
       REPORT_DATA_LEAK: "machine",
+      CLOSE_TICKET: "ticket",
+      TICKET_REPLY: "ticketReply",
+      BLOCK_ADDRESS: "address",
+      UNBLOCK_ADDRESS: "address",
+      FLAG_EVENT: "event",
+      FORCE_PASSWORD_RESET: "account",
+      ENABLE_MFA: "account",
     };
     const checkTarget = (action: ActionType, target: string, path: (string | number)[]) => {
       const kind = ACTION_TARGET[action];
@@ -787,6 +913,9 @@ export const caseSchema = z
       if ("prompt" in cond) check("prompt", cond.prompt, path);
       if ("link" in cond) check("link", cond.link, path);
       if ("program" in cond) check("program", cond.program, path);
+      if ("ticket" in cond) check("ticket", cond.ticket, path);
+      if ("address" in cond) check("address", cond.address, path);
+      if ("event" in cond) check("event", cond.event, path);
     };
     const checkEffect = (e: Effect, path: (string | number)[]) => {
       if (e.effect === "INFECT") {
@@ -799,6 +928,28 @@ export const caseSchema = z
     };
 
     check("machine", c.playerMachine, ["playerMachine"]);
+    c.tickets?.forEach((t, i) => {
+      check("character", t.from, ["tickets", i, "from"]);
+      t.doneWhen?.forEach((cond, j) => checkCondition(cond, ["tickets", i, "doneWhen", j]));
+      t.replies?.forEach((r) => r.effects?.forEach((e) => checkEffect(e, ["tickets", i, "replies"])));
+      if (t.replies && t.replies.filter((r) => r.ok).length !== 1) ctx.addIssue({ code: "custom", message: "Cada ticket con respuestas necesita una sola buena", path: ["tickets", i] });
+    });
+    if (c.siem) {
+      c.siem.events.forEach((e, i) => {
+        if (e.account) check("account", e.account, ["siem", "events", i]);
+        if (e.address) check("address", e.address, ["siem", "events", i]);
+      });
+      if (c.siem.spray) {
+        check("address", c.siem.spray.address, ["siem", "spray"]);
+        c.siem.spray.accounts.forEach((a) => check("account", a, ["siem", "spray"]));
+        if (!c.siem.addresses.find((a) => a.id === c.siem?.spray?.address)?.malicious) ctx.addIssue({ code: "custom", message: "El ataque tiene que venir de una dirección maliciosa", path: ["siem", "spray"] });
+      }
+      c.siem.breaches?.forEach((b, i) => {
+        check("account", b.account, ["siem", "breaches", i]);
+        if (!c.siem?.spray) ctx.addIssue({ code: "custom", message: "Una cuenta abierta por el ataque necesita spray", path: ["siem", "breaches", i] });
+        if (c.access?.accounts.find((a) => a.id === b.account)?.password !== "weak") ctx.addIssue({ code: "custom", message: "El ataque solo abre cuentas con contraseña débil", path: ["siem", "breaches", i] });
+      });
+    }
     c.access?.log.forEach((e, i) => {
       check("account", e.account, ["access", "log", i]);
       if (e.afterBlocked) check("account", e.afterBlocked, ["access", "log", i]);
@@ -912,3 +1063,6 @@ export function scriptLinks(message: { photo?: CasePhoto | undefined }): CaseLin
   return (message.photo?.qrs ?? []).map((q) => q.link);
 }
 export type CaseEvidence = NonNullable<CaseData["evidence"]>;
+export type CaseTicket = NonNullable<CaseData["tickets"]>[number];
+export type CaseSiem = NonNullable<CaseData["siem"]>;
+export type CaseSiemAddress = CaseSiem["addresses"][number];

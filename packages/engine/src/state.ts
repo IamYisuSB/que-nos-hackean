@@ -138,6 +138,17 @@ export interface GameState {
   everEncrypted: boolean;
   scoreLog: ScoreEntry[];
   messages: ChatMessage[];
+  /** Tomo 3. Tickets que ya han llegado: cuándo, si están cerrados y qué se ha contestado. */
+  tickets: Record<string, { openedAt: number; closed: boolean; replies: string[] }>;
+  /** Direcciones bloqueadas en el cortafuegos y desde cuándo. */
+  addressesBlocked: Record<string, number>;
+  /** Cuentas a las que se ha cambiado la contraseña y cuentas con verificación en dos pasos. */
+  passwordsReset: string[];
+  mfaOn: string[];
+  /** Eventos del visor marcados como sospechosos. */
+  eventsFlagged: string[];
+  /** Cuentas que el ataque ha conseguido abrir, y cuándo. */
+  breaches: { account: string; at: number }[];
 }
 
 /** Estado inicial de una partida a partir de los datos del caso. */
@@ -193,6 +204,13 @@ export function createInitialState(caseData: CaseData): GameState {
     everEncrypted: false,
     scoreLog: [],
     messages: [],
+    // Los tickets sin hora ya están en la bandeja al empezar.
+    tickets: Object.fromEntries((caseData.tickets ?? []).filter((t) => t.afterMs === undefined).map((t) => [t.id, { openedAt: 0, closed: false, replies: [] }])),
+    addressesBlocked: {},
+    passwordsReset: [],
+    mfaOn: (caseData.access?.accounts ?? []).filter((a) => a.mfa).map((a) => a.id),
+    eventsFlagged: [],
+    breaches: [],
   };
   for (const inf of caseData.initialState.infections ?? []) {
     const threat = state.threats[inf.threat];

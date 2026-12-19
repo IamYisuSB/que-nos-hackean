@@ -25,6 +25,11 @@ export function safetyIssues(c: CaseData, s: GameState): string[] {
     else if (account.kind === "fake") issues.push(`la cuenta «${account.name}» es del intruso y no está bloqueada`);
     else issues.push(`${account.name} sigue con la cuenta bloqueada`);
   }
+  for (const address of c.siem?.addresses ?? []) {
+    const blocked = s.addressesBlocked?.[address.id] !== undefined;
+    if (address.malicious && !blocked) issues.push(`la dirección ${address.ip} sigue atacando`);
+    if (!address.malicious && blocked) issues.push(`${address.owner} (${address.ip}) sigue bloqueada en el cortafuegos`);
+  }
   return issues;
 }
 

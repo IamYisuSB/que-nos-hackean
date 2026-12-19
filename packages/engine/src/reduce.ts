@@ -5,7 +5,8 @@
  * Con los mismos datos devuelve siempre lo mismo; por eso el servidor puede repetir la partida y comprobar la puntuación.
  */
 import { type CaseData, type Condition, type Effect, type GameAction, type PhotoId, type StickerId, scriptLinks } from "@hle/shared";
-import { isIntruderInside } from "./access.ts";
+import { isAccountStolen, isIntruderInside } from "./access.ts";
+import { accountsWithoutMfa, hasMfa, hasWeakPassword, isAddressBlocked, weakAccounts } from "./siem.ts";
 import { joinIssues, safetyIssues } from "./safety.ts";
 import { pendingReplies } from "./calls.ts";
 import { ipStatus, isPlayerOnline } from "./network.ts";
@@ -173,8 +174,30 @@ function advanceStolenAccounts(ctx: Ctx) {
   }
 }
 
+/**
+ * El ataque que prueba contraseñas (tomo 3) abre una cuenta si, al llegar su hora, la dirección sigue sin bloquear
+ * y la cuenta sigue con la contraseña débil y sin verificación en dos pasos.
+ */
+function advanceBreaches(ctx: Ctx) {
+  const { c, s, at } = ctx;
+  const spray = c.siem?.spray;
+  if (!spray) return;
+  for (const b of c.siem?.breaches ?? []) {
+    if (b.afterMs > at || s.breaches.some((x) => x.account === b.account)) continue;
+    const blockedAt = s.addressesBlocked[spray.address];
+    const account = s.accounts[b.account];
+    if ((blockedAt !== undefined && blockedAt <= b.afterMs) || !account || account.status !== "active" || account.compromisedAt !== null) continue;
+    if (!hasWeakPassword(c, s, b.account) || hasMfa(s, b.account)) continue;
+    s.breaches.push({ account: b.account, at: b.afterMs });
+    compromise(ctx, b.account, b.cost, "El ataque adivinó la contraseña de", b.loseAfterMs);
+    const name = c.access?.accounts.find((a) => a.id === b.account)?.name ?? b.account;
+    ctx.effects.push({ type: "NOTIFY", title: `⚠ ${c.siem!.name}: acceso sospechoso`, text: `Inicio de sesión correcto en la cuenta de ${name} desde una dirección nueva.` });
+  }
+}
+
 function advanceTime(ctx: Ctx) {
   advanceStolenAccounts(ctx);
+  advanceBreaches(ctx);
   advanceSms(ctx);
   advancePayments(ctx);
   advanceMfa(ctx);
@@ -552,6 +575,86 @@ function applyAction(ctx: Ctx, action: GameAction) {
       const account = need(s.accounts[target ?? ""], "La cuenta");
       if (account.status !== "blocked") reject("Primero bloquéala: quien esté dentro seguiría con la sesión abierta.");
       account.status = "secured";
+      // Proteger pone una contraseña nueva y la verificación en dos pasos.
+      if (!s.passwordsReset.includes(target!)) s.passwordsReset.push(target!);
+      if (!s.mfaOn.includes(target!)) s.mfaOn.push(target!);
+      return;
+    }
+
+    case "FORCE_PASSWORD_RESET":
+    case "ENABLE_MFA": {
+      const account = need(s.accounts[target ?? ""], "La cuenta");
+      const def = c.access!.accounts.find((a) => a.id === target)!;
+      if (def.kind === "fake") reject("Esa cuenta no es de nadie de la empresa: no tiene sentido protegerla.");
+      if (account.status === "blocked") reject("Está bloqueada: «Proteger y devolver» ya le pone contraseña nueva y verificación.");
+      if (action.type === "FORCE_PASSWORD_RESET") {
+        if (s.passwordsReset.includes(def.id)) reject("Ya se ha cambiado la contraseña.");
+        // Cambiar la contraseña no echa a quien ya tiene la sesión abierta.
+        if (account.status === "active" && isAccountStolen(s, def)) reject(`Alguien tiene abierta una sesión con la cuenta de ${def.name}: cambiar la contraseña no le echa. Bloquéala primero.`);
+        s.passwordsReset.push(def.id);
+        return;
+      }
+      if (def.mfa === undefined) reject("Esta cuenta no admite verificación en dos pasos.");
+      if (s.mfaOn.includes(def.id)) reject("Ya tiene la verificación en dos pasos.");
+      s.mfaOn.push(def.id);
+      return;
+    }
+
+    case "BLOCK_ADDRESS":
+    case "UNBLOCK_ADDRESS": {
+      const siem = need(c.siem, "El cortafuegos");
+      const address = need(
+        siem.addresses.find((a) => a.id === target),
+        "La dirección",
+      );
+      const blocked = isAddressBlocked(s, address.id);
+      if (action.type === "UNBLOCK_ADDRESS") {
+        if (!blocked) reject("Esa dirección no está bloqueada.");
+        delete s.addressesBlocked[address.id];
+        return;
+      }
+      if (blocked) reject("Esa dirección ya está bloqueada.");
+      s.addressesBlocked[address.id] = ctx.at;
+      if (!address.malicious) addScore(ctx, `Bloqueaste una dirección legítima: ${address.owner}`, address.cost);
+      return;
+    }
+
+    case "FLAG_EVENT": {
+      const siem = need(c.siem, "El visor");
+      const event = need(
+        siem.events.find((e) => e.id === target),
+        "El evento",
+      );
+      if (event.atMs > s.elapsedMs) reject("El evento no existe.");
+      if (s.eventsFlagged.includes(event.id)) reject("Ya está marcado.");
+      s.eventsFlagged.push(event.id);
+      if (!event.suspicious) addScore(ctx, `Marcaste como sospechoso un evento normal: «${event.detail}»`, siem.flagCost);
+      return;
+    }
+
+    case "CLOSE_TICKET": {
+      const def = need(
+        c.tickets?.find((t) => t.id === target),
+        "El ticket",
+      );
+      const ticket = s.tickets[def.id] ?? reject("El ticket no existe.");
+      if (ticket.closed) reject("Ese ticket ya está cerrado.");
+      if (def.replies) reject("Este ticket pide una respuesta: elígela.");
+      if (!conditionsHold(ctx, def.doneWhen!)) reject(def.pending!);
+      ticket.closed = true;
+      return;
+    }
+
+    case "TICKET_REPLY": {
+      const def = c.tickets?.find((t) => t.replies?.some((r) => r.id === target));
+      const ticket = def ? s.tickets[def.id] : undefined;
+      if (!def || !ticket || ticket.closed) reject("Esa respuesta no toca ahora.");
+      const reply = def!.replies!.find((r) => r.id === target)!;
+      if (ticket!.replies.includes(reply.id)) reject("Eso ya lo has contestado.");
+      ticket!.replies.push(reply.id);
+      if (reply.ok) ticket!.closed = true;
+      else addScore(ctx, reply.reason ?? "Respuesta equivocada a un ticket", reply.cost ?? 0);
+      for (const effect of reply.effects ?? []) applyEffect(ctx, effect);
       return;
     }
 
@@ -684,6 +787,22 @@ function conditionsHold(ctx: Ctx, conditions: Condition[]): boolean {
         return programState(ctx, cond.program).removed === cond.value;
       case "leakReported":
         return (s.leakReported ?? false) === cond.value;
+      case "ticketArrived":
+        return (s.tickets[cond.ticket] !== undefined) === cond.value;
+      case "ticketClosed":
+        return (s.tickets[cond.ticket]?.closed ?? false) === cond.value;
+      case "addressBlocked":
+        return isAddressBlocked(s, cond.address) === cond.value;
+      case "passwordReset":
+        return s.passwordsReset.includes(cond.account) === cond.value;
+      case "mfaEnabled":
+        return hasMfa(s, cond.account) === cond.value;
+      case "weakPasswordsLeft":
+        return weakAccounts(ctx.c, s).length > 0 === cond.value;
+      case "mfaMissing":
+        return accountsWithoutMfa(ctx.c, s).length > 0 === cond.value;
+      case "eventFlagged":
+        return s.eventsFlagged.includes(cond.event) === cond.value;
     }
   });
 }
@@ -794,6 +913,7 @@ function checkEnd(ctx: Ctx, finishRequested: boolean) {
     // Mientras se juega, el chat explica el primer paso que falta: si alguien se salta uno, se lo recuerda.
     guideNext(ctx);
     openPrompts(ctx);
+    openTickets(ctx);
     ringIncoming(ctx);
     return;
   }
@@ -810,6 +930,19 @@ function openPrompts(ctx: Ctx) {
     if (s.prompts[p.id] || at < (p.afterMs ?? 0) || !conditionsHold(ctx, p.when ?? [])) continue;
     s.prompts[p.id] = { openedAt: at, replies: [], done: false, expired: false };
     for (const line of p.lines) say(ctx, line.from, line.text, line.sticker, p.group);
+  }
+}
+
+/** Llegan los tickets a los que ya les toca. Los que ya estaban al empezar no avisan. */
+function openTickets(ctx: Ctx) {
+  const { c, s, at } = ctx;
+  for (const t of c.tickets ?? []) {
+    if (s.tickets[t.id] || at < (t.afterMs ?? 0)) continue;
+    s.tickets[t.id] = { openedAt: at, closed: false, replies: [] };
+    if (t.afterMs !== undefined) {
+      const name = c.characters.find((ch) => ch.id === t.from)?.name ?? t.from;
+      ctx.effects.push({ type: "NOTIFY", title: `🎫 Ticket nuevo · ${name}`, text: t.subject });
+    }
   }
 }
 
