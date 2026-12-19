@@ -80,6 +80,13 @@ describe("caso 14: el wifi del bar", () => {
     expect(early.accounts.lperez!.compromisedAt).toBeNull();
   });
 
+  test("la pista de Lucía cuenta se arregle como se arregle: a tiempo o después de que entren", () => {
+    const early = state(["TICK", undefined, LUCIA], ["FORCE_PASSWORD_RESET", "lperez"], ["ENABLE_MFA", "lperez"], ["CLOSE_TICKET", "lucia-portal"]);
+    expect(early.signalsFound).toContain("sig-lucia");
+    const late = state(["TICK", undefined, LEAK], ["BLOCK_ACCOUNT", "lperez"], ["SECURE_ACCOUNT", "lperez"], ["CLOSE_TICKET", "lucia-portal"]);
+    expect(late.signalsFound).toContain("sig-lucia");
+  });
+
   test("avisar de una red buena resta", () => {
     expect(state(["REPORT_NETWORK", "manoli"]).scoreLog.at(-1)).toMatchObject({ delta: -50 });
   });

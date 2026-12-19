@@ -214,7 +214,7 @@
   "signals": [
     { "id": "sig-emisor", "text": "La _Free no la emitía el router del bar, sino un aparato llamado «DS-Hotspot»", "foundBy": { "action": "INSPECT_NETWORK", "target": "free" } },
     { "id": "sig-free", "text": "Una red abierta, con más señal que la del bar y que pide la cuenta del trabajo: la red falsa", "foundBy": { "action": "REPORT_NETWORK", "target": "free" } },
-    { "id": "sig-lucia", "text": "Lucía había dado su contraseña en la página de la red falsa", "foundBy": { "action": "FORCE_PASSWORD_RESET", "target": "lperez" } }
+    { "id": "sig-lucia", "text": "Lucía había dado su contraseña en la página de la red falsa: había que cambiarla y activarle los dos pasos", "foundBy": { "action": "CLOSE_TICKET", "target": "lucia-portal" } }
   ],
   "hints": [
     { "text": "Abre Wi‑Fi y VPN y mira los «Detalles» de cada red: quién la emite y si pide clave. La wifi de un bar nunca te pide la contraseña del trabajo." },
