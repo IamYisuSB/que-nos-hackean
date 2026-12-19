@@ -5,7 +5,7 @@ import { useGame } from "./store.ts";
 
 /**
  * Los sustos que puede traer un caso. El caso solo dice cuál: nunca trae la dirección de un vídeo.
- * El vídeo se recortó a un minuto y se suavizaron sus destellos al recodificarlo (ver docs/TOMO2.md).
+ * El vídeo se recortó a 31 segundos (justo cuando acaba el gato del tocadiscos) y se suavizaron sus destellos al recodificarlo (ver docs/TOMO2.md).
  */
 export const SCARE_MEDIA: Record<ScareId, { video: string; file: string; player: string; description: string; credit: string; closeSound: string }> = {
   oiia: {

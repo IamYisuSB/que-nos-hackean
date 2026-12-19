@@ -167,7 +167,7 @@ export function ScareWarning() {
           <div className="text-sm">
             <p className="font-bold">Aviso de fotosensibilidad</p>
             <p className="mt-1">
-              Durante un minuto se reproduce un vídeo con <strong>luces que cambian rápido y colores muy vivos</strong>. Hemos suavizado los destellos, pero aun así puede
+              Durante medio minuto se reproduce un vídeo con <strong>luces que cambian rápido y colores muy vivos</strong>. Hemos suavizado los destellos, pero aun así puede
               afectar a personas con epilepsia fotosensible. Si es tu caso, elige <strong>«Jugar sin vídeo»</strong>.
             </p>
           </div>

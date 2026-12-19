@@ -536,7 +536,7 @@ Es una imagen hecha con IA de un bar inventado, El Rincón de Manoli. Como las d
 
 **1. ¿El vídeo que no se deja cerrar no rompe la regla de no bloquear al jugador?**
 
-No bloquea el navegador: es una ventana del PC del juego (un reproductor falso) que no se cierra ni se pausa durante un minuto, como hace el *scareware* de verdad, y luego se cierra sola. No fuerza pantalla completa, dice «Simulación», enseña cuánto falta y la pestaña se puede cerrar siempre. Cada vez que se entra en el nivel sale un aviso de fotosensibilidad y de sonido fuerte, con tres opciones: jugar entero, sin sonido o sin vídeo. Además, el vídeo se recodificó para suavizar los destellos (los cambios bruscos de brillo bajaron de 252 a 37 en el minuto que se usa), el sonido va al 40 % y, con «reducir movimiento», el vídeo no se ve.
+No bloquea el navegador: es una ventana del PC del juego (un reproductor falso) que no se cierra ni se pausa durante 31 segundos, como hace el *scareware* de verdad, y luego se cierra sola. No fuerza pantalla completa, dice «Simulación», enseña cuánto falta y la pestaña se puede cerrar siempre. Cada vez que se entra en el nivel sale un aviso de fotosensibilidad y de sonido fuerte, con tres opciones: jugar entero, sin sonido o sin vídeo. Además, el vídeo se recodificó para suavizar los destellos (en los 31 segundos que se usan, los cambios bruscos de brillo bajaron de 74 a 11), el sonido va al 40 % y, con «reducir movimiento», el vídeo no se ve.
 
 **2. ¿Qué enseña la cuenta atrás si al llegar a cero no pasa nada?**
 

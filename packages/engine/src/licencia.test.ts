@@ -16,8 +16,8 @@ const run = (...steps: Step[]): GameAction[] => {
 const play = (...steps: Step[]) => replay(caseData, run(...steps));
 const state = (...steps: Step[]) => play(...steps).state;
 
-const ALARM = 85_000;
-const PACO_ASKS = 92_000;
+const ALARM = 56_000;
+const PACO_ASKS = 63_000;
 const valid = ["ev-host", "ev-recipe", "ev-dsanz"];
 const stopPaco: Step[] = [["TICK", undefined, PACO_ASKS], ["CHAT_REPLY", "paco-premium-ok"], ["REJECT_PAYMENT", "tg-licencia"]];
 const mark = (...ids: string[]): Step[] => ids.map((id) => ["MARK_EVIDENCE", id]);
