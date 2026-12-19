@@ -605,3 +605,17 @@ Porque es lo que pasa de verdad: cambiar la contraseña no cierra la sesión que
 **3. ¿Por qué los tickets se cierran con condiciones y no con un botón que siempre funciona?**
 
 Para que el jugador tenga que arreglar el problema y no solo decir que lo ha arreglado, como en un soporte de verdad. Cada ticket lleva en el caso las condiciones que tienen que cumplirse (por ejemplo, dirección bloqueada y contraseña de Marta cambiada). Si no se cumplen, quien lo abrió contesta con lo que le sigue pasando, que hace de pista sin decir la solución. Los tickets que piden una decisión, como el de Diego, se contestan eligiendo respuesta, y el esquema no deja mezclar las dos formas en el mismo ticket.
+
+### Nivel 13: la reforma de Vigía
+
+**1. ¿Por qué Vigía pasó de una sola lista de eventos a tres pestañas?**
+
+Porque al probarlo, hasta el autor se perdía. Las pestañas siguen el orden del trabajo de verdad: primero ver quién intenta entrar y cortarlo en el cortafuegos («Direcciones»), luego devolver el acceso a la gente («Cuentas bloqueadas») y, si hace falta investigar más, el «Registro» completo. La dificultad está en decidir qué IP bloquear, no en encontrar los botones.
+
+**2. ¿Por qué no se puede quitar el bloqueo de una cuenta mientras la IP sigue atacando?**
+
+Porque en la realidad la cuenta se volvería a bloquear con el siguiente intento fallido, y Marta seguiría igual. El motor calcula cuándo acaba el bloqueo a partir del último intento del ataque contra esa cuenta: mientras la dirección siga abierta, la cuenta atrás vuelve a empezar. Si el jugador lo intenta, el juego lo rechaza y le explica por qué, así aprende el orden: primero cortar el ataque y después desbloquear.
+
+**3. ¿Dónde se guarda la cuenta atrás de cada cuenta bloqueada?**
+
+En ningún sitio: se calcula. El estado solo guarda cuándo se bloqueó la IP y cuándo se desbloqueó cada cuenta. La función `accountLock` deduce el resto a partir de los datos del caso (`lockouts` y `spray`) y del tiempo de la partida. Así el servidor, al repetir las acciones para comprobar la puntuación, llega exactamente al mismo resultado.

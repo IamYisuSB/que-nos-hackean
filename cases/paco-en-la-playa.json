@@ -43,10 +43,10 @@
       "openedAt": "Hoy 08:26",
       "doneWhen": [
         { "type": "addressBlocked", "address": "atk", "value": true },
-        { "type": "passwordReset", "account": "mruiz", "value": true }
+        { "type": "accountLocked", "account": "mruiz", "value": false }
       ],
-      "pending": "Marta: «Sigo igual. Y si me la desbloqueas sin más, ¿no se me volverá a bloquear? ¿Quién está probando con mi cuenta?»",
-      "thanks": "¡Ya entro! Y con contraseña nueva, que «Marta1985» ya me daba hasta vergüenza. 😅"
+      "pending": "Marta: «Sigo sin poder entrar. Y si me la desbloqueas sin más, ¿no se me volverá a bloquear? ¿Quién está probando con mi cuenta?»",
+      "thanks": "¡Ya entro! 🙌 ¿Así que alguien de fuera estaba probando con mi cuenta? Pues cámbiame la contraseña también, que «Marta1985» ya me daba hasta vergüenza. 😅"
     },
     {
       "id": "revision-paco",
@@ -125,6 +125,8 @@
       { "id": "e-lucia-casa", "atMs": -3000000, "kind": "login-ok", "account": "lperez", "address": "casa-lucia", "detail": "Inicio de sesión" },
       { "id": "e-diego-oficina", "atMs": -1920000, "kind": "login-ok", "account": "dsanz", "address": "oficina", "detail": "Inicio de sesión (verificado con el móvil)" },
       { "id": "e-lucia-robo", "atMs": -533000, "kind": "login-ok", "account": "lperez", "address": "atk", "detail": "Inicio de sesión correcto desde una dirección nueva", "suspicious": true },
+      { "id": "e-javi-bloqueo", "atMs": -720000, "kind": "lockout", "account": "jlopez", "address": "atk", "detail": "Cuenta bloqueada: 5 intentos fallidos seguidos", "suspicious": true },
+      { "id": "e-recepcion-bloqueo", "atMs": -480000, "kind": "lockout", "account": "recepcion", "address": "atk", "detail": "Cuenta bloqueada: 5 intentos fallidos seguidos", "suspicious": true },
       { "id": "e-marta-oficina", "atMs": -330000, "kind": "login-fail", "account": "mruiz", "address": "oficina", "detail": "Contraseña incorrecta" },
       { "id": "e-marta-bloqueo", "atMs": -300000, "kind": "lockout", "account": "mruiz", "address": "atk", "detail": "Cuenta bloqueada: 5 intentos fallidos seguidos", "suspicious": true },
       { "id": "e-marta-movil", "atMs": -240000, "kind": "login-fail", "account": "mruiz", "address": "movil-marta", "detail": "Cuenta bloqueada temporalmente" },
@@ -137,6 +139,11 @@
       "everyMs": 7000,
       "detail": "Contraseña incorrecta"
     },
+    "lockouts": [
+      { "account": "jlopez", "atMs": -720000, "lockMs": 1800000 },
+      { "account": "recepcion", "atMs": -480000, "lockMs": 1800000 },
+      { "account": "mruiz", "atMs": -300000, "lockMs": 1800000 }
+    ],
     "breaches": [
       { "account": "pgomez", "afterMs": 180000, "cost": -200, "loseAfterMs": 150000 },
       { "account": "cocina", "afterMs": 210000, "cost": -100 }
@@ -218,6 +225,7 @@
   ],
   "objectives": [
     { "id": "obj-marta", "text": "Ticket #1040: Marta no puede entrar", "required": true, "doneWhen": [{ "type": "ticketClosed", "ticket": "marta-bloqueada", "value": true }] },
+    { "id": "obj-bloqueos", "text": "Devuelve el acceso a las cuentas que bloqueó el ataque", "required": true, "doneWhen": [{ "type": "lockedAccountsLeft", "value": false }] },
     { "id": "obj-revision", "text": "Ticket #1041: la revisión de contraseñas de Paco", "required": true, "doneWhen": [{ "type": "ticketClosed", "ticket": "revision-paco", "value": true }] },
     {
       "id": "obj-lucia",
@@ -243,7 +251,7 @@
     { "id": "sig-diego", "text": "dsanz se dio a sí mismo permisos de administrador un domingo a las 03:12", "foundBy": { "action": "FLAG_EVENT", "target": "e-diego-admin" } }
   ],
   "hints": [
-    { "text": "Abre Vigía y mira «Por dirección»: si una sola dirección falla en muchas cuentas a la vez, no es nadie de la oficina." },
+    { "text": "En Vigía, pestaña «Direcciones»: si una sola IP falla en muchas cuentas a la vez, no es nadie de la oficina. Bloquéala, y después quita el bloqueo a las cuentas en «Cuentas bloqueadas»." },
     {
       "text": "Si alguien ya ha entrado con una cuenta, cambiarle la contraseña no le echa. En Cuentas: primero «Bloquear» y luego «Proteger y devolver».",
       "when": [{ "type": "ticketArrived", "ticket": "lucia-sesion", "value": true }]
@@ -256,7 +264,7 @@
     { "text": "El aviso del incidente se manda desde Seguridad." }
   ],
   "debrief": [
-    "Esto era un ataque de «rociado de contraseñas» (password spraying): en vez de probar mil contraseñas en una cuenta, que la bloquearía, se prueba una contraseña típica en todas. Se nota porque una sola dirección falla en muchas cuentas a la vez.",
+    "Esto era un ataque de «rociado de contraseñas» (password spraying): en vez de probar mil contraseñas en una cuenta, se prueba una contraseña típica en todas. Se nota porque una sola dirección falla en muchas cuentas a la vez. Las cuentas que acaban bloqueadas no se desbloquean hasta cortar el ataque: si no, cada intento las vuelve a bloquear.",
     "Cambiar la contraseña no echa a quien ya tiene la sesión abierta: primero se bloquea la cuenta y luego se protege.",
     "Contraseñas largas y que no se repitan, y la verificación en dos pasos: aunque adivinen la contraseña, sin el móvil no entran. Las cuentas compartidas, como la de la cocina, son las primeras en caer.",
     "Mínimo privilegio: cada persona y cada programa, con los permisos justos para su trabajo. Un programa que pide acceso a todo es una puerta abierta.",

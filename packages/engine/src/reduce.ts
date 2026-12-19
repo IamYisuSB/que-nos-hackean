@@ -6,7 +6,7 @@
  */
 import { type CaseData, type Condition, type Effect, type GameAction, type PhotoId, type StickerId, scriptLinks } from "@hle/shared";
 import { isAccountStolen, isIntruderInside } from "./access.ts";
-import { accountsWithoutMfa, hasMfa, hasWeakPassword, isAddressBlocked, weakAccounts } from "./siem.ts";
+import { accountLock, accountsWithoutMfa, hasMfa, hasWeakPassword, isAddressBlocked, lockedAccounts, weakAccounts } from "./siem.ts";
 import { joinIssues, safetyIssues } from "./safety.ts";
 import { pendingReplies } from "./calls.ts";
 import { ipStatus, isPlayerOnline } from "./network.ts";
@@ -619,6 +619,21 @@ function applyAction(ctx: Ctx, action: GameAction) {
       return;
     }
 
+    case "UNLOCK_ACCOUNT": {
+      const siem = need(c.siem, "El visor");
+      need(
+        siem.lockouts?.find((l) => l.account === target),
+        "El bloqueo",
+      );
+      const lock = accountLock(c, s, target!) ?? reject("Esa cuenta no está bloqueada.");
+      if (lock.renewing) {
+        const ip = siem.addresses.find((a) => a.id === siem.spray!.address)!.ip;
+        reject(`${ip} sigue probando contraseñas con esta cuenta: se volvería a bloquear en segundos. Bloquea antes esa IP en el cortafuegos.`);
+      }
+      s.accountsUnlocked = { ...s.accountsUnlocked, [target!]: ctx.at };
+      return;
+    }
+
     case "FLAG_EVENT": {
       const siem = need(c.siem, "El visor");
       const event = need(
@@ -803,6 +818,10 @@ function conditionsHold(ctx: Ctx, conditions: Condition[]): boolean {
         return accountsWithoutMfa(ctx.c, s).length > 0 === cond.value;
       case "eventFlagged":
         return s.eventsFlagged.includes(cond.event) === cond.value;
+      case "accountLocked":
+        return (accountLock(ctx.c, s, cond.account) !== undefined) === cond.value;
+      case "lockedAccountsLeft":
+        return lockedAccounts(ctx.c, s).length > 0 === cond.value;
     }
   });
 }

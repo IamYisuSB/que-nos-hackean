@@ -5,6 +5,7 @@
 import type { CaseData } from "@hle/shared";
 import { isAccountOk, isAccountStolen } from "./access.ts";
 import { ipStatus } from "./network.ts";
+import { lockedAccounts } from "./siem.ts";
 import { type GameState, SAFE_STATUSES } from "./state.ts";
 
 export function safetyIssues(c: CaseData, s: GameState): string[] {
@@ -29,6 +30,10 @@ export function safetyIssues(c: CaseData, s: GameState): string[] {
     const blocked = s.addressesBlocked?.[address.id] !== undefined;
     if (address.malicious && !blocked) issues.push(`la dirección ${address.ip} sigue atacando`);
     if (!address.malicious && blocked) issues.push(`${address.owner} (${address.ip}) sigue bloqueada en el cortafuegos`);
+  }
+  for (const lock of lockedAccounts(c, s)) {
+    const name = c.access?.accounts.find((a) => a.id === lock.account)?.name ?? lock.account;
+    issues.push(`la cuenta de ${name} sigue bloqueada por los intentos fallidos`);
   }
   return issues;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { type ActionType, type CaseData, caseSchema, type GameAction, volumeOf } from "@hle/shared";
 import rawCase from "../../../cases/paco-en-la-playa.json" with { type: "json" };
-import { replay, safetyIssues, siemEvents, verifyRun } from "./index.ts";
+import { accountLock, lockedAccounts, replay, safetyIssues, siemEvents, verifyRun } from "./index.ts";
 
 const caseData: CaseData = caseSchema.parse(rawCase);
 type Step = [ActionType, (string | undefined)?, number?];
@@ -39,6 +39,9 @@ describe("caso 13: Paco en la playa", () => {
   test("ruta correcta: bloquear la dirección, endurecer cuentas, recuperar la de Lucía, decir que no a Diego y avisar", () => {
     const actions = run(
       ["BLOCK_ADDRESS", "atk"],
+      ["UNLOCK_ACCOUNT", "mruiz"],
+      ["UNLOCK_ACCOUNT", "jlopez"],
+      ["UNLOCK_ACCOUNT", "recepcion"],
       ...harden,
       ["CLOSE_TICKET", "marta-bloqueada"],
       ["TICK", undefined, LUCIA],
@@ -78,6 +81,27 @@ describe("caso 13: Paco en la playa", () => {
     const after = siemEvents(caseData, blocked).filter((e) => e.key.startsWith("spray-"));
     expect(after.every((e) => e.atMs < 10_000)).toBe(true);
     expect(siemEvents(caseData, blocked).some((e) => e.key === "block-spray")).toBe(true);
+  });
+
+  test("el ataque bloquea cuentas y renueva el bloqueo con cada intento: no se quitan hasta cortarlo", () => {
+    const start = state(["TICK"]);
+    expect(lockedAccounts(caseData, start).map((l) => l.account).sort()).toEqual(["jlopez", "mruiz", "recepcion"]);
+    const lock = accountLock(caseData, start, "mruiz")!;
+    expect(lock.renewing).toBe(true);
+    // Cada intento del ataque alarga el bloqueo: más tarde, acaba más tarde.
+    expect(accountLock(caseData, state(["TICK", undefined, 60_000]), "mruiz")!.until).toBeGreaterThan(lock.until);
+    const { state: early, effects } = play(["UNLOCK_ACCOUNT", "mruiz"]);
+    expect(effects.some((e) => e.type === "REJECTED" && e.reason.includes("203.0.113.66"))).toBe(true);
+    expect(accountLock(caseData, early, "mruiz")).toBeDefined();
+    const fixed = state(["BLOCK_ADDRESS", "atk"], ["UNLOCK_ACCOUNT", "mruiz"]);
+    expect(accountLock(caseData, fixed, "mruiz")).toBeUndefined();
+    expect(safetyIssues(caseData, fixed).some((i) => i.includes("Marta Ruiz"))).toBe(false);
+    expect(safetyIssues(caseData, fixed).some((i) => i.includes("Javi López"))).toBe(true);
+  });
+
+  test("las cuentas que nadie ataca no se pueden desbloquear", () => {
+    const { effects } = play(["UNLOCK_ACCOUNT", "dsanz"]);
+    expect(effects.some((e) => e.type === "REJECTED")).toBe(true);
   });
 
   test("al bloquear la dirección, la Croqueta de Boletus se cuela en el grupo", () => {

@@ -1,14 +1,15 @@
-import { clockLabel, type GameState, isAddressBlocked, type SiemEntry, siemEvents } from "@hle/engine";
+import { accountLock, clockLabel, type GameState, isAddressBlocked, lockedAccounts, type SiemEntry, siemEvents } from "@hle/engine";
 import type { CaseData, CaseSiemAddress, SiemEventKind } from "@hle/shared";
 import { useId, useState } from "react";
 import { useGame } from "../game/store.ts";
 
 /**
- * Vigía (tomo 3): el centro de seguridad de la oficina. Junta los eventos de todos los equipos, deja filtrarlos,
- * agrupa los intentos por dirección y maneja el cortafuegos. No dice qué es un ataque: lo deduce el jugador.
+ * Vigía (tomo 3): el centro de seguridad de la oficina. Tres pestañas, en el orden en que se usan:
+ * «Direcciones» (quién intenta entrar, y el cortafuegos), «Cuentas bloqueadas» (con su cuenta atrás) y «Registro».
+ * No dice qué es un ataque: lo deduce el jugador con las cifras.
  */
 
-type Tab = "events" | "firewall";
+type Tab = "addresses" | "locks" | "log";
 type KindFilter = "all" | "fail" | "ok" | "changes";
 
 const KIND: Record<SiemEventKind, { label: string; icon: string; className: string }> = {
@@ -34,7 +35,7 @@ const MINUTE = 60_000;
 export function SiemApp() {
   const caseData = useGame((g) => g.caseData);
   const state = useGame((g) => g.state);
-  const [tab, setTab] = useState<Tab>("events");
+  const [tab, setTab] = useState<Tab>("addresses");
   const [search, setSearch] = useState("");
   /** IP cuya ficha se está viendo. */
   const [addressId, setAddressId] = useState<string | null>(null);
@@ -42,6 +43,11 @@ export function SiemApp() {
   if (!caseData?.siem || !state) return <p className="p-4 text-sm text-os-muted">El visor no tiene datos.</p>;
   const events = siemEvents(caseData, state);
   const blocked = caseData.siem.addresses.filter((a) => isAddressBlocked(state, a.id));
+  const locks = lockedAccounts(caseData, state);
+  const go = (next: Tab) => {
+    setTab(next);
+    setAddressId(null);
+  };
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-[oklch(0.15_0.02_240)] text-os-text">
@@ -54,24 +60,29 @@ export function SiemApp() {
         </span>
       </header>
 
-      <Overview caseData={caseData} state={state} events={events} blocked={blocked.length} />
+      <Overview caseData={caseData} state={state} events={events} blocked={blocked.length} locked={locks.length} />
 
       <div role="tablist" aria-label="Secciones de Vigía" className="flex shrink-0 gap-1 border-b border-sky-300/15 px-2 pt-2">
-        <TabButton active={tab === "events"} onClick={() => { setTab("events"); setAddressId(null); }}>
-          Registro
+        <TabButton active={tab === "addresses"} onClick={() => go("addresses")}>
+          Direcciones
         </TabButton>
-        <TabButton active={tab === "firewall"} onClick={() => { setTab("firewall"); setAddressId(null); }}>
-          Cortafuegos{blocked.length > 0 && ` (${blocked.length})`}
+        <TabButton active={tab === "locks"} onClick={() => go("locks")}>
+          Cuentas bloqueadas{locks.length > 0 && <span className="ml-1.5 rounded-full bg-os-danger px-1.5 text-[11px] text-white">{locks.length}</span>}
+        </TabButton>
+        <TabButton active={tab === "log"} onClick={() => go("log")}>
+          Registro
         </TabButton>
       </div>
 
       <div className="min-h-0 flex-1 overflow-hidden">
         {addressId ? (
           <AddressDetail caseData={caseData} state={state} events={events} addressId={addressId} onBack={() => setAddressId(null)} />
-        ) : tab === "events" ? (
-          <Events caseData={caseData} state={state} events={events} search={search} setSearch={setSearch} onOpenAddress={setAddressId} />
+        ) : tab === "addresses" ? (
+          <Addresses caseData={caseData} state={state} events={events} onOpenAddress={setAddressId} />
+        ) : tab === "locks" ? (
+          <Locks caseData={caseData} state={state} />
         ) : (
-          <Firewall caseData={caseData} state={state} onOpenAddress={setAddressId} />
+          <Events caseData={caseData} state={state} events={events} search={search} setSearch={setSearch} onOpenAddress={setAddressId} />
         )}
       </div>
     </div>
@@ -93,11 +104,10 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
 }
 
 /** Indicadores y gráfica de fallos por minuto (los últimos 20). */
-function Overview({ caseData, state, events, blocked }: { caseData: CaseData; state: GameState; events: SiemEntry[]; blocked: number }) {
+function Overview({ caseData, state, events, blocked, locked }: { caseData: CaseData; state: GameState; events: SiemEntry[]; blocked: number; locked: number }) {
   const now = state.elapsedMs;
   const fails = events.filter((e) => e.kind === "login-fail" || e.kind === "lockout");
   const recent = fails.filter((e) => e.atMs > now - 15 * MINUTE);
-  const accounts = new Set(recent.map((e) => e.account).filter(Boolean)).size;
   const buckets = Array.from({ length: 20 }, (_, i) => {
     const from = now - (20 - i) * MINUTE;
     return fails.filter((e) => e.atMs > from && e.atMs <= from + MINUTE).length;
@@ -109,8 +119,8 @@ function Overview({ caseData, state, events, blocked }: { caseData: CaseData; st
     <div className="grid shrink-0 gap-2 border-b border-sky-300/15 p-2.5 sm:grid-cols-[auto_1fr]">
       <dl className="grid grid-cols-3 gap-2 sm:w-72">
         <Tile label="Fallos (15 min)" value={recent.length} alert={recent.length > 20} />
-        <Tile label="Cuentas probadas" value={accounts} alert={accounts > 4} />
-        <Tile label="Bloqueadas" value={blocked} />
+        <Tile label="Cuentas bloqueadas" value={locked} alert={locked > 0} />
+        <Tile label="IP bloqueadas" value={blocked} />
       </dl>
       <figure className="flex min-w-0 flex-col rounded-lg bg-black/25 px-2.5 pt-1.5 pb-1">
         <figcaption className="text-[11px] text-os-muted">Fallos de acceso por minuto · últimos 20 min</figcaption>
@@ -179,7 +189,7 @@ function Events({ caseData, state, events, search, setSearch, onOpenAddress }: {
           className="min-w-0 basis-full rounded-lg border border-sky-300/20 bg-black/30 px-2.5 py-1 font-mono text-base sm:flex-1 sm:basis-auto sm:text-xs"
         />
       </div>
-      <p className="shrink-0 px-2.5 pb-1.5 text-[11px] text-os-muted">Pulsa una IP para ver todo lo que ha hecho y bloquearla.</p>
+      <p className="shrink-0 px-2.5 pb-1.5 text-[11px] text-os-muted">Todo lo que ha pasado, del más reciente al más antiguo. Pulsa una IP para ver su ficha.</p>
       <EventTable caseData={caseData} state={state} events={shown} onOpenAddress={onOpenAddress} />
     </div>
   );
@@ -276,7 +286,7 @@ function AddressDetail({ caseData, state, events, addressId, onBack }: { caseDat
     <div className="flex h-full min-h-0 flex-col">
       <div className="shrink-0 border-b border-sky-300/15 p-2.5">
         <button type="button" autoFocus onClick={onBack} className="mb-2 rounded px-1 text-xs font-semibold text-sky-300 hover:bg-sky-300/10">
-          ← Volver al registro
+          ← Volver
         </button>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h3 className="font-mono text-lg font-black">{address.ip}</h3>
@@ -292,7 +302,7 @@ function AddressDetail({ caseData, state, events, addressId, onBack }: { caseDat
           <Mini label="Cuentas" value={accounts} danger={accounts > 3 && fails > 10} />
           <Mini label="Desde" value={mine.at(-1)?.time.slice(0, 5) ?? "—"} />
         </dl>
-        <BlockButton caseData={caseData} state={state} address={address} />
+        <BlockButton state={state} address={address} />
       </div>
       <p className="shrink-0 px-2.5 pt-2 pb-1 text-[11px] font-semibold text-os-muted">Historial de esta IP ({mine.length})</p>
       <EventTable caseData={caseData} state={state} events={mine} hideAddress />
@@ -309,70 +319,155 @@ function Mini({ label, value, danger }: { label: string; value: number | string;
   );
 }
 
-function BlockButton({ caseData, state, address }: { caseData: CaseData; state: GameState; address: CaseSiemAddress }) {
+function BlockButton({ state, address, compact }: { state: GameState; address: CaseSiemAddress; compact?: boolean }) {
   const dispatch = useGame((g) => g.dispatch);
   const [confirming, setConfirming] = useState(false);
   const blocked = isAddressBlocked(state, address.id);
   const playing = state.status === "playing";
+  const wrap = (node: React.ReactNode) => (compact ? node : <div className="mt-2 text-right">{node}</div>);
   if (blocked) {
-    return (
-      <div className="mt-2 text-right">
-        <button type="button" disabled={!playing} onClick={() => dispatch("UNBLOCK_ADDRESS", address.id)} className="rounded-lg border border-white/15 px-2.5 py-1 text-xs hover:bg-white/10 disabled:opacity-50">
-          Desbloquear
-        </button>
-      </div>
+    return wrap(
+      <button type="button" disabled={!playing} onClick={() => dispatch("UNBLOCK_ADDRESS", address.id)} className="rounded-lg border border-white/15 px-2.5 py-1 text-xs hover:bg-white/10 disabled:opacity-50">
+        Desbloquear
+      </button>,
     );
   }
-  return confirming ? (
-    <div className="mt-2 flex flex-wrap items-center justify-end gap-2 border-t border-white/10 pt-2 text-xs">
-      <p className="flex-1">¿Bloquear {address.ip}? Nadie podrá entrar desde ahí ({caseData.siem!.name}).</p>
-      <button type="button" onClick={() => setConfirming(false)} className="rounded-lg border border-white/15 px-2.5 py-1 hover:bg-white/10">
-        Cancelar
-      </button>
-      <button
-        type="button"
-        autoFocus
-        onClick={() => {
-          setConfirming(false);
-          dispatch("BLOCK_ADDRESS", address.id);
-        }}
-        className="rounded-lg bg-os-danger px-2.5 py-1 font-semibold text-white hover:brightness-110"
-      >
-        Sí, bloquear
-      </button>
-    </div>
-  ) : (
-    <div className="mt-2 text-right">
-      <button type="button" disabled={!playing} onClick={() => setConfirming(true)} className="rounded-lg bg-os-danger/90 px-3 py-1.5 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-50">
-        ⛔ Bloquear esta IP en el cortafuegos
-      </button>
+  if (confirming) {
+    return (
+      <span className={`flex flex-wrap items-center justify-end gap-2 text-xs ${compact ? "" : "mt-2 border-t border-white/10 pt-2"}`}>
+        <span className={compact ? "" : "flex-1"}>¿Bloquear {address.ip}? Nadie podrá entrar desde ahí.</span>
+        <button type="button" onClick={() => setConfirming(false)} className="rounded-lg border border-white/15 px-2.5 py-1 hover:bg-white/10">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          autoFocus
+          onClick={() => {
+            setConfirming(false);
+            dispatch("BLOCK_ADDRESS", address.id);
+          }}
+          className="rounded-lg bg-os-danger px-2.5 py-1 font-semibold text-white hover:brightness-110"
+        >
+          Sí, bloquear
+        </button>
+      </span>
+    );
+  }
+  return wrap(
+    <button type="button" disabled={!playing} onClick={() => setConfirming(true)} aria-label={`Bloquear ${address.ip} en el cortafuegos`} className={`rounded-lg px-2.5 py-1 text-xs font-semibold disabled:opacity-50 ${compact ? "border border-os-danger/60 text-os-danger hover:bg-os-danger/15" : "bg-os-danger/90 text-white hover:brightness-110"}`}>
+      ⛔ {compact ? "Bloquear" : "Bloquear esta IP en el cortafuegos"}
+    </button>,
+  );
+}
+
+/** Cifras de una IP en los últimos 15 minutos: fallos y cuentas distintas con las que ha fallado. */
+function recentStats(events: SiemEntry[], address: string, now: number) {
+  const fails = events.filter((e) => e.address === address && (e.kind === "login-fail" || e.kind === "lockout") && e.atMs > now - 15 * MINUTE);
+  return { fails: fails.length, accounts: new Set(fails.map((e) => e.account).filter(Boolean)).size };
+}
+
+/** Paso 1: quién intenta entrar. Cada IP con sus cifras, su ficha y el botón del cortafuegos. */
+function Addresses({ caseData, state, events, onOpenAddress }: { caseData: CaseData; state: GameState; events: SiemEntry[]; onOpenAddress: (id: string) => void }) {
+  const now = state.elapsedMs;
+  const seen = new Set(events.map((e) => e.address));
+  const rows = caseData
+    .siem!.addresses.filter((a) => seen.has(a.id) || isAddressBlocked(state, a.id))
+    .map((a) => ({ address: a, blocked: isAddressBlocked(state, a.id), ...recentStats(events, a.id, now) }))
+    // Las que siguen entrando arriba, de más a menos fallos; las bloqueadas al final.
+    .sort((x, y) => Number(x.blocked) - Number(y.blocked) || y.fails - x.fails);
+  return (
+    <div className="h-full overflow-y-auto p-2.5 text-sm">
+      <p className="mb-2 text-xs text-os-muted">Direcciones que se han conectado. Si una falla con muchas cuentas a la vez, está probando contraseñas: bloquéala en el cortafuegos. Antes, mira de quién es.</p>
+      <ul className="space-y-1.5">
+        {rows.map(({ address: a, blocked, fails, accounts }) => {
+          const danger = !blocked && fails > 10 && accounts > 3;
+          return (
+            <li key={a.id} className={`rounded-lg px-3 py-2 ${blocked ? "bg-black/15 opacity-80" : danger ? "bg-os-danger/10 ring-1 ring-os-danger/40" : "bg-black/25"}`}>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="font-mono font-bold">{a.ip}</span>
+                {blocked && <span className="rounded-full bg-os-danger/20 px-2 py-0.5 text-[11px] font-semibold text-os-danger">⛔ Bloqueada desde las {clockLabel(caseData, state.addressesBlocked[a.id]!).slice(0, 5)}</span>}
+                <span className="basis-full text-xs text-os-muted sm:basis-auto">
+                  {a.owner} · {a.place}
+                </span>
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                <span className={danger ? "font-semibold text-os-danger" : "text-os-muted"}>
+                  {danger && <span aria-hidden="true">⚠ </span>}
+                  {fails} {fails === 1 ? "fallo" : "fallos"} en 15 min · {accounts} {accounts === 1 ? "cuenta" : "cuentas"}
+                </span>
+                <span className="ml-auto flex items-center gap-2">
+                  <button type="button" onClick={() => onOpenAddress(a.id)} aria-label={`Ver el historial de ${a.ip}`} className="rounded-lg border border-sky-300/30 px-2.5 py-1 text-sky-300 hover:bg-sky-300/10">
+                    Historial
+                  </button>
+                  <BlockButton state={state} address={a} compact />
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
 
-function Firewall({ caseData, state, onOpenAddress }: { caseData: CaseData; state: GameState; onOpenAddress: (id: string) => void }) {
+const countdown = (ms: number) => {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+};
+
+/** Paso 2: las cuentas que se han bloqueado solas por los fallos, con su cuenta atrás y el botón para devolverles el acceso. */
+function Locks({ caseData, state }: { caseData: CaseData; state: GameState }) {
   const dispatch = useGame((g) => g.dispatch);
-  const blocked = caseData.siem!.addresses.filter((a) => isAddressBlocked(state, a.id));
+  const now = state.elapsedMs;
+  const playing = state.status === "playing";
+  const defs = (caseData.siem!.lockouts ?? []).filter((l) => l.atMs <= now);
+  const account = (id: string) => caseData.access?.accounts.find((a) => a.id === id);
   return (
     <div className="h-full overflow-y-auto p-2.5 text-sm">
-      <p className="mb-2 text-xs text-os-muted">IP que no pueden entrar. Para bloquear una, púlsala en el registro; si te equivocas, desbloquéala aquí.</p>
-      {blocked.length === 0 ? (
-        <p className="rounded-lg bg-black/20 p-3 text-os-muted">No hay ninguna IP bloqueada.</p>
+      <p className="mb-2 text-xs text-os-muted">Una cuenta se bloquea sola tras 5 fallos seguidos y se desbloquea al acabar la cuenta atrás. Si alguien sigue fallando, cada intento la vuelve a empezar.</p>
+      {defs.length === 0 ? (
+        <p className="rounded-lg bg-black/20 p-3 text-os-muted">No hay ninguna cuenta bloqueada.</p>
       ) : (
         <ul className="space-y-1.5">
-          {blocked.map((a) => (
-            <li key={a.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-black/20 px-3 py-2">
-              <button type="button" onClick={() => onOpenAddress(a.id)} className="font-mono font-bold text-sky-300 underline decoration-dotted underline-offset-4">
-                {a.ip}
-              </button>
-              <span className="text-xs text-os-muted">
-                {a.owner} · desde las {clockLabel(caseData, state.addressesBlocked[a.id]!).slice(0, 5)}
-              </span>
-              <button type="button" disabled={state.status !== "playing"} onClick={() => dispatch("UNBLOCK_ADDRESS", a.id)} className="ml-auto rounded-lg border border-white/15 px-2.5 py-1 text-xs hover:bg-white/10 disabled:opacity-50">
-                Desbloquear
-              </button>
-            </li>
-          ))}
+          {defs.map((def) => {
+            const lock = accountLock(caseData, state, def.account);
+            const who = account(def.account);
+            const unlockedAt = state.accountsUnlocked?.[def.account];
+            return (
+              <li key={def.account} className={`rounded-lg px-3 py-2 ${lock ? "bg-os-danger/10 ring-1 ring-os-danger/40" : "bg-black/20"}`}>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="font-semibold">{who?.name ?? def.account}</span>
+                  <span className="font-mono text-xs text-os-muted">{def.account}</span>
+                  {who && <span className="text-xs text-os-muted">· {who.role}</span>}
+                </div>
+                {lock ? (
+                  <>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                      <span className="font-semibold text-os-danger">
+                        ⛔ Bloqueada desde las {clockLabel(caseData, lock.since).slice(0, 5)}
+                      </span>
+                      <span className="text-os-muted">
+                        Se desbloquea sola en <span className="font-mono font-bold text-os-text tabular-nums">{countdown(lock.until - now)}</span>
+                      </span>
+                      <button
+                        type="button"
+                        disabled={!playing}
+                        onClick={() => dispatch("UNLOCK_ACCOUNT", def.account)}
+                        className="ml-auto rounded-lg bg-sky-300 px-2.5 py-1 font-semibold text-neutral-900 hover:brightness-110 disabled:opacity-50"
+                      >
+                        Quitar el bloqueo
+                      </button>
+                    </div>
+                    {lock.renewing && <p className="mt-1.5 text-[11px] text-amber-300">⚠ Siguen llegando intentos fallidos: la cuenta atrás vuelve a empezar con cada uno.</p>}
+                  </>
+                ) : (
+                  <p className="mt-1.5 text-xs font-semibold text-os-accent">
+                    ✔ {unlockedAt !== undefined ? `Desbloqueada a las ${clockLabel(caseData, unlockedAt).slice(0, 5)}: ya puede entrar` : "El bloqueo ha caducado: ya puede entrar"}
+                  </p>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

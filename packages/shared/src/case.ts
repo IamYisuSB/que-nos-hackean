@@ -144,6 +144,8 @@ export const ACTION_TYPES = [
   "UNBLOCK_ADDRESS",
   /** Marcar un evento del visor como sospechoso. */
   "FLAG_EVENT",
+  /** Quitar el bloqueo por intentos fallidos a una cuenta del visor (`target`: la cuenta). */
+  "UNLOCK_ACCOUNT",
   /** Obligar a cambiar la contraseña de una cuenta y activarle la verificación en dos pasos. */
   "FORCE_PASSWORD_RESET",
   "ENABLE_MFA",
@@ -224,6 +226,10 @@ export const conditionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("mfaMissing"), value: z.boolean() }),
   /** Un evento del visor está marcado como sospechoso. */
   z.object({ type: z.literal("eventFlagged"), event: id, value: z.boolean() }),
+  /** La cuenta sigue bloqueada por intentos fallidos (ver `siem.lockouts`). */
+  z.object({ type: z.literal("accountLocked"), account: id, value: z.boolean() }),
+  /** Queda alguna cuenta bloqueada por intentos fallidos. */
+  z.object({ type: z.literal("lockedAccountsLeft"), value: z.boolean() }),
 ]);
 export type Condition = z.infer<typeof conditionSchema>;
 
@@ -638,6 +644,11 @@ export const caseSchema = z
          * con la contraseña débil y sin verificación en dos pasos.
          */
         breaches: z.array(z.object({ account: id, afterMs: z.number().int().min(1000).max(MAX_GAME_MS), cost: z.number().int().max(0), loseAfterMs: z.number().int().min(1000).max(MAX_GAME_MS).optional() })).optional(),
+        /**
+         * Cuentas bloqueadas por demasiados intentos fallidos desde `atMs`. Cada intento del ataque renueva el bloqueo
+         * (`lockMs` desde el último): solo se puede quitar cuando la dirección del ataque está bloqueada.
+         */
+        lockouts: z.array(z.object({ account: id, atMs: z.number().int().min(-WEEK_MS).max(0), lockMs: z.number().int().min(60_000).max(MAX_GAME_MS) })).optional(),
       })
       .optional(),
     /** Lo que cuenta el jefe al empezar, paso a paso. `highlight` señala una app del escritorio. */
@@ -894,6 +905,7 @@ export const caseSchema = z
       BLOCK_ADDRESS: "address",
       UNBLOCK_ADDRESS: "address",
       FLAG_EVENT: "event",
+      UNLOCK_ACCOUNT: "account",
       FORCE_PASSWORD_RESET: "account",
       ENABLE_MFA: "account",
     };
@@ -944,6 +956,10 @@ export const caseSchema = z
         c.siem.spray.accounts.forEach((a) => check("account", a, ["siem", "spray"]));
         if (!c.siem.addresses.find((a) => a.id === c.siem?.spray?.address)?.malicious) ctx.addIssue({ code: "custom", message: "El ataque tiene que venir de una dirección maliciosa", path: ["siem", "spray"] });
       }
+      c.siem.lockouts?.forEach((l, i) => {
+        check("account", l.account, ["siem", "lockouts", i]);
+        if (!c.siem?.spray?.accounts.includes(l.account)) ctx.addIssue({ code: "custom", message: "Solo el ataque bloquea cuentas: tiene que estar en spray.accounts", path: ["siem", "lockouts", i] });
+      });
       c.siem.breaches?.forEach((b, i) => {
         check("account", b.account, ["siem", "breaches", i]);
         if (!c.siem?.spray) ctx.addIssue({ code: "custom", message: "Una cuenta abierta por el ataque necesita spray", path: ["siem", "breaches", i] });

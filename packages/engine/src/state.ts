@@ -149,6 +149,8 @@ export interface GameState {
   eventsFlagged: string[];
   /** Cuentas que el ataque ha conseguido abrir, y cuándo. */
   breaches: { account: string; at: number }[];
+  /** Cuentas a las que se ha quitado el bloqueo por intentos, y cuándo. Opcional: las partidas guardadas antes no lo tienen. */
+  accountsUnlocked?: Record<string, number>;
 }
 
 /** Estado inicial de una partida a partir de los datos del caso. */
@@ -211,6 +213,7 @@ export function createInitialState(caseData: CaseData): GameState {
     mfaOn: (caseData.access?.accounts ?? []).filter((a) => a.mfa).map((a) => a.id),
     eventsFlagged: [],
     breaches: [],
+    accountsUnlocked: {},
   };
   for (const inf of caseData.initialState.infections ?? []) {
     const threat = state.threats[inf.threat];

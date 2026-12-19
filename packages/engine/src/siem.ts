@@ -89,3 +89,41 @@ export const weakAccounts = (c: CaseData, s: GameState) => (c.access?.accounts ?
 /** Cuentas que aún no tienen la verificación en dos pasos (solo en los casos que la usan). */
 export const accountsWithoutMfa = (c: CaseData, s: GameState) =>
   (c.access?.accounts ?? []).filter((a) => a.kind !== "fake" && a.mfa !== undefined && !hasMfa(s, a.id));
+
+export interface AccountLock {
+  account: string;
+  /** Desde cuándo está bloqueada. */
+  since: number;
+  /** Hasta cuándo, si nadie la desbloquea: cada intento del ataque lo alarga. */
+  until: number;
+  /** El ataque sigue probando con esta cuenta, así que el bloqueo se renueva. */
+  renewing: boolean;
+}
+
+/** Último intento del ataque contra la cuenta (hasta ahora o hasta que se bloqueó su dirección). */
+function lastSprayAttempt(c: CaseData, s: GameState, account: string): number | undefined {
+  const spray = c.siem?.spray;
+  const index = spray?.accounts.indexOf(account) ?? -1;
+  if (!spray || index < 0) return undefined;
+  const blockedAt = s.addressesBlocked?.[spray.address];
+  const limit = blockedAt === undefined ? s.elapsedMs : Math.min(s.elapsedMs, blockedAt - 1);
+  const first = spray.startMs + index * spray.everyMs;
+  if (limit < first) return undefined;
+  const round = spray.accounts.length * spray.everyMs;
+  return first + Math.floor((limit - first) / round) * round;
+}
+
+/** Bloqueo por intentos de una cuenta, o `undefined` si puede entrar (nunca lo tuvo, se lo quitaron o caducó). */
+export function accountLock(c: CaseData, s: GameState, account: string): AccountLock | undefined {
+  const def = c.siem?.lockouts?.find((l) => l.account === account);
+  if (!def || s.accountsUnlocked?.[account] !== undefined || def.atMs > s.elapsedMs) return undefined;
+  const last = Math.max(def.atMs, lastSprayAttempt(c, s, account) ?? def.atMs);
+  const until = last + def.lockMs;
+  if (until <= s.elapsedMs) return undefined;
+  const spray = c.siem!.spray!;
+  return { account, since: def.atMs, until, renewing: !isAddressBlocked(s, spray.address) };
+}
+
+/** Cuentas que siguen bloqueadas por intentos fallidos. */
+export const lockedAccounts = (c: CaseData, s: GameState): AccountLock[] =>
+  (c.siem?.lockouts ?? []).map((l) => accountLock(c, s, l.account)).filter((l): l is AccountLock => l !== undefined);
