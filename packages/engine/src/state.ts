@@ -183,7 +183,7 @@ export function createInitialState(caseData: CaseData): GameState {
     sms: Object.fromEntries((caseData.sms ?? []).map((m) => [m.id, { read: false, reported: false, deleted: false }])),
     linksReported: [],
     linksAvChecked: [],
-    smsArrived: (caseData.sms ?? []).filter((m) => m.afterMs === undefined).map((m) => m.id),
+    smsArrived: (caseData.sms ?? []).filter((m) => m.afterMs === undefined && m.when === undefined).map((m) => m.id),
     prompts: {},
     avScans: 0,
     avLog: [],

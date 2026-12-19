@@ -574,6 +574,8 @@ export const caseSchema = z
           from: shortText,
           receivedAt: shortText,
           afterMs: z.number().int().min(0).max(MAX_GAME_MS).optional(),
+          /** Llega cuando se cumplen estas condiciones (y ha pasado `afterMs`, si lo trae). Nivel 17: el segundo intento tras bloquear un número. */
+          when: z.array(conditionSchema).optional(),
           body: text,
           /** `page`: lo que se ve al abrirlo (simulado). `blocked`: el antivirus del caso no deja abrirlo. */
           link: linkSchema.optional(),

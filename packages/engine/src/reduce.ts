@@ -122,7 +122,8 @@ function advanceWorm(ctx: Ctx) {
 /** Llegan los SMS que tocan, con su aviso. */
 function advanceSms(ctx: Ctx) {
   for (const m of ctx.c.sms ?? []) {
-    if (m.afterMs === undefined || m.afterMs > ctx.at || ctx.s.smsArrived.includes(m.id)) continue;
+    if (m.afterMs === undefined && m.when === undefined) continue;
+    if ((m.afterMs ?? 0) > ctx.at || ctx.s.smsArrived.includes(m.id) || !conditionsHold(ctx, m.when ?? [])) continue;
     ctx.s.smsArrived.push(m.id);
     ctx.effects.push({ type: "NOTIFY", title: `📱 SMS de ${m.from}`, text: m.body.length > 90 ? `${m.body.slice(0, 90)}…` : m.body });
   }

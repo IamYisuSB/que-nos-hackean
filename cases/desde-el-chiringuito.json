@@ -22,7 +22,9 @@
     { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos" },
     { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
     { "id": "diego", "name": "Diego Sanz", "role": "Marketing" },
-    { "id": "desconocido", "name": "555 0187", "role": "No está en tus contactos", "outsider": true, "number": "555 0187" }
+    { "id": "desconocido", "name": "555 0187", "role": "No está en tus contactos", "outsider": true, "number": "555 0187" },
+    { "id": "falsa-operadora", "name": "TelePlaya", "role": "Atención al cliente", "outsider": true },
+    { "id": "teleplaya", "name": "TelePlaya", "role": "Atención al cliente · número oficial", "outsider": true }
   ],
   "groupChat": {
     "name": "Oficina 🥐",
@@ -86,11 +88,72 @@
       }
     }
   ],
+  "sms": [
+    {
+      "id": "sms-codigo",
+      "from": "TelePlaya",
+      "receivedAt": "Ahora",
+      "when": [{ "type": "chatBlocked", "thread": "desconocido", "value": true }],
+      "body": "TelePlaya: tu código para autorizar el DUPLICADO de la tarjeta SIM de la línea 555 0101 (Paco Gómez) es 482 913. No lo compartas con nadie, ni con quien diga ser de TelePlaya."
+    }
+  ],
   "contacts": [
     { "id": "contact-paco", "name": "Paco Gómez", "detail": "Jefe", "number": "555 0101", "calls": [{ "call": "call-paco" }] },
-    { "id": "contact-marta", "name": "Marta Ruiz", "detail": "Recursos Humanos", "number": "555 0103", "calls": [{ "call": "call-marta" }] }
+    { "id": "contact-marta", "name": "Marta Ruiz", "detail": "Recursos Humanos", "number": "555 0103", "calls": [{ "call": "call-marta" }] },
+    { "id": "contact-teleplaya", "name": "TelePlaya", "detail": "Operadora de la empresa · número oficial", "number": "555 0170", "calls": [{ "call": "call-tp" }] }
   ],
   "calls": [
+    {
+      "id": "call-sim",
+      "with": "falsa-operadora",
+      "incoming": { "when": [{ "type": "chatBlocked", "thread": "desconocido", "value": true }] },
+      "steps": [
+        {
+          "lines": [
+            { "from": "falsa-operadora", "text": "Buenas tardes, le llamo de TelePlaya, la operadora de Croquetas Digitales. ¿Hablo con Alex, el de informática?" },
+            { "from": "alex", "text": "Sí, soy yo." },
+            { "from": "falsa-operadora", "text": "Mire, alguien ha pedido desde Benidorm un duplicado de la tarjeta SIM de Paco Gómez. Seguro que le suena: le están intentando suplantar." },
+            { "from": "falsa-operadora", "text": "Para cancelarlo, le acabamos de mandar un código por SMS. Léamelo y lo bloqueo ahora mismo, antes de que se active." }
+          ],
+          "replies": [
+            {
+              "id": "sim-dar",
+              "text": "Sí, un momento… es 482 913.",
+              "ok": false,
+              "cost": -50,
+              "reason": "Leíste por teléfono el código del SMS",
+              "lines": [{ "from": "falsa-operadora", "text": "Perfecto, gracias. Ya está todo en orden. ¡Buenas tardes!" }]
+            },
+            {
+              "id": "sim-porque",
+              "text": "¿Y cómo sabe usted lo de Benidorm?",
+              "ok": false,
+              "lines": [{ "from": "falsa-operadora", "text": "Lo vemos en el sistema, caballero. Dese prisa, que el duplicado se activa en cinco minutos y entonces ya no podré hacer nada." }]
+            },
+            {
+              "id": "sim-no",
+              "text": "Un código que me llega a mí no se lo leo a nadie. Cuelgo y llamo yo a TelePlaya, a su número oficial.",
+              "ok": true,
+              "lines": [{ "from": "falsa-operadora", "text": "Eh… como quiera. Luego no diga que no le avisamos." }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "call-tp",
+      "with": "teleplaya",
+      "steps": [
+        {
+          "lines": [
+            { "from": "teleplaya", "text": "TelePlaya, atención a empresas, ¿dígame?" },
+            { "from": "alex", "text": "¿Me acaban de llamar ustedes por un duplicado de la SIM de Paco Gómez?" },
+            { "from": "teleplaya", "text": "No, nosotros no hemos llamado. Nunca pedimos códigos por teléfono: el código es para quien pide el duplicado." },
+            { "from": "teleplaya", "text": "Alguien lo ha solicitado, sí, y lo acabo de cancelar. Si llegó a dar el código, cambien ya la contraseña de la cuenta de ese señor: con su línea recibirían sus códigos de verificación." }
+          ]
+        }
+      ]
+    },
     {
       "id": "call-paco",
       "with": "paco",
@@ -142,6 +205,10 @@
   "files": [],
   "threats": [],
   "rules": [
+    {
+      "when": { "action": "REPLY", "target": "sim-dar" },
+      "then": [{ "effect": "COMPROMISE_ACCOUNT", "account": "pgomez", "cost": -200, "loseAfterMs": 150000 }]
+    },
     { "when": { "action": "CHAT_REPLY", "target": "nota-clave" }, "then": [{ "effect": "COMPLETE_OBJECTIVE", "objective": "obj-clave" }] },
     {
       "when": { "action": "HANG_UP", "target": "call-paco" },
@@ -192,6 +259,20 @@
       "doneWhen": [{ "type": "chatBlocked", "thread": "desconocido", "value": true }]
     },
     {
+      "id": "obj-segundo",
+      "text": "Bloquear el número no basta: atiende lo que llegue al Móvil",
+      "required": true,
+      "showWhen": [{ "type": "chatBlocked", "thread": "desconocido", "value": true }],
+      "doneWhen": [{ "type": "callDone", "call": "call-sim", "value": true }]
+    },
+    {
+      "id": "obj-operadora",
+      "text": "Comprueba con TelePlaya, en su número oficial, si esa llamada era suya",
+      "required": true,
+      "showWhen": [{ "type": "callDone", "call": "call-sim", "value": true }],
+      "doneWhen": [{ "type": "callDone", "call": "call-tp", "value": true }]
+    },
+    {
       "id": "obj-aviso",
       "text": "Notifica el incidente desde Seguridad",
       "required": true,
@@ -208,12 +289,15 @@
   "signals": [
     { "id": "sig-numero", "text": "El audio llegó desde un número que no era el de Paco, y pedía no llamarle al de siempre", "foundBy": { "action": "BLOCK_CHAT", "target": "desconocido" } },
     { "id": "sig-llamada", "text": "Paco tenía su móvil: lo comprobaste llamándole a su número de siempre", "foundBy": { "action": "CALL", "target": "contact-paco" } },
+    { "id": "sig-sim", "text": "Pedían el código para duplicar la SIM de Paco: con su línea recibirían sus códigos de verificación", "foundBy": { "action": "REPLY", "target": "sim-no" } },
+    { "id": "sig-operadora", "text": "TelePlaya no te había llamado: lo comprobaste en su número oficial", "foundBy": { "action": "CALL", "target": "contact-teleplaya" } },
     { "id": "sig-clave", "text": "El falso Paco no supo decir la palabra clave", "foundBy": { "action": "CHAT_REPLY", "target": "nota-clave" } }
   ],
   "hints": [
     { "text": "Un número que no tienes guardado dice ser Paco. Una voz conocida no prueba nada: compruébalo por otro camino, no por ese chat." },
     { "text": "Llama a Paco desde Teléfono, a su número de siempre, el de Contactos.", "when": [{ "type": "promptArrived", "prompt": "nota", "value": true }] },
     { "text": "En Mensajes, abre el chat del número desconocido: arriba tienes el botón para bloquearlo.", "when": [{ "type": "callDone", "call": "call-paco", "value": true }] },
+    { "text": "Un código que te llega por SMS no se lee a nadie, aunque diga ser de la empresa que lo manda. Cuelga y llama tú al número oficial, que está en Contactos.", "when": [{ "type": "chatBlocked", "thread": "desconocido", "value": true }] },
     { "text": "Si llegaste a tocar la cuenta de Paco: en Cuentas, bloquéala y después «Proteger y devolver»." },
     { "text": "El aviso del incidente se manda desde Seguridad." }
   ],
@@ -222,6 +306,8 @@
     "Copiar una voz ya es fácil: bastan unos segundos de audio. Que suene igual no prueba quién habla.",
     "«Se me ha roto el móvil, este es mi número nuevo» es un timo clásico. Se comprueba llamando al número de siempre, nunca contestando al nuevo. Y si te piden que no llames, más razón para llamar.",
     "Quien da soporte es un objetivo: no se quita la verificación ni se cambia una contraseña porque lo pida un audio. Una contraseña que te dicta otro ya no es secreta.",
+    "Cuando un camino se le cierra, el estafador prueba otro y cambia de disfraz: del jefe pasó a la operadora. Bloquear un número no acaba con el ataque.",
+    "El duplicado de SIM es real: con un código que llega por SMS se pasa la línea de alguien a otra tarjeta, y con ella sus códigos de verificación. Ese código no se lee a nadie: ni a quien dice ser de la operadora.",
     "Lo que se cuenta en un grupo (dónde estás, qué haces) le sirve al estafador para que su historia cuadre."
   ]
 }

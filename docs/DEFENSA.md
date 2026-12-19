@@ -672,6 +672,8 @@ Porque el nivel 6 ya era una llamada de «Paco» pidiendo un pago urgente, en se
 
 Precisamente no se descubre por la voz: esa es la lección. Las pistas son el número desconocido (el chat avisa de que no está en tus contactos), que pida no llamarle al de siempre, la prisa y que pida quitar una protección. La forma segura es comprobarlo por otro camino: llamar al número de Contactos. Pedir la palabra clave también sirve: el falso se escaquea. Y como cada nota tiene su transcripción, se puede jugar igual sin sonido.
 
+Además, el caso no acaba al bloquear el número: el estafador cambia de disfraz y llama haciéndose pasar por la operadora para que le leas el código de un duplicado de SIM. Así se ve que un ataque de ingeniería social no es un solo mensaje, sino un plan con varios intentos que se apoyan en lo que ya sabe.
+
 **3. ¿Cómo se añadió una tercera conversación al chat sin romper los niveles anteriores?**
 
 Antes un mensaje solo podía ir al chat del jefe o al grupo. Ahora puede llevar además el id de un personaje con número propio, y la web enseña una pestaña por cada número que ha escrito. Todo lo que ya existía (preguntas del chat, mensajes que mandan las reglas) acepta ese campo de forma opcional, así que los casos viejos siguen igual. Bloquear el número es una acción del motor como cualquier otra, de modo que el servidor puede repetir la partida y comprobar la puntuación.

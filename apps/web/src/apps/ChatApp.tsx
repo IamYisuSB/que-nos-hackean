@@ -274,14 +274,25 @@ const formatSeconds = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(
  * Nota de voz: botón de reproducir, barra de progreso y duración. Debajo va siempre la transcripción,
  * para quien juega sin sonido o no puede oírla. No suena sola: solo al pulsar.
  */
+/** Las notas de voz suenan a media potencia: los audios vienen muy altos y pillan al jugador con los cascos puestos. */
+const VOICE_VOLUME = 0.5;
+
 function VoiceNote({ voice, transcript }: { voice: VoiceId; transcript: string }) {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const sound = useSettings((s) => s.sound);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const progress = duration > 0 ? Math.min(100, (time / duration) * 100) : 0;
 
   useEffect(() => () => audioRef.current?.pause(), []);
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = VOICE_VOLUME;
+    // Con el sonido del sistema apagado, la nota se reproduce en silencio: queda la transcripción.
+    audio.muted = !sound;
+  }, [sound]);
 
   const toggle = () => {
     const audio = audioRef.current;
@@ -306,7 +317,7 @@ function VoiceNote({ voice, transcript }: { voice: VoiceId; transcript: string }
             <span className="block h-full rounded-full bg-os-accent" style={{ width: `${progress}%` }} />
           </span>
           <span className="mt-1 flex justify-between text-[11px] text-os-muted tabular-nums">
-            <span>🎤 Nota de voz</span>
+            <span>🎤 Nota de voz{sound ? "" : " · 🔇 sin sonido"}</span>
             <span>{duration > 0 ? formatSeconds(playing || time > 0 ? time : duration) : "…"}</span>
           </span>
         </span>

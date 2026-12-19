@@ -20,13 +20,21 @@ const rejected = (effects: { type: string; reason?: string }[], text: string) =>
 /** Cuando llega el audio del número desconocido. */
 const AUDIO = 36_000;
 const thread = (s: ReturnType<typeof state>) => s.messages.filter((m) => m.thread === "desconocido");
+/** El segundo intento: al bloquear el número llaman de la «operadora». Colgarle bien y comprobarlo en el número oficial. */
+const OPERADORA: Step[] = [
+  ["TICK"],
+  ["REPLY", "sim-no"],
+  ["HANG_UP", "call-sim"],
+  ["CALL", "contact-teleplaya"],
+  ["HANG_UP", "call-tp"],
+];
 
 describe("caso 17: desde el chiringuito", () => {
   test("es del tomo 3", () => {
     expect(volumeOf(caseData.difficulty)).toBe(3);
   });
 
-  test("ruta correcta: pedir la clave, no tocar la cuenta, llamar a Paco, bloquear el número y avisar", () => {
+  test("ruta correcta: pedir la clave, no tocar la cuenta, llamar a Paco, bloquear, no picar con la operadora y avisar", () => {
     const actions = run(
       ["TICK", undefined, AUDIO],
       ["CHAT_REPLY", "nota-clave"],
@@ -34,12 +42,13 @@ describe("caso 17: desde el chiringuito", () => {
       ["CALL", "contact-paco"],
       ["HANG_UP", "call-paco"],
       ["BLOCK_CHAT", "desconocido"],
+      ...OPERADORA,
       ["REPORT_INCIDENT", "pc-alex"],
     );
     const result = verifyRun(caseData, actions, { wallClockMs: 120_000, requireFinished: true });
     expect(result.ok && result.state.status).toBe("won");
     expect(result.ok && result.score).toBe(1200);
-    expect(result.ok && result.state.signalsFound).toEqual(["sig-clave", "sig-llamada", "sig-numero"]);
+    expect(result.ok && result.state.signalsFound).toEqual(["sig-clave", "sig-llamada", "sig-numero", "sig-sim", "sig-operadora"]);
     expect(result.ok && result.state.objectivesDone).toContain("obj-clave");
   });
 
@@ -86,6 +95,7 @@ describe("caso 17: desde el chiringuito", () => {
       ["CALL", "contact-paco"],
       ["HANG_UP", "call-paco"],
       ["BLOCK_CHAT", "desconocido"],
+      ...OPERADORA,
       ["REPORT_INCIDENT", "pc-alex"],
     );
     // La mala cierra la conversación: la buena ya no se puede elegir.
@@ -94,6 +104,27 @@ describe("caso 17: desde el chiringuito", () => {
     const result = verifyRun(caseData, fixed, { wallClockMs: 120_000, requireFinished: true });
     expect(result.ok && result.state.status).toBe("won");
     expect(result.ok && result.score).toBe(1200 - 250);
+  });
+
+  test("bloquear el número no acaba el caso: llama la falsa operadora y llega el SMS con el código", () => {
+    const blocked = state(["TICK", undefined, AUDIO], ["CHAT_REPLY", "nota-no"], ["CALL", "contact-paco"], ["HANG_UP", "call-paco"], ["REPORT_INCIDENT", "pc-alex"], ["BLOCK_CHAT", "desconocido"]);
+    expect(blocked.status).toBe("playing");
+    const s = state(["TICK", undefined, AUDIO], ["CHAT_REPLY", "nota-no"], ["CALL", "contact-paco"], ["HANG_UP", "call-paco"], ["REPORT_INCIDENT", "pc-alex"], ["BLOCK_CHAT", "desconocido"], ["TICK"]);
+    expect(s.call).toMatchObject({ id: "call-sim", incoming: true });
+    expect(s.smsArrived).toContain("sms-codigo");
+    expect(state(["TICK", undefined, AUDIO]).smsArrived).not.toContain("sms-codigo");
+  });
+
+  test("leerle el código a la falsa operadora entrega la cuenta de Paco", () => {
+    const s = state(["BLOCK_CHAT", "desconocido"], ["TICK"], ["REPLY", "sim-dar"]);
+    expect(s.scoreLog.map((l) => l.delta)).toEqual(expect.arrayContaining([-50, -200]));
+    expect(s.accounts.pgomez!.compromisedAt).not.toBeNull();
+  });
+
+  test("preguntarle cómo sabe lo de Benidorm no resta, pero tampoco cuelga", () => {
+    const s = state(["BLOCK_CHAT", "desconocido"], ["TICK"], ["REPLY", "sim-porque"]);
+    expect(s.scoreLog).toHaveLength(0);
+    expect(s.call?.step).toBe(0);
   });
 
   test("al colgar a Paco, manda al grupo su audio de verdad con la foto de la tumbona", () => {
