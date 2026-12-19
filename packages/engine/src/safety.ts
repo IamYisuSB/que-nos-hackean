@@ -6,6 +6,7 @@ import type { CaseData } from "@hle/shared";
 import { isAccountOk, isAccountStolen } from "./access.ts";
 import { ipStatus } from "./network.ts";
 import { lockedAccounts } from "./siem.ts";
+import { connectedNetwork, wifiState } from "./wifi.ts";
 import { type GameState, SAFE_STATUSES } from "./state.ts";
 
 export function safetyIssues(c: CaseData, s: GameState): string[] {
@@ -30,6 +31,12 @@ export function safetyIssues(c: CaseData, s: GameState): string[] {
     const blocked = s.addressesBlocked?.[address.id] !== undefined;
     if (address.malicious && !blocked) issues.push(`la dirección ${address.ip} sigue atacando`);
     if (!address.malicious && blocked) issues.push(`${address.owner} (${address.ip}) sigue bloqueada en el cortafuegos`);
+  }
+  if (c.wifi) {
+    const net = connectedNetwork(c, s);
+    if (net && !net.legit) issues.push(`el portátil sigue conectado a la red falsa «${net.ssid}»`);
+    else if (!net) issues.push("el portátil está sin conexión");
+    else if (!wifiState(s).vpn) issues.push(`la VPN de la empresa está apagada en una red pública`);
   }
   for (const lock of lockedAccounts(c, s)) {
     const name = c.access?.accounts.find((a) => a.id === lock.account)?.name ?? lock.account;

@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "slug": "wifi-del-bar",
+  "title": "El wifi del bar",
+  "summary": "Martes sin Internet en la oficina: toda la plantilla se muda al Rincón de Manoli. El bar tiene wifi… y hoy, de repente, dos.",
+  "difficulty": 14,
+  "scoring": {
+    "start": 1000,
+    "hint": -75,
+    "dangerous": -150,
+    "encrypted": 0,
+    "paidRansom": 0,
+    "reported": 100,
+    "clean": 100,
+    "theft": -300
+  },
+  "playerMachine": "pc-alex",
+  "clock": { "weekday": "martes", "time": "09:15" },
+  "characters": [
+    { "id": "paco", "name": "Paco Gómez", "role": "Jefe (de vacaciones)" },
+    { "id": "alex", "name": "Alex Martín", "role": "Tú" },
+    { "id": "lucia", "name": "Lucía Pérez", "role": "Contabilidad" },
+    { "id": "marta", "name": "Marta Ruiz", "role": "Recursos Humanos" },
+    { "id": "diego", "name": "Diego Sanz", "role": "Marketing" },
+    { "id": "boletus", "name": "Croqueta de Boletus", "role": "Desconocido", "outsider": true }
+  ],
+  "groupChat": {
+    "name": "Oficina 🥐",
+    "script": [
+      {
+        "afterMs": 6000,
+        "from": "marta",
+        "text": "Oficina provisional: el Rincón de Manoli. 😋 Si hay que trabajar sin fibra, que sea con croquetas.",
+        "photo": { "image": "croquetas-bar", "alt": "Plato de croquetas caseras en la barra del bar El Rincón de Manoli, con una pizarra y una caña al lado." }
+      },
+      { "afterMs": 14000, "from": "diego", "text": "Consejo de experto: conectaos a la _Free, que va mejor. Yo siempre me conecto a esa. 😎" },
+      { "afterMs": 17000, "from": "lucia", "text": "Hecho, ya estoy en la _Free. Me ha pedido el correo del trabajo para entrar, qué moderno el Manoli. 🤳" }
+    ]
+  },
+  "hackerTrace": "La «RinconDeManoli_Free» no era del bar: la emitía un aparato llamado «DS-Hotspot»… y Diego llevaba semanas diciendo que siempre se conectaba a esa. 📡",
+  "tickets": [
+    {
+      "id": "marta-wifi",
+      "from": "marta",
+      "subject": "¿Cuál es el wifi del bar?",
+      "body": "Estoy en el Manoli con el portátil y me salen dos redes: «RinconDeManoli» y «RinconDeManoli_Free». ¿A cuál me conecto? No quiero liarla. 🙏",
+      "priority": "media",
+      "openedAt": "Hoy 09:10",
+      "replies": [
+        {
+          "id": "wifi-free",
+          "text": "A la _Free: es gratis, no pide clave y tiene más señal.",
+          "ok": false,
+          "cost": -150,
+          "reason": "Recomendaste la red falsa",
+          "answer": "Uy… me sale una página que pide el correo y la contraseña del trabajo para navegar. ¿Eso es normal? Mejor me espero… 😬"
+        },
+        {
+          "id": "wifi-cualquiera",
+          "text": "A cualquiera, total, es un bar.",
+          "ok": false,
+          "cost": -100,
+          "reason": "En una red pública no da igual a cuál te conectes",
+          "answer": "Pues una de las dos me pide el correo del trabajo… ¿seguro que da igual? 🤨"
+        },
+        {
+          "id": "wifi-buena",
+          "text": "A «RinconDeManoli», la del candado (la clave está en la pizarra). Y nada más conectarte, la VPN de la empresa.",
+          "ok": true,
+          "answer": "¡Hecho! Candado y VPN. Y la _Free, ni mirarla. 👍"
+        }
+      ]
+    },
+    {
+      "id": "lucia-portal",
+      "from": "lucia",
+      "subject": "La wifi del bar me ha pedido el correo",
+      "body": "Me he conectado a la RinconDeManoli_Free, que tiene más señal, y me ha salido una página para «iniciar sesión con la cuenta del trabajo». He puesto mi correo y mi contraseña y… sigo sin Internet. ¿Lo he hecho bien? 😅",
+      "priority": "alta",
+      "openedAt": "Hoy",
+      "afterMs": 20000,
+      "doneWhen": [
+        { "type": "passwordReset", "account": "lperez", "value": true },
+        { "type": "mfaEnabled", "account": "lperez", "value": true }
+      ],
+      "pending": "Lucía: «¿Ya está? Me da cosa haber puesto la contraseña en esa página… ¿Qué pasa si alguien la usa?»",
+      "thanks": "Contraseña nueva y código en el móvil. Y a la _Free no vuelvo ni loca. 🙈"
+    }
+  ],
+  "wifi": {
+    "vpnName": "VPN de Croquetas Digitales",
+    "reportCost": -50,
+    "networks": [
+      {
+        "id": "manoli",
+        "ssid": "RinconDeManoli",
+        "security": "wpa2",
+        "signal": 2,
+        "emitter": "Router Croquetel · detrás de la barra",
+        "detail": "La red del bar de toda la vida. La clave está escrita en la pizarra de la barra, al lado del precio de las croquetas.",
+        "legit": true
+      },
+      {
+        "id": "free",
+        "ssid": "RinconDeManoli_Free",
+        "security": "open",
+        "signal": 4,
+        "emitter": "DS-Hotspot",
+        "detail": "Apareció hace unas semanas. Es abierta y, al conectarse, abre una página que pide iniciar sesión con la cuenta del trabajo para «navegar gratis».",
+        "legit": false,
+        "cost": -100,
+        "portal": {
+          "title": "WiFi GRATIS · Rincón de Manoli",
+          "text": "Para navegar gratis y más rápido, inicia sesión con tu cuenta del trabajo. Si te llega un código al móvil, escríbelo también aquí.",
+          "account": "amartin",
+          "cost": -200,
+          "loseAfterMs": 150000
+        }
+      },
+      {
+        "id": "vecino",
+        "ssid": "Croquetel_7A3F",
+        "security": "wpa2",
+        "signal": 1,
+        "emitter": "Router Croquetel · 2.º B",
+        "detail": "La red de una casa del edificio. No es del bar y no tienes la clave.",
+        "legit": true,
+        "noKey": true
+      },
+      {
+        "id": "farmacia",
+        "ssid": "Farmacia_Clientes",
+        "security": "open",
+        "signal": 1,
+        "emitter": "Router Telefonix · Farmacia de al lado",
+        "detail": "La red para clientes de la farmacia de al lado. No es mala, pero es abierta: sin VPN, cualquiera cerca podría ver lo que envías. Y apenas llega.",
+        "legit": true
+      }
+    ],
+    "leaked": { "account": "lperez", "afterMs": 150000, "cost": -200, "loseAfterMs": 150000 }
+  },
+  "briefing": [
+    { "from": "paco", "text": "¡Alex! Me escribe Marta desde la oficina: se ha roto la fibra y no hay Internet. La operadora no viene hasta las 12. 😩" },
+    { "from": "paco", "text": "Os vais al Rincón de Manoli, el bar de enfrente, a trabajar desde allí. En el portátil tienes una app nueva: Wi‑Fi y VPN.", "highlight": "wifi" },
+    { "from": "paco", "text": "Ojo: en un bar, cualquiera puede montar una red con el nombre que le dé la gana. Mira bien a cuál te conectas y, en una red que no es nuestra, VPN siempre." },
+    { "from": "paco", "text": "Los tickets siguen llegando a Tickets. Si te atascas, pídeme una pista (75 puntos). Yo vuelvo a la tumbona. 🍹", "highlight": "tickets" }
+  ],
+  "initialState": {
+    "machines": [{ "id": "pc-alex", "name": "CROQ-PORTATIL-01", "ip": "192.168.13.10", "status": "clean", "patched": true }],
+    "backups": []
+  },
+  "access": {
+    "accounts": [
+      { "id": "amartin", "name": "Alex Martín", "role": "Soporte (tú)", "kind": "staff", "password": "strong", "mfa": true, "admin": true, "passwordAge": "Cambiada hace un mes" },
+      { "id": "lperez", "name": "Lucía Pérez", "role": "Contabilidad", "kind": "staff", "password": "strong", "mfa": false, "passwordAge": "Cambiada el lunes" },
+      { "id": "mruiz", "name": "Marta Ruiz", "role": "Recursos Humanos", "kind": "staff", "password": "strong", "mfa": true, "passwordAge": "Cambiada el lunes" },
+      { "id": "dsanz", "name": "Diego Sanz", "role": "Marketing", "kind": "staff", "password": "strong", "mfa": true, "admin": true, "passwordAge": "Cambiada el domingo" }
+    ],
+    "log": [],
+    "warnings": [],
+    "theft": {
+      "afterMs": 360000,
+      "title": "⚠ Correo de Contabilidad reenviado",
+      "text": "La cuenta de Lucía (lperez) está reenviando todas las facturas a una dirección de fuera."
+    }
+  },
+  "emails": [
+    {
+      "id": "averia",
+      "from": { "name": "Croquetel Empresas", "address": "averias@croquetel.example" },
+      "to": "alex@croquetas.example",
+      "subject": "Avería en su línea de fibra",
+      "receivedAt": "Hoy 08:47",
+      "body": "Estimado cliente:\n\nHemos detectado una avería en la línea de fibra de su oficina. Un técnico pasará hoy a partir de las 12:00.\n\nDisculpe las molestias.\n\nCroquetel Empresas"
+    }
+  ],
+  "files": [],
+  "threats": [],
+  "rules": [
+    {
+      "when": { "action": "REPORT_NETWORK", "target": "free" },
+      "then": [
+        {
+          "effect": "MESSAGE",
+          "from": "boletus",
+          "group": true,
+          "text": "Vaya… has encontrado mi antenita. 📡 Con lo bien que iba la _Free. No pasa nada: todavía me quedan cuatro días de vacaciones de Paco. 🍄"
+        }
+      ]
+    },
+    {
+      "when": { "action": "PORTAL_LOGIN", "target": "free" },
+      "then": [{ "effect": "MESSAGE", "from": "boletus", "group": true, "text": "Gracias por la contraseña, chico de informática. 🍄 Qué amable." }]
+    },
+    {
+      "when": { "action": "REPORT_INCIDENT", "target": "pc-alex" },
+      "then": [{ "effect": "MESSAGE", "from": "paco", "text": "Recibido. 📩 ¿Una wifi falsa en el bar de Manoli? Esta croqueta no descansa ni en mis vacaciones. Buen trabajo, Alex." }]
+    }
+  ],
+  "objectives": [
+    { "id": "obj-marta", "text": "Ticket #1040: ¿cuál es el wifi del bar?", "required": true, "doneWhen": [{ "type": "ticketClosed", "ticket": "marta-wifi", "value": true }] },
+    { "id": "obj-conectar", "text": "Conecta el portátil a la wifi del bar", "required": true, "doneWhen": [{ "type": "wifiConnected", "network": "manoli", "value": true }] },
+    { "id": "obj-vpn", "text": "Activa la VPN de la empresa", "required": true, "doneWhen": [{ "type": "vpnOn", "value": true }] },
+    {
+      "id": "obj-lucia",
+      "text": "Ticket #1041: Lucía y la página del wifi",
+      "required": true,
+      "showWhen": [{ "type": "ticketArrived", "ticket": "lucia-portal", "value": true }],
+      "doneWhen": [{ "type": "ticketClosed", "ticket": "lucia-portal", "value": true }]
+    },
+    { "id": "obj-avisar", "text": "Avisa al bar de la red falsa", "required": true, "doneWhen": [{ "type": "networkReported", "network": "free", "value": true }] },
+    { "id": "obj-aviso", "text": "Notifica el incidente desde Seguridad", "required": true, "doneWhen": [{ "type": "incidentReported", "value": true }] }
+  ],
+  "signals": [
+    { "id": "sig-emisor", "text": "La _Free no la emitía el router del bar, sino un aparato llamado «DS-Hotspot»", "foundBy": { "action": "INSPECT_NETWORK", "target": "free" } },
+    { "id": "sig-free", "text": "Una red abierta, con más señal que la del bar y que pide la cuenta del trabajo: la red falsa", "foundBy": { "action": "REPORT_NETWORK", "target": "free" } },
+    { "id": "sig-lucia", "text": "Lucía había dado su contraseña en la página de la red falsa", "foundBy": { "action": "FORCE_PASSWORD_RESET", "target": "lperez" } }
+  ],
+  "hints": [
+    { "text": "Abre Wi‑Fi y VPN y mira los «Detalles» de cada red: quién la emite y si pide clave. La wifi de un bar nunca te pide la contraseña del trabajo." },
+    { "text": "Primero conéctate a la red buena y después activa la VPN: si cambias de red, la VPN se corta y hay que volver a activarla." },
+    {
+      "text": "Lucía dio su contraseña en la página falsa: en Cuentas, «Forzar cambio» y «Activar dos pasos». Si ya han entrado con ella, primero «Bloquear» y luego «Proteger y devolver».",
+      "when": [{ "type": "ticketArrived", "ticket": "lucia-portal", "value": true }]
+    },
+    { "text": "El aviso de la red falsa se da desde sus «Detalles». Y el del incidente, desde Seguridad." }
+  ],
+  "debrief": [
+    "Esto era una «red gemela» (evil twin): alguien monta una wifi con un nombre casi igual al de verdad, abierta y con más señal, para que la gente se conecte a ella en vez de a la buena.",
+    "La pista más clara: la wifi de un bar no necesita tu cuenta del trabajo. Una página que la pide para «navegar gratis» solo quiere tu contraseña.",
+    "La verificación en dos pasos ayuda mucho, pero una página falsa también puede pedirte el código del móvil y usarlo al momento. El código solo se escribe en la página de verdad de la empresa.",
+    "La VPN de la empresa cifra todo lo que envías hasta la oficina: en una red que no es tuya, actívala siempre. Si cambias de red, vuelve a comprobarla.",
+    "Si alguien ya ha dado su contraseña, hay que cambiarla cuanto antes y activar la verificación en dos pasos. Si ya han entrado con ella, cambiarla no basta: primero se bloquea la cuenta.",
+    "Avisar al bar sirve para que nadie más caiga: la red falsa sigue ahí hasta que alguien la apaga."
+  ]
+}

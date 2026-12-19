@@ -10,6 +10,7 @@ export const ENGINE_VERSION = 1;
 export { type GameEffect, reduce, type ReduceResult, visibleObjectives } from "./reduce.ts";
 export * from "./safety.ts";
 export * from "./siem.ts";
+export * from "./wifi.ts";
 export * from "./access.ts";
 export * from "./calls.ts";
 export * from "./network.ts";

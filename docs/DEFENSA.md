@@ -619,3 +619,17 @@ Porque en la realidad la cuenta se volvería a bloquear con el siguiente intento
 **3. ¿Dónde se guarda la cuenta atrás de cada cuenta bloqueada?**
 
 En ningún sitio: se calcula. El estado solo guarda cuándo se bloqueó la IP y cuándo se desbloqueó cada cuenta. La función `accountLock` deduce el resto a partir de los datos del caso (`lockouts` y `spray`) y del tiempo de la partida. Así el servidor, al repetir las acciones para comprobar la puntuación, llega exactamente al mismo resultado.
+
+## Nivel 14: El wifi del bar (tomo 3)
+
+**1. ¿Cómo se enseña a distinguir la red falsa sin decir cuál es?**
+
+La app enseña lo mismo que enseñaría un portátil de verdad: el nombre, la señal, si pide clave y, en los detalles, el aparato que la emite. La falsa tiene más señal y no pide clave, que es justo lo que la hace atractiva, pero la emite un aparato que no es el router del bar y, al conectarse, pide la cuenta del trabajo. El jugador tiene que juntar esas pistas. Si se equivoca, resta, y la VPN no le deja seguir hasta que salga de ahí.
+
+**2. ¿Por qué el portal falso no tiene campos para escribir?**
+
+Porque el juego no debe pedir contraseñas, ni de mentira: un jugador podría escribir la suya de verdad. Los campos salen ya rellenos, como si lo hubiera hecho el navegador, y solo hay un botón. La lección es la misma, porque iniciar sesión entrega la cuenta de Alex y hay que recuperarla.
+
+**3. ¿Por qué cambiar de red apaga la VPN?**
+
+Porque una VPN de verdad va unida a la conexión: si cambias de red, se corta y hay que volver a conectarla. Así el jugador aprende a comprobar la VPN cada vez que cambia de red y no a darla por hecha. Además, el juego no deja activarla en una red que tiene pendiente su página de inicio de sesión, que es lo que pasa en la realidad con los portales de los wifis públicos.

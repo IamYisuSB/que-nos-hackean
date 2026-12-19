@@ -456,3 +456,15 @@ export function SiemIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function WifiIcon({ className }: IconProps) {
+  return (
+    <svg {...base} viewBox="0 0 48 48" className={className}>
+      <rect x="3" y="5" width="42" height="38" rx="10" fill="oklch(0.42 0.12 250)" />
+      <path d="M9.5 20.5a21 21 0 0 1 29 0" fill="none" stroke="oklch(0.95 0.02 250)" strokeWidth="4" strokeLinecap="round" />
+      <path d="M15 26.3a13 13 0 0 1 18 0" fill="none" stroke="oklch(0.95 0.02 250)" strokeWidth="4" strokeLinecap="round" />
+      <path d="M20.4 32a5.5 5.5 0 0 1 7.2 0" fill="none" stroke="oklch(0.95 0.02 250)" strokeWidth="4" strokeLinecap="round" />
+      <path d="M33 29.5h8.5v5.7c0 3-1.9 5-4.25 6-2.35-1-4.25-3-4.25-6z" fill="oklch(0.78 0.17 150)" stroke="oklch(0.3 0.08 250)" strokeWidth="1.2" />
+    </svg>
+  );
+}

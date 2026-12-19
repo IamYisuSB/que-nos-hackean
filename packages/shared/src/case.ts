@@ -56,7 +56,7 @@ export type ScareId = (typeof SCARES)[number];
 /** Finales con vídeo: el del tomo 1 (Croqueta Quemada explota) y el del tomo 2 (vuelve la croqueta de boletus). */
 export const FINALES = ["croqueta-quemada", "croqueta-boletus"] as const;
 export type FinaleId = (typeof FINALES)[number];
-export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "antivirus", "tickets", "siem"] as const;
+export const GUIDE_APPS = ["mail", "files", "security", "chat", "terminal", "network", "accounts", "bank", "phone", "antivirus", "tickets", "siem", "wifi"] as const;
 /** Niveles por tomo: el tomo de un nivel sale de su número (1-6, tomo 1; 7-12, tomo 2...). */
 export const LEVELS_PER_VOLUME = 6;
 export const volumeOf = (level: number) => Math.ceil(level / LEVELS_PER_VOLUME);
@@ -146,6 +146,15 @@ export const ACTION_TYPES = [
   "FLAG_EVENT",
   /** Quitar el bloqueo por intentos fallidos a una cuenta del visor (`target`: la cuenta). */
   "UNLOCK_ACCOUNT",
+  /** Wifi (tomo 3): ver los detalles de una red, conectarse, desconectarse, avisar de una red falsa y la VPN de la empresa. */
+  "INSPECT_NETWORK",
+  "WIFI_CONNECT",
+  "WIFI_DISCONNECT",
+  "REPORT_NETWORK",
+  /** Iniciar sesión en el portal de una red (`target`: la red). Nunca se escribe nada: el formulario es de mentira. */
+  "PORTAL_LOGIN",
+  "VPN_ON",
+  "VPN_OFF",
   /** Obligar a cambiar la contraseña de una cuenta y activarle la verificación en dos pasos. */
   "FORCE_PASSWORD_RESET",
   "ENABLE_MFA",
@@ -230,6 +239,12 @@ export const conditionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("accountLocked"), account: id, value: z.boolean() }),
   /** Queda alguna cuenta bloqueada por intentos fallidos. */
   z.object({ type: z.literal("lockedAccountsLeft"), value: z.boolean() }),
+  /** El portátil está conectado a esa red wifi. */
+  z.object({ type: z.literal("wifiConnected"), network: id, value: z.boolean() }),
+  /** La VPN de la empresa está activa. */
+  z.object({ type: z.literal("vpnOn"), value: z.boolean() }),
+  /** Se ha avisado de que esa red es falsa. */
+  z.object({ type: z.literal("networkReported"), network: id, value: z.boolean() }),
 ]);
 export type Condition = z.infer<typeof conditionSchema>;
 
@@ -613,6 +628,45 @@ export const caseSchema = z
      * Visor de registros de seguridad (tomo 3): eventos de toda la oficina y el cortafuegos. Todo es simulado.
      * `atMs`: cuándo pasó, en ms desde el inicio de la partida (negativo: antes de empezar). Los futuros aparecen al llegar su hora.
      */
+    /**
+     * Wifi y VPN (tomo 3): las redes que ve el portátil. La falsa (`legit: false`) suele ser abierta, con más señal
+     * y con un portal que pide la cuenta del trabajo. Todo es simulado: no se escribe ninguna contraseña.
+     */
+    wifi: z
+      .object({
+        /** Red a la que está conectado al empezar (si falta, a ninguna). */
+        startOn: id.optional(),
+        vpnName: shortText,
+        networks: z
+          .array(
+            z.object({
+              id,
+              ssid: shortText,
+              security: z.enum(["wpa2", "open"]),
+              /** Barras de señal, de 1 a 4. */
+              signal: z.number().int().min(1).max(4),
+              /** Nombre del aparato que la emite, como lo enseñan los detalles. */
+              emitter: shortText,
+              detail: text,
+              legit: z.boolean(),
+              /** No es nuestra y no tenemos la clave: no se puede conectar. */
+              noKey: z.boolean().optional(),
+              /** Conectarse resta (solo la primera vez). */
+              cost: z.number().int().max(0).optional(),
+              /** Portal que pide iniciar sesión antes de dejar navegar. Iniciar sesión entrega la cuenta de `account`. */
+              portal: z.object({ title: shortText, text, account: id, cost: z.number().int().max(0), loseAfterMs: z.number().int().min(1000).max(MAX_GAME_MS).optional() }).optional(),
+            }),
+          )
+          .min(2),
+        /**
+         * Alguien de la oficina ya puso su contraseña en el portal de la red falsa: si a `afterMs` sigue sin cambiarla,
+         * el atacante entra con ella.
+         */
+        leaked: z.object({ account: id, afterMs: z.number().int().min(1000).max(MAX_GAME_MS), cost: z.number().int().max(0), loseAfterMs: z.number().int().min(1000).max(MAX_GAME_MS).optional() }).optional(),
+        /** Avisar de una red buena resta esto. */
+        reportCost: z.number().int().max(0),
+      })
+      .optional(),
     siem: z
       .object({
         name: shortText,
@@ -853,6 +907,7 @@ export const caseSchema = z
       ticketReply: new Set(c.tickets?.flatMap((t) => t.replies?.map((r) => r.id) ?? [])),
       address: new Set(c.siem?.addresses.map((a) => a.id)),
       event: new Set(c.siem?.events.map((e) => e.id)),
+      network: new Set(c.wifi?.networks.map((n) => n.id)),
     };
     const check = (kind: keyof typeof sets, value: string, path: (string | number)[]) => {
       if (!sets[kind].has(value)) ctx.addIssue({ code: "custom", message: `No existe ${kind} "${value}"`, path });
@@ -906,6 +961,10 @@ export const caseSchema = z
       UNBLOCK_ADDRESS: "address",
       FLAG_EVENT: "event",
       UNLOCK_ACCOUNT: "account",
+      INSPECT_NETWORK: "network",
+      WIFI_CONNECT: "network",
+      REPORT_NETWORK: "network",
+      PORTAL_LOGIN: "network",
       FORCE_PASSWORD_RESET: "account",
       ENABLE_MFA: "account",
     };
@@ -919,6 +978,7 @@ export const caseSchema = z
       if ("objective" in cond) check("objective", cond.objective, path);
       if ("device" in cond) check("device", cond.device, path);
       if ("account" in cond) check("account", cond.account, path);
+      if ("network" in cond) check("network", cond.network, path);
       if ("payment" in cond) check("payment", cond.payment, path);
       if ("call" in cond) check("call", cond.call, path);
       if ("sms" in cond) check("sms", cond.sms, path);
@@ -946,6 +1006,15 @@ export const caseSchema = z
       t.replies?.forEach((r) => r.effects?.forEach((e) => checkEffect(e, ["tickets", i, "replies"])));
       if (t.replies && t.replies.filter((r) => r.ok).length !== 1) ctx.addIssue({ code: "custom", message: "Cada ticket con respuestas necesita una sola buena", path: ["tickets", i] });
     });
+    if (c.wifi) {
+      if (c.wifi.startOn) check("network", c.wifi.startOn, ["wifi", "startOn"]);
+      c.wifi.networks.forEach((n, i) => {
+        if (n.portal) check("account", n.portal.account, ["wifi", "networks", i, "portal"]);
+        if (n.legit && n.portal) ctx.addIssue({ code: "custom", message: "Una red buena no pide la cuenta del trabajo", path: ["wifi", "networks", i] });
+      });
+      if (c.wifi.leaked) check("account", c.wifi.leaked.account, ["wifi", "leaked"]);
+      if (!c.wifi.networks.some((n) => n.legit && !n.noKey)) ctx.addIssue({ code: "custom", message: "Tiene que haber una red buena a la que conectarse", path: ["wifi"] });
+    }
     if (c.siem) {
       c.siem.events.forEach((e, i) => {
         if (e.account) check("account", e.account, ["siem", "events", i]);
@@ -1082,3 +1151,5 @@ export type CaseEvidence = NonNullable<CaseData["evidence"]>;
 export type CaseTicket = NonNullable<CaseData["tickets"]>[number];
 export type CaseSiem = NonNullable<CaseData["siem"]>;
 export type CaseSiemAddress = CaseSiem["addresses"][number];
+export type CaseWifi = NonNullable<CaseData["wifi"]>;
+export type CaseWifiNetwork = CaseWifi["networks"][number];

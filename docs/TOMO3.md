@@ -53,6 +53,7 @@ En los tomos 1 y 2 casi todo pasaba por el chat: alguien contaba algo y el jugad
 - **Amenaza:** wifi falsa con un nombre parecido (*evil twin*).
 - **Qué hace el jugador:** desde el portátil de Lucía, compara las dos redes (seguridad, quién la emite, aviso de certificado), conecta a la buena, activa la VPN de la empresa y, si Lucía ya se conectó a la falsa, cambia lo que pudo verse.
 - **Pieza nueva:** selector de wifi con detalles de cada red y una VPN.
+- **Cómo quedó:** martes a las 09:15, sin fibra en la oficina hasta las 12. El bar es el **Rincón de Manoli** del nivel 10 (Marta manda la foto de sus croquetas al grupo). La app nueva **Wi‑Fi y VPN** enseña cuatro redes: «RinconDeManoli» (protegida, señal regular, router del bar), «RinconDeManoli_Free» (abierta, señal excelente, emitida por **«DS-Hotspot»**), la de un vecino (sin clave) y la de la farmacia (abierta y lejana). La falsa resta al conectarse y abre un portal «WiFi GRATIS» que pide la cuenta del trabajo y hasta el código del móvil: los campos vienen rellenos, no se escribe nada, e iniciar sesión entrega la cuenta de Alex. Mientras el portal esté pendiente, la VPN no conecta (el juego lo explica). Marta pregunta por ticket cuál es la buena; Lucía ya se conectó a la _Free y dio su contraseña: si no se le cambia en 2 minutos y medio, entran con ella. Diego: «yo siempre me conecto a la _Free». Al avisar al bar de la red falsa, la Boletus se cuela en el grupo. **Hecho.**
 
 ### Nivel 15: La freidora conectada
 

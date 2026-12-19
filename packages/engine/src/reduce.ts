@@ -6,6 +6,7 @@
  */
 import { type CaseData, type Condition, type Effect, type GameAction, type PhotoId, type StickerId, scriptLinks } from "@hle/shared";
 import { isAccountStolen, isIntruderInside } from "./access.ts";
+import { portalPending, wifiState } from "./wifi.ts";
 import { accountLock, accountsWithoutMfa, hasMfa, hasWeakPassword, isAddressBlocked, lockedAccounts, weakAccounts } from "./siem.ts";
 import { joinIssues, safetyIssues } from "./safety.ts";
 import { pendingReplies } from "./calls.ts";
@@ -195,9 +196,24 @@ function advanceBreaches(ctx: Ctx) {
   }
 }
 
+/** La contraseña que alguien dio en la wifi falsa: si a su hora sigue sin cambiar, el atacante entra con ella. */
+function advanceLeak(ctx: Ctx) {
+  const { c, s, at } = ctx;
+  const leak = c.wifi?.leaked;
+  const w = s.wifi;
+  if (!leak || !w || w.leakUsed || leak.afterMs > at) return;
+  w.leakUsed = true;
+  const account = s.accounts[leak.account];
+  if (!account || account.status !== "active" || account.compromisedAt !== null || s.passwordsReset.includes(leak.account)) return;
+  compromise(ctx, leak.account, leak.cost, "Usaron la contraseña que dio en la wifi falsa", leak.loseAfterMs);
+  const name = c.access?.accounts.find((a) => a.id === leak.account)?.name ?? leak.account;
+  ctx.effects.push({ type: "NOTIFY", title: "⚠ Inicio de sesión nuevo", text: `Alguien ha entrado en la cuenta de ${name} desde fuera de la oficina.` });
+}
+
 function advanceTime(ctx: Ctx) {
   advanceStolenAccounts(ctx);
   advanceBreaches(ctx);
+  advanceLeak(ctx);
   advanceSms(ctx);
   advancePayments(ctx);
   advanceMfa(ctx);
@@ -634,6 +650,68 @@ function applyAction(ctx: Ctx, action: GameAction) {
       return;
     }
 
+    case "INSPECT_NETWORK":
+    case "WIFI_CONNECT":
+    case "WIFI_DISCONNECT":
+    case "REPORT_NETWORK":
+    case "PORTAL_LOGIN":
+    case "VPN_ON":
+    case "VPN_OFF": {
+      const wifi = need(c.wifi, "El wifi");
+      const w = s.wifi ?? reject("El wifi no está.");
+      if (action.type === "WIFI_DISCONNECT") {
+        if (!w.on) reject("No estás conectado a ninguna red.");
+        w.on = null;
+        w.vpn = false;
+        return;
+      }
+      if (action.type === "VPN_ON" || action.type === "VPN_OFF") {
+        if (action.type === "VPN_OFF") {
+          if (!w.vpn) reject("La VPN ya está apagada.");
+          w.vpn = false;
+          return;
+        }
+        if (w.vpn) reject("La VPN ya está activa.");
+        if (!w.on) reject("Sin conexión a Internet la VPN no puede conectar. Conéctate antes a una red.");
+        if (portalPending(c, s)) reject("La VPN no conecta: esta red no deja salir a Internet hasta que inicies sesión en su página.");
+        w.vpn = true;
+        return;
+      }
+      const net = need(
+        wifi.networks.find((n) => n.id === target),
+        "La red",
+      );
+      if (action.type === "INSPECT_NETWORK") {
+        if (!w.inspected.includes(net.id)) w.inspected.push(net.id);
+        return;
+      }
+      if (action.type === "REPORT_NETWORK") {
+        if (w.reported.includes(net.id)) reject("Ya has avisado de esa red.");
+        w.reported.push(net.id);
+        if (net.legit) addScore(ctx, `Avisaste de que «${net.ssid}» era falsa, y era la buena`, wifi.reportCost);
+        return;
+      }
+      if (action.type === "PORTAL_LOGIN") {
+        const portal = net.portal ?? reject("Esa red no pide iniciar sesión.");
+        if (w.on !== net.id) reject("No estás conectado a esa red.");
+        if (w.portalLogins.includes(net.id)) reject("Ya has iniciado sesión.");
+        w.portalLogins.push(net.id);
+        compromise(ctx, portal.account, portal.cost, "Diste en una wifi falsa la contraseña de", portal.loseAfterMs);
+        return;
+      }
+      // WIFI_CONNECT
+      if (w.on === net.id) reject("Ya estás conectado a esa red.");
+      if (net.noKey) reject(`No tienes la clave de «${net.ssid}»: no es del bar.`);
+      w.on = net.id;
+      // Al cambiar de red, la VPN se corta y hay que volver a activarla.
+      w.vpn = false;
+      if (!w.joined.includes(net.id)) {
+        w.joined.push(net.id);
+        if (net.cost) addScore(ctx, `Te conectaste a una red falsa: «${net.ssid}»`, net.cost);
+      }
+      return;
+    }
+
     case "FLAG_EVENT": {
       const siem = need(c.siem, "El visor");
       const event = need(
@@ -822,6 +900,12 @@ function conditionsHold(ctx: Ctx, conditions: Condition[]): boolean {
         return (accountLock(ctx.c, s, cond.account) !== undefined) === cond.value;
       case "lockedAccountsLeft":
         return lockedAccounts(ctx.c, s).length > 0 === cond.value;
+      case "wifiConnected":
+        return (wifiState(s).on === cond.network) === cond.value;
+      case "vpnOn":
+        return wifiState(s).vpn === cond.value;
+      case "networkReported":
+        return wifiState(s).reported.includes(cond.network) === cond.value;
     }
   });
 }

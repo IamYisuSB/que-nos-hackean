@@ -3,7 +3,7 @@ import type { CaseData } from "@hle/shared";
 import type { Size } from "./windowManager.ts";
 
 /** Identificadores de las apps del PC simulado. */
-export type AppId = "mail" | "files" | "security" | "antivirus" | "chat" | "terminal" | "network" | "accounts" | "tickets" | "siem" | "bank" | "phone" | "notes" | "trash" | "settings" | "ransom" | "report";
+export type AppId = "mail" | "files" | "security" | "antivirus" | "chat" | "terminal" | "network" | "accounts" | "tickets" | "siem" | "wifi" | "bank" | "phone" | "notes" | "trash" | "settings" | "ransom" | "report";
 
 export interface AppMeta {
   title: string;
@@ -24,6 +24,7 @@ export const APP_META: Record<AppId, AppMeta> = {
   accounts: { title: "Cuentas", description: "Quién entra y desde dónde", size: { width: 680, height: 540 } },
   tickets: { title: "Tickets", description: "Peticiones de soporte", size: { width: 760, height: 560 } },
   siem: { title: "Vigía", description: "Centro de seguridad", size: { width: 820, height: 600 } },
+  wifi: { title: "Wi‑Fi y VPN", description: "Redes cercanas y VPN de la empresa", size: { width: 640, height: 600 } },
   bank: { title: "Banco", description: "Pagos pendientes", size: { width: 520, height: 600 } },
   phone: { title: "Móvil", description: "Llamadas y SMS de la empresa", size: { width: 420, height: 640 } },
   notes: { title: "Notas", description: "Apuntes rápidos", size: { width: 520, height: 420 } },
@@ -34,7 +35,7 @@ export const APP_META: Record<AppId, AppMeta> = {
 };
 
 /** Orden de los iconos en el escritorio y en el menú de inicio. */
-const DESKTOP_APPS: AppId[] = ["tickets", "siem", "mail", "files", "security", "antivirus", "chat", "terminal", "network", "accounts", "bank", "phone", "notes", "trash", "settings"];
+const DESKTOP_APPS: AppId[] = ["wifi", "tickets", "siem", "mail", "files", "security", "antivirus", "chat", "terminal", "network", "accounts", "bank", "phone", "notes", "trash", "settings"];
 /** Algunas apps solo están instaladas en los casos que las necesitan. */
 export const desktopApps = (caseData: CaseData | null, state: GameState | null = null) =>
   DESKTOP_APPS.filter((app) => {
@@ -42,6 +43,7 @@ export const desktopApps = (caseData: CaseData | null, state: GameState | null =
     if (app === "accounts") return caseData?.access !== undefined;
     if (app === "tickets") return caseData?.tickets !== undefined;
     if (app === "siem") return caseData?.siem !== undefined;
+    if (app === "wifi") return caseData?.wifi !== undefined;
     if (app === "bank") return caseData?.payments !== undefined;
     if (app === "phone") return caseData?.contacts !== undefined || caseData?.sms !== undefined || caseData?.mfa !== undefined;
     if (app === "antivirus") {
