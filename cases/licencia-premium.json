@@ -42,7 +42,11 @@
       "sticker": "croquetonks"
     },
     { "from": "paco", "text": "Este nivel suena, ¿eh? Si te pilla con los cascos, avisado estás. 😅" },
-    { "from": "paco", "text": "Si te atascas, pídeme una pista. Siguen a 75 puntos. ¡A por el viernes!" }
+    { "from": "paco", "text": "Por cierto: si un programa se porta raro, en Ajustes → Programas instalados se puede denunciar. Eso sí, con pruebas, que denunciar a lo loco también cuesta. 🕵️"
+    },
+    {
+      "from": "paco",
+      "text": "Si te atascas, pídeme una pista. Siguen a 75 puntos. ¡A por el viernes!" }
   ],
   "initialState": {
     "machines": [{ "id": "pc-1", "name": "CROQ-PC-07", "ip": "192.168.10.27", "status": "clean", "patched": true }],
@@ -158,7 +162,7 @@
   "chatPrompts": [
     {
       "id": "paco-premium",
-      "afterMs": 63000,
+      "afterMs": 66000,
       "lines": [
         {
           "from": "paco",
@@ -171,7 +175,7 @@
           "text": "¡No pagues, Paco! Las alarmas con cuenta atrás son para meter miedo. Deja que demuestre que el problema es TortillaGuard.",
           "ok": true,
           "lines": [
-            { "from": "paco", "text": "¿El problema… es TortillaGuard? ¿El de mi cuñado? 😳 Vale. Pero demuéstramelo, que si no, pago." }
+            { "from": "paco", "text": "¿El problema… es TortillaGuard? ¿El de mi cuñado? 😳 Vale, pero demuéstramelo: busca 3 pruebas (mira qué hace TortillaGuard por dentro y quién lo instaló) y denúncialo en Ajustes → Programas instalados. Si no, pago." }
           ]
         },
         {
@@ -231,25 +235,25 @@
   ],
   "objectives": [
     {
-      "id": "investigate",
-      "text": "Averigua qué le pasa a TortillaGuard",
-      "required": true,
-      "doneWhen": [{ "type": "programDenounced", "value": true }]
-    },
-    {
       "id": "stop-paco",
-      "text": "Que Paco no pague el Premium",
+      "text": "Frena a Paco: que no pague el Premium",
       "required": true,
       "showWhen": [{ "type": "paymentArrived", "payment": "tg-licencia", "value": true }],
       "doneWhen": [{ "type": "promptDone", "prompt": "paco-premium", "value": true }]
     },
     {
       "id": "no-payment",
-      "text": "Que el cobro de TortillaGuard no salga del banco",
+      "text": "Rechaza en el Banco el cobro de TortillaGuard",
       "required": true,
       "showWhen": [{ "type": "paymentArrived", "payment": "tg-licencia", "value": true }],
       "doneWhen": [{ "type": "paymentStatus", "payment": "tg-licencia", "in": ["rejected"] }],
       "guide": { "from": "paco", "text": "¿Y ese cobro de 199 € que me ha dejado en el Banco? ¿Se paga solo si no hacemos nada?" }
+    },
+    {
+      "id": "investigate",
+      "text": "Denuncia a TortillaGuard con 3 pruebas (Ajustes → Programas instalados)",
+      "required": true,
+      "doneWhen": [{ "type": "programDenounced", "value": true }]
     }
   ],
   "signals": [
